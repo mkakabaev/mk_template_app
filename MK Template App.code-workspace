@@ -1,0 +1,272 @@
+// cSpell: word dartimportsorter debugpy pubspec
+{
+    "folders": [
+        {
+            "name": "App",
+            "path": "app"
+        },
+        {
+            "name": "Media",
+            "path": "media"
+        }
+    ],
+    "settings": {
+        "workbench.colorCustomizations": {
+            "titleBar.activeBackground": "#b0baeb",
+            "titleBar.activeForeground": "#000000",
+            "titleBar.inactiveForeground": "#000000",
+            "titleBar.border": "#b0baeb",
+            "titleBar.inactiveBackground": "#b0baeb"
+        },
+        "terminal.integrated.cwd": "${workspaceFolder:App}",
+        "search.exclude": {},
+        "files.exclude": {
+            // "**/.dart_tool": true,
+            "**/.github": true,
+            "**/.idea": true,
+            // "**/.flutter-plugins-dependencies": true,
+            // "**/.fvm": true,
+            // "**/.svn": true,
+            // "**/.hg": true,
+            // "**/CVS": true,
+            // "**/.DS_Store": true,
+            // "**/Thumbs.db": true
+        },
+        "cSpell.words": [],
+        "dartimportsorter.sortOnSave": false,
+        "dartimportsorter.leaveEmptyLinesBetweenGroups": true,
+        "dartimportsorter.matchingRules": [
+            {
+                "label": "Dart",
+                "regex": "^dart:.*$",
+                "order": 1,
+                "regexFlags": [
+                    "m"
+                ]
+            },
+            // {
+            //     "label": "Flutter",
+            //     "regex": "^package:flutter/.*$",
+            //     "order": 10,
+            //     "regexFlags": [
+            //         "m"
+            //     ]
+            // },
+            {
+                "label": "Package imports that are NOT your app",
+                "regex": "^package:(?!app).*$",
+                "order": 100,
+                "regexFlags": [
+                    "m"
+                ]
+            },
+            {
+                "label": "Package imports that ARE your app",
+                "regex": "^package:app.*$",
+                "order": 101,
+                "regexFlags": [
+                    "m"
+                ]
+            },
+            {
+                "label": "Relative",
+                "regex": "^\\..*$",
+                "order": 1000,
+                "regexFlags": [
+                    "m"
+                ]
+            }
+        ],
+    },
+    "launch": {
+        "version": "0.2.0",
+        "configurations": [
+            {
+                "name": "Dev",
+                "program": "lib/main.dart",
+                "request": "launch",
+                "type": "dart",
+                "args": [
+                    "--flavor",
+                    "dev"
+                ],
+                "cwd": "${workspaceFolder:App}",
+            },
+            {
+                "name": "Dev Release",
+                "program": "lib/main.dart",
+                "request": "launch",
+                "type": "dart",
+                "args": [
+                    "--flavor",
+                    "dev",
+                    "--release",
+                ],
+                "cwd": "${workspaceFolder:App}",
+            },
+            {
+                "name": "Dev Profile",
+                "program": "lib/main.dart",
+                "request": "launch",
+                "type": "dart",
+                "args": [
+                    "--flavor",
+                    "dev",
+                    "--profile",
+                ],
+                "cwd": "${workspaceFolder:App}",
+            },
+            {
+                "name": "Stage",
+                "program": "lib/main.dart",
+                "request": "launch",
+                "type": "dart",
+                "args": [
+                    "--flavor",
+                    "stage",
+                ],
+                "cwd": "${workspaceFolder:App}",
+            },
+            {
+                "name": "Stage Release",
+                "program": "lib/main.dart",
+                "request": "launch",
+                "type": "dart",
+                "args": [
+                    "--flavor",
+                    "stage",
+                    "--release",
+                ],
+                "cwd": "${workspaceFolder:App}",
+            },
+            {
+                "name": "Stage Profile",
+                "program": "lib/main.dart",
+                "request": "launch",
+                "type": "dart",
+                "args": [
+                    "--flavor",
+                    "stage",
+                    "--profile",
+                ],
+                "cwd": "${workspaceFolder:App}",
+            },
+            {
+                "name": "Prod",
+                "program": "lib/main.dart",
+                "request": "launch",
+                "type": "dart",
+                "args": [
+                    "--flavor",
+                    "prod"
+                ],
+                "cwd": "${workspaceFolder:App}",
+            },
+            {
+                "name": "Prod Release",
+                "program": "lib/main.dart",
+                "request": "launch",
+                "type": "dart",
+                "args": [
+                    "--flavor",
+                    "prod",
+                    "--release",
+                ],
+                "cwd": "${workspaceFolder:App}",
+            },
+        ]
+    },
+    "tasks": {
+        "version": "2.0.0",
+        "tasks": [
+            {
+                "label": "Build App Icons",
+                "type": "shell",
+                "command": "dart run flutter_launcher_icons",
+                "presentation": {
+                    "panel": "dedicated",
+                    "showReuseMessage": false,
+                },
+                "problemMatcher": []
+            },
+            {
+                "label": "BuildRunner + Format",
+                "dependsOn": [
+                    "BuildRunner build",
+                    "Format project",
+                ],
+                "dependsOrder": "sequence",
+                "type": "shell",
+                "problemMatcher": []
+            },
+            {
+                "label": "Format project",
+                "type": "shell",
+                "command": "dart",
+                "args": [
+                    "format",
+                    "lib"
+                ],
+                "options": {
+                    "cwd": "${workspaceFolder:App}"
+                },
+                "presentation": {
+                    "panel": "dedicated",
+                    "showReuseMessage": false,
+                }
+            },
+            {
+                "label": "BuildRunner build",
+                "type": "shell",
+                "command": "dart",
+                "args": [
+                    "run",
+                    "build_runner",
+                    "build",
+                    "--delete-conflicting-outputs"
+                ],
+                "options": {
+                    "cwd": "${workspaceFolder:App}"
+                },
+                "presentation": {
+                    "panel": "dedicated",
+                    "showReuseMessage": false,
+                }
+            },
+            {
+                "label": "BuildRunner clean",
+                "type": "shell",
+                "command": "dart",
+                "args": [
+                    "run",
+                    "build_runner",
+                    "clean"
+                ],
+                "options": {
+                    "cwd": "${workspaceFolder:App}"
+                },
+                "presentation": {
+                    "panel": "dedicated",
+                    "showReuseMessage": false,
+                }
+            },
+            {
+                "label": "Generate Font Icons",
+                "type": "shell",
+                "command": "dart",
+                "args": [
+                    "run",
+                    "icon_font_generator:generator"
+                ],
+                "options": {
+                    "cwd": "${workspaceFolder:App}"
+                },
+                "isBackground": true,
+                "presentation": {
+                    "panel": "dedicated",
+                    "showReuseMessage": false,
+                }
+            }
+        ]
+    }
+}

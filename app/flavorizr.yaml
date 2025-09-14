@@ -1,0 +1,85 @@
+# Spell: ignore agconnect xcconfig podfile flavorizr
+
+instructions:
+  # Скачать все assets, в том числе и шаблонные dart файлы, иконки, скрипты и т.д. Скорее всего, это обязательная опция
+  - assets:download
+  - assets:extract
+
+  - android:androidManifest
+  - android:flavorizrGradle
+  - android:buildGradle
+
+  # Эти опции могут быть не нужны - используем другой генератор
+  # - android:dummyAssets
+  # - android:icons
+
+  # Создать app.dart, flavors.dart, main.dart, pages.dart. Скорее всего, проще всего редактировать все вручную
+  # - flutter:flavors
+  # - flutter:app
+  # - flutter:main
+  # - flutter:pages
+
+  - ios:podfile
+  - ios:xcconfig
+  - ios:buildTargets
+  - ios:schema
+
+  # Эти опции могут быть не нужны - используем другой генератор
+  # Важно что тут генерируются несовместимые имена, требуется последующая ручная правка проекта
+  # - ios:dummyAssets
+  # - ios:icons
+
+  - ios:plist
+
+  # Эти опции могут быть не нужны - используем другой генератор
+  # - ios:launchScreen
+
+  # - google:firebase
+  # - huawei:agconnect
+
+  # Почистить все скачанные assets
+  - assets:clean
+
+  # Creates a vscode launch.json file!
+  # - ide:config
+
+ide: "vscode"
+
+app:
+  android:
+    flavorDimensions: "flavor-type"
+
+flavors:
+  dev:
+    app:
+      name: "MK Template App Dev"
+
+    android:
+      applicationId: "com.kakabaev.template_app.dev"
+    ios:
+      bundleId:
+        "com.kakabaev.template_app.dev"
+        #   variables:
+        #     VARIABLE_ONE:
+        #       value: "variable1"
+        #     VARIABLE_TWO:
+        #       target: "debug"
+        #       value: "variable2"
+
+  stage:
+    app:
+      name: "MK Template App Stage"
+
+    android:
+      applicationId: "com.kakabaev.template_app.stage"
+    ios:
+      bundleId: "com.kakabaev.template_app.stage"
+
+  prod:
+    app:
+      name: "MK Template App Prod"
+
+    android:
+      applicationId: "com.kakabaev.template_app"
+    ios:
+      bundleId: "com.kakabaev.template_app"

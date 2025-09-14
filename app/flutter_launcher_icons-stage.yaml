@@ -1,0 +1,35 @@
+# flutter pub run flutter_launcher_icons
+# cspell: ignore desaturate
+flutter_launcher_icons:
+
+  ios: true
+  image_path_ios: "assets/app_icons/stage/app_icon_ios_stage.png"
+  image_path_ios_dark_transparent: "assets/app_icons/stage/app_icon_ios_dark_stage.png"
+  image_path_ios_tinted_grayscale: "assets/app_icons/stage/app_icon_ios_tinted_stage.png"
+  desaturate_tinted_to_grayscale_ios: true
+  remove_alpha_ios: true
+
+  android: "ic_launcher"
+  image_path_android: "assets/app_icons/stage/app_icon_android_legacy_stage.png"
+  adaptive_icon_monochrome: "assets/app_icons/stage/app_icon_android_mono_stage.png"
+  adaptive_icon_foreground: "assets/app_icons/stage/app_icon_android_adaptive_stage.png" # only available for Android 8.0 devices and above
+  adaptive_icon_background: "#FFFFFF" # only available for Android 8.0 devices and above
+  adaptive_icon_foreground_inset: 0  # only available for Android 8.0 devices and above
+  min_sdk_android: 23
+
+  #   web:
+  #     generate: true
+  #     image_path: "path/to/image.png"
+  #     background_color: "#hexcode"
+  #     theme_color: "#hexcode"
+
+  #   windows:
+  #     generate: true
+  #     image_path: "path/to/image.png"
+  #     icon_size: 48 # min:48, max:256, default: 48
+
+  # macos:
+  #   generate: true
+  #   image_path: "path/to/image.png"
+  
+
