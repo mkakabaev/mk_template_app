@@ -1,4 +1,8 @@
-enum Flavor { dev, stage, prod }
+enum Flavor {
+  dev,
+  stage,
+  prod,
+}
 
 class F {
   static late final Flavor appFlavor;
@@ -12,7 +16,8 @@ class F {
       case Flavor.stage:
         return 'MK Template App Stage';
       case Flavor.prod:
-        return 'MK Template App Prod';
+        return 'MK Template App';
     }
   }
+
 }

@@ -1,0 +1,14 @@
+icon_font:
+    input_svg_dir: "assets/font_icons/"
+    output_font_file: "assets/fonts/app_icons.otf"
+
+    output_class_file: "lib/assets/src/app_icons.g.dart"
+    class_name: "AppIcons"
+    format: true
+
+    font_name: "AppIcons"
+    normalize: false
+    ignore_shapes: false
+
+    recursive: true
+    verbose: true

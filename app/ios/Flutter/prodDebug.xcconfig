@@ -2,5 +2,5 @@
 #include "Generated.xcconfig"
 
 ASSET_PREFIX=prod
-BUNDLE_NAME=MK Template App Prod
-BUNDLE_DISPLAY_NAME=MK Template App Prod
+BUNDLE_NAME=MK Template App
+BUNDLE_DISPLAY_NAME=MK Template App

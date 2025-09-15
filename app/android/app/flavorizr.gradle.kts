@@ -19,7 +19,7 @@ android.apply {
         create("prod") {
             dimension = "flavor-type"
             applicationId = "com.kakabaev.template_app"
-            resValue(type = "string", name = "app_name", value = "MK Template App Prod")
+            resValue(type = "string", name = "app_name", value = "MK Template App")
         }
     }
 }
