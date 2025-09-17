@@ -8,6 +8,10 @@
         {
             "name": "Media",
             "path": "media"
+        },
+        {
+            "name": "Other",
+            "path": "other"
         }
     ],
     "settings": {
@@ -180,16 +184,6 @@
         "version": "2.0.0",
         "tasks": [
             {
-                "label": "Build App Icons",
-                "type": "shell",
-                "command": "dart run flutter_launcher_icons",
-                "presentation": {
-                    "panel": "dedicated",
-                    "showReuseMessage": false,
-                },
-                "problemMatcher": []
-            },
-            {
                 "label": "BuildRunner + Format",
                 "dependsOn": [
                     "BuildRunner build",
@@ -251,7 +245,7 @@
                 }
             },
             {
-                "label": "Generate Font Icons",
+                "label": "Build Font Icons",
                 "type": "shell",
                 "command": "dart",
                 "args": [
@@ -266,7 +260,17 @@
                     "panel": "dedicated",
                     "showReuseMessage": false,
                 }
-            }
+            },
+            {
+                "label": "Build App Icons",
+                "type": "shell",
+                "command": "dart run flutter_launcher_icons",
+                "presentation": {
+                    "panel": "dedicated",
+                    "showReuseMessage": false,
+                },
+                "problemMatcher": []
+            },
         ]
     }
 }
