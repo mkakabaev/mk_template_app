@@ -1,4 +1,4 @@
-# MK_TEMPLATE_APP
+# MK Template App
 
 A new Flutter project.
 

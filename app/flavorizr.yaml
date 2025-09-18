@@ -56,10 +56,10 @@ flavors:
       name: "MK Template App Dev"
 
     android:
-      applicationId: "com.kakabaev.template_app.dev"
+      applicationId: "com.kakabaev.mk_template_app.dev"
     ios:
       bundleId:
-        "com.kakabaev.template_app.dev"
+        "com.kakabaev.mk_template_app.dev"
         #   variables:
         #     VARIABLE_ONE:
         #       value: "variable1"
@@ -72,15 +72,15 @@ flavors:
       name: "MK Template App Stage"
 
     android:
-      applicationId: "com.kakabaev.template_app.stage"
+      applicationId: "com.kakabaev.mk_template_app.stage"
     ios:
-      bundleId: "com.kakabaev.template_app.stage"
+      bundleId: "com.kakabaev.mk_template_app.stage"
 
   prod:
     app:
       name: "MK Template App"
 
     android:
-      applicationId: "com.kakabaev.template_app"
+      applicationId: "com.kakabaev.mk_template_app"
     ios:
-      bundleId: "com.kakabaev.template_app"
+      bundleId: "com.kakabaev.mk_template_app"
