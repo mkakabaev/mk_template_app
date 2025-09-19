@@ -339,6 +339,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 6BC534415DF2A6DA3C60946A /* devRelease.xcconfig */;
 			buildSettings = {
+				DEVELOPMENT_TEAM = SCLWX5B849;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = "Release-dev";
@@ -347,6 +348,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 1C136A5330314276A2E0DFCB /* prodProfile.xcconfig */;
 			buildSettings = {
+				DEVELOPMENT_TEAM = SCLWX5B849;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = "Profile-prod";
@@ -355,6 +357,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 858E54A61BA1D88BC41E6E9A /* stageRelease.xcconfig */;
 			buildSettings = {
+				DEVELOPMENT_TEAM = SCLWX5B849;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = "Release-stage";
@@ -363,6 +366,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = F8E33189BF30A883466071E2 /* prodDebug.xcconfig */;
 			buildSettings = {
+				DEVELOPMENT_TEAM = SCLWX5B849;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = "Debug-prod";
@@ -441,6 +445,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 77C782460239F91BFC6A1E45 /* stageProfile.xcconfig */;
 			buildSettings = {
+				DEVELOPMENT_TEAM = SCLWX5B849;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = "Profile-stage";
@@ -449,6 +454,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = DA217554B11F8D74E6F41521 /* stageDebug.xcconfig */;
 			buildSettings = {
+				DEVELOPMENT_TEAM = SCLWX5B849;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = "Debug-stage";
@@ -746,6 +752,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = DFADE0B55D0A6A619D0BD869 /* devProfile.xcconfig */;
 			buildSettings = {
+				DEVELOPMENT_TEAM = SCLWX5B849;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = "Profile-dev";
@@ -754,6 +761,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 9EF42261C6E78487F321FBF7 /* devDebug.xcconfig */;
 			buildSettings = {
+				DEVELOPMENT_TEAM = SCLWX5B849;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = "Debug-dev";
@@ -832,6 +840,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 3022875D3064BE7F1A5C134E /* prodRelease.xcconfig */;
 			buildSettings = {
+				DEVELOPMENT_TEAM = SCLWX5B849;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 			};
 			name = "Release-prod";

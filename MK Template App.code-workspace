@@ -1,4 +1,4 @@
-// cSpell: word dartimportsorter debugpy pubspec
+// cSpell: word dartimportsorter debugpy pubspec assetlinks
 {
     "folders": [
         {
@@ -37,6 +37,10 @@
             // "**/Thumbs.db": true
         },
         "cSpell.words": [],
+        "cSpell.ignorePaths": [
+            "*apple-app-site-association*",
+            "*assetlinks.json*"
+        ],
         "dartimportsorter.sortOnSave": false,
         "dartimportsorter.leaveEmptyLinesBetweenGroups": true,
         "dartimportsorter.matchingRules": [

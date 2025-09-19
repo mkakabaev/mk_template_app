@@ -5,8 +5,8 @@
 set -e
 
 SKETCHTOOL="$(mdfind kMDItemCFBundleIdentifier=='com.bohemiancoding.sketch3' | head -n 1)/Contents/MacOS/sketchtool"
-SRC_FILE="${0:A:h}/mk_template_app.sketch"
-ASSETS_ROOT="${0:A:h:h:h}/app/assets"
+SRC_FILE="${0:A:h}/assets/mk_template_app.sketch"
+ASSETS_ROOT="${0:A:h:h}/app/assets"
 
 ASSET_NAMES=(
   app_icon_ios

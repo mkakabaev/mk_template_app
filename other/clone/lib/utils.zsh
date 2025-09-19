@@ -1,3 +1,5 @@
+# cSpell: ignore xcuserdata xcconfig SCLWX5B849 podspec 
+
 set -euo pipefail
 
 typeset -r script_dir="${0:A:h}"
@@ -7,6 +9,9 @@ typeset -r system_name=$(uname)
 typeset -r old_app_name="MK Template App"
 typeset -r old_project_name="mk_template_app"
 typeset -r old_bundle_id="com.kakabaev.mk_template_app"
+typeset -r old_ios_team="SCLWX5B849"
+
+typeset -r arrow=">>"
 
 die() {  
     print -P -- "%B%F{red}\n$1%f%b" >&2
@@ -14,7 +19,7 @@ die() {
 }
 
 print_bold() { 
-    print -P -- "%B%F{blue}$1%f%b"
+    print -P -- "%B$1%b"
 }
 
 print_header() {
@@ -122,6 +127,8 @@ if [[ ${#ARGS[@]} -eq 0 ]]; then
     print_bold "    --output_directory: the directory to clone the project to"
     print_bold "    --app_name: the name of the new app"
     print_bold "    --bundle_id: the base bundle id for the new app, like com.domain.app"
+    print_bold "    --ios_team: the iOS team id for the new app"
+    print_bold "" 
     exit 1
 fi
 
@@ -135,6 +142,7 @@ ensure_arg_defined output_directory
 ensure_arg_defined project_name
 ensure_arg_defined app_name
 ensure_arg_defined bundle_id
+ensure_arg_defined ios_team
 
 check_project_name
 parse_bundle_id
@@ -214,20 +222,22 @@ rename_file() {
     local src_file="$2"
     local dst_file="$3"
 
-    local src_path=$(make_output_path "$rel_path" "$src_file")
-    local dst_path=$(make_output_path "$rel_path" "$dst_file")
+    local s=$(make_path "$rel_path" "$src_file")
+    local d=$(make_path "$rel_path" "$dst_file")
 
-    print "  • $(make_path "$rel_path" "$src_file") -> $(make_path "$rel_path" "$dst_file")"  
+    local src_path=$(make_output_path "$s")
+    local dst_path=$(make_output_path "$d")
+
+    if [[ ! -e "$src_path" ]]; then
+        die "The source $src_path does not exist"
+    fi
+
+    print "  • $s $arrow $d"  
     if [[ "$src_path" != "$dst_path" ]]; then
         # use rsync as it creates intermediate directories if needed
         # beware: --remove-source-files only removes regular files, not directories.
         # mv "$src_path" "$dst_path" || die "Failed to rename file"
         rsync -a --remove-source-files "$src_path" "$dst_path" || die "Failed to rename or move file"
-    fi
-
-    # check if we renamed all
-    if find . \( -iname '*template*' -o -iname '*mk*'  \) | grep -q . ; then
-        die "Found at least one non-renamed file or directory"
     fi
 }
 
@@ -235,12 +245,17 @@ renaming_files() {
     print_header "Renaming files..."
 
     rename_file "" "${old_app_name}.code-workspace" "$app_name.code-workspace"
-    rename_file "media/app" "${old_project_name}.sketch" "$project_name.sketch"
+    rename_file "media/assets" "${old_project_name}.sketch" "$project_name.sketch"
 
     # android domain. pretty specific moving 
     rename_file "app/android/app/src/main/kotlin" "com/kakabaev/$old_project_name/" "${(j:/:)bundle_id_parts}"
     delete_file "app/android/app/src/main/kotlin/com/kakabaev/$old_project_name/"
     delete_file "app/android/app/src/main/kotlin/com/kakabaev"
+
+    # check if we renamed all
+    if find "$output_directory" \( -iname '*template*' -o -iname '*mk*'  \) | grep . ; then
+        die "Found at least one non-renamed file or directory ^"
+    fi
 }
 
 # ------------------------------------------------------------------------------------------------
@@ -265,10 +280,15 @@ _patch_files() {
     local old_string="$1"
     local new_string="$2"
 
-    print "  • $old_string -> $new_string"  
+    if [[ "$old_string" == "$new_string" ]]; then
+        print "  • $old_string $arrow skipped (no change)"  
+        return
+    fi
+
+    print "  • $old_string $arrow $new_string"  
 
     # Use ZSH's globbing and parameter expansion for better file handling
-    for file in ${output_directory}/**/*(.); do
+    for file in ${output_directory}/**/*(D.); do
         if [[ -f "$file" ]] && grep -q "$old_string" "$file" 2>/dev/null; then
             print "    • $file"
             _patch_file "$file" "$old_string" "$new_string"
@@ -283,4 +303,5 @@ patch_files() {
     _patch_files "$old_bundle_id" "$bundle_id"
     _patch_files "$old_app_name" "$app_name"
     _patch_files "$old_project_name" "$project_name"
+    _patch_files "$old_ios_team" "$ios_team"
 }

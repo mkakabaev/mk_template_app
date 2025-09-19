@@ -1,0 +1,15 @@
+[
+    {
+        "relation": [
+            "delegate_permission/common.handle_all_urls",
+            "delegate_permission/common.get_login_creds"
+        ],
+        "target": {
+            "namespace": "android_app",
+            "package_name": "com.kakabaev.mk_template_app",
+            "sha256_cert_fingerprints": [
+                "add_sha_256_here in XX:XX... form (usually generated and maintained by Google Play Console)"
+            ]
+        }
+    }
+]
