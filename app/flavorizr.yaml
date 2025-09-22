@@ -57,6 +57,9 @@ flavors:
 
     android:
       applicationId: "com.kakabaev.mk_template_app.dev"
+      customConfig:
+        signingConfig: signingConfigs.getByName("dev")
+
     ios:
       bundleId:
         "com.kakabaev.mk_template_app.dev"
@@ -73,6 +76,9 @@ flavors:
 
     android:
       applicationId: "com.kakabaev.mk_template_app.stage"
+      customConfig:
+        signingConfig: signingConfigs.getByName("stage")
+
     ios:
       bundleId: "com.kakabaev.mk_template_app.stage"
 
@@ -82,5 +88,11 @@ flavors:
 
     android:
       applicationId: "com.kakabaev.mk_template_app"
+      customConfig:
+        # versionNameSuffix: "\"-green-prod\"" # Don't forget to escape strings with \"
+        signingConfig: signingConfigs.getByName("prod")
+        # versionCode: 1000
+        # minSdkVersion: 23
+        # ..... and any custom property you want to add
     ios:
       bundleId: "com.kakabaev.mk_template_app"

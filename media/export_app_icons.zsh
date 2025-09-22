@@ -1,10 +1,10 @@
 #!/bin/zsh
 
-# cSpell: disable
+# cSpell: ignore artboards
 # set -x
 set -e
+source "${0:A:h:h}/other/tools/script_lib.zsh"
 
-SKETCHTOOL="$(mdfind kMDItemCFBundleIdentifier=='com.bohemiancoding.sketch3' | head -n 1)/Contents/MacOS/sketchtool"
 SRC_FILE="${0:A:h}/assets/mk_template_app.sketch"
 ASSETS_ROOT="${0:A:h:h}/app/assets"
 
@@ -20,13 +20,13 @@ ASSET_NAMES=(
 FLAVORS=(prod stage dev)
 
 for flavor in $FLAVORS; do
-  print -P "\n%B%F{cyan}Exporting <$flavor> flavor...%f%b"
+  print_header "Exporting <$flavor> flavor..."
  
   ITEMS=$(printf "%s," ${ASSET_NAMES/%/_${flavor}})
   ITEMS=${ITEMS%,}  # Remove trailing comma
 
-  "$SKETCHTOOL" export artboards "$SRC_FILE" --output="$ASSETS_ROOT/app_icons/$flavor" --items=$ITEMS
+  sketch_tool export artboards "$SRC_FILE" --output="$ASSETS_ROOT/app_icons/$flavor" --items=$ITEMS
 done
 
-print -P "\n%B%F{green}Done. Do not forget to run task <Build App Icons>%f%b"
+print_bold "\nDone. Do not forget to run task <Build App Icons>"
 

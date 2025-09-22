@@ -1,30 +1,13 @@
 # cSpell: ignore xcuserdata xcconfig SCLWX5B849 podspec 
 
-set -euo pipefail
-
-typeset -r script_dir="${0:A:h}"
-typeset -r root_directory="${script_dir:h:h:h}"
-typeset -r system_name=$(uname)
+set -e
+source "${0:A:h:h:h}/tools/script_lib.zsh"
 
 typeset -r old_app_name="MK Template App"
 typeset -r old_project_name="mk_template_app"
 typeset -r old_bundle_id="com.kakabaev.mk_template_app"
 typeset -r old_ios_team="SCLWX5B849"
-
 typeset -r arrow=">>"
-
-die() {  
-    print -P -- "%B%F{red}\n$1%f%b" >&2
-    exit 1
-}
-
-print_bold() { 
-    print -P -- "%B$1%b"
-}
-
-print_header() {
-    print -P -- "%B%F{green}\n$1%f%b"
-}
 
 check_project_name() {
     if [[ ! $project_name =~ ^[a-z][a-z0-9_]*[a-z0-9]$ ]]; then
@@ -68,15 +51,6 @@ parse_bundle_id() {
     # print "reversed | $reversed_domain_parts"
 }
 
-make_path() {
-    # Joins all non-empty arguments with "/" as separator
-    local parts=()
-    for arg in "$@"; do
-        [[ -n "$arg" ]] && parts+=("$arg")
-    done
-    print -- "${(j:/:)parts}"
-
-}
 
 make_output_path() {
     make_path "$output_directory" $@
@@ -86,38 +60,7 @@ make_output_path() {
 # Parse args
 # ------------------------------------------------------------------------------------------------
 
-print_var() {
-    local var_name="$1"
-    local var_value="${(P)var_name}"
-    print_bold "$var_name: $var_value"
-}
-
-ensure_arg_defined() {
-    local var_name=$1
-    if [[ -z ${ARGS[$var_name]-} ]]; then
-        die "The required parameter <$var_name> is not defined or is empty"
-    fi
-    local var_value="${ARGS[$var_name]:-}"
-    typeset -g "${1}=${var_value}"
-    # print_bold "$var_name: $var_value"
-    print_var "$var_name"
-}
-
-# Parse CLI args in --name=value form into associative array ARGS
-typeset -A ARGS
-
-for arg in "$@"; do
-    if [[ "$arg" == --*=* ]]; then
-        key="${arg%%=*}"
-        key="${key#--}"
-        value="${arg#*=}"
-        ARGS[$key]="$value"
-    else
-        die "Invalid argument format: '$arg'. Expected --name=value"
-    fi
-done
-
-if [[ ${#ARGS[@]} -eq 0 ]]; then
+print_usage() {
     print_bold "" 
     print_bold "Clone existing project to new directory"
     print_bold "Usage: zsh clone.zsh OPTION1=VALUE1 OPTION2=VALUE2 ..." 
@@ -129,42 +72,33 @@ if [[ ${#ARGS[@]} -eq 0 ]]; then
     print_bold "    --bundle_id: the base bundle id for the new app, like com.domain.app"
     print_bold "    --ios_team: the iOS team id for the new app"
     print_bold "" 
-    exit 1
-fi
+}
 
-# Example: access with ${ARGS[name]}
-# If you want to require certain args, check for their presence:
-# [[ -z "${ARGS[project_name]:-}" ]] && die "Missing required argument: --project_name"
+parse_args $@
 
 print_var root_directory
 
-ensure_arg_defined output_directory
-ensure_arg_defined project_name
-ensure_arg_defined app_name
-ensure_arg_defined bundle_id
-ensure_arg_defined ios_team
-
+load_required_arg output_directory
+load_required_arg project_name
+load_required_arg app_name
+load_required_arg bundle_id
+load_required_arg ios_team
 check_project_name
 parse_bundle_id
 
 # ------------------------------------------------------------------------------------------------
 # Create the output directory, check if it is empty
 # ------------------------------------------------------------------------------------------------
+
 create_output_directory() {
     print_header "Creating output directory..."
-    if [[ -d $output_directory ]]; then
-        # Allow .DS_Store and .DS_Store1 to be present in the output directory
-        if find "$output_directory" -mindepth 1 -maxdepth 1 ! -name '.DS_Store' -print -quit | grep -q .; then
-            die "Output directory <$output_directory> already exists and it is not empty"
-        fi
-    fi
-
-    mkdir -p "$output_directory" || die "Failed to create output directory"
+    create_destination_directory "$output_directory"
 }
 
 # ------------------------------------------------------------------------------------------------
 # Copy the project files to the output directory
 # ------------------------------------------------------------------------------------------------
+
 copy_project_files() {
     typeset -r source_dir="${root_directory}"
     typeset -r ignore_file_path=$(mktemp)
@@ -198,6 +132,7 @@ app/android/**/GeneratedPluginRegistrant.java
 app/android/.cxx/
 other/────────── TA
 other/clone
+other/secrets/android/keystores
 
 EOF
 
@@ -262,20 +197,6 @@ renaming_files() {
 # Patching the project files
 # ------------------------------------------------------------------------------------------------
 
-_patch_file() {
-    local file="$1"
-    local old_string="$2"
-    local new_string="$3"
-    
-    if [[ "$system_name" == "Darwin" ]]; then
-        sed -i '' -e "s/$old_string/$new_string/g" "$file" || die "sed failed for $file"
-    elif [[ "$system_name" == "Linux" ]]; then
-        sed -i -e "s/$old_string/$new_string/g" "$file" || die "sed failed for $file"
-    else
-        echo "Unsupported operating system $system_name"
-    fi   
-}
-
 _patch_files() {
     local old_string="$1"
     local new_string="$2"
@@ -291,7 +212,7 @@ _patch_files() {
     for file in ${output_directory}/**/*(D.); do
         if [[ -f "$file" ]] && grep -q "$old_string" "$file" 2>/dev/null; then
             print "    • $file"
-            _patch_file "$file" "$old_string" "$new_string"
+            patch_file "$file" "$old_string" "$new_string"
         fi
     done
 }
