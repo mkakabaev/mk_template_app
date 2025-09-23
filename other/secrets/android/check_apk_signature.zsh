@@ -1,6 +1,6 @@
 #!/bin/zsh
 
-# cSpell: ignore keytool storepass
+# cSpell: ignore keytool storepass apksigner
 set -e
 source "${0:A:h:h:h}/tools/script_lib.zsh"
 

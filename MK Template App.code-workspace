@@ -12,7 +12,11 @@
         {
             "name": "Other",
             "path": "other"
-        }
+        },
+        {
+            "name": "Builds",
+            "path": "builds"
+        },
     ],
     "settings": {
         "workbench.colorCustomizations": {
@@ -89,6 +93,13 @@
     "launch": {
         "version": "0.2.0",
         "configurations": [
+            {
+                "name": "Python: Current File",
+                "type": "debugpy",
+                "request": "launch",
+                "program": "${file}",
+                "console": "integratedTerminal"
+            },
             {
                 "name": "Dev",
                 "program": "lib/main.dart",

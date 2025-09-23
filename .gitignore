@@ -2,6 +2,10 @@
 
 # Secrets
 /other/secrets/android/keystores
+/other/secrets/firebase/distribution_token.txt
 
 ## Testing cloning:
 /other/clone/_clone_test.zsh
+
+# Builds
+/builds/app/builds
