@@ -97,6 +97,13 @@ flutter {
 
 // Print build configuration information
 afterEvaluate {
+
+    fun printSigningConfigForFlavor(signingConfig: SigningConfig?) {
+        // println(" • Signing Name: ${signingConfig?.name}")
+        println(" • Keystore: ${signingConfig?.storeFile?.path ?: "-"}")
+        println(" • Keystore Alias: ${signingConfig?.keyAlias ?: "-"}")
+    }
+
     // Add build summary to all assemble tasks
     tasks.matching { it.name.startsWith("assemble") }.configureEach {
         doFirst {
@@ -105,54 +112,35 @@ afterEvaluate {
             println("BUILD CONFIGURATION SUMMARY")
             println("$divider")
             println(" • App ID: ${android.defaultConfig.applicationId}")
-            println(" • Version: ${android.defaultConfig.versionName} (${android.defaultConfig.versionCode})")
+            println(" • App Version: ${android.defaultConfig.versionName} (${android.defaultConfig.versionCode})")
             println(" • Target SDK: ${android.defaultConfig.targetSdk}")
+            println(" • Build Name: ${name}")
+            println(" • Compile SDK: ${android.compileSdk}")
+            println(" • NDK Version: ${android.ndkVersion}")
             println(" • Min SDK: ${android.defaultConfig.minSdk}")
             println(" • Java Version: ${android.compileOptions.sourceCompatibility}")
-            println(" • Build Type: ${name}")
-            
-            // Signing info - try to determine from task name
-            val isDebug = name.contains("Debug")
-            val isRelease = name.contains("Release")
-            val buildTypeName = when {
-                isDebug -> "debug"
-                isRelease -> "release"
-                else -> "unspecified"
-            }
-            
-            fun printSigningConfigForFlavor(signingConfig: SigningConfig?) {
-                // println(" • Signing Name: ${signingConfig?.name}")
-                println(" • Keystore: ${signingConfig?.storeFile?.path ?: "default"}")
-                println(" • Keystore Alias: ${signingConfig?.keyAlias ?: "default"}")
-            }
 
-            val buildType = android.buildTypes.findByName(buildTypeName)
-            val signingConfig = buildType?.signingConfig            
-            if (signingConfig != null) {
-                printSigningConfigForFlavor(signingConfig)
+            val match = Regex("^assemble([A-Z][a-zA-Z]*)(Debug|Release|Profile)$").find(name)
+            if (match == null) {
+                error("Unable to parse the build name: ${name}")
             }
-
-            // Flavor info (if available)
-            try {
-                val flavorDimensions = android.flavorDimensions
-                if (flavorDimensions.isNotEmpty()) {
-                    println(" • Flavor Dimensions: ${flavorDimensions.joinToString(", ")}")
-                    
-                    // Extract flavor from task name (e.g., "assembleDevDebug" -> "Dev")
-                    val flavorMatch = Regex("assemble([A-Z][a-zA-Z]*)(Debug|Release)").find(name)
-                    if (flavorMatch != null) {
-                        val flavor = flavorMatch.groupValues[1]
-                        println(" • Current Flavor: $flavor")
-                        if (isRelease) {                         
-                            printSigningConfigForFlavor(android.signingConfigs.getByName(flavor.lowercase()))
-                        }
-                    }
-                }
-            } catch (e: Exception) {
-                // Flavor dimensions might not be available yet
-                println("Flavor Fetch Error: ${e.message}")
-            }
+            val flavor = match.groupValues[1]
+            var buildType = match.groupValues[2]
+            println(" • Flavor: $flavor")
+            println(" • Build Type: $buildType")
             
+            var buildTypeName = buildType.lowercase()
+            val isDebug = buildTypeName == "debug"
+            val isRelease = buildTypeName == "release"
+            var isProfile = buildTypeName == "profile"
+            
+            if (isDebug || isProfile) {
+               printSigningConfigForFlavor(android.buildTypes.findByName(buildTypeName)?.signingConfig)
+            }
+            if (isRelease) {                         
+                printSigningConfigForFlavor(android.signingConfigs.getByName(flavor.lowercase()))
+            }
+           
             println("$divider")
         }
     }

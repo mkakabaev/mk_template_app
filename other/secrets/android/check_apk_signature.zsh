@@ -10,7 +10,7 @@ print_usage() {
     print_bold "Usage: zsh check_apk_signature.zsh OPTION1=VALUE1 OPTION2=VALUE2 ..." 
     print_bold "" 
     print_bold "Options:"
-    print_bold "    --apk: the APK file"
+    print_bold "    --apk: path to the APK file"
     print_bold "" 
 }
 
@@ -22,4 +22,6 @@ max_version=$(ls "$build_tools_dir" | sort -V | tail -n1)
 print_bold "Build-tools version: $max_version"
 print_bold ""
 
-"${build_tools_dir}/${max_version}/apksigner" verify --print-certs "$apk"
+# add -v or --print-certs-pem if need more info
+"${build_tools_dir}/${max_version}/apksigner" verify --print-certs "$apk" 2>&1 | \
+   grep -Ev '^WARNING: META-INF/.*not protected by signature'
