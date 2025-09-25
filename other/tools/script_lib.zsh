@@ -77,7 +77,12 @@ load_required_arg() {
         die "The required parameter <$var_name> is not defined or is empty"
     fi
     local var_value="${ARGS[$var_name]:-}"
-    typeset -g "${1}=${var_value}"
+    if [[ $# -eq 2 ]]; then
+        typeset -g "${2}=${var_value}"
+        var_name=$2
+    else
+        typeset -g "${1}=${var_value}"
+    fi
     # print_bold "$var_name: $var_value"
     print_var "$var_name"
 }

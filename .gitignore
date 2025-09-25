@@ -1,5 +1,9 @@
 # cSpell: disable
 
+.DS_Store
+.idea
+*.pyc
+
 # Secrets
 /other/secrets/android/keystores
 /other/secrets/firebase/distribution_token.txt
