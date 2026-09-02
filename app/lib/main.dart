@@ -11,5 +11,5 @@ void main() {
 
   configureDependencies();
 
-  runApp(const App());
+  runApp(MyApp());
 }

@@ -6,23 +6,23 @@ import com.android.build.api.dsl.SigningConfig
 
 plugins {
     id("com.android.application")
-    id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
 android {
     namespace = "com.kakabaev.mk_template_app"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_11.toString()
+    // AGP 9 disables resValues by default. Flavorizr still injects app_name via resValue.
+    buildFeatures {
+        resValues = true
     }
 
     defaultConfig {
@@ -90,6 +90,11 @@ android {
     }
 }
 
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
 
 flutter {
     source = "../.."
@@ -119,7 +124,7 @@ afterEvaluate {
             println(" • NDK Version: ${android.ndkVersion}")
             println(" • Java Version: ${android.compileOptions.sourceCompatibility}")          
             println(" • Kotlin Version: ${org.jetbrains.kotlin.config.KotlinCompilerVersion.VERSION}")
-            println(" • Kotlin JVM Version: ${android.kotlinOptions.jvmTarget}")
+            println(" • Kotlin JVM Version: ${android.compileOptions.targetCompatibility}")
             println(" • Gradle Version: ${gradle.gradleVersion}")
             println(" • AGP Version: ${com.android.Version.ANDROID_GRADLE_PLUGIN_VERSION}")
             println(" • Build Tools Version: ${android.buildToolsVersion}")

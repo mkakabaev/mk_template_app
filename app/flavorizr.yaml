@@ -20,7 +20,8 @@ instructions:
   # - flutter:main
   # - flutter:pages
 
-  - ios:podfile
+  # CocoaPods is unused; this project uses Swift Package Manager.
+  # - ios:podfile
   - ios:xcconfig
   - ios:buildTargets
   - ios:schema

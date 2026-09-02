@@ -1,6 +1,6 @@
 #!/bin/zsh
 
-# cSpell: ignore xcuserdata xcconfig SCLWX5B849 podspec 
+# cSpell: ignore xcuserdata xcconfig SCLWX5B849 podspec pycache
 
 set -e
 source "${0:A:h}/script_lib.zsh"
