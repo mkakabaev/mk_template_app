@@ -1,0 +1,71 @@
+import 'package:core/core.dart';
+import 'package:test/test.dart';
+
+void main() {
+  late List<LogOutput> previousOutputs;
+
+  setUp(() {
+    previousOutputs = LoggerObject.outputs;
+  });
+
+  tearDown(() {
+    LoggerObject.outputs = previousOutputs;
+  });
+
+  test('writes the formatted line and error to every attached output', () {
+    final first = _RecordingOutput();
+    final second = _RecordingOutput();
+    LoggerObject.outputs = [first, second];
+
+    final error = MyError('boom');
+    _Subject().log('hello', error: error);
+
+    for (final output in [first, second]) {
+      expect(output.messages, hasLength(1));
+      expect(output.messages.single.$1, matches(r'^\[\d{2}:\d{2}:\d{2}\.\d{3}\] Subject: hello$'));
+      expect(output.messages.single.$2, same(error));
+    }
+  });
+
+  test('LogLevel.errors skips messages without an error', () {
+    final output = _RecordingOutput();
+    LoggerObject.outputs = [output];
+
+    const subject = _Subject(logLevel: LogLevel.errors);
+    subject.log('ignored');
+    subject.log('kept', error: MyError('x'));
+
+    expect(output.messages, hasLength(1));
+    expect(output.messages.single.$1, contains('kept'));
+  });
+
+  test('LogLevel.nothing drops every message', () {
+    final output = _RecordingOutput();
+    LoggerObject.outputs = [output];
+
+    const subject = _Subject(logLevel: LogLevel.nothing);
+    subject.log('ignored');
+    subject.log('also ignored', error: MyError('x'));
+
+    expect(output.messages, isEmpty);
+  });
+}
+
+final class _RecordingOutput implements LogOutput {
+  final messages = <(String, Object?)>[];
+
+  @override
+  void write(String message, {Object? error}) {
+    messages.add((message, error));
+  }
+}
+
+final class _Subject with LoggerObject {
+  @override
+  final LogLevel logLevel;
+
+  const _Subject({this.logLevel = LogLevel.all});
+
+  @override
+  String toString() => 'Subject';
+}

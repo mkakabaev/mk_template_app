@@ -1,4 +1,4 @@
-#include "Generated.xcconfig"
+canvas#include "Generated.xcconfig"
 
 ASSET_PREFIX=stage
 BUNDLE_NAME=MK Template App Stage

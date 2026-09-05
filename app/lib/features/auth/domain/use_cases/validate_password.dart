@@ -1,6 +1,5 @@
-import 'package:app/core/core.dart';
+import 'package:core/core.dart';
 
-@injectable
 class ValidatePasswordUseCase {
   const ValidatePasswordUseCase();
 

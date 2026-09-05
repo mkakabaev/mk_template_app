@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'package:app/core/core.dart';
+import 'package:app/ui/ui.dart';
 
 import 'bloc.dart';
 
@@ -16,7 +16,7 @@ class _SignInPageState extends PageState<SignInPage, SignInBloc, SignInBlocState
   late final TextEditingController _passwordController;
 
   @override
-  SignInBloc createBloc() => SignInBloc(controller);
+  SignInBloc createBloc() => SignInBloc(host);
 
   @override
   void initState() {
@@ -54,7 +54,7 @@ class _SignInPageState extends PageState<SignInPage, SignInBloc, SignInBlocState
   Widget buildPage(BuildContext context, SignInBlocState blocState) {
     final isSubmitting = blocState.isSubmitting;
     return GestureDetector(
-      onTap: controller.dropFocus,
+      onTap: host.dropFocus,
       child: Scaffold(
         // backgroundColor: Colors.orange[100],
         appBar: AppBar(title: const Text('Sign In')),

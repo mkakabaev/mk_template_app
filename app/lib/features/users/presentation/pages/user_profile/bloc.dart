@@ -1,6 +1,9 @@
-import 'package:app/core/core.dart';
-import 'package:app/features/auth/auth.dart';
+import 'package:core/core.dart';
 import 'package:equatable/equatable.dart';
+
+import 'package:app/di/di.dart';
+import 'package:app/features/auth/auth.dart';
+import 'package:app/ui/ui.dart';
 
 import '../../../domain/entities/user.dart';
 import '../../../domain/use_cases/get_my_user.dart';
@@ -19,11 +22,11 @@ class UserProfilePageBlocState extends Equatable {
 }
 
 class UserProfilePageBloc extends PageBloc<UserProfilePageBlocState> {
-  factory UserProfilePageBloc(PageController1 pageController) {
-    return UserProfilePageBloc._(UserProfilePageBlocState(user: ValueState.empty()), pageController);
+  factory UserProfilePageBloc(PageHost pageHost) {
+    return UserProfilePageBloc._(UserProfilePageBlocState(user: ValueState.empty()), pageHost);
   }
 
-  UserProfilePageBloc._(super.initialState, super.pageController) {
+  UserProfilePageBloc._(super.initialState, super.pageHost) {
     final myUserStream = getIt<GetMyUserUseCase>()();
 
     // Initiate data refreshing on page opening - if we have no data or broken data
@@ -38,7 +41,7 @@ class UserProfilePageBloc extends PageBloc<UserProfilePageBlocState> {
           // In case we receive an error AFTER successful value fetching then we still will show
           // existing data but also will show an error popup.
           if (value case ValueStateLoadFailed(:final error, value: final user) when user != null) {
-            pageController.showError(error);
+            pageHost.showError(error);
           }
 
           emit(state.copyWith(user: value));
@@ -50,7 +53,7 @@ class UserProfilePageBloc extends PageBloc<UserProfilePageBlocState> {
   }
 
   Future<void> reloadUser() async {
-    pageController.hideErrors();
+    pageHost.hideErrors();
     final _ = await getIt<ReloadMyUserUseCase>()();
   }
 }

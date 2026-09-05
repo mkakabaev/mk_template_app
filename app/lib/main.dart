@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import 'package:app/di/di.dart';
+import 'package:app/di/injectable.dart';
 
 import 'app.dart';
 import 'flavors.dart';

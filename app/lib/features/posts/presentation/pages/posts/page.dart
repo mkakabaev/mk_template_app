@@ -1,9 +1,12 @@
 import 'dart:async';
 
-import 'package:app/core/core.dart';
+import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 
+import 'package:app/ui/ui.dart';
+
 import '../../../domain/entities/posts.dart';
+
 import 'bloc.dart';
 
 class PostsPage extends StatefulWidget {
@@ -15,7 +18,7 @@ class PostsPage extends StatefulWidget {
 
 class _PostsPageState extends PageState<PostsPage, PostsPageBloc, PostsPageBlocState> {
   @override
-  PostsPageBloc createBloc() => PostsPageBloc(controller);
+  PostsPageBloc createBloc() => PostsPageBloc(host);
 
   @override
   Widget buildPage(BuildContext context, PostsPageBlocState blocState) {

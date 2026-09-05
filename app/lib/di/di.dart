@@ -1,1 +1,5 @@
-export 'injectable.dart' show configureDependencies;
+import 'package:get_it/get_it.dart';
+
+export 'package:injectable/injectable.dart' show injectable, LazySingleton, lazySingleton, Singleton;
+
+final getIt = GetIt.instance;

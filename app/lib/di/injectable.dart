@@ -1,9 +1,8 @@
-import 'package:get_it/get_it.dart';
 import 'package:injectable/injectable.dart';
 
+import 'di.dart';
 import 'injectable.config.dart';
 
-final getIt = GetIt.instance;
-
+// Init only. Features import `di.dart` for getIt / annotations — not this file.
 @InjectableInit(ignoreUnregisteredTypes: [])
 void configureDependencies() => getIt.init();

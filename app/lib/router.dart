@@ -1,10 +1,11 @@
 import 'package:go_router/go_router.dart';
 
-import 'package:app/core/core.dart';
-import 'package:app/features/app/app.dart';
-import 'package:app/features/auth/auth.dart';
-import 'package:app/features/posts/posts.dart';
-import 'package:app/features/users/users.dart';
+import 'package:app/di/di.dart';
+import 'package:app/features/app/app_ui.dart';
+import 'package:app/features/auth/auth_ui.dart';
+import 'package:app/features/posts/posts_ui.dart';
+import 'package:app/features/users/users_ui.dart';
+import 'package:app/navigation/navigation.dart';
 
 @lazySingleton
 class PostsRoute extends MyRoute with MyRouteParamlessGo {

@@ -1,10 +1,13 @@
 import 'dart:async';
 
-import 'package:app/core/core.dart';
-import 'package:app/features/users/users.dart';
-import 'package:app/services/api_client/api_client.dart';
+import 'package:core/core.dart';
 import 'package:mk_kit/mk_kit.dart' as mk_kit;
 
+import 'package:app/di/di.dart';
+import 'package:app/features/users/users.dart';
+import 'package:app/services/api_client/api_client.dart';
+
+import '../../domain/entities/post.dart';
 import '../../domain/entities/posts.dart';
 import '../../domain/repositories/posts_repository.dart';
 
@@ -16,13 +19,13 @@ class PostsRepositoryImpl with LoggerObject implements PostsRepository {
   UserId? myUserId;
   late final ValueStateHost<Posts> _myPostsHost;
 
-  PostsRepositoryImpl(this._apiClient) {
+  PostsRepositoryImpl(this._apiClient, GetMyUserUseCase getMyUserUseCase) {
     _myPostsHost = ValueStateHost(_loadMyPosts);
 
     // We actually need only valid user id as a signal that session is opened and we can load own posts.
     // So here we subscribe to the user session and wait for the user id to be available. <null> means no session.
     _disposeBag.subscriptions <<
-        getIt<GetMyUserUseCase>()().map((s) => s.value?.id).listen((userId) {
+        getMyUserUseCase().map((s) => s.value?.id).listen((userId) {
           // multiple events can be fired, but we need only the difference
           if (myUserId == userId) {
             return;
@@ -58,10 +61,18 @@ class PostsRepositoryImpl with LoggerObject implements PostsRepository {
   FutureResult<Posts> _loadMyPosts() async {
     try {
       final userId = await _userIdCompleter.future;
-      final posts = await _apiClient.getPostsForUser(userId: userId);
-      return posts.map((r) => r.toPosts());
-    } catch (e, s) {
-      return FutureResult.error(e, s);
+      final posts = await _apiClient.getPostsForUser(userId: UserIdDto(userId.toWire));
+      return posts.map((dto) => dto.toPosts());
+    } catch (e) {
+      return Result.error(MyError.from(e));
     }
   }
+}
+
+extension on PostDto {
+  Post toPost() => Post(id: id, title: title, body: body, userId: UserId.fromWire(userId.value), tags: tags);
+}
+
+extension on PostsDto {
+  Posts toPosts() => Posts(items: posts.map((e) => e.toPost()).toList());
 }

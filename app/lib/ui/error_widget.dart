@@ -1,5 +1,7 @@
-import 'package:app/core/core.dart';
+import 'package:core/core.dart';
 import 'package:flutter/material.dart';
+
+import 'buttons.dart';
 
 class MyErrorWidget extends StatelessWidget {
   final VoidCallback onRetry;

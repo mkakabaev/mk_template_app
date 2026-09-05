@@ -1,7 +1,9 @@
 import 'package:equatable/equatable.dart';
 
-import 'package:app/core/core.dart';
+import 'package:app/di/di.dart';
+import 'package:app/features/auth/auth.dart';
 import 'package:app/router.dart';
+import 'package:app/ui/ui.dart';
 
 class BadRoutePageBlocState extends Equatable {
   const BadRoutePageBlocState();
@@ -11,14 +13,21 @@ class BadRoutePageBlocState extends Equatable {
 }
 
 class BadRoutePageBloc extends PageBloc<BadRoutePageBlocState> {
-  factory BadRoutePageBloc(PageController1 pageController) {
-    return BadRoutePageBloc._(const BadRoutePageBlocState(), pageController);
+  factory BadRoutePageBloc(PageHost pageHost) {
+    return BadRoutePageBloc._(const BadRoutePageBlocState(), pageHost);
   }
 
-  BadRoutePageBloc._(super.initialState, super.pageController);
+  BadRoutePageBloc._(super.initialState, super.pageHost);
 
-  void goHome() {
-    assert(false, 'assertion_20251021_481602');
-    // getIt<HomeRoute>().go();
+  void goHome() async {
+    final session = await getIt<GetAuthSessionUseCase>()().first;
+    if (isClosed) {
+      return;
+    }
+    if (session.isSignedIn) {
+      getIt<HomeRoute>().go();
+    } else {
+      getIt<SignInRoute>().go(fullscreenDialog: true);
+    }
   }
 }

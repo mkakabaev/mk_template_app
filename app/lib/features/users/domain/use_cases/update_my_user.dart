@@ -1,14 +1,16 @@
-import 'package:app/core/core.dart';
+// import 'package:core/core.dart';
 
-import '../entities/user.dart';
-import '../repositories/users_repository.dart';
+// import 'package:app/di/di.dart';
 
-@injectable
-class UpdateMyUserUseCase {
-  final UsersRepository _repository;
+// import '../entities/user.dart';
+// import '../repositories/users_repository.dart';
 
-  const UpdateMyUserUseCase(this._repository);
+// /// Not in use currently
+// @injectable
+// class UpdateMyUserUseCase {
+//   final UsersRepository _repository;
 
-  FutureResult<void> call({required User user, required bool submitToBackend}) =>
-      _repository.updateMyUser(user: user, submitToBackend: submitToBackend);
-}
+//   const UpdateMyUserUseCase(this._repository);
+
+//   FutureResult<void> call({required User user}) => _repository.updateMyUser(user: user);
+// }

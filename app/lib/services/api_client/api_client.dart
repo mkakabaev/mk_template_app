@@ -1,12 +1,11 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:core/core.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 
-import 'package:app/core/core.dart';
-import 'package:app/features/users/users.dart';
+import 'package:app/di/di.dart';
 
 import 'dtos/dtos.dart';
 import 'retrofit/retrofit_entries.dart';
@@ -96,31 +95,15 @@ base class BaseApiClient {
 }
 
 ///
-/// API client for public (un-authorized) requests. Exposes only public [RestClient] endpoints
+/// API client for public (non-authorized) requests. Exposes only public [RestClient] endpoints
 ///
 @LazySingleton()
 final class ApiClient extends BaseApiClient {
-  ///
-  /// This is an extended version of the [RestClient.signIn] method.
-  /// Among with classic authorization it requests user info as well. This is just to demonstrate how to
-  /// handle typical API behavior when DTO consists of few independent parts (parts that belong to different domains)
-  ///
-  FutureResult<(SignInResponseDto, UserDto)> signIn(SignInRequestDto request) async {
-    final signInResult = await sendRequest((client) => client.signIn(request));
-    if (signInResult.isError) {
-      return Result.error(signInResult.requiredError);
-    }
-
-    final token = signInResult.requiredValue.token;
-    final userResult = await sendRequest((client) => client.getMyUserAuthorized(bearerToken: 'Bearer $token'));
-    if (userResult.isValue) {
-      return Result.value((signInResult.requiredValue, userResult.requiredValue));
-    }
-    return Result.error(userResult.requiredError);
-  }
+  FutureResult<SignInResponseDto> signIn(SignInRequestDto request) =>
+      sendRequest((restClient) => restClient.signIn(request));
 
   @override
-  FutureResult<T> sendRequest<T>(Future<T> Function(RestClient client) requestBody) async {
+  FutureResult<T> sendRequest<T>(Future<T> Function(RestClient restClient) requestBody) async {
     final result = await super.sendRequest(requestBody);
     if (result.isError) {
       reportError(result.requiredError);
@@ -141,8 +124,8 @@ final class ApiClient extends BaseApiClient {
     return Result.value(users.elementAtOrNull(Random().nextInt(users.length)));
   }
 
-  FutureResult<PostsDto> getPostsForUser({required UserId userId}) =>
-      sendRequest((client) => client.getPostsForUser(userId: userId.value));
+  FutureResult<PostsDto> getPostsForUser({required UserIdDto userId}) =>
+      sendRequest((restClient) => restClient.getPostsForUser(userId: userId.value));
 }
 
 typedef AuthorizedApiClientCredentials = ({
@@ -216,8 +199,8 @@ final class AuthorizedApiClient extends BaseApiClient {
   }
 
   FutureResult<UserDto> getMyUser() async {
-    return await sendRequest((client) {
-      return client.getMyUser(delayMilliseconds: 1000); // some delay to simulate the real network
+    return await sendRequest((restClient) {
+      return restClient.getMyUser(delayMilliseconds: 1000); // some delay to simulate the real network
     });
   }
 }

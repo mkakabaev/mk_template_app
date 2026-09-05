@@ -1,10 +1,11 @@
 import 'dart:async';
 
-import 'package:app/core/core.dart';
-import 'package:app/features/users/users.dart';
+import 'package:core/core.dart';
+import 'package:mk_kit/mk_kit.dart';
+
+import 'package:app/di/di.dart';
 import 'package:app/services/api_client/api_client.dart';
 import 'package:app/services/secure_storage/secure_storage.dart';
-import 'package:mk_kit/mk_kit.dart';
 
 import '../../domain/entities/auth_session.dart';
 import '../../domain/entities/credentials_hint.dart';
@@ -14,16 +15,18 @@ import '../dtos/saved_credentials_dto.dart';
 
 @LazySingleton(as: AuthRepository)
 class AuthRepositoryImpl with LoggerObject, DescriptionProvider implements AuthRepository {
-  final ApiClient _api;
+  final ApiClient _publicApi;
   final AuthorizedApiClient _authorizedApi;
   final SecureStorage _secureStorage;
   final _disposeBag = DisposeBag();
   final _sessionSubject = BehaviorSubject<AuthSession>.seeded(const AuthSession.initial());
 
-  AuthRepositoryImpl(this._api, this._authorizedApi, this._secureStorage) {
-    // We subscribe to the errors of the authorized API to catch the unauthorized errors and
-    // sign out the user automatically. This way we will check the session state on every request
-    // that AuthorizedApiClient produces upon other features requests
+  // Set once via initialize(); reused by every subsequent signIn().
+  List<AuthSessionGate> _gates = const [];
+  var _initialized = false;
+
+  AuthRepositoryImpl(this._publicApi, this._authorizedApi, this._secureStorage) {
+    // Auto sign-out on 401
     _disposeBag.subscriptions <<
         _authorizedApi.errors.listen((error) {
           if (error.type == MyErrorType.unauthorized) {
@@ -31,87 +34,131 @@ class AuthRepositoryImpl with LoggerObject, DescriptionProvider implements AuthR
           }
         });
 
+    // Persist refreshed tokens
     _disposeBag.subscriptions <<
         _authorizedApi.refreshedCredentials.listen(
           (c) => unawaited(saveCredentials(SavedCredentialsDto(userId: c.userId, token: c.token))),
         );
 
-    _init();
+    // Session restore is deferred until initialize() — bootstrap provides establishing gates first, then calls it.
   }
 
-  void _init() async {
-    // Loading saved credentials. Upon completion we will have either signed in user or not
-    // We do not check the restored credentials for validness, because the authorized API will do it on the
-    // very first request
+  // ------------------------------------------------------------------------------------------------
+  // Startup
+
+  @override
+  Future<AuthSession> initialize(List<AuthSessionGate> establishingGates) async {
+    assert(!_initialized, 'initialize() must be called only once');
+    assert(establishingGates.isNotEmpty, 'At least one establishing gate is required');
+    _initialized = true;
+    _gates = List.unmodifiable(establishingGates);
+    await _restoreFromSavedCredentials();
+    return _sessionSubject.value;
+  }
+
+  Future<void> _restoreFromSavedCredentials() async {
     final credentials = await loadCredentials();
 
-    // No credentials was found or properly restored. We are signed out
     if (credentials == null) {
       _sessionSubject.add(const AuthSession.signedOut());
       return;
     }
 
-    // Successfully restored the credentials. Set the bearer token for the authorized requests
     _authorizedApi.setCredentials((token: credentials.token, userId: credentials.userId));
-    _sessionSubject.add(const AuthSession.signedIn());
+    await _runGates();
   }
+
+  // Runs all gates in parallel, emitting step-level progress into the session
+  // stream. Advances to signedIn when all succeed; signs out on any failure.
+  Future<void> _runGates() async {
+    assert(_gates.isNotEmpty, 'Establishing gates were not provided — call initialize() first');
+
+    final statuses = {for (final g in _gates) g.key: GateStatus.pending};
+
+    void emitProgress() {
+      final steps = _gates.map((g) => AuthSessionStep(key: g.key, label: g.label, status: statuses[g.key]!)).toList();
+      _sessionSubject.add(AuthSession.establishing(steps));
+    }
+
+    emitProgress();
+
+    var anyFailed = false;
+
+    await Future.wait(
+      _gates.map((gate) async {
+        statuses[gate.key] = GateStatus.inProgress;
+        emitProgress();
+        try {
+          await gate.work();
+          statuses[gate.key] = GateStatus.done;
+        } catch (e) {
+          log('Establishing gate "${gate.key}" failed', error: e);
+          statuses[gate.key] = GateStatus.failed;
+          anyFailed = true;
+        }
+        emitProgress();
+      }),
+    );
+
+    if (anyFailed) {
+      log('Session establishing failed — signing out');
+      await saveCredentials(null);
+      _authorizedApi.setCredentials(null);
+      _sessionSubject.add(const AuthSession.signedOut());
+    } else {
+      _sessionSubject.add(const AuthSession.signedIn());
+    }
+  }
+
+  // ------------------------------------------------------------------------------------------------
+  // Public API
 
   @override
   Stream<AuthSession> get authSession => _sessionSubject.stream;
 
   @override
   Future<void> signOut() async {
-    if (!_sessionSubject.value.isSignedIn) {
-      return;
-    }
+    final current = _sessionSubject.value;
+    if (!current.isSignedIn && !current.isEstablishing) return;
 
-    // Clear the saved credentials, Reset the bearer token for the authorized requests
     await saveCredentials(null);
     _authorizedApi.setCredentials(null);
-
     _sessionSubject.add(const AuthSession.signedOut());
   }
 
   @override
   FutureResult<void> signIn(SignInRequest request) async {
-    final result = await _api.signIn(
-      SignInRequestDto(
-        username: request.username,
-        password: request.password,
-        expirationInMinutes: 60 * 24 * 30, // 30 days, this is the max for the demo
-      ),
+    assert(_initialized, 'initialize() must be called before signIn()');
+
+    final result = await _publicApi.signIn(
+      SignInRequestDto(username: request.username, password: request.password, expirationInMinutes: 60 * 24 * 30),
     );
 
-    // Successfully signed in
     if (result.isValue) {
-      var (signInDto, userDto) = result.requiredValue;
+      var signInDto = result.requiredValue;
 
-      // Set the bearer token for the subsequent authorized requests, save the credentials
       _authorizedApi.setCredentials((token: signInDto.token, userId: signInDto.userId));
       await saveCredentials(SavedCredentialsDto(userId: signInDto.userId, token: signInDto.token));
 
-      // Pass receives user data to the user repository for an immediate update
-      final _ = getIt<UpdateMyUserUseCase>()(user: userDto.toUser(), submitToBackend: false);
-
-      // Mark session opened. This may trigger the UI to update the session state
-      // Also, this may trigger the dependent repositories to start updating the data
-      _sessionSubject.add(const AuthSession.signedIn());
+      await _runGates();
     }
 
     return result.asVoid;
   }
 
-  // This is a simplest cache for the credentials hint. Just as a demonstration
+  // ------------------------------------------------------------------------------------------------
+  // Credentials hint (simple 10s cache, just as a demonstration)
+
   final _credentialsHintCache = AsyncCache<Result<CredentialsHint?>>(const Duration(seconds: 10));
 
   @override
   FutureResult<CredentialsHint?> getCredentialsHint() async {
     final result = await _credentialsHintCache.fetch(() async {
-      final user = await _api.getRandomUser();
-      return user.map((dto) => dto?.toCredentialsHint());
+      final user = await _publicApi.getRandomUser();
+      return user.map((dto) => dto == null ? null : CredentialsHint(username: dto.username, password: dto.password));
     });
     if (result.asValue?.value == null) {
-      _credentialsHintCache.invalidate(); // we cache only successful attempt
+      _credentialsHintCache.invalidate();
     }
     return result;
   }
@@ -136,7 +183,7 @@ extension on AuthRepositoryImpl {
           return credentials;
         }
       }
-    } catch (e, _) {
+    } catch (e) {
       log("Failed to load saved credentials", error: e);
     }
     return null;

@@ -13,7 +13,7 @@ UserDto _$UserDtoFromJson(Map<String, dynamic> json) {
     password: json['password'] as String,
     firstName: json['firstName'] as String? ?? '',
     lastName: json['lastName'] as String? ?? '',
-    id: (json['id'] as num).toInt(),
+    id: UserIdDto.fromJson((json['id'] as num).toInt()),
     imageUrl: json['image'] as String?,
   );
 }
@@ -24,5 +24,5 @@ Map<String, dynamic> _$UserDtoToJson(UserDto instance) => <String, dynamic>{
   'lastName': instance.lastName,
   'firstName': instance.firstName,
   'image': instance.imageUrl,
-  'id': instance.id,
+  'id': UserIdDto.toJson(instance.id),
 };

@@ -2,7 +2,25 @@ import 'dart:developer' as developer;
 
 enum LogLevel { all, errors, nothing }
 
+/// A destination for messages produced by [LoggerObject].
+abstract interface class LogOutput {
+  void write(String message, {Object? error});
+}
+
+/// Default output: [developer.log].
+final class DeveloperLogOutput implements LogOutput {
+  const DeveloperLogOutput();
+
+  @override
+  void write(String message, {Object? error}) {
+    developer.log(message, error: error);
+  }
+}
+
 mixin LoggerObject {
+  /// Destinations that every [LoggerObject] writes to. Defaults to [DeveloperLogOutput].
+  static List<LogOutput> outputs = [const DeveloperLogOutput()];
+
   LogLevel get logLevel => LogLevel.all;
 
   void log(String s, {Object? error}) {
@@ -32,6 +50,9 @@ mixin LoggerObject {
     buffer.write(this);
     buffer.write(': ');
     buffer.write(s);
-    developer.log(buffer.toString(), error: error);
+    final message = buffer.toString();
+    for (final output in LoggerObject.outputs) {
+      output.write(message, error: error);
+    }
   }
 }

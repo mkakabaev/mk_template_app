@@ -3,11 +3,11 @@ import 'package:equatable/equatable.dart';
 import 'user_id.dart';
 
 class User extends Equatable {
+  final UserId id;
   final String firstName;
   final String lastName;
   final String? imageUrl;
   final String username;
-  final UserId id;
 
   const User({
     required this.username,
@@ -18,7 +18,7 @@ class User extends Equatable {
   });
 
   @override
-  List<Object?> get props => [username, firstName, lastName, imageUrl];
+  List<Object?> get props => [id, username, firstName, lastName, imageUrl];
 
   String get fullName => '$firstName $lastName'.trim();
 }

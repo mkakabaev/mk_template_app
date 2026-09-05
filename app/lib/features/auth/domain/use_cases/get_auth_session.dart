@@ -1,4 +1,4 @@
-import 'package:app/core/core.dart';
+import 'package:app/di/di.dart';
 
 import '../repositories/auth_repository.dart';
 import '../entities/auth_session.dart';

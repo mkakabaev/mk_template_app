@@ -7,3 +7,4 @@ export 'sign_in_request_dto.dart';
 export 'sign_in_response_dto.dart';
 export 'user_dto.dart';
 export 'users_dto.dart';
+export 'misc.dart';

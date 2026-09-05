@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:developer' as developer;
 import 'package:flutter/foundation.dart' as foundation;
 
+import 'package:core/core.dart';
 import 'package:dio/dio.dart';
-import 'package:app/core/core.dart';
 
 //
 // The collection of utils to make Dio->Retrofit serialize/deserialize DTOs efficiently

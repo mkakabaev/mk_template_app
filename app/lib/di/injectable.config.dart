@@ -25,21 +25,17 @@ import 'package:app/features/auth/domain/use_cases/get_auth_session.dart'
     as _i81;
 import 'package:app/features/auth/domain/use_cases/get_credentials_hint.dart'
     as _i989;
+import 'package:app/features/auth/domain/use_cases/initialize_auth_session.dart'
+    as _i487;
 import 'package:app/features/auth/domain/use_cases/sign_in_use_case.dart'
     as _i409;
 import 'package:app/features/auth/domain/use_cases/sign_out_use_case.dart'
     as _i416;
-import 'package:app/features/auth/domain/use_cases/validate_password.dart'
-    as _i787;
-import 'package:app/features/auth/domain/use_cases/validate_username.dart'
-    as _i649;
 import 'package:app/features/posts/data/repositories/posts_repository+impl.dart'
     as _i466;
 import 'package:app/features/posts/domain/repositories/posts_repository.dart'
     as _i829;
 import 'package:app/features/posts/domain/use_cases/get_my_posts.dart' as _i964;
-import 'package:app/features/posts/domain/use_cases/get_posts_for_user.dart'
-    as _i938;
 import 'package:app/features/posts/domain/use_cases/reload_my_posts.dart'
     as _i353;
 import 'package:app/features/users/data/repositories/users_repository+impl.dart'
@@ -49,8 +45,7 @@ import 'package:app/features/users/domain/repositories/users_repository.dart'
 import 'package:app/features/users/domain/use_cases/get_my_user.dart' as _i983;
 import 'package:app/features/users/domain/use_cases/reload_my_user.dart'
     as _i910;
-import 'package:app/features/users/domain/use_cases/update_my_user.dart'
-    as _i65;
+import 'package:app/features/users/users.dart' as _i568;
 import 'package:app/router.dart' as _i735;
 import 'package:app/services/api_client/api_client.dart' as _i595;
 import 'package:app/services/secure_storage/secure_storage.dart' as _i339;
@@ -64,12 +59,6 @@ extension GetItInjectableX on _i174.GetIt {
     _i526.EnvironmentFilter? environmentFilter,
   }) {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
-    gh.factory<_i787.ValidatePasswordUseCase>(
-      () => const _i787.ValidatePasswordUseCase(),
-    );
-    gh.factory<_i649.ValidateUsernameUseCase>(
-      () => const _i649.ValidateUsernameUseCase(),
-    );
     gh.lazySingleton<_i735.PostsRoute>(() => _i735.PostsRoute());
     gh.lazySingleton<_i735.UserProfileRoute>(() => _i735.UserProfileRoute());
     gh.lazySingleton<_i735.LaunchRoute>(() => _i735.LaunchRoute());
@@ -82,9 +71,6 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i595.AuthorizedApiClient(),
     );
     gh.lazySingleton<_i339.SecureStorage>(() => _i339.SecureStorage());
-    gh.lazySingleton<_i829.PostsRepository>(
-      () => _i466.PostsRepositoryImpl(gh<_i595.ApiClient>()),
-    );
     gh.lazySingleton<_i765.AuthRepository>(
       () => _i158.AuthRepositoryImpl(
         gh<_i595.ApiClient>(),
@@ -92,23 +78,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i339.SecureStorage>(),
       ),
     );
-    gh.lazySingleton<_i83.UsersRepository>(
-      () => _i415.UsersRepositoryImpl(gh<_i595.AuthorizedApiClient>()),
-    );
-    gh.factory<_i964.GetMyPostsUseCase>(
-      () => _i964.GetMyPostsUseCase(gh<_i829.PostsRepository>()),
-    );
-    gh.factory<_i938.GetPostsForUserUseCase>(
-      () => _i938.GetPostsForUserUseCase(gh<_i829.PostsRepository>()),
-    );
-    gh.factory<_i353.ReloadMyPostsUseCase>(
-      () => _i353.ReloadMyPostsUseCase(gh<_i829.PostsRepository>()),
-    );
     gh.factory<_i81.GetAuthSessionUseCase>(
       () => _i81.GetAuthSessionUseCase(gh<_i765.AuthRepository>()),
     );
     gh.factory<_i989.GetCredentialsHintUseCase>(
       () => _i989.GetCredentialsHintUseCase(gh<_i765.AuthRepository>()),
+    );
+    gh.factory<_i487.InitializeAuthSessionUseCase>(
+      () => _i487.InitializeAuthSessionUseCase(gh<_i765.AuthRepository>()),
     );
     gh.factory<_i409.SignInUseCase>(
       () => _i409.SignInUseCase(gh<_i765.AuthRepository>()),
@@ -116,17 +93,35 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i416.SignOutUseCase>(
       () => _i416.SignOutUseCase(gh<_i765.AuthRepository>()),
     );
+    gh.lazySingleton<_i83.UsersRepository>(
+      () => _i415.UsersRepositoryImpl(
+        gh<_i595.AuthorizedApiClient>(),
+        gh<_i489.GetAuthSessionUseCase>(),
+      ),
+    );
     gh.factory<_i983.GetMyUserUseCase>(
       () => _i983.GetMyUserUseCase(gh<_i83.UsersRepository>()),
     );
     gh.factory<_i910.ReloadMyUserUseCase>(
       () => _i910.ReloadMyUserUseCase(gh<_i83.UsersRepository>()),
     );
-    gh.factory<_i65.UpdateMyUserUseCase>(
-      () => _i65.UpdateMyUserUseCase(gh<_i83.UsersRepository>()),
-    );
     gh.lazySingleton<_i816.AppBootstrapRepository>(
-      () => _i519.AppBootstrapRepositoryImpl(gh<_i489.GetAuthSessionUseCase>()),
+      () => _i519.AppBootstrapRepositoryImpl(
+        gh<_i489.InitializeAuthSessionUseCase>(),
+        gh<_i568.ReloadMyUserUseCase>(),
+      ),
+    );
+    gh.lazySingleton<_i829.PostsRepository>(
+      () => _i466.PostsRepositoryImpl(
+        gh<_i595.ApiClient>(),
+        gh<_i568.GetMyUserUseCase>(),
+      ),
+    );
+    gh.factory<_i964.GetMyPostsUseCase>(
+      () => _i964.GetMyPostsUseCase(gh<_i829.PostsRepository>()),
+    );
+    gh.factory<_i353.ReloadMyPostsUseCase>(
+      () => _i353.ReloadMyPostsUseCase(gh<_i829.PostsRepository>()),
     );
     gh.factory<_i992.GetAppBootstrapStateUseCase>(
       () =>

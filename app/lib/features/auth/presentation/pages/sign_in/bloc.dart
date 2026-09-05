@@ -1,8 +1,10 @@
+import 'package:core/core.dart';
 import 'package:equatable/equatable.dart';
 import 'package:mk_kit/mk_kit.dart';
 
-import 'package:app/core/core.dart';
+import 'package:app/di/di.dart';
 import 'package:app/router.dart';
+import 'package:app/ui/ui.dart';
 
 import '../../../domain/entities/credentials_hint.dart';
 import '../../../domain/entities/sign_in_request.dart';
@@ -39,21 +41,17 @@ class SignInBlocState extends Equatable {
   bool get canSubmit => passwordValidation.isValid && usernameValidation.isValid && !isSubmitting;
   bool get showHint => hint != null && (username != hint?.username || password != hint?.password);
 
-  // This is not too complicated processing so let it be a computed value. if it comes more complex
-  // then the validation should be cached in a field and calculated in the copyWith and the constructor method.
-  InputValidation get usernameValidation => getIt<ValidateUsernameUseCase>()(username);
-
-  // Same notes as for usernameValidation
-  InputValidation get passwordValidation => getIt<ValidatePasswordUseCase>()(password, forSignUp: false);
+  InputValidation get usernameValidation => const ValidateUsernameUseCase()(username);
+  InputValidation get passwordValidation => const ValidatePasswordUseCase()(password, forSignUp: false);
 }
 
 class SignInBloc extends PageBloc<SignInBlocState> {
-  factory SignInBloc(PageController1 pageController) {
+  factory SignInBloc(PageHost pageHost) {
     const initialState = SignInBlocState(username: '', password: '', isSubmitting: false, hint: null);
-    return SignInBloc._(initialState, pageController);
+    return SignInBloc._(initialState, pageHost);
   }
 
-  SignInBloc._(super.initialState, super.pageController) {
+  SignInBloc._(super.initialState, super.pageHost) {
     _fetchCredentialsHint();
   }
 
@@ -66,20 +64,20 @@ class SignInBloc extends PageBloc<SignInBlocState> {
       return;
     }
     if (result.isError) {
-      pageController.showError(MyError("Unable to get credentials hint: ${result.requiredError}"));
+      pageHost.showError(MyError("Unable to get credentials hint: ${result.requiredError}"));
       return;
     }
     final hint = result.requiredValue;
     if (hint == null) {
-      pageController.showError(MyError("No credentials hint available"));
+      pageHost.showError(MyError("No credentials hint available"));
       return;
     }
     emit(state.copyWith(hint: CWValue(hint)));
   }
 
   void applyCredentialsHint() {
-    pageController.dropFocus(); // ? move to page ?
-    pageController.hideErrors();
+    pageHost.dropFocus(); // ? move to page ?
+    pageHost.hideErrors();
 
     final hint = state.hint;
     if (hint == null) {
@@ -104,8 +102,8 @@ class SignInBloc extends PageBloc<SignInBlocState> {
     }
 
     // perform sign_in
-    pageController.dropFocus(); // ? move to page ?
-    pageController.hideErrors();
+    pageHost.dropFocus(); // ? move to page ?
+    pageHost.hideErrors();
     emit(state.copyWith(isSubmitting: true));
     final request = SignInRequest(username: state.username, password: state.password);
     final result = await getIt<SignInUseCase>()(request);
@@ -116,13 +114,13 @@ class SignInBloc extends PageBloc<SignInBlocState> {
       return;
     }
     emit(state.copyWith(isSubmitting: false));
-    if (!pageController.isTopmost) {
+    if (!pageHost.isTopmost) {
       return;
     }
 
     // handle error
     if (result.isError) {
-      pageController.showError(result.requiredError);
+      pageHost.showError(result.requiredError);
       return;
     }
 
@@ -131,8 +129,8 @@ class SignInBloc extends PageBloc<SignInBlocState> {
   }
 
   void signUp() {
-    pageController.dropFocus(); // ? move to page ?
-    pageController.hideErrors();
+    pageHost.dropFocus(); // ? move to page ?
+    pageHost.hideErrors();
     emit(state.copyWith(password: '', username: '')); // clean the data entered for security reasons
 
     getIt<SignUpRoute>().go();

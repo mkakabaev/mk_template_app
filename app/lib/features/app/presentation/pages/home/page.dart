@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:app/core/core.dart';
+import 'package:app/ui/ui.dart';
 
 import './bloc.dart';
 
@@ -28,7 +28,7 @@ class _HomePageState extends PageState<HomePage, HomePageBloc, HomePageBlocState
   ];
 
   @override
-  HomePageBloc createBloc() => HomePageBloc(controller);
+  HomePageBloc createBloc() => HomePageBloc(host);
 
   @override
   Widget buildPage(BuildContext context, HomePageBlocState blocState) {

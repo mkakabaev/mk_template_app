@@ -1,4 +1,4 @@
-import 'package:app/core/core.dart';
+import 'package:app/di/di.dart';
 
 import '../entities/app_bootstrap_state.dart';
 import '../repositories/app_bootstrap_repository.dart';

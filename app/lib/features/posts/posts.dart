@@ -1,7 +1,6 @@
 //
-// This file serves as the umbrella header for the Posts feature.
+// Public API for the Posts feature (entities). Pages: posts_ui.dart.
 //
 
 export 'domain/entities/post.dart';
 export 'domain/entities/posts.dart';
-export 'presentation/pages/posts/page.dart';

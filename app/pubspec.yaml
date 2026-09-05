@@ -46,6 +46,9 @@ dependencies:
   dio: ^5.9.0
   retrofit: ^4.7.3
 
+  core:
+    path: ../packages/core
+
   mk_kit:
     git:
       url: https://github.com/mkakabaev/mk_kit.git

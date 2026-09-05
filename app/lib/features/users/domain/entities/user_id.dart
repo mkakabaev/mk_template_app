@@ -1,5 +1,11 @@
-import 'package:mk_kit/mk_kit.dart';
+import 'package:core/core.dart';
 
-class UserId extends TaggedType<int> {
-  const UserId(super.value);
+extension type const UserId._(String _value) implements Object, StringIdentifier {
+  UserId(this._value) {
+    validate('user id');
+  }
+
+  factory UserId.fromWire(int value) => UserId(value.toString());
+
+  int get toWire => int.parse(stringValue);
 }

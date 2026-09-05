@@ -3,11 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mk_kit/mk_kit.dart';
 
 import 'page_bloc.dart';
-import 'page_controller.dart';
+import 'page_host.dart';
 
 abstract class PageState<T extends StatefulWidget, BLOC extends PageBloc<BLOC_STATE>, BLOC_STATE> extends State<T> {
   @protected
-  late final PageController1 controller;
+  late final PageHost host;
 
   @protected
   final disposeBag = DisposeBag();
@@ -19,7 +19,7 @@ abstract class PageState<T extends StatefulWidget, BLOC extends PageBloc<BLOC_ST
   void initState() {
     super.initState();
 
-    controller = PageController1(buildContext: context);
+    host = DefaultPageHost(context);
 
     disposeBag.name = "$runtimeType";
     disposeBag.closables << (bloc = createBloc());

@@ -1,4 +1,6 @@
-import 'package:app/core/core.dart';
+import 'package:core/core.dart';
+
+import 'package:app/di/di.dart';
 
 import '../entities/posts.dart';
 import '../repositories/posts_repository.dart';
@@ -9,5 +11,11 @@ class GetMyPostsUseCase {
 
   const GetMyPostsUseCase(this._repository);
 
-  ValueStream<ValueState<Posts>> call() => _repository.myPosts;
+  ValueStream<ValueState<Posts>> call() {
+    final result = _repository.myPosts;
+    if (result.value is ValueStateEmpty) {
+      final _ = _repository.reloadMyPosts();
+    }
+    return result;
+  }
 }

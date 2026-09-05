@@ -1,0 +1,85 @@
+# Clean Architecture — this app
+
+This app uses **one** architecture: features are modules. A feature’s public API is entities + use cases. Repositories are private to the module.
+
+```txt
+feature public API  =  entities + use cases     (foo.dart)
+feature UI          =  pages + optional widgets (foo_ui.dart)
+feature private     =  repository interfaces, impls, feature DTOs
+```
+
+Inside a feature the folders are still `presentation` → use cases → own repository → `data` → `services`. That is how the module is built, not a second set of cross-feature rules.
+
+## Folders
+
+| Place | Role |
+|---|---|
+| `lib/features/{name}/domain/` | Entities, repository **interfaces**, use cases |
+| `lib/features/{name}/data/` | Repository impls, feature-local DTOs |
+| `lib/features/{name}/presentation/` | `Page` + `PageBloc` (Cubit) |
+| `lib/features/{name}/{name}.dart` | Public API: entities + use cases |
+| `lib/features/{name}/{name}_ui.dart` | Pages, and optionally that feature’s shared widgets. Not blocs or routes |
+| `lib/ui/` | Shared widgets, `PageState` / `PageBloc` / `PageHost` |
+| `lib/services/` | HTTP + storage. DTOs and primitives, not domain entities |
+| `lib/di/` | GetIt + injectable. Composition root |
+| Packages workspace `core/` | Dart kernel: `Result`, `MyError`, `ValueState`, `Worker`. No Flutter |
+
+## Allowed dependencies
+
+| From | May use | Must not use |
+|---|---|---|
+| Presentation | Own use cases + entities, other features’ **public barrels**, other features’ `*_ui.dart` **widgets**, `lib/ui`, `core` | `data/`, `services/` internals, other features’ **pages** |
+| Domain | `core`, `mk_kit`, Flutter, other features’ **entities** (e.g. `UserId`) | `data/`, `services/`, GetIt lookups, pages, other features’ repositories |
+| Data | Own domain, `services`, other features’ **use cases + entities** | Other features’ repositories, other features’ `*_ui.dart`, GetIt **lookups** in the constructor body |
+| Services | `core`, DTO types | Feature entities (`User`, `Post`, `UserId`), use cases, pages |
+| `core` package | Dart + async/rxdart/equatable | Flutter, `app/`, GetIt |
+
+Cross-feature **yes**: `PostsRepositoryImpl(GetMyUserUseCase)`.  
+Cross-feature **no**: `PostsRepositoryImpl(UsersRepository)`.
+
+A 1-line use case is the stable port, not wasted ceremony.
+
+## Pages and `*_ui.dart`
+
+Pages live in the feature (`presentation/pages/`). That colocation is the structure; the second barrel is a Dart visibility workaround, not a second module.
+
+- `{name}.dart` — module API (entities + use cases). No widgets.
+- `{name}_ui.dart` — pages, and optionally widgets that belong to this feature. Do not export `PageBloc`s or routes.
+- `router.dart` is what instantiates pages. Other features’ presentation may import `*_ui.dart` for widgets, not to construct or navigate to another feature’s page.
+- Pages do not import other features’ **pages**. Navigate with GetIt route objects.
+- Routes stay in `router.dart` (composition root), not on the UI barrel.
+- App-wide kit (`PageState`, buttons, …) stays in `lib/ui/`. Feature-specific widgets may live on `*_ui.dart`.
+
+The barrel is a convention. The real rule is pages don’t import pages.
+
+## DI
+
+- GetIt lives at the **composition root**: `main`, `router.dart`, `createBloc()`, injectable constructors.
+- Repositories and use cases: constructor injection. Do not `getIt<T>()` inside a repository body.
+- Page blocs are **not** registered; `PageState.createBloc()` constructs them (page-scoped). Injecting use cases into that factory is preferred over `getIt` inside the cubit; either is style, not a module-boundary break.
+- Routes as GetIt lazy singletons are the navigation port for now.
+
+## Session composition
+
+`AuthSessionGate` is how the app feature runs other modules’ work before `signedIn` (example: reload user). Auth does not write other features’ caches. Gates are built at composition time (bootstrap).
+
+## Mapping
+
+Map HTTP DTOs to entities in **feature data**, not in `lib/services/api_client`. `UserIdDto` stays an `int` wrapper with no import of `users.dart`.
+
+## Result
+
+`FutureResult<T>` is `Future<Result<T>>`. Loaders **complete** with `Result.error(...)`. Never `FutureResult.error` (that is `Future.error` and skips `ValueStateLoadFailed`).
+
+## Review checklist
+
+1. Does a domain/data file import `*_ui.dart` or a barrel that exports pages?
+2. Does feature P import feature Q’s **repository**? (illegal)
+3. Does feature P import feature Q’s **use case**? (legal; prefer constructor injection)
+4. Does `lib/services/` import feature entities or mapping extensions onto them?
+5. Is GetIt used inside a repository body instead of a constructor parameter?
+6. Leftovers (stub use cases, etc) are hygiene, not CA.
+7. Does `*_ui.dart` export blocs or routes? (pages and feature widgets are fine)
+8. Does a page import another feature’s **page**? (illegal; navigate via routes. Importing `*_ui.dart` for widgets is fine)
+
+These are **not** violations: data or presentation calling another feature’s use case; 1-line use cases; `PageBloc` navigating via GetIt routes; domain use cases importing `di.dart` only for `@injectable`; domain importing Flutter or `mk_kit`.

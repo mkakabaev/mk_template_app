@@ -1,11 +1,19 @@
-import 'package:app/core/core.dart';
+import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 
-class PageController1 {
+abstract interface class PageHost {
+  void showError(MyError error);
+  void hideErrors();
+  bool get isTopmost;
+  void dropFocus();
+}
+
+class DefaultPageHost implements PageHost {
   final BuildContext _context;
 
-  const PageController1({required BuildContext buildContext}) : _context = buildContext;
+  const DefaultPageHost(this._context);
 
+  @override
   void showError(MyError error) {
     if (!_context.mounted) {
       return;
@@ -20,6 +28,7 @@ class PageController1 {
     );
   }
 
+  @override
   void hideErrors() {
     if (!_context.mounted) {
       return;
@@ -27,6 +36,7 @@ class PageController1 {
     ScaffoldMessenger.maybeOf(_context)?.hideCurrentSnackBar();
   }
 
+  @override
   bool get isTopmost {
     if (_context.mounted && ModalRoute.of(_context)?.isCurrent == true) {
       return true;
@@ -34,6 +44,7 @@ class PageController1 {
     return false;
   }
 
+  @override
   void dropFocus() {
     FocusScope.of(_context).requestFocus(FocusNode());
   }

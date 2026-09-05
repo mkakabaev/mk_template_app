@@ -1,7 +1,9 @@
 import 'dart:async';
 
-import 'package:app/core/core.dart';
+import 'package:core/core.dart';
 import 'package:flutter/material.dart';
+
+import 'package:app/ui/ui.dart';
 
 import '../../../domain/entities/user.dart';
 import 'bloc.dart';
@@ -15,7 +17,7 @@ class UserProfilePage extends StatefulWidget {
 
 class _UserProfilePageState extends PageState<UserProfilePage, UserProfilePageBloc, UserProfilePageBlocState> {
   @override
-  UserProfilePageBloc createBloc() => UserProfilePageBloc(controller);
+  UserProfilePageBloc createBloc() => UserProfilePageBloc(host);
 
   @override
   Widget buildPage(BuildContext context, UserProfilePageBlocState blocState) {

@@ -1,19 +1,20 @@
-import 'package:app/core/core.dart';
+// import 'package:core/core.dart';
+// import 'package:app/di/di.dart';
 
-import '../entities/posts.dart';
-import '../repositories/posts_repository.dart';
+// import '../entities/posts.dart';
+// import '../repositories/posts_repository.dart';
 
-@injectable
-class GetPostsForUserUseCase {
-  final PostsRepository _repository;
+// @injectable
+// class GetMyPostsUseCase {
+//   final PostsRepository _repository;
 
-  const GetPostsForUserUseCase(this._repository);
+//   const GetMyPostsUseCase(this._repository);
 
-  ValueStream<ValueState<Posts>> call() {
-    final result = _repository.myPosts;
-    if (result.value is ValueStateEmpty) {
-      final _ = _repository.reloadMyPosts();
-    }
-    return result;
-  }
-}
+//   ValueStream<ValueState<Posts>> call() {
+//     final result = _repository.myPosts;
+//     if (result.value is ValueStateEmpty) {
+//       final _ = _repository.reloadMyPosts();
+//     }
+//     return result;
+//   }
+// }

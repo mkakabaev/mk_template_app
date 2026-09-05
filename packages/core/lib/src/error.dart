@@ -1,6 +1,8 @@
+import 'package:equatable/equatable.dart';
+
 enum MyErrorType { other, unauthorized, tokenExpired }
 
-class MyError extends Error {
+class MyError extends Error with Equatable {
   final String message;
   final MyErrorType type;
 
@@ -18,4 +20,7 @@ class MyError extends Error {
   String toString() {
     return message;
   }
+
+  @override
+  List<Object?> get props => [message, type];
 }

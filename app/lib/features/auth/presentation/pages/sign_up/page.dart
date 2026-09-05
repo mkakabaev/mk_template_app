@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:app/core/core.dart';
+import 'package:app/ui/ui.dart';
 
 import 'bloc.dart';
 
@@ -14,7 +14,7 @@ class SignUpPage extends StatefulWidget {
 
 class _SignUpPageState extends PageState<SignUpPage, SignUpPageBloc, SignUpPageBlocState> {
   @override
-  SignUpPageBloc createBloc() => SignUpPageBloc(controller);
+  SignUpPageBloc createBloc() => SignUpPageBloc(host);
 
   @override
   Widget buildPage(BuildContext context, SignUpPageBlocState blocState) {

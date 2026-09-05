@@ -1,5 +1,8 @@
-import 'package:app/core/core.dart';
+import 'package:core/core.dart';
 import 'package:equatable/equatable.dart';
+
+import 'package:app/di/di.dart';
+import 'package:app/ui/ui.dart';
 
 import '../../../domain/entities/posts.dart';
 import '../../../domain/use_cases/get_my_posts.dart';
@@ -18,12 +21,12 @@ class PostsPageBlocState extends Equatable {
 }
 
 class PostsPageBloc extends PageBloc<PostsPageBlocState> {
-  factory PostsPageBloc(PageController1 pageController) {
+  factory PostsPageBloc(PageHost pageHost) {
     final initialState = PostsPageBlocState(myPosts: ValueState.empty());
-    return PostsPageBloc._(initialState, pageController);
+    return PostsPageBloc._(initialState, pageHost);
   }
 
-  PostsPageBloc._(super.initialState, super.pageController) {
+  PostsPageBloc._(super.initialState, super.pageHost) {
     final myPostsStream = getIt<GetMyPostsUseCase>()();
 
     // Initiate data refreshing on page opening - if we have no data or broken data
@@ -37,7 +40,7 @@ class PostsPageBloc extends PageBloc<PostsPageBlocState> {
           // In case we receive an error AFTER successful value fetching then we still will show
           // existing data but also will show an error popup.
           if (value case ValueStateLoadFailed(:final error, value: final postItems) when postItems != null) {
-            pageController.showError(error);
+            pageHost.showError(error);
           }
 
           emit(state.copyWith(myPosts: value));
@@ -45,7 +48,7 @@ class PostsPageBloc extends PageBloc<PostsPageBlocState> {
   }
 
   Future<void> reloadMyPosts() async {
-    pageController.hideErrors();
+    pageHost.hideErrors();
     final _ = await getIt<ReloadMyPostsUseCase>()();
   }
 }

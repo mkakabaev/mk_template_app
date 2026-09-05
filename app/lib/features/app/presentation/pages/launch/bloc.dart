@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:core/core.dart';
 import 'package:equatable/equatable.dart';
 
-import 'package:app/core/core.dart';
+import 'package:app/di/di.dart';
 import 'package:app/router.dart';
+import 'package:app/ui/ui.dart';
 
 import '../../../domain/entities/app_bootstrap_state.dart';
 import '../../../domain/use_cases/get_app_bootstrap_state.dart';
@@ -16,11 +18,11 @@ class LaunchPageBlocState extends Equatable {
 }
 
 class LaunchPageBloc extends PageBloc<LaunchPageBlocState> {
-  factory LaunchPageBloc(PageController1 pageController) {
-    return LaunchPageBloc._(const LaunchPageBlocState(), pageController);
+  factory LaunchPageBloc(PageHost pageHost) {
+    return LaunchPageBloc._(const LaunchPageBlocState(), pageHost);
   }
 
-  LaunchPageBloc._(super.initialState, super.pageController) {
+  LaunchPageBloc._(super.initialState, super.pageHost) {
     _waitUntilAppIsReadyThenOpenUI();
   }
 

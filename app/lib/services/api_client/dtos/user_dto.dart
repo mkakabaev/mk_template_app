@@ -2,8 +2,7 @@ import 'dart:async';
 
 import 'package:json_annotation/json_annotation.dart';
 
-import 'package:app/features/auth/auth.dart';
-import 'package:app/features/users/users.dart';
+import 'misc.dart';
 
 part 'user_dto.g.dart';
 
@@ -33,18 +32,11 @@ class UserDto {
   @JsonKey(name: 'image')
   final String? imageUrl;
 
-  @JsonKey(required: true)
-  final int id;
+  @JsonKey(required: true, name: "id", fromJson: UserIdDto.fromJson, toJson: UserIdDto.toJson)
+  final UserIdDto id;
 
   factory UserDto.fromJson(Map<String, dynamic> json) => _$UserDtoFromJson(json);
   Map<String, dynamic> toJson() => _$UserDtoToJson(this);
 }
 
 FutureOr<UserDto> deserializeUserDto(Map<String, dynamic> json) => UserDto.fromJson(json);
-
-extension UserDtoMapper on UserDto {
-  CredentialsHint toCredentialsHint() => CredentialsHint(username: username, password: password);
-
-  User toUser() =>
-      User(username: username, firstName: firstName, lastName: lastName, imageUrl: imageUrl, id: UserId(id));
-}

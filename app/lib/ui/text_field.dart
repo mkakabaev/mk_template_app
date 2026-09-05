@@ -1,6 +1,5 @@
+import 'package:core/core.dart';
 import 'package:flutter/material.dart';
-
-import '../validation.dart';
 
 enum MyTextFieldRole { username, password }
 
