@@ -3,13 +3,34 @@ import 'package:go_router/go_router.dart';
 import 'package:app/di/di.dart';
 import 'package:app/features/app/app_ui.dart';
 import 'package:app/features/auth/auth_ui.dart';
+import 'package:app/features/comments/comments_ui.dart';
+import 'package:app/features/posts/posts.dart';
 import 'package:app/features/posts/posts_ui.dart';
 import 'package:app/features/users/users_ui.dart';
 import 'package:app/navigation/navigation.dart';
 
 @lazySingleton
 class PostsRoute extends MyRoute with MyRouteParamlessGo {
-  PostsRoute() : super(path: '/posts', builder: (_, _) => const PostsPage());
+  PostsRoute(PostCommentsRoute commentsRoute)
+    : super(path: '/posts', builder: (_, _) => const PostsPage(), routes: [commentsRoute]);
+}
+
+@lazySingleton
+class PostCommentsRoute extends MyRoute {
+  PostCommentsRoute()
+    : super(
+        path: ':postId/comments',
+        builder: (_, state) => PostCommentsPage(
+          postId: int.parse(state.pathParameters['postId']!),
+          post: state.extra as Post?,
+        ),
+      );
+
+  void go({required int postId, Post? post}) =>
+      performGo(pathParameters: {'postId': '$postId'}, extra: post);
+
+  void push({required int postId, Post? post}) =>
+      performPush(pathParameters: {'postId': '$postId'}, extra: post);
 }
 
 @lazySingleton
@@ -27,7 +48,7 @@ class BadRoutePageRoute extends MyRoute {
   BadRoutePageRoute()
     : super(
         path: "/404",
-        builder: (_, state) => BadRoutePage(uri: state.extra as Uri),
+        builder: (_, state) => BadRoutePage(uri: state.extra is Uri ? state.extra as Uri : state.uri),
       );
 
   void go({required Uri uri}) => performGo(extra: uri);
@@ -56,6 +77,9 @@ class HomeRoute extends MyRoute {
   // As this is a redirect route, it does not make sense to set up transition params here
   // If you need to set up transition params then perform the go() from the concrete tab route
   void go() {
+    if (getIt<DeepLinks>().consumePending()) {
+      return;
+    }
     // Go to the first tab immediately to avoid redirection flickering
     getIt<PostsRoute>().go(transition: MyRouteTransition.flip);
   }

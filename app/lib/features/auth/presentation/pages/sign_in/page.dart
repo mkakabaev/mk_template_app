@@ -119,8 +119,8 @@ class _SignInPageState extends PageState<SignInPage, SignInBloc, SignInBlocState
         children: [
           const Divider(height: 40, endIndent: 20, indent: 20),
           const Text(
-            'dummyjson.com mocking site returns randomly generated data. '
-            'To be able to sign in you can try the following credentials: \n',
+            'The local API seeds demo users on first start. '
+            'You can try the following credentials: \n',
             textAlign: TextAlign.center,
           ),
           for (final r in [('Username', hint?.username), ('Password', hint?.password)])

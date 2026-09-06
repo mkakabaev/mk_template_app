@@ -70,7 +70,14 @@ class PostsRepositoryImpl with LoggerObject implements PostsRepository {
 }
 
 extension on PostDto {
-  Post toPost() => Post(id: id, title: title, body: body, userId: UserId.fromWire(userId.value), tags: tags);
+  Post toPost() => Post(
+    id: id,
+    title: title,
+    body: body,
+    userId: UserId.fromWire(userId.value),
+    tags: tags,
+    commentsCount: commentsCount,
+  );
 }
 
 extension on PostsDto {

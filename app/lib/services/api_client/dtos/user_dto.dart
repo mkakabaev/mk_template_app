@@ -10,15 +10,11 @@ part 'user_dto.g.dart';
 class UserDto {
   const UserDto({
     required this.username,
-    required this.password,
     required this.firstName,
     required this.lastName,
     required this.id,
     this.imageUrl,
   });
-
-  @JsonKey(required: true)
-  final String password;
 
   @JsonKey(required: true)
   final String username;

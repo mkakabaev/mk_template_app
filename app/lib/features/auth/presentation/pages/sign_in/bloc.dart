@@ -55,9 +55,8 @@ class SignInBloc extends PageBloc<SignInBlocState> {
     _fetchCredentialsHint();
   }
 
-  // At the very beginning we will ask for user credentials hint. This is pure dummy json.com specific stuff,
-  // because it generates random data. Is not a real use case. Should be removed as soon as the template
-  // is cloned and become a real production app.
+  // At the very beginning we will ask for user credentials hint from the local API
+  // (random seeded demo user). Handy for development; not a production use case.
   void _fetchCredentialsHint() async {
     final result = await getIt<GetCredentialsHintUseCase>()();
     if (isClosed) {

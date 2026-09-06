@@ -1,24 +1,88 @@
+import 'package:core/core.dart';
 import 'package:equatable/equatable.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/router.dart';
 import 'package:app/ui/ui.dart';
 
+import '../../../domain/entities/sign_up_request.dart';
+import '../../../domain/use_cases/sign_up_use_case.dart';
+import '../../../domain/use_cases/validate_password.dart';
+import '../../../domain/use_cases/validate_username.dart';
+
 class SignUpPageBlocState extends Equatable {
-  const SignUpPageBlocState();
+  final String username;
+  final String password;
+  final bool isSubmitting;
+
+  const SignUpPageBlocState({required this.username, required this.password, required this.isSubmitting});
+
+  SignUpPageBlocState copyWith({String? username, String? password, bool? isSubmitting}) {
+    return SignUpPageBlocState(
+      username: username ?? this.username,
+      password: password ?? this.password,
+      isSubmitting: isSubmitting ?? this.isSubmitting,
+    );
+  }
 
   @override
-  List<Object?> get props => [];
+  List<Object?> get props => [username, password, isSubmitting];
+
+  bool get canSubmit => passwordValidation.isValid && usernameValidation.isValid && !isSubmitting;
+
+  InputValidation get usernameValidation => const ValidateUsernameUseCase()(username);
+  InputValidation get passwordValidation => const ValidatePasswordUseCase()(password, forSignUp: true);
 }
 
 class SignUpPageBloc extends PageBloc<SignUpPageBlocState> {
   factory SignUpPageBloc(PageHost pageHost) {
-    return SignUpPageBloc._(const SignUpPageBlocState(), pageHost);
+    const initialState = SignUpPageBlocState(username: '', password: '', isSubmitting: false);
+    return SignUpPageBloc._(initialState, pageHost);
   }
 
   SignUpPageBloc._(super.initialState, super.pageHost);
 
+  void setUsername(String value) {
+    emit(state.copyWith(username: value.trim()));
+  }
+
+  void setPassword(String value) {
+    emit(state.copyWith(password: value.trim()));
+  }
+
+  void signUp() async {
+    if (!state.canSubmit) {
+      assert(false);
+      return;
+    }
+
+    pageHost.dropFocus();
+    pageHost.hideErrors();
+    emit(state.copyWith(isSubmitting: true));
+    final request = SignUpRequest(username: state.username, password: state.password);
+    final result = await getIt<SignUpUseCase>()(request);
+
+    if (isClosed) {
+      return;
+    }
+    emit(state.copyWith(isSubmitting: false));
+    if (!pageHost.isTopmost) {
+      return;
+    }
+
+    if (result.isError) {
+      pageHost.showError(result.requiredError);
+      return;
+    }
+
+    getIt<HomeRoute>().go();
+  }
+
   void goToSignIn() {
+    pageHost.dropFocus();
+    pageHost.hideErrors();
+    emit(state.copyWith(password: '', username: ''));
+
     getIt<SignInRoute>().go();
   }
 }

@@ -12,7 +12,7 @@ class PostDto {
     required this.body,
     required this.userId,
     required this.tags,
-    // required this.reactions,
+    required this.commentsCount,
   });
 
   final int id;
@@ -23,7 +23,9 @@ class PostDto {
   final UserIdDto userId;
 
   final List<String> tags;
-  // final int reactions;
+
+  @JsonKey(name: "commentsCount", defaultValue: 0)
+  final int commentsCount;
 
   factory PostDto.fromJson(Map<String, dynamic> json) => _$PostDtoFromJson(json);
   Map<String, dynamic> toJson() => _$PostDtoToJson(this);

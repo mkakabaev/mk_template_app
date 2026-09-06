@@ -1,19 +1,29 @@
 import 'package:json_annotation/json_annotation.dart';
 
+import 'misc.dart';
+
 part 'comment_dto.g.dart';
 
 @JsonSerializable()
 class CommentDto {
-  const CommentDto({required this.string1, this.optionalBool = false, this.conditionalString1 = ""});
+  const CommentDto({
+    required this.id,
+    required this.body,
+    required this.postId,
+    required this.userId,
+    required this.username,
+  });
 
-  @JsonKey(required: true)
-  final String string1;
+  final int id;
+  final String body;
 
-  @JsonKey(name: 'other_key', defaultValue: false)
-  final bool optionalBool;
+  @JsonKey(name: "postId", required: true)
+  final int postId;
 
-  @JsonKey(includeFromJson: false, includeToJson: true)
-  final String conditionalString1;
+  @JsonKey(name: "userId", fromJson: UserIdDto.fromJson, toJson: UserIdDto.toJson, required: true)
+  final UserIdDto userId;
+
+  final String username;
 
   factory CommentDto.fromJson(Map<String, dynamic> json) => _$CommentDtoFromJson(json);
   Map<String, dynamic> toJson() => _$CommentDtoToJson(this);

@@ -28,6 +28,20 @@ class RetrofitWorkerBridgeTransformer extends SyncTransformer {
 Map<String, dynamic> _wrapJsonString2Map(String jsonText) => Map.unmodifiable({'j': jsonText});
 String _unwrapJsonStringFromMap(Object jsonMap) => (jsonMap as Map).values.first;
 
+/// Unwraps [RetrofitWorkerBridgeTransformer] response data back to decoded JSON.
+///
+/// Success and error responses alike arrive as `{'j': '<raw json string>'}`.
+/// Returns [data] unchanged when it is already a normal decoded value.
+Object? unwrapBridgedResponseData(Object? data) {
+  if (data is Map && data.length == 1 && data.containsKey('j')) {
+    final wrapped = data['j'];
+    if (wrapped is String) {
+      return jsonDecode(wrapped);
+    }
+  }
+  return data;
+}
+
 /*
 ////
 //// Here is an example of classic background isolate usage which is based on Worker (works

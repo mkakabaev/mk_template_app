@@ -3,6 +3,7 @@ import 'package:core/core.dart';
 import '../entities/auth_session.dart';
 import '../entities/credentials_hint.dart';
 import '../entities/sign_in_request.dart';
+import '../entities/sign_up_request.dart';
 
 abstract interface class AuthRepository {
   Stream<AuthSession> get authSession;
@@ -14,5 +15,6 @@ abstract interface class AuthRepository {
 
   Future<void> signOut();
   FutureResult<void> signIn(SignInRequest request);
+  FutureResult<void> signUp(SignUpRequest request);
   FutureResult<CredentialsHint?> getCredentialsHint();
 }

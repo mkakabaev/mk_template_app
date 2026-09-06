@@ -10,13 +10,13 @@ import 'package:app/services/secure_storage/secure_storage.dart';
 import '../../domain/entities/auth_session.dart';
 import '../../domain/entities/credentials_hint.dart';
 import '../../domain/entities/sign_in_request.dart';
+import '../../domain/entities/sign_up_request.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../dtos/saved_credentials_dto.dart';
 
 @LazySingleton(as: AuthRepository)
 class AuthRepositoryImpl with LoggerObject, DescriptionProvider implements AuthRepository {
-  final ApiClient _publicApi;
-  final AuthorizedApiClient _authorizedApi;
+  final ApiClient _apiClient;
   final SecureStorage _secureStorage;
   final _disposeBag = DisposeBag();
   final _sessionSubject = BehaviorSubject<AuthSession>.seeded(const AuthSession.initial());
@@ -25,10 +25,10 @@ class AuthRepositoryImpl with LoggerObject, DescriptionProvider implements AuthR
   List<AuthSessionGate> _gates = const [];
   var _initialized = false;
 
-  AuthRepositoryImpl(this._publicApi, this._authorizedApi, this._secureStorage) {
+  AuthRepositoryImpl(this._apiClient, this._secureStorage) {
     // Auto sign-out on 401
     _disposeBag.subscriptions <<
-        _authorizedApi.errors.listen((error) {
+        _apiClient.errors.listen((error) {
           if (error.type == MyErrorType.unauthorized) {
             unawaited(signOut());
           }
@@ -36,8 +36,10 @@ class AuthRepositoryImpl with LoggerObject, DescriptionProvider implements AuthR
 
     // Persist refreshed tokens
     _disposeBag.subscriptions <<
-        _authorizedApi.refreshedCredentials.listen(
-          (c) => unawaited(saveCredentials(SavedCredentialsDto(userId: c.userId, token: c.token))),
+        _apiClient.refreshedCredentials.listen(
+          (c) => unawaited(
+            saveCredentials(SavedCredentialsDto(userId: c.userId, token: c.token, refreshToken: c.refreshToken)),
+          ),
         );
 
     // Session restore is deferred until initialize() — bootstrap provides establishing gates first, then calls it.
@@ -64,7 +66,11 @@ class AuthRepositoryImpl with LoggerObject, DescriptionProvider implements AuthR
       return;
     }
 
-    _authorizedApi.setCredentials((token: credentials.token, userId: credentials.userId));
+    _apiClient.setCredentials((
+      token: credentials.token,
+      refreshToken: credentials.refreshToken,
+      userId: credentials.userId,
+    ));
     await _runGates();
   }
 
@@ -103,7 +109,7 @@ class AuthRepositoryImpl with LoggerObject, DescriptionProvider implements AuthR
     if (anyFailed) {
       log('Session establishing failed — signing out');
       await saveCredentials(null);
-      _authorizedApi.setCredentials(null);
+      _apiClient.setCredentials(null);
       _sessionSubject.add(const AuthSession.signedOut());
     } else {
       _sessionSubject.add(const AuthSession.signedIn());
@@ -122,7 +128,7 @@ class AuthRepositoryImpl with LoggerObject, DescriptionProvider implements AuthR
     if (!current.isSignedIn && !current.isEstablishing) return;
 
     await saveCredentials(null);
-    _authorizedApi.setCredentials(null);
+    _apiClient.setCredentials(null);
     _sessionSubject.add(const AuthSession.signedOut());
   }
 
@@ -130,20 +136,34 @@ class AuthRepositoryImpl with LoggerObject, DescriptionProvider implements AuthR
   FutureResult<void> signIn(SignInRequest request) async {
     assert(_initialized, 'initialize() must be called before signIn()');
 
-    final result = await _publicApi.signIn(
+    final result = await _apiClient.signIn(
       SignInRequestDto(username: request.username, password: request.password, expirationInMinutes: 60 * 24 * 30),
     );
 
     if (result.isValue) {
-      var signInDto = result.requiredValue;
-
-      _authorizedApi.setCredentials((token: signInDto.token, userId: signInDto.userId));
-      await saveCredentials(SavedCredentialsDto(userId: signInDto.userId, token: signInDto.token));
-
-      await _runGates();
+      await _establishSession(result.requiredValue);
     }
 
     return result.asVoid;
+  }
+
+  @override
+  FutureResult<void> signUp(SignUpRequest request) async {
+    assert(_initialized, 'initialize() must be called before signUp()');
+
+    final result = await _apiClient.signUp(SignUpRequestDto(username: request.username, password: request.password));
+
+    if (result.isValue) {
+      await _establishSession(result.requiredValue);
+    }
+
+    return result.asVoid;
+  }
+
+  Future<void> _establishSession(SignInResponseDto dto) async {
+    _apiClient.setCredentials((token: dto.token, refreshToken: dto.refreshToken, userId: dto.userId));
+    await saveCredentials(SavedCredentialsDto(userId: dto.userId, token: dto.token, refreshToken: dto.refreshToken));
+    await _runGates();
   }
 
   // ------------------------------------------------------------------------------------------------
@@ -154,8 +174,8 @@ class AuthRepositoryImpl with LoggerObject, DescriptionProvider implements AuthR
   @override
   FutureResult<CredentialsHint?> getCredentialsHint() async {
     final result = await _credentialsHintCache.fetch(() async {
-      final user = await _publicApi.getRandomUser();
-      return user.map((dto) => dto == null ? null : CredentialsHint(username: dto.username, password: dto.password));
+      final hint = await _apiClient.getCredentialsHint();
+      return hint.map((dto) => CredentialsHint(username: dto.username, password: dto.password));
     });
     if (result.asValue?.value == null) {
       _credentialsHintCache.invalidate();

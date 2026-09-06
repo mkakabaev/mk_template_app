@@ -7,9 +7,17 @@ class Post extends Equatable {
   final UserId userId;
   final String body;
   final List<String> tags;
+  final int commentsCount;
 
-  const Post({required this.id, required this.userId, required this.title, required this.body, required this.tags});
+  const Post({
+    required this.id,
+    required this.userId,
+    required this.title,
+    required this.body,
+    required this.tags,
+    required this.commentsCount,
+  });
 
   @override
-  List<Object?> get props => [id, userId, title, body, tags];
+  List<Object?> get props => [id, userId, title, body, tags, commentsCount];
 }

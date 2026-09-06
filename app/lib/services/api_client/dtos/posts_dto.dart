@@ -17,4 +17,3 @@ class PostsDto {
 }
 
 FutureOr<PostsDto> deserializePostsDto(Map<String, dynamic> json) => PostsDto.fromJson(json);
-

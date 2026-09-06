@@ -14,7 +14,7 @@ import '../../domain/repositories/users_repository.dart';
 @LazySingleton(as: UsersRepository)
 class UsersRepositoryImpl implements UsersRepository {
   final _disposeBag = DisposeBag();
-  final AuthorizedApiClient _apiClient;
+  final ApiClient _apiClient;
   late final ValueStateHost<User> _myUserHost;
 
   UsersRepositoryImpl(this._apiClient, GetAuthSessionUseCase getAuthSessionUseCase) {

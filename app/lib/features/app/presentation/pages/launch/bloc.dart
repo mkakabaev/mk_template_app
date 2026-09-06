@@ -4,6 +4,7 @@ import 'package:core/core.dart';
 import 'package:equatable/equatable.dart';
 
 import 'package:app/di/di.dart';
+import 'package:app/navigation/navigation.dart';
 import 'package:app/router.dart';
 import 'package:app/ui/ui.dart';
 
@@ -33,9 +34,10 @@ class LaunchPageBloc extends PageBloc<LaunchPageBlocState> {
     final waitAtLeastFuture = Future.delayed(const Duration(seconds: 2));
     final readyState = (await (readyStateFuture, waitAtLeastFuture).wait).$1;
 
+    getIt<DeepLinks>().markReady();
     if (readyState.authenticated) {
       getIt<HomeRoute>().go();
-    } else {
+    } else if (!getIt<DeepLinks>().consumePendingIfPublic()) {
       getIt<SignInRoute>().go(fullscreenDialog: true);
     }
   }

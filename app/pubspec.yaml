@@ -57,6 +57,7 @@ dependencies:
   pretty_dio_logger: ^1.4.0
   async: ^2.13.0
   json_annotation: ^4.9.0
+  app_links: ^7.2.1
 
 # development only!
 dependency_overrides:

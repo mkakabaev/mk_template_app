@@ -56,7 +56,12 @@ class _PostsPageState extends PageState<PostsPage, PostsPageBloc, PostsPageBlocS
                 return null;
               }
               final item = posts.items[index];
-              return ListTile(title: Text(item.title), subtitle: Text(item.body));
+              return ListTile(
+                title: Text(item.title),
+                subtitle: Text(item.body, maxLines: 2, overflow: TextOverflow.ellipsis),
+                trailing: Text(item.commentsCount == 1 ? '1 comment' : '${item.commentsCount} comments'),
+                onTap: () => bloc.openComments(item),
+              );
             },
           ),
         ],

@@ -46,6 +46,17 @@ class MyRoute extends GoRoute {
   }
 
   @protected
+  void performPush({
+    Map<String, String> pathParameters = const <String, String>{},
+    MyRouteTransition? transition,
+    bool fullscreenDialog = false,
+    Object? extra,
+  }) {
+    MyTransitionPage._currentRequest = (transition: transition, fullScreenDialog: fullscreenDialog);
+    router.pushNamed(name, pathParameters: pathParameters, extra: extra);
+  }
+
+  @protected
   MyGoRouter get router => MyGoRouter._instance;
 }
 
@@ -233,12 +244,21 @@ class _MyTransitionPageRoute<T> extends PageRoute<T> with MaterialRouteTransitio
 
 class MyGoRouter extends GoRouter {
   static late final MyGoRouter _instance; // singleton
+  static MyGoRouter get instance => _instance;
 
   MyGoRouter({required List<RouteBase> routes, super.initialLocation, super.debugLogDiagnostics, super.onException})
     : super.routingConfig(
         routingConfig: ValueNotifier(RoutingConfig(routes: routes, redirect: (_, _) => null, redirectLimit: 5)),
+        // Deep links are handled by [DeepLinks] after launch, not as the initial route.
+        overridePlatformDefaultLocation: true,
       ) {
     _instance = this;
+  }
+
+  @override
+  void go(String location, {Object? extra}) {
+    MyTransitionPage._currentRequest = null;
+    super.go(location, extra: extra);
   }
 
   @override

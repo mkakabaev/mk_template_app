@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:app/ui/ui.dart';
 
@@ -13,31 +12,89 @@ class SignUpPage extends StatefulWidget {
 }
 
 class _SignUpPageState extends PageState<SignUpPage, SignUpPageBloc, SignUpPageBlocState> {
+  late final TextEditingController _usernameController;
+  late final TextEditingController _passwordController;
+
   @override
   SignUpPageBloc createBloc() => SignUpPageBloc(host);
 
   @override
+  void initState() {
+    super.initState();
+
+    _usernameController = TextEditingController(text: bloc.state.username);
+    _usernameController.addListener(() {
+      bloc.setUsername(_usernameController.text);
+    });
+
+    _passwordController = TextEditingController(text: bloc.state.password);
+    _passwordController.addListener(() {
+      bloc.setPassword(_passwordController.text);
+    });
+  }
+
+  @override
+  void dispose() {
+    _usernameController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didBlocChange(BuildContext context, SignUpPageBlocState blocState) {
+    if (blocState.username != _usernameController.text) {
+      _usernameController.text = blocState.username;
+    }
+    if (blocState.password != _passwordController.text) {
+      _passwordController.text = blocState.password;
+    }
+  }
+
+  @override
   Widget buildPage(BuildContext context, SignUpPageBlocState blocState) {
-    final theme = Theme.of(context);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Sign Up')),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Spacer(flex: 1),
-            Text('Under construction', textAlign: TextAlign.center, style: theme.textTheme.headlineMedium),
-            const SizedBox(height: 20),
-            MyButton(title: "Back to Sign In", onTap: bloc.goToSignIn),
-            MyButton(
-              title: "PUSH to wrong route",
-              onTap: () {
-                final _ = GoRouter.of(context).push('/some/nonexistent/route');
-              },
+    final isSubmitting = blocState.isSubmitting;
+    return GestureDetector(
+      onTap: host.dropFocus,
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Sign Up')),
+        body: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                MyTextField(
+                  controller: _usernameController,
+                  role: MyTextFieldRole.username,
+                  label: 'Username',
+                  isRequired: true,
+                  validation: blocState.usernameValidation,
+                ),
+                MyTextField(
+                  controller: _passwordController,
+                  role: MyTextFieldRole.password,
+                  label: 'Password',
+                  isRequired: true,
+                  validation: blocState.passwordValidation,
+                ),
+                MyButton(
+                  title: "Sign Up",
+                  isEnabled: blocState.canSubmit,
+                  showProgress: isSubmitting,
+                  onTap: bloc.signUp,
+                  margin: const EdgeInsets.only(top: 20, bottom: 20),
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text("Already have an account?"),
+                    MyButton.secondary(title: "Sign In", onTap: bloc.goToSignIn, margin: const EdgeInsets.only(left: 4)),
+                  ],
+                ),
+              ],
             ),
-            const Spacer(flex: 2),
-          ],
+          ),
         ),
       ),
     );

@@ -1,4 +1,4 @@
-// cSpell: word dartimportsorter debugpy pubspec assetlinks
+// cSpell: disable
 {
     "folders": [
         {
@@ -27,6 +27,15 @@
         }
     ],
     "settings": {
+        // Backend Python: point Pylance/debugpy at the local venv so imports like uvicorn resolve.
+        "python.defaultInterpreterPath": "${workspaceFolder:Backend}/.venv/bin/python",
+        "python.terminal.activateEnvironment": true,
+        "python.analysis.extraPaths": [
+            "${workspaceFolder:Backend}"
+        ],
+        "python.analysis.autoSearchPaths": true,
+        "python.analysis.diagnosticMode": "workspace",
+        "task.allowAutomaticTasks": "on",
         "workbench.colorCustomizations": {
             "titleBar.activeBackground": "#6c75a2",
             "titleBar.activeForeground": "#ffffff",
@@ -111,7 +120,9 @@
                 "type": "debugpy",
                 "request": "launch",
                 "program": "${file}",
-                "console": "integratedTerminal"
+                "console": "integratedTerminal",
+                "cwd": "${workspaceFolder:Backend}",
+                "python": "${workspaceFolder:Backend}/.venv/bin/python"
             },
             {
                 "name": "Dev",
@@ -297,6 +308,34 @@
                     "showReuseMessage": false,
                 },
                 "problemMatcher": []
+            },
+            {
+                "label": "Backend",
+                "type": "shell",
+                "command": "./run.zsh",
+                "options": {
+                    "cwd": "${workspaceFolder:Backend}"
+                },
+                "isBackground": true,
+                "problemMatcher": {
+                    "owner": "backend",
+                    "pattern": {
+                        "regexp": "^$"
+                    },
+                    "background": {
+                        "activeOnStart": true,
+                        "beginsPattern": ".",
+                        "endsPattern": "Uvicorn running"
+                    }
+                },
+                "presentation": {
+                    "reveal": "silent",
+                    "panel": "dedicated",
+                    "showReuseMessage": false
+                },
+                "runOptions": {
+                    // "runOn": "folderOpen"
+                }
             },
         ]
     }
