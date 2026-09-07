@@ -8,7 +8,7 @@ from fastapi.responses import JSONResponse
 
 from mk_backend.config import Settings
 from mk_backend.database import create_engine_from_url, session_factory
-from mk_backend.middleware import DelayQueryMiddleware, LogResponseBodyMiddleware
+from mk_backend.middleware import AccessTokenTtlMiddleware, DelayQueryMiddleware, LogResponseBodyMiddleware
 from mk_backend.models import Base
 from mk_backend.routers import auth, comments, posts, users
 from mk_backend.seed import seed_if_empty
@@ -49,6 +49,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(DelayQueryMiddleware)
     if settings.log_response_body:
         app.add_middleware(LogResponseBodyMiddleware)
+    # Outermost so `exp` is still on the contextvar when uvicorn writes the access line.
+    app.add_middleware(AccessTokenTtlMiddleware)
 
     @app.exception_handler(ApiError)
     async def api_error_handler(_request: Request, exc: ApiError) -> JSONResponse:

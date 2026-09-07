@@ -59,11 +59,9 @@ class _PostCommentsPageState extends PageState<PostCommentsPage, PostCommentsPag
             )
           else
             SliverList.separated(
+              itemCount: comments.items.length,
               separatorBuilder: (BuildContext context, int index) => const Divider(),
               itemBuilder: (BuildContext context, int index) {
-                if (index >= comments.items.length) {
-                  return null;
-                }
                 final item = comments.items[index];
                 return ListTile(title: Text(item.username), subtitle: Text(item.body));
               },

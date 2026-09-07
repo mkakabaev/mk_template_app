@@ -12,8 +12,8 @@ def client(tmp_path) -> Generator[TestClient, None, None]:
     settings = Settings(
         database_url=f"sqlite:///{tmp_path / 'test.db'}",
         jwt_secret="test-secret-test-secret-test-secret",
-        access_token_expire_minutes=60,
-        refresh_token_expire_days=7,
+        access_token_expire_seconds=3600,
+        refresh_token_expire_seconds=7 * 24 * 60 * 60,
         credentials_hint_enabled=True,
         seed_user_count=3,
         cors_origins="*",

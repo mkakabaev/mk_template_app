@@ -49,21 +49,19 @@ class _PostsPageState extends PageState<PostsPage, PostsPageBloc, PostsPageBlocS
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
-          SliverList.separated(
-            separatorBuilder: (BuildContext context, int index) => const Divider(),
-            itemBuilder: (BuildContext context, int index) {
-              if (index >= posts.items.length) {
-                return null;
-              }
-              final item = posts.items[index];
-              return ListTile(
-                title: Text(item.title),
-                subtitle: Text(item.body, maxLines: 2, overflow: TextOverflow.ellipsis),
-                trailing: Text(item.commentsCount == 1 ? '1 comment' : '${item.commentsCount} comments'),
-                onTap: () => bloc.openComments(item),
-              );
-            },
-          ),
+            SliverList.separated(
+              itemCount: posts.items.length,
+              separatorBuilder: (BuildContext context, int index) => const Divider(),
+              itemBuilder: (BuildContext context, int index) {
+                final item = posts.items[index];
+                return ListTile(
+                  title: Text(item.title),
+                  subtitle: Text(item.body, maxLines: 2, overflow: TextOverflow.ellipsis),
+                  trailing: Text(item.commentsCount == 1 ? '1 comment' : '${item.commentsCount} comments'),
+                  onTap: () => bloc.openComments(item),
+                );
+              },
+            ),
         ],
       ),
     );

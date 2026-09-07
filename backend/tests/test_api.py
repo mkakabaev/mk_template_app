@@ -4,15 +4,23 @@ from time import perf_counter
 import jwt
 
 
-def _login(client, username: str, password: str, expires_in_mins: int | None = None):
+def _login(client, username: str, password: str, expires_in_seconds: int | None = None):
     body = {"username": username, "password": password}
-    if expires_in_mins is not None:
-        body["expiresInMins"] = expires_in_mins
+    if expires_in_seconds is not None:
+        body["expiresInSeconds"] = expires_in_seconds
     return client.post("/auth/login", json=body)
+
+
+_TEST_SECRET = "test-secret-test-secret-test-secret"
 
 
 def _auth_header(token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
+
+
+def _token_ttl_seconds(token: str) -> int:
+    payload = jwt.decode(token, _TEST_SECRET, algorithms=["HS256"], options={"verify_exp": False})
+    return int(payload["exp"]) - int(payload["iat"])
 
 
 def test_credentials_hint_then_login_me_posts(client):
@@ -102,7 +110,7 @@ def test_expired_access_token_code(client):
             "jti": "expired",
             "typ": "access",
         },
-        "test-secret-test-secret-test-secret",
+        _TEST_SECRET,
         algorithm="HS256",
     )
     response = client.get("/user/me", headers=_auth_header(expired))
@@ -118,6 +126,66 @@ def test_refresh_token_rejected_as_bearer(client):
     assert response.json()["code"] == "INVALID_TOKEN"
 
 
+def test_login_expires_in_seconds(client):
+    hint = client.get("/auth/credentials-hint").json()
+    login = _login(client, hint["username"], hint["password"], expires_in_seconds=15).json()
+    assert _token_ttl_seconds(login["accessToken"]) == 15
+
+
+def test_login_expires_in_seconds_rejected_below_one(client):
+    hint = client.get("/auth/credentials-hint").json()
+    response = _login(client, hint["username"], hint["password"], expires_in_seconds=0)
+    assert response.status_code == 400
+    assert response.json()["code"] == "INVALID_EXPIRES_IN"
+
+
+def test_refresh_issues_new_pair(client):
+    hint = client.get("/auth/credentials-hint").json()
+    login = _login(client, hint["username"], hint["password"]).json()
+
+    response = client.post("/auth/refresh", json={"refreshToken": login["refreshToken"], "expiresInSeconds": 20})
+    assert response.status_code == 200
+    data = response.json()
+    assert data["id"] == login["id"]
+    assert data["username"] == login["username"]
+    assert data["accessToken"] != login["accessToken"]
+    assert data["refreshToken"] != login["refreshToken"]
+    assert _token_ttl_seconds(data["accessToken"]) == 20
+
+    me = client.get("/user/me", headers=_auth_header(data["accessToken"]))
+    assert me.status_code == 200
+    assert me.json()["id"] == login["id"]
+
+
+def test_refresh_rejects_access_token(client):
+    hint = client.get("/auth/credentials-hint").json()
+    login = _login(client, hint["username"], hint["password"]).json()
+    response = client.post("/auth/refresh", json={"refreshToken": login["accessToken"]})
+    assert response.status_code == 401
+    assert response.json()["code"] == "INVALID_TOKEN"
+
+
+def test_refresh_expired_refresh_token(client):
+    hint = client.get("/auth/credentials-hint").json()
+    login = _login(client, hint["username"], hint["password"]).json()
+    user_id = login["id"]
+
+    expired = jwt.encode(
+        {
+            "sub": str(user_id),
+            "exp": datetime.now(UTC) - timedelta(seconds=1),
+            "iat": datetime.now(UTC) - timedelta(hours=1),
+            "jti": "expired-refresh",
+            "typ": "refresh",
+        },
+        _TEST_SECRET,
+        algorithm="HS256",
+    )
+    response = client.post("/auth/refresh", json={"refreshToken": expired})
+    assert response.status_code == 401
+    assert response.json()["code"] == "TOKEN_EXPIRED"
+
+
 def test_unauthenticated_me(client):
     response = client.get("/user/me")
     assert response.status_code == 401
@@ -131,3 +199,66 @@ def test_delay_query_applies_to_any_route(client):
 
     assert response.status_code == 200
     assert elapsed_ms >= 180
+
+
+def test_access_log_appends_ttl_when_bearer_present():
+    import logging
+    from time import time
+
+    from mk_backend.access_log import AccessFormatter, set_access_token_exp
+
+    set_access_token_exp(int(time()) + 15)
+    formatter = AccessFormatter(fmt='%(client_addr)s - "%(request_line)s" %(status_code)s', use_colors=False)
+    record = logging.LogRecord("uvicorn.access", logging.INFO, "", 0, "", (), None)
+    record.args = ("127.0.0.1:1", "GET", "/user/me", "1.1", 200)
+    formatted = formatter.formatMessage(record)
+    set_access_token_exp(None)
+
+    assert "200 OK" in formatted
+    assert "ttl=" in formatted
+    remaining = int(formatted.rsplit("ttl=", 1)[1].removesuffix("s"))
+    assert 10 <= remaining <= 15
+
+
+def test_access_log_expired_ttl_says_expired():
+    import logging
+    from time import time
+
+    from mk_backend.access_log import AccessFormatter, set_access_token_exp
+
+    set_access_token_exp(int(time()) - 14)
+    formatter = AccessFormatter(fmt='%(client_addr)s - "%(request_line)s" %(status_code)s', use_colors=False)
+    record = logging.LogRecord("uvicorn.access", logging.INFO, "", 0, "", (), None)
+    record.args = ("127.0.0.1:1", "GET", "/user/me", "1.1", 401)
+    formatted = formatter.formatMessage(record)
+    set_access_token_exp(None)
+
+    assert "ttl=expired 1" in formatted
+    assert "s ago" in formatted
+
+
+def test_bearer_exp_from_authorization_header():
+    from time import time
+
+    from mk_backend.middleware import _bearer_exp_from_scope
+    from mk_backend.security import TOKEN_TYPE_ACCESS, create_token
+
+    token = create_token(1, TOKEN_TYPE_ACCESS, "secret", timedelta(seconds=30))
+    exp = _bearer_exp_from_scope({"headers": [(b"authorization", f"Bearer {token}".encode())]})
+    assert exp is not None
+    assert abs(exp - (time() + 30)) < 2
+    assert _bearer_exp_from_scope({"headers": []}) is None
+    assert _bearer_exp_from_scope({"headers": [(b"authorization", b"Basic x")]}) is None
+
+
+def test_access_log_omits_ttl_without_bearer():
+    import logging
+
+    from mk_backend.access_log import AccessFormatter, set_access_token_exp
+
+    set_access_token_exp(None)
+    formatter = AccessFormatter(fmt='%(client_addr)s - "%(request_line)s" %(status_code)s', use_colors=False)
+    record = logging.LogRecord("uvicorn.access", logging.INFO, "", 0, "", (), None)
+    record.args = ("127.0.0.1:1", "GET", "/auth/credentials-hint", "1.1", 200)
+    formatted = formatter.formatMessage(record)
+    assert "ttl=" not in formatted

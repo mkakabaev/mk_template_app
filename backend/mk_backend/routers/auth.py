@@ -10,8 +10,8 @@ from mk_backend.content import provision_user_content
 from mk_backend.database import get_db
 from mk_backend.deps import get_settings
 from mk_backend.models import User
-from mk_backend.schemas.auth import CredentialsHintOut, LoginRequest, RegisterRequest, TokenResponse
-from mk_backend.security import ApiError, hash_password, issue_token_pair, verify_password
+from mk_backend.schemas.auth import CredentialsHintOut, LoginRequest, RefreshRequest, RegisterRequest, TokenResponse
+from mk_backend.security import ApiError, decode_refresh_token, hash_password, issue_token_pair, verify_password
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -19,15 +19,15 @@ _USERNAME_RE = re.compile(r"^[A-Za-z0-9_.]+$")
 _PASSWORD_RE = re.compile(r"^[A-Za-z0-9_.]+$")
 
 
-def _token_response(user: User, settings: Settings, expires_in_mins: int | None) -> TokenResponse:
-    cap = settings.access_token_expire_minutes
-    if expires_in_mins is None:
-        minutes = cap
-    elif expires_in_mins < 1:
-        raise ApiError("INVALID_EXPIRES_IN", "expiresInMins must be at least 1", 400)
+def _token_response(user: User, settings: Settings, expires_in_seconds: int | None) -> TokenResponse:
+    cap = settings.access_token_expire_seconds
+    if expires_in_seconds is None:
+        seconds = cap
+    elif expires_in_seconds < 1:
+        raise ApiError("INVALID_EXPIRES_IN", "expiresInSeconds must be at least 1", 400)
     else:
-        minutes = min(expires_in_mins, cap)
-    access, refresh = issue_token_pair(user.id, settings, minutes)
+        seconds = min(expires_in_seconds, cap)
+    access, refresh = issue_token_pair(user.id, settings, seconds)
     return TokenResponse(id=user.id, username=user.username, access_token=access, refresh_token=refresh)
 
 
@@ -36,7 +36,16 @@ def login(body: LoginRequest, db: Session = Depends(get_db), settings: Settings 
     user = db.scalar(select(User).where(User.username == body.username))
     if user is None or not verify_password(body.password, user.password_hash):
         raise ApiError("INVALID_CREDENTIALS", "Invalid username or password", 401)
-    return _token_response(user, settings, body.expires_in_mins)
+    return _token_response(user, settings, body.expires_in_seconds)
+
+
+@router.post("/refresh", response_model=TokenResponse)
+def refresh(body: RefreshRequest, db: Session = Depends(get_db), settings: Settings = Depends(get_settings)) -> TokenResponse:
+    user_id = decode_refresh_token(body.refresh_token, settings.jwt_secret)
+    user = db.scalar(select(User).where(User.id == user_id))
+    if user is None:
+        raise ApiError("INVALID_TOKEN", "Invalid token", 401)
+    return _token_response(user, settings, body.expires_in_seconds)
 
 
 @router.post("/register", response_model=TokenResponse, status_code=201)

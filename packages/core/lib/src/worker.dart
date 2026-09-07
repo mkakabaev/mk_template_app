@@ -55,21 +55,24 @@ class Worker {
     // ...made static analysis happy with dynamics
     // ignore: avoid-dynamic
     final _ = _responses.listen((dynamic message) {
-      // ...made static analysis happy with dynamics
-      // ignore: avoid-dynamic, avoid-similar-names
-      final (id, response) = message as (int, dynamic);
-      final completer = _activeRequests.remove(id);
-      if (completer == null) {
-        throw StateError('No completer for id $id');
+      switch (message) {
+        case (int id, Object error, StackTrace stackTrace):
+          _completerFor(id).completeError(error, stackTrace);
+        case (int id, Object? value):
+          _completerFor(id).complete(value);
+        default:
+          throw StateError('Unexpected worker message: $message');
       }
-      if (response is RemoteError) {
-        completer.completeError(response, response.stackTrace);
-      } else {
-        completer.complete(response);
-      }
-
       if (_closed && _activeRequests.isEmpty) _responses.close();
     });
+  }
+
+  Completer _completerFor(int id) {
+    final completer = _activeRequests.remove(id);
+    if (completer == null) {
+      throw StateError('No completer for id $id');
+    }
+    return completer;
   }
 
   static void _startRemoteIsolate(SendPort sendPort) {
@@ -92,8 +95,15 @@ class Worker {
         result = await result;
       }
       sendPort.send((request.id, result));
-    } catch (e) {
-      sendPort.send((request.id, RemoteError(e.toString(), '')));
+    } catch (e, st) {
+      // Same isolate group: send the thrown object and its stack. Not every
+      // exception is sendable (native resources, some closures) — RemoteError
+      // keeps the stack as a string in that case.
+      try {
+        sendPort.send((request.id, e, st));
+      } catch (_) {
+        sendPort.send((request.id, RemoteError(e.toString(), st.toString()), st));
+      }
     }
   }
 

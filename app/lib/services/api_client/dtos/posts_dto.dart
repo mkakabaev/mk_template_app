@@ -10,6 +10,7 @@ part 'posts_dto.g.dart';
 class PostsDto {
   const PostsDto({this.posts = const []});
 
+  @JsonKey(name: "posts", required: true)
   final List<PostDto> posts;
 
   factory PostsDto.fromJson(Map<String, dynamic> json) => _$PostsDtoFromJson(json);

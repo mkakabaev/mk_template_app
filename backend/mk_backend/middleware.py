@@ -3,7 +3,10 @@ import json
 
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 from starlette.requests import Request
-from starlette.responses import Response, StreamingResponse
+from starlette.responses import Response
+
+from mk_backend.access_log import console_timestamp, set_access_token_exp
+from mk_backend.security import peek_token_exp
 
 # DummyJSON-compatible artificial latency via ?delay=<milliseconds>
 _MAX_DELAY_MS = 30_000
@@ -36,25 +39,41 @@ class DelayQueryMiddleware(BaseHTTPMiddleware):
         return await call_next(request)
 
 
+def _response_body_bytes(response: Response) -> bytes:
+    body = getattr(response, "body", b"")
+    if isinstance(body, memoryview):
+        return body.tobytes()
+    return body if isinstance(body, bytes) else bytes(body)
+
+
+async def _consume_body(response: Response) -> bytes:
+    # BaseHTTPMiddleware.call_next returns Starlette's private _StreamingResponse
+    # (subclass of Response, not StreamingResponse), which exposes body_iterator.
+    iterator = getattr(response, "body_iterator", None)
+    if iterator is None:
+        return _response_body_bytes(response)
+
+    body = b""
+    async for chunk in iterator:
+        if isinstance(chunk, bytes):
+            body += chunk
+        elif isinstance(chunk, memoryview):
+            body += chunk.tobytes()
+        elif isinstance(chunk, str):
+            body += chunk.encode("utf-8")
+        # Skip ASGI control messages (e.g. pathsend dicts).
+    return body
+
+
 class LogResponseBodyMiddleware(BaseHTTPMiddleware):
     """Print each response body to the console (dev aid)."""
 
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         response = await call_next(request)
-        if not isinstance(response, StreamingResponse):
-            return response
-
-        body = b""
-        async for chunk in response.body_iterator:
-            if isinstance(chunk, bytes):
-                body += chunk
-            elif isinstance(chunk, memoryview):
-                body += chunk.tobytes()
-            else:
-                body += chunk.encode("utf-8")
+        body = await _consume_body(response)
 
         print(
-            f"[response] {request.method} {request.url.path} {response.status_code}\n"
+            f"{console_timestamp()} [response] {request.method} {request.url.path} {response.status_code}\n"
             f"{_format_body(body, response.charset)}"
         )
 
@@ -70,3 +89,26 @@ class LogResponseBodyMiddleware(BaseHTTPMiddleware):
             media_type=response.media_type,
             background=response.background,
         )
+
+
+def _bearer_exp_from_scope(scope: dict) -> int | None:
+    for key, value in scope.get("headers", []):
+        if key == b"authorization":
+            raw = value.decode("latin-1")
+            scheme, _, token = raw.partition(" ")
+            if scheme.lower() == "bearer" and token:
+                return peek_token_exp(token)
+            return None
+    return None
+
+
+class AccessTokenTtlMiddleware:
+    """Stash Bearer `exp` so uvicorn's access log can print remaining TTL after the response."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http":
+            set_access_token_exp(_bearer_exp_from_scope(scope))
+        await self.app(scope, receive, send)

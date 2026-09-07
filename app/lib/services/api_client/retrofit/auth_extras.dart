@@ -15,12 +15,9 @@ enum AuthMode { none, bearer }
 /// Endpoints without `@Auth()` stay public — no header is attached.
 ///
 class Auth extends TypedExtras {
-  const Auth({this.mode = AuthMode.bearer, this.refreshOnExpiry = true});
+  const Auth({this.mode = AuthMode.bearer});
 
   final AuthMode mode;
-
-  /// Whether a `TOKEN_EXPIRED` response should trigger a token refresh and one retry.
-  final bool refreshOnExpiry;
 }
 
 ///
@@ -30,6 +27,4 @@ class Auth extends TypedExtras {
 ///
 extension AuthExtras on RequestOptions {
   AuthMode get authMode => extra['mode'] == AuthMode.bearer.name ? AuthMode.bearer : AuthMode.none;
-
-  bool get refreshOnExpiry => extra['refreshOnExpiry'] == true;
 }

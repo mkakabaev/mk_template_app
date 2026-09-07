@@ -12,8 +12,8 @@ class Settings(BaseSettings):
 
     database_url: str = ""
     jwt_secret: str = "dev-insecure-change-me-not-for-prod"
-    access_token_expire_minutes: int = 60 * 24 * 30
-    refresh_token_expire_days: int = 30
+    access_token_expire_seconds: int = 60 * 60 * 24 * 30
+    refresh_token_expire_seconds: int = 60 * 60 * 24 * 30
     credentials_hint_enabled: bool = True
     seed_user_count: int = 10
     cors_origins: str = "*"

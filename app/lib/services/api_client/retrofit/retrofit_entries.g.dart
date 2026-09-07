@@ -76,6 +76,34 @@ class _RestClient implements RestClient {
   }
 
   @override
+  Future<SignInResponseDto> refresh(RefreshTokenRequestDto request) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    final _data = <String, dynamic>{};
+    _data.addAll(await compute(serializeRefreshTokenRequestDto, request));
+    final _options = _setStreamType<SignInResponseDto>(
+      Options(method: 'POST', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/auth/refresh',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late SignInResponseDto _value;
+    try {
+      _value = await compute(deserializeSignInResponseDto, _result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
   Future<CredentialsHintDto> getCredentialsHint() async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
@@ -104,7 +132,7 @@ class _RestClient implements RestClient {
 
   @override
   Future<UserDto> getMyUser() async {
-    final _extra = <String, dynamic>{'mode': 'bearer', 'refreshOnExpiry': true};
+    final _extra = <String, dynamic>{'mode': 'bearer'};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
@@ -131,7 +159,7 @@ class _RestClient implements RestClient {
 
   @override
   Future<PostsDto> getPostsForUser({required int userId, int? limit}) async {
-    final _extra = <String, dynamic>{'mode': 'bearer', 'refreshOnExpiry': true};
+    final _extra = <String, dynamic>{'mode': 'bearer'};
     final queryParameters = <String, dynamic>{r'limit': limit};
     queryParameters.removeWhere((k, v) => v == null);
     final _headers = <String, dynamic>{};
@@ -159,7 +187,7 @@ class _RestClient implements RestClient {
 
   @override
   Future<CommentsDto> getPostComments({required int postId}) async {
-    final _extra = <String, dynamic>{'mode': 'bearer', 'refreshOnExpiry': true};
+    final _extra = <String, dynamic>{'mode': 'bearer'};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;

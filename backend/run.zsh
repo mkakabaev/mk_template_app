@@ -3,6 +3,8 @@
 set -euo pipefail
 cd "${0:A:h}"
 
+pwd
+
 if [[ ! -x .venv/bin/uvicorn ]]; then
   python3 -m venv .venv
   .venv/bin/pip install -e ".[dev]"

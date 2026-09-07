@@ -12,8 +12,8 @@ final class DeveloperLogOutput implements LogOutput {
   const DeveloperLogOutput();
 
   @override
-  void write(String message, {Object? error}) {
-    developer.log(message, error: error);
+  void write(String message, {Object? error, String? name}) {
+    developer.log(message, error: error, name: name ?? '');
   }
 }
 
@@ -22,6 +22,8 @@ mixin LoggerObject {
   static List<LogOutput> outputs = [const DeveloperLogOutput()];
 
   LogLevel get logLevel => LogLevel.all;
+
+  String get logName;
 
   void log(String s, {Object? error}) {
     switch (logLevel) {
@@ -47,7 +49,7 @@ mixin LoggerObject {
     buffer.write('.');
     buffer.write(t.millisecond.toString().padLeft(3, '0'));
     buffer.write('] ');
-    buffer.write(this);
+    buffer.write(logName);
     buffer.write(': ');
     buffer.write(s);
     final message = buffer.toString();

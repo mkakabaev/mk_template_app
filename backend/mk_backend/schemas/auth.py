@@ -6,7 +6,7 @@ class LoginRequest(BaseModel):
 
     username: str
     password: str
-    expires_in_mins: int | None = Field(default=None, alias="expiresInMins")
+    expires_in_seconds: int | None = Field(default=None, alias="expiresInSeconds")
 
 
 class RegisterRequest(BaseModel):
@@ -25,6 +25,13 @@ class TokenResponse(BaseModel):
     username: str
     access_token: str = Field(serialization_alias="accessToken")
     refresh_token: str = Field(serialization_alias="refreshToken")
+
+
+class RefreshRequest(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    refresh_token: str = Field(alias="refreshToken")
+    expires_in_seconds: int | None = Field(default=None, alias="expiresInSeconds")
 
 
 class CredentialsHintOut(BaseModel):

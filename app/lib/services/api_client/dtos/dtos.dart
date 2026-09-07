@@ -2,6 +2,7 @@ export 'comment_dto.dart';
 export 'comments_dto.dart';
 export 'credentials_hint_dto.dart';
 export 'error_dto.dart';
+export 'refresh_token_request_dto.dart';
 export 'post_dto.dart';
 export 'posts_dto.dart';
 export 'sign_in_request_dto.dart';

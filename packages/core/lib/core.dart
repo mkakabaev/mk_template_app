@@ -6,6 +6,7 @@ export 'src/validation.dart';
 export 'src/value_state.dart';
 export 'src/worker.dart';
 export 'src/string_id.dart';
+export 'src/misc.dart';
 
 export 'package:async/async.dart' show Result, AsyncCache;
 export 'package:rxdart/rxdart.dart' show ValueStream, BehaviorSubject, PublishSubject;

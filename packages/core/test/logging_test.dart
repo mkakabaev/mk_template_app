@@ -55,7 +55,7 @@ final class _RecordingOutput implements LogOutput {
   final messages = <(String, Object?)>[];
 
   @override
-  void write(String message, {Object? error}) {
+  void write(String message, {Object? error, String? name}) {
     messages.add((message, error));
   }
 }
@@ -64,8 +64,8 @@ final class _Subject with LoggerObject {
   @override
   final LogLevel logLevel;
 
-  const _Subject({this.logLevel = LogLevel.all});
-
   @override
-  String toString() => 'Subject';
+  String get logName => 'Subject';
+
+  const _Subject({this.logLevel = LogLevel.all});
 }

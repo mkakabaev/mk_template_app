@@ -5,7 +5,7 @@ import 'package:retrofit/retrofit.dart';
 
 import '../dtos/dtos.dart';
 import 'auth_extras.dart';
-import 'retrofit_workers.dart' show compute; // this imports overrides Flutter's compute() function
+import 'retrofit_workers.dart' show compute; // this imports overrides Flutter's compute() function. see retrofit_worker.dart for details
 
 part 'retrofit_entries.g.dart';
 
@@ -18,6 +18,9 @@ abstract class RestClient {
 
   @POST('/auth/register')
   Future<SignInResponseDto> register(@Body() SignUpRequestDto request);
+
+  @POST('/auth/refresh')
+  Future<SignInResponseDto> refresh(@Body() RefreshTokenRequestDto request);
 
   @GET('/auth/credentials-hint')
   Future<CredentialsHintDto> getCredentialsHint();

@@ -15,9 +15,12 @@ import '../../domain/repositories/posts_repository.dart';
 class PostsRepositoryImpl with LoggerObject implements PostsRepository {
   final _disposeBag = mk_kit.DisposeBag();
   final ApiClient _apiClient;
+  late final ValueStateHost<Posts> _myPostsHost;
   var _userIdCompleter = Completer<UserId>();
   UserId? myUserId;
-  late final ValueStateHost<Posts> _myPostsHost;
+
+  @override
+  String get logName => 'PostsRepositoryImpl';
 
   PostsRepositoryImpl(this._apiClient, GetMyUserUseCase getMyUserUseCase) {
     _myPostsHost = ValueStateHost(_loadMyPosts);
