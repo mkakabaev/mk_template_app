@@ -13,7 +13,6 @@ import 'retrofit/retrofit_entries.dart';
 import 'retrofit/retrofit_workers.dart';
 
 export 'dtos/dtos.dart';
-export 'retrofit/retrofit_workers.dart' show initApiWorkers;
 
 /// Zone key used by [ApiClient._sendRequest] so any call can opt into backend `?delay=`.
 const _delayMillisecondsZoneKey = #apiClientDelayMilliseconds;
@@ -204,12 +203,12 @@ class ApiClient {
         return rejection;
       }
 
-      // Note: this code is valid only then Dio raises exception for http status code 
+      // Note: this code is valid only then Dio raises exception for http status code
       // (configured in _dio.options.validateStatus, enabled bu default)
       // The request was made and the server responded with a status code that falls out of the range of 2xx and is also not 304.
       // We will try to parse is as the legal the error message from the server first
       // For disabled validation we still parse error body in deserialization worker
-      final response  = e.response;
+      final response = e.response;
       if (response != null) {
         try {
           final data = unwrapBridgedResponseData(response.data);

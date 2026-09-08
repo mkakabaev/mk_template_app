@@ -5,6 +5,6 @@ description: Reviews this Flutter app against its feature-module Clean Architect
 
 # Review against this app's CA
 
-1. Read [docs/clean-architecture.md](../../../docs/clean-architecture.md) and use **only** that checklist.
+1. Read [Clean architecture](/docs/clean-architecture.md) and use **only** that checklist.
 2. Trace public barrels (`foo.dart`), UI barrels (`foo_ui.dart`), and imports across presentation / domain / data / `lib/services/` / Packages `core/`.
 3. Separate module-boundary breaks from hygiene.

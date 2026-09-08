@@ -9,6 +9,5 @@ class InitializeAuthSessionUseCase {
 
   const InitializeAuthSessionUseCase(this._repository);
 
-  Future<AuthSession> call(List<AuthSessionGate> establishingGates) =>
-      _repository.initialize(establishingGates);
+  Future<void> call(List<AuthSessionGate> establishingGates) => _repository.initialize(establishingGates);
 }

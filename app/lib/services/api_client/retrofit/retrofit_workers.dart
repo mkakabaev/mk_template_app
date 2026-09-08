@@ -72,10 +72,10 @@ class _WorkerHolder {
 final _decoderWorker = _WorkerHolder('RetrofitDecoderWorker');
 final _encoderWorker = _WorkerHolder('RetrofitEncoderWorker');
 
-// This is to call in app's bootstrapping() to warm up the workers
-Future<void> initApiWorkers() async {
-  final _ = await Future.wait([_decoderWorker.futureWorker, _encoderWorker.futureWorker]);
-}
+// Upd: not necessary anymore// This is to call in app's bootstrapping() to warm up the workers
+// Future<void> initApiWorkers() async {
+//   final _ = await Future.wait([_decoderWorker.futureWorker, _encoderWorker.futureWorker]);
+// }
 
 ///
 /// Overridden compute() function to be used by Retrofit API calls. As of now this is the only way

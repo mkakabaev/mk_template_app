@@ -3,7 +3,6 @@ import 'package:equatable/equatable.dart';
 import 'package:mk_kit/mk_kit.dart';
 
 import 'package:app/di/di.dart';
-import 'package:app/navigation/routes/home_route.dart';
 import 'package:app/navigation/routes/sign_up_route.dart';
 import 'package:app/ui/ui.dart';
 
@@ -123,16 +122,13 @@ class SignInBloc extends PageBloc<SignInBlocState> {
       pageHost.showError(result.requiredError);
       return;
     }
-
-    // Handle successful sign_in. Proceed to the the home page
-    getIt<HomeRoute>().go();
+    // Navigation: AuthRouterGate reacts to signed-in session (pending deep link or home).
   }
 
   void signUp() {
-    pageHost.dropFocus(); // ? move to page ?
+    pageHost.dropFocus();
     pageHost.hideErrors();
-    emit(state.copyWith(password: '', username: '')); // clean the data entered for security reasons
-
-    getIt<SignUpRoute>().go();
+    emit(state.copyWith(password: '', username: ''));
+    getIt<SignUpRoute>().go(transition: .flip);
   }
 }

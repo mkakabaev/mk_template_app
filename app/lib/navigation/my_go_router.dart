@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import 'my_transition_page.dart';
-
 class MyGoRouter extends GoRouter {
   static MyGoRouter? _instance;
   static MyGoRouter get instance => _instance!;
@@ -43,34 +41,9 @@ class MyGoRouter extends GoRouter {
     );
   }
 
-  /// Clears the installed router and transition stash so tests can create a fresh instance.
+  /// Clears the installed router so tests can create a fresh instance.
   @visibleForTesting
   static void debugReset() {
     _instance = null;
-    MyTransitionPage.resetContext();
-  }
-
-  @override
-  void go(String location, {Object? extra}) {
-    MyTransitionPage.resetContext();
-    super.go(location, extra: extra);
-  }
-
-  @override
-  Future<T?> push<T extends Object?>(String location, {Object? extra}) {
-    MyTransitionPage.resetContext();
-    return super.push(location, extra: extra);
-  }
-
-  @override
-  Future<T?> pushReplacement<T extends Object?>(String location, {Object? extra}) {
-    MyTransitionPage.resetContext();
-    return super.pushReplacement(location, extra: extra);
-  }
-
-  @override
-  Future<T?> replace<T>(String location, {Object? extra}) {
-    MyTransitionPage.resetContext();
-    return super.replace(location, extra: extra);
   }
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:app_links/app_links.dart';
+import 'package:flutter/foundation.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/features/auth/auth.dart';
@@ -12,6 +13,9 @@ import 'routes/sign_up_route.dart';
 /// Custom URL scheme. Links look like `mk-app://posts/12/comments`.
 abstract final class AppDeepLink {
   static const scheme = 'mk-app';
+
+  /// How long a held deep link remains valid while waiting for sign-in / UI ready.
+  static const pendingTtl = Duration(minutes: 5);
 
   /// Maps `mk-app://{router-path}` onto a GoRouter location.
   ///
@@ -40,14 +44,46 @@ abstract final class AppDeepLink {
   static bool isPublic(String location, Set<String> publicPaths) {
     return publicPaths.contains(Uri.parse(location).path);
   }
+
+  /// Whether the current router URI has landed on [pendingLocation].
+  ///
+  /// Path must match. If [pendingLocation] has a query, the current URI's query
+  /// must match too (GoRouter's [matchedLocation] often omits query — pass [Uri]).
+  static bool locationsMatch(Uri current, String pendingLocation) {
+    final pending = Uri.parse(pendingLocation);
+    if (current.path != pending.path) {
+      return false;
+    }
+    if (!pending.hasQuery) {
+      return true;
+    }
+    return current.query == pending.query;
+  }
+
+  /// Returns [location] when still within [ttl] of [heldAt]; otherwise `null`.
+  @visibleForTesting
+  static String? pendingIfFresh({
+    required String? location,
+    required DateTime? heldAt,
+    required DateTime now,
+    Duration ttl = pendingTtl,
+  }) {
+    if (location == null || heldAt == null) {
+      return null;
+    }
+    if (now.difference(heldAt) > ttl) {
+      return null;
+    }
+    return location;
+  }
 }
 
 /// Listens for `mk-app://` links and opens the matching router location.
 ///
-/// Incoming links are held until [markReady] (after launch bootstrap) so the
-/// app still starts on `/launch`. A protected link received while signed out
-/// is kept and opened from [consumePending] / [AuthRouterGate] after sign-in.
-/// Auth destinations themselves are owned by [AuthRouterGate], not this class.
+/// Incoming links are held until [AuthRouterGate.completeLaunch] (via [markReady])
+/// so the app still starts on `/launch`. A protected link received while signed
+/// out is kept (with [AppDeepLink.pendingTtl]) and opened by [AuthRouterGate]
+/// after sign-in. Auth destinations themselves are owned by the gate.
 @lazySingleton
 class DeepLinks {
   final GetAuthSessionUseCase _getAuthSession;
@@ -55,6 +91,7 @@ class DeepLinks {
   final SignUpRoute _signUp;
 
   String? _pending;
+  DateTime? _pendingAt;
   var _ready = false;
   StreamSubscription<Uri>? _subscription;
 
@@ -62,42 +99,33 @@ class DeepLinks {
 
   Set<String> get _publicPaths => {_signIn.path, _signUp.path};
 
-  /// Held deep-link location, if any (does not clear).
-  String? get pending => _pending;
+  /// Held deep-link location if still within TTL (does not clear when fresh).
+  /// Expired holds are cleared and return `null`.
+  String? get pending {
+    final fresh = AppDeepLink.pendingIfFresh(location: _pending, heldAt: _pendingAt, now: DateTime.now());
+    if (fresh == null && _pending != null) {
+      clearPending();
+    }
+    return fresh;
+  }
 
   void start() {
     _subscription ??= AppLinks().uriLinkStream.listen(_onUri);
   }
 
-  /// Call once bootstrap has finished and the UI may leave `/launch`.
+  /// Call once [AuthRouterGate.completeLaunch] has finished so links may navigate.
   void markReady() => _ready = true;
 
-  /// Returns and clears the held location without navigating.
-  String? takePending() {
-    final location = _pending;
+  /// Clears the held location without navigating.
+  void clearPending() {
     _pending = null;
-    return location;
+    _pendingAt = null;
   }
 
-  /// Opens a held public link (`SignInRoute`, `SignUpRoute`). Leaves protected links pending.
-//   bool consumePendingIfPublic() {
-//     final location = _pending;
-//     if (location == null || !AppDeepLink.isPublic(location, _publicPaths)) {
-//       return false;
-//     }
-//     _pending = null;
-//     _openLocation(location);
-//     return true;
-//   }
-
-  /// Opens a held link after a successful sign-in (or any "go home" navigation).
-  bool consumePending() {
-    final location = takePending();
-    if (location == null) {
-      return false;
-    }
-    _openLocation(location);
-    return true;
+  @visibleForTesting
+  void debugSetPending(String location, {DateTime? heldAt}) {
+    _pending = location;
+    _pendingAt = heldAt ?? DateTime.now();
   }
 
   Future<void> _onUri(Uri uri) async {
@@ -106,6 +134,7 @@ class DeepLinks {
       return;
     }
     _pending = location;
+    _pendingAt = DateTime.now();
     if (!_ready) {
       return;
     }
@@ -113,24 +142,17 @@ class DeepLinks {
   }
 
   Future<void> _openPending() async {
-    final location = _pending;
+    final location = pending;
     if (location == null) {
       return;
     }
 
     final session = await _getAuthSession().first;
-    if (session.isSignedIn || AppDeepLink.isPublic(location, _publicPaths)) {
-      _pending = null;
-      _openLocation(location);
+    if (!session.isSignedIn && !AppDeepLink.isPublic(location, _publicPaths)) {
+      // Hold for AuthRouterGate after sign-in. Do not go() — that would show home first.
       return;
     }
-
-    // Protected link while signed out: keep pending for after sign-in.
-    // Navigate to the protected location so the top-level auth redirect
-    // sends the user to sign-in without clearing [_pending].
-    if (!session.isEstablishing) {
-      MyGoRouter.instance.go(location);
-    }
+    _openLocation(location);
   }
 
   /// Prefer typed route ports for known screens; fall back to location for arbitrary deep links.

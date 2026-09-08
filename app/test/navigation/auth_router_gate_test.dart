@@ -121,5 +121,60 @@ void main() {
         isA<AuthRedirectStay>(),
       );
     });
+
+    test('signedIn on auth entry returns same pending across repeated decisions', () {
+      const pending = '/posts/12/comments';
+      final first = decide(
+        uiReady: true,
+        session: const AuthSession.signedIn(),
+        matchedLocation: '/sign-in',
+        pendingLocation: pending,
+      );
+      final second = decide(
+        uiReady: true,
+        session: const AuthSession.signedIn(),
+        matchedLocation: '/sign-in',
+        pendingLocation: pending,
+      );
+      expect(first, isA<AuthRedirectToPending>());
+      expect(second, isA<AuthRedirectToPending>());
+      expect((first as AuthRedirectToPending).location, pending);
+      expect((second as AuthRedirectToPending).location, pending);
+    });
+  });
+
+  group('shouldConsumePendingArrival', () {
+    test('consumes when signed-in user has arrived and may stay', () {
+      expect(
+        shouldConsumePendingArrival(
+          decision: const AuthRedirectStay(),
+          currentUri: Uri.parse('/posts'),
+          pendingLocation: '/posts',
+        ),
+        isTrue,
+      );
+    });
+
+    test('does not consume when signed-out user hits the pending protected path', () {
+      expect(
+        shouldConsumePendingArrival(
+          decision: const AuthRedirectToSignIn(),
+          currentUri: Uri.parse('/posts'),
+          pendingLocation: '/posts',
+        ),
+        isFalse,
+      );
+    });
+
+    test('does not consume before arriving at the pending location', () {
+      expect(
+        shouldConsumePendingArrival(
+          decision: const AuthRedirectStay(),
+          currentUri: Uri.parse('/sign-in'),
+          pendingLocation: '/posts',
+        ),
+        isFalse,
+      );
+    });
   });
 }

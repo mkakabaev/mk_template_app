@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/di/injectable.dart';
+import 'package:app/features/app/app.dart';
 import 'package:app/navigation/deep_links.dart';
 
 import 'app.dart';
@@ -16,6 +17,7 @@ void main() {
   configureDependencies();
 
   getIt<DeepLinks>().start();
+  getIt<StartAppBootstrapUseCase>()();
 
   runApp(MyApp());
 }

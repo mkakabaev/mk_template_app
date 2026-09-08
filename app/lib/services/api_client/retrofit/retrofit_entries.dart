@@ -5,7 +5,8 @@ import 'package:retrofit/retrofit.dart';
 
 import '../dtos/dtos.dart';
 import 'auth_extras.dart';
-import 'retrofit_workers.dart' show compute; // this imports overrides Flutter's compute() function. see retrofit_worker.dart for details
+import 'retrofit_workers.dart'
+    show compute; // this imports overrides Flutter's compute() function. see retrofit_worker.dart for details
 
 part 'retrofit_entries.g.dart';
 

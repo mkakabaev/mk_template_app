@@ -22,13 +22,8 @@ class CommentsRepositoryImpl implements CommentsRepository {
 }
 
 extension on CommentDto {
-  Comment toComment() => Comment(
-    id: id,
-    body: body,
-    postId: postId,
-    userId: UserId.fromWire(userId.value),
-    username: username,
-  );
+  Comment toComment() =>
+      Comment(id: id, body: body, postId: postId, userId: UserId.fromWire(userId.value), username: username);
 }
 
 extension on CommentsDto {

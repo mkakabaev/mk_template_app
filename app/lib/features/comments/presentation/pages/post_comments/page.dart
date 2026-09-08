@@ -52,9 +52,7 @@ class _PostCommentsPageState extends PageState<PostCommentsPage, PostCommentsPag
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
           if (comments.items.isEmpty)
-            const SliverFillRemaining(
-              child: Center(child: Text('No comments yet')),
-            )
+            const SliverFillRemaining(child: Center(child: Text('No comments yet')))
           else
             SliverList.separated(
               itemCount: comments.items.length,

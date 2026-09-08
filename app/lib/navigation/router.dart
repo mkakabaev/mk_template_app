@@ -5,6 +5,7 @@ import 'package:app/features/app/app_ui.dart';
 
 import 'auth_router_gate.dart';
 import 'my_go_router.dart';
+import 'my_route_extra.dart';
 import 'my_transition_page.dart';
 import 'routes/bad_route_page_route.dart';
 import 'routes/home_route.dart';
@@ -31,7 +32,12 @@ MyGoRouter createAppRouter() {
       getIt<HomeRoute>(),
       getIt<BadRoutePageRoute>(),
       StatefulShellRoute.indexedStack(
-        pageBuilder: (context, state, navigationShell) => MyTransitionPage(state, HomePage(navigationShell: navigationShell)),
+        pageBuilder: (context, state, navigationShell) => MyTransitionPage(
+          state,
+          HomePage(navigationShell: navigationShell),
+          // Used for redirects into home (extra cannot be set from redirect).
+          routePresentation: const MyRoutePresentation(transition: .flip),
+        ),
         branches: [
           StatefulShellBranch(routes: [getIt<PostsRoute>()]),
           StatefulShellBranch(routes: [getIt<UserProfileRoute>()]),

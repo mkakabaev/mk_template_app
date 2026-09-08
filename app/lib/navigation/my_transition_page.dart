@@ -4,27 +4,23 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-enum MyRouteTransition { defaultTransition, fade, flip }
+import 'my_route_extra.dart';
+
+export 'my_route_extra.dart' show MyRouteTransition;
 
 class MyTransitionPage<T> extends Page<T> {
-  static ({MyRouteTransition? transition, bool fullScreenDialog})? _currentRequest;
-
-  /// Stash transition options for the next page build (from [MyRoute.performGo] / redirects).
-  static void prepareContext({MyRouteTransition? transition, bool fullscreenDialog = false}) {
-    _currentRequest = (transition: transition, fullScreenDialog: fullscreenDialog);
-  }
-
-  /// Clears stashed transition options (string-based [GoRouter] navigations, tests).
-  static void resetContext() {
-    _currentRequest = null;
-  }
-
-  factory MyTransitionPage(GoRouterState state, Widget child) {
+  /// Builds a page using [routePresentation] defaults, overridden by [MyRouteExtra] on [state.extra].
+  factory MyTransitionPage(
+    GoRouterState state,
+    Widget child, {
+    MyRoutePresentation routePresentation = const MyRoutePresentation(),
+  }) {
+    final extra = MyRouteExtra.from(state.extra);
     return MyTransitionPage._(
       key: state.pageKey,
       child: child,
-      transition: _currentRequest?.transition ?? MyRouteTransition.defaultTransition,
-      fullscreenDialog: _currentRequest?.fullScreenDialog ?? false,
+      transition: extra?.transition ?? routePresentation.transition,
+      fullscreenDialog: extra?.fullscreenDialog ?? routePresentation.fullscreenDialog,
     );
   }
 
@@ -54,9 +50,6 @@ class _MyTransitionPageRoute<T> extends PageRoute<T> with MaterialRouteTransitio
   @override
   Duration get transitionDuration => const Duration(milliseconds: 300);
 
-  // @override
-  // Duration get reverseTransitionDuration => const Duration(milliseconds: 300);
-
   @override
   bool get maintainState => true;
 
@@ -71,8 +64,6 @@ class _MyTransitionPageRoute<T> extends PageRoute<T> with MaterialRouteTransitio
   // ... dynamic came from the super class
   // ignore: avoid-dynamic
   bool canTransitionTo(TransitionRoute<dynamic> nextRoute) {
-    // If the next route is also a custom transition, we can adjust own animation to match the next route's transition
-    // This is useful for back transitions
     if (nextRoute is _MyTransitionPageRoute) {
       switch (nextRoute._transition) {
         case MyRouteTransition.flip:
@@ -86,7 +77,6 @@ class _MyTransitionPageRoute<T> extends PageRoute<T> with MaterialRouteTransitio
       return !nextRoute.fullscreenDialog;
     }
 
-    // Default behavior, borrowed from MaterialRouteTransitionMixin
     return super.canTransitionTo(nextRoute);
   }
 
@@ -150,14 +140,14 @@ class _MyTransitionPageRoute<T> extends PageRoute<T> with MaterialRouteTransitio
     Widget child,
   ) {
     switch (_effectiveBackTransition) {
-      case MyRouteTransition.flip:
+      case .flip:
         return _buildFlipTransition(context, secondaryAnimation, child, true);
 
-      case MyRouteTransition.fade:
+      case .fade:
         return _buildFadeTransition(secondaryAnimation, child, true);
 
       case null:
-      case MyRouteTransition.defaultTransition:
+      case .defaultTransition:
         break;
     }
 
@@ -176,13 +166,13 @@ class _MyTransitionPageRoute<T> extends PageRoute<T> with MaterialRouteTransitio
       //     ),
       // );
 
-      case MyRouteTransition.flip:
+      case .flip:
         return _buildFlipTransition(context, animation, child);
 
-      case MyRouteTransition.fade:
+      case .fade:
         return _buildFadeTransition(animation, child);
 
-      case MyRouteTransition.defaultTransition:
+      case .defaultTransition:
         return super.buildTransitions(context, animation, secondaryAnimation, child);
     }
   }

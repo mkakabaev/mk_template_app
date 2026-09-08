@@ -4,4 +4,4 @@ globs: lib/**/*.dart
 alwaysApply: false
 ---
 
-Follow [docs/clean-architecture.md](docs/clean-architecture.md). Do not invent a second CA model.
+Follow [Clean architecture](/docs/clean-architecture.md). Do not invent a second CA model.

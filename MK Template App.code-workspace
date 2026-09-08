@@ -43,6 +43,9 @@
             "titleBar.border": "#6c75a200",
             "titleBar.inactiveBackground": "#6c75a2"
         },
+        "markdown.validate.enabled": true,
+        "markdown.validate.fileLinks.enabled": "warning",
+        "markdown.validate.fragmentLinks.enabled": "warning",
         "terminal.integrated.cwd": "${workspaceFolder:App}",
         "search.exclude": {
             // "ios/Runner": true,

@@ -17,11 +17,7 @@ class AuthSessionGate {
   // Throw or return an error to signal failure.
   final Future<void> Function() work;
 
-  const AuthSessionGate({
-    required this.key,
-    required this.label,
-    required this.work,
-  });
+  const AuthSessionGate({required this.key, required this.label, required this.work});
 }
 
 // A snapshot of one gate's progress, carried inside AuthSessionEstablishing.
@@ -30,11 +26,7 @@ class AuthSessionStep {
   final String label;
   final GateStatus status;
 
-  const AuthSessionStep({
-    required this.key,
-    required this.label,
-    required this.status,
-  });
+  const AuthSessionStep({required this.key, required this.label, required this.status});
 }
 
 sealed class AuthSession with DescriptionProvider {

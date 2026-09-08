@@ -89,7 +89,11 @@ class _SignUpPageState extends PageState<SignUpPage, SignUpPageBloc, SignUpPageB
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     const Text("Already have an account?"),
-                    MyButton.secondary(title: "Sign In", onTap: bloc.goToSignIn, margin: const EdgeInsets.only(left: 4)),
+                    MyButton.secondary(
+                      title: "Sign In",
+                      onTap: bloc.goToSignIn,
+                      margin: const EdgeInsets.only(left: 4),
+                    ),
                   ],
                 ),
               ],

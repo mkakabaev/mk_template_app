@@ -4,10 +4,10 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:app/di/di.dart';
+import 'package:app/features/app/app.dart';
 import 'package:app/features/auth/auth.dart';
 
 import 'deep_links.dart';
-import 'my_transition_page.dart';
 import 'routes/bad_route_page_route.dart';
 import 'routes/launch_route.dart';
 import 'routes/posts_route.dart';
@@ -18,6 +18,7 @@ import 'routes/sign_up_route.dart';
 @lazySingleton
 class AuthRouterGate extends ChangeNotifier {
   final GetAuthSessionUseCase _getAuthSession;
+  final WaitForAppBootstrapUseCase _waitForAppBootstrap;
   final DeepLinks _deepLinks;
   final SignInRoute _signIn;
   final SignUpRoute _signUp;
@@ -28,9 +29,11 @@ class AuthRouterGate extends ChangeNotifier {
   var _uiReady = false;
   var _session = const AuthSession.initial();
   StreamSubscription<AuthSession>? _subscription;
+  Future<void>? _completeLaunchFuture;
 
   AuthRouterGate(
     this._getAuthSession,
+    this._waitForAppBootstrap,
     this._deepLinks,
     this._signIn,
     this._signUp,
@@ -44,8 +47,20 @@ class AuthRouterGate extends ChangeNotifier {
     });
   }
 
-  /// Call once bootstrap has finished and the UI may leave `/launch`.
-  void markReady() {
+  /// Single leave-splash API: waits for bootstrap established + [minSplash], then
+  /// marks UI ready and releases held deep links. Safe to call more than once.
+  Future<void> completeLaunch({Duration minSplash = const Duration(seconds: 2)}) {
+    return _completeLaunchFuture ??= _completeLaunch(minSplash: minSplash);
+  }
+
+  Future<void> _completeLaunch({required Duration minSplash}) async {
+    if (_uiReady) {
+      return;
+    }
+
+    final splash = Future<void>.delayed(minSplash);
+    await (_waitForAppBootstrap(), splash).wait;
+
     if (_uiReady) {
       return;
     }
@@ -62,28 +77,35 @@ class AuthRouterGate extends ChangeNotifier {
 
   String? redirect(BuildContext context, GoRouterState state) {
     final publicPaths = {_signIn.path, _signUp.path};
+    final pending = _deepLinks.pending;
 
     final decision = resolveRedirect(
       uiReady: _uiReady,
       session: _session,
       matchedLocation: state.matchedLocation,
-      pendingLocation: _deepLinks.pending,
+      pendingLocation: pending,
       publicPaths: publicPaths,
       launchPath: _launch.path,
       badRoutePath: _badRoute.path,
     );
 
+    // Consume the hold only after we are allowed to stay on that screen.
+    // Matching the pending URI is not enough: a signed-out user can land on
+    // `/posts` via `mk-app://posts` and must still be sent to sign-in.
+    if (shouldConsumePendingArrival(decision: decision, currentUri: state.uri, pendingLocation: pending)) {
+      _deepLinks.clearPending();
+    }
+
     switch (decision) {
       case AuthRedirectStay():
         return null;
       case AuthRedirectToSignIn():
-        MyTransitionPage.prepareContext(fullscreenDialog: true);
+        // Presentation comes from SignInRoute.presentation (fullscreenDialog).
         return _signIn.path;
       case AuthRedirectToPosts():
-        MyTransitionPage.prepareContext(transition: MyRouteTransition.flip);
+        // Presentation comes from the shell pageBuilder default (flip).
         return _posts.path;
       case AuthRedirectToPending(:final location):
-        _deepLinks.takePending();
         return location;
       case AuthRedirectToLaunch():
         return _launch.path;
@@ -178,4 +200,20 @@ AuthRedirectDecision resolveRedirect({
   }
 
   return const AuthRedirectToSignIn();
+}
+
+/// Whether arriving at [pendingLocation] should drop the hold.
+///
+/// Only when the gate would let the user stay. A path match alone is not
+/// success: signed-out + `/posts` still redirects to sign-in and must keep
+/// the hold for after login.
+@visibleForTesting
+bool shouldConsumePendingArrival({
+  required AuthRedirectDecision decision,
+  required Uri currentUri,
+  required String? pendingLocation,
+}) {
+  return pendingLocation != null &&
+      AppDeepLink.locationsMatch(currentUri, pendingLocation) &&
+      decision is AuthRedirectStay;
 }

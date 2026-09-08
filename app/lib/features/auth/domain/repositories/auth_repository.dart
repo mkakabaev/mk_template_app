@@ -10,8 +10,7 @@ abstract interface class AuthRepository {
 
   // One-shot app startup: install establishing gates, then restore credentials
   // (or emit signedOut). Subsequent signIn() reuses the same gate list.
-  // Returns the terminal session: signedIn or signedOut.
-  Future<AuthSession> initialize(List<AuthSessionGate> establishingGates);
+  Future<void> initialize(List<AuthSessionGate> establishingGates);
 
   Future<void> signOut();
   FutureResult<void> signIn(SignInRequest request);

@@ -15,9 +15,7 @@ SavedCredentialsDto _$SavedCredentialsDtoFromJson(Map<String, dynamic> json) {
   );
 }
 
-Map<String, dynamic> _$SavedCredentialsDtoToJson(
-  SavedCredentialsDto instance,
-) => <String, dynamic>{
+Map<String, dynamic> _$SavedCredentialsDtoToJson(SavedCredentialsDto instance) => <String, dynamic>{
   'userId': instance.userId,
   'token': instance.token,
   'refreshToken': instance.refreshToken,

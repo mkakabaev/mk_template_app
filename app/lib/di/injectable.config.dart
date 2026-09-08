@@ -10,12 +10,15 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
+import 'package:app/features/app/app.dart' as _i901;
 import 'package:app/features/app/data/repositories/app_bootstrap_repository+impl.dart'
     as _i519;
 import 'package:app/features/app/domain/repositories/app_bootstrap_repository.dart'
     as _i816;
-import 'package:app/features/app/domain/use_cases/get_app_bootstrap_state.dart'
-    as _i992;
+import 'package:app/features/app/domain/use_cases/start_app_bootstrap.dart'
+    as _i62;
+import 'package:app/features/app/domain/use_cases/wait_for_app_bootstrap.dart'
+    as _i995;
 import 'package:app/features/auth/auth.dart' as _i489;
 import 'package:app/features/auth/data/repositories/auth_repository+impl.dart'
     as _i158;
@@ -131,17 +134,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i489.GetAuthSessionUseCase>(),
       ),
     );
-    gh.lazySingleton<_i417.AuthRouterGate>(
-      () => _i417.AuthRouterGate(
-        gh<_i489.GetAuthSessionUseCase>(),
-        gh<_i637.DeepLinks>(),
-        gh<_i342.SignInRoute>(),
-        gh<_i321.SignUpRoute>(),
-        gh<_i516.LaunchRoute>(),
-        gh<_i578.PostsRoute>(),
-        gh<_i390.BadRoutePageRoute>(),
-      ),
-    );
     gh.factory<_i983.GetMyUserUseCase>(
       () => _i983.GetMyUserUseCase(gh<_i83.UsersRepository>()),
     );
@@ -166,9 +158,24 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i353.ReloadMyPostsUseCase>(
       () => _i353.ReloadMyPostsUseCase(gh<_i829.PostsRepository>()),
     );
-    gh.factory<_i992.GetAppBootstrapStateUseCase>(
+    gh.factory<_i62.StartAppBootstrapUseCase>(
+      () => _i62.StartAppBootstrapUseCase(gh<_i816.AppBootstrapRepository>()),
+    );
+    gh.factory<_i995.WaitForAppBootstrapUseCase>(
       () =>
-          _i992.GetAppBootstrapStateUseCase(gh<_i816.AppBootstrapRepository>()),
+          _i995.WaitForAppBootstrapUseCase(gh<_i816.AppBootstrapRepository>()),
+    );
+    gh.lazySingleton<_i417.AuthRouterGate>(
+      () => _i417.AuthRouterGate(
+        gh<_i489.GetAuthSessionUseCase>(),
+        gh<_i901.WaitForAppBootstrapUseCase>(),
+        gh<_i637.DeepLinks>(),
+        gh<_i342.SignInRoute>(),
+        gh<_i321.SignUpRoute>(),
+        gh<_i516.LaunchRoute>(),
+        gh<_i578.PostsRoute>(),
+        gh<_i390.BadRoutePageRoute>(),
+      ),
     );
     return this;
   }

@@ -52,13 +52,12 @@ class AuthRepositoryImpl with LoggerObject, DescriptionProvider implements AuthR
   // Startup
 
   @override
-  Future<AuthSession> initialize(List<AuthSessionGate> establishingGates) async {
+  Future<void> initialize(List<AuthSessionGate> establishingGates) async {
     assert(!_initialized, 'initialize() must be called only once');
     assert(establishingGates.isNotEmpty, 'At least one establishing gate is required');
     _initialized = true;
     _gates = List.unmodifiable(establishingGates);
     await _restoreFromSavedCredentials();
-    return _sessionSubject.value;
   }
 
   Future<void> _restoreFromSavedCredentials() async {

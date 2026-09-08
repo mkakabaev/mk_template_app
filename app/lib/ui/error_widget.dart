@@ -14,19 +14,22 @@ class MyErrorWidget extends StatelessWidget {
     final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.all(20),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text('Something went wrong', style: theme.textTheme.headlineMedium, textAlign: TextAlign.center),
-          const SizedBox(height: 4),
-          Text(
-            error.message,
-            style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.secondary),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 8),
-          MyButton.secondary(title: 'Retry', onTap: onRetry),
-        ],
+      child: SizedBox(
+        width: double.infinity,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text('Something went wrong', style: theme.textTheme.headlineMedium, textAlign: TextAlign.center),
+            const SizedBox(height: 4),
+            Text(
+              error.message,
+              style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.secondary),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            MyButton.secondary(title: 'Retry', onTap: onRetry),
+          ],
+        ),
       ),
     );
   }
