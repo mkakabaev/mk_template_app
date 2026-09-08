@@ -2,7 +2,7 @@ import 'package:core/core.dart';
 import 'package:equatable/equatable.dart';
 
 import 'package:app/di/di.dart';
-import 'package:app/router.dart';
+import 'package:app/navigation/routes/post_comments_route.dart';
 import 'package:app/ui/ui.dart';
 
 import '../../../domain/entities/post.dart';
@@ -55,6 +55,6 @@ class PostsPageBloc extends PageBloc<PostsPageBlocState> {
   }
 
   void openComments(Post post) {
-    getIt<PostCommentsRoute>().push(postId: post.id, post: post);
+    getIt<PostCommentsRoute>().push(postId: post.id);
   }
 }

@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/di/injectable.dart';
-import 'package:app/navigation/navigation.dart';
+import 'package:app/navigation/deep_links.dart';
 
 import 'app.dart';
 import 'flavors.dart';
@@ -14,6 +14,7 @@ void main() {
   F.appFlavor = Flavor.values.firstWhere((element) => element.name == appFlavor);
 
   configureDependencies();
+
   getIt<DeepLinks>().start();
 
   runApp(MyApp());

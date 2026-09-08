@@ -30,12 +30,14 @@ void main() {
   });
 
   group('AppDeepLink.isPublic', () {
-    test('only sign-in and sign-up are public', () {
-      expect(AppDeepLink.isPublic('/sign-in'), isTrue);
-      expect(AppDeepLink.isPublic('/sign-up'), isTrue);
-      expect(AppDeepLink.isPublic('/posts'), isFalse);
-      expect(AppDeepLink.isPublic('/posts/12/comments'), isFalse);
-      expect(AppDeepLink.isPublic('/user-profile'), isFalse);
+    const publicPaths = {'/sign-in', '/sign-up'};
+
+    test('only listed auth entry paths are public', () {
+      expect(AppDeepLink.isPublic('/sign-in', publicPaths), isTrue);
+      expect(AppDeepLink.isPublic('/sign-up', publicPaths), isTrue);
+      expect(AppDeepLink.isPublic('/posts', publicPaths), isFalse);
+      expect(AppDeepLink.isPublic('/posts/12/comments', publicPaths), isFalse);
+      expect(AppDeepLink.isPublic('/user-profile', publicPaths), isFalse);
     });
   });
 }

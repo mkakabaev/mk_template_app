@@ -54,8 +54,16 @@ import 'package:app/features/users/domain/use_cases/get_my_user.dart' as _i983;
 import 'package:app/features/users/domain/use_cases/reload_my_user.dart'
     as _i910;
 import 'package:app/features/users/users.dart' as _i568;
+import 'package:app/navigation/auth_router_gate.dart' as _i417;
 import 'package:app/navigation/deep_links.dart' as _i637;
-import 'package:app/router.dart' as _i735;
+import 'package:app/navigation/routes/bad_route_page_route.dart' as _i390;
+import 'package:app/navigation/routes/home_route.dart' as _i1020;
+import 'package:app/navigation/routes/launch_route.dart' as _i516;
+import 'package:app/navigation/routes/post_comments_route.dart' as _i626;
+import 'package:app/navigation/routes/posts_route.dart' as _i578;
+import 'package:app/navigation/routes/sign_in_route.dart' as _i342;
+import 'package:app/navigation/routes/sign_up_route.dart' as _i321;
+import 'package:app/navigation/routes/user_profile_route.dart' as _i93;
 import 'package:app/services/api_client/api_client.dart' as _i595;
 import 'package:app/services/secure_storage/secure_storage.dart' as _i339;
 import 'package:get_it/get_it.dart' as _i174;
@@ -68,18 +76,15 @@ extension GetItInjectableX on _i174.GetIt {
     _i526.EnvironmentFilter? environmentFilter,
   }) {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
-    gh.lazySingleton<_i735.PostCommentsRoute>(() => _i735.PostCommentsRoute());
-    gh.lazySingleton<_i735.UserProfileRoute>(() => _i735.UserProfileRoute());
-    gh.lazySingleton<_i735.LaunchRoute>(() => _i735.LaunchRoute());
-    gh.lazySingleton<_i735.BadRoutePageRoute>(() => _i735.BadRoutePageRoute());
-    gh.lazySingleton<_i735.SignInRoute>(() => _i735.SignInRoute());
-    gh.lazySingleton<_i735.SignUpRoute>(() => _i735.SignUpRoute());
-    gh.lazySingleton<_i735.HomeRoute>(() => _i735.HomeRoute());
+    gh.lazySingleton<_i390.BadRoutePageRoute>(() => _i390.BadRoutePageRoute());
+    gh.lazySingleton<_i1020.HomeRoute>(() => _i1020.HomeRoute());
+    gh.lazySingleton<_i516.LaunchRoute>(() => _i516.LaunchRoute());
+    gh.lazySingleton<_i626.PostCommentsRoute>(() => _i626.PostCommentsRoute());
+    gh.lazySingleton<_i342.SignInRoute>(() => _i342.SignInRoute());
+    gh.lazySingleton<_i321.SignUpRoute>(() => _i321.SignUpRoute());
+    gh.lazySingleton<_i93.UserProfileRoute>(() => _i93.UserProfileRoute());
     gh.lazySingleton<_i595.ApiClient>(() => _i595.ApiClient());
     gh.lazySingleton<_i339.SecureStorage>(() => _i339.SecureStorage());
-    gh.lazySingleton<_i735.PostsRoute>(
-      () => _i735.PostsRoute(gh<_i735.PostCommentsRoute>()),
-    );
     gh.lazySingleton<_i765.AuthRepository>(
       () => _i158.AuthRepositoryImpl(
         gh<_i595.ApiClient>(),
@@ -110,13 +115,31 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i292.GetCommentsForPostUseCase>(
       () => _i292.GetCommentsForPostUseCase(gh<_i240.CommentsRepository>()),
     );
+    gh.lazySingleton<_i578.PostsRoute>(
+      () => _i578.PostsRoute(gh<_i626.PostCommentsRoute>()),
+    );
     gh.lazySingleton<_i637.DeepLinks>(
-      () => _i637.DeepLinks(gh<_i489.GetAuthSessionUseCase>()),
+      () => _i637.DeepLinks(
+        gh<_i489.GetAuthSessionUseCase>(),
+        gh<_i342.SignInRoute>(),
+        gh<_i321.SignUpRoute>(),
+      ),
     );
     gh.lazySingleton<_i83.UsersRepository>(
       () => _i415.UsersRepositoryImpl(
         gh<_i595.ApiClient>(),
         gh<_i489.GetAuthSessionUseCase>(),
+      ),
+    );
+    gh.lazySingleton<_i417.AuthRouterGate>(
+      () => _i417.AuthRouterGate(
+        gh<_i489.GetAuthSessionUseCase>(),
+        gh<_i637.DeepLinks>(),
+        gh<_i342.SignInRoute>(),
+        gh<_i321.SignUpRoute>(),
+        gh<_i516.LaunchRoute>(),
+        gh<_i578.PostsRoute>(),
+        gh<_i390.BadRoutePageRoute>(),
       ),
     );
     gh.factory<_i983.GetMyUserUseCase>(

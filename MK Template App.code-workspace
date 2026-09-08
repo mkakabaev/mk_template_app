@@ -45,7 +45,8 @@
         },
         "terminal.integrated.cwd": "${workspaceFolder:App}",
         "search.exclude": {
-            "ios/Runner": true,
+            // "ios/Runner": true,
+            ".venv/lib": true,
         },
         "files.exclude": {
             // "**/.dart_tool": true,
@@ -278,7 +279,7 @@
                     "cwd": "${workspaceFolder:App}"
                 },
                 "presentation": {
-                    "panel": "dedicated",
+                    "panel": "dedicated", 
                     "showReuseMessage": false,
                 }
             },

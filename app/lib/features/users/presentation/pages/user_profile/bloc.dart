@@ -32,7 +32,7 @@ class UserProfilePageBloc extends PageBloc<UserProfilePageBlocState> {
     // Initiate data refreshing on page opening - if we have no data or broken data
     final userState = myUserStream.value;
     if (userState.isEmpty || userState.error != null) {
-      Future(() => reloadUser()); // We need to wait for the page to be fully opened (initState is called)
+      reloadUser(); // We need to wait for the page to be fully opened (initState is called)
     }
 
     // Listen to the user data stream

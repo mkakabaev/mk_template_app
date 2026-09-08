@@ -3,7 +3,8 @@ import 'package:equatable/equatable.dart';
 import 'package:mk_kit/mk_kit.dart';
 
 import 'package:app/di/di.dart';
-import 'package:app/router.dart';
+import 'package:app/navigation/routes/home_route.dart';
+import 'package:app/navigation/routes/sign_up_route.dart';
 import 'package:app/ui/ui.dart';
 
 import '../../../domain/entities/credentials_hint.dart';

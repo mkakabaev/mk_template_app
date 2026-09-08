@@ -2,7 +2,8 @@ import 'package:core/core.dart';
 import 'package:equatable/equatable.dart';
 
 import 'package:app/di/di.dart';
-import 'package:app/router.dart';
+import 'package:app/navigation/routes/home_route.dart';
+import 'package:app/navigation/routes/sign_in_route.dart';
 import 'package:app/ui/ui.dart';
 
 import '../../../domain/entities/sign_up_request.dart';

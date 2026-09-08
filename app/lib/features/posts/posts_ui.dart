@@ -1,4 +1,4 @@
 //
-// Presentation barrel for the Posts feature. Import from the router only.
+// Presentation barrel for the Posts feature.
 //
 export 'presentation/pages/posts/page.dart';

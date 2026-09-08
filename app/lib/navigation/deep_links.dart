@@ -4,7 +4,10 @@ import 'package:app_links/app_links.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/features/auth/auth.dart';
-import 'package:app/navigation/route_utils.dart';
+
+import 'my_go_router.dart';
+import 'routes/sign_in_route.dart';
+import 'routes/sign_up_route.dart';
 
 /// Custom URL scheme. Links look like `mk-app://posts/12/comments`.
 abstract final class AppDeepLink {
@@ -33,9 +36,9 @@ abstract final class AppDeepLink {
     return uri.hasQuery ? '$routePath?${uri.query}' : routePath;
   }
 
-  static bool isPublic(String location) {
-    final path = Uri.parse(location).path;
-    return path == '/sign-in' || path == '/sign-up';
+  /// Whether [location] targets one of the unauthenticated entry paths.
+  static bool isPublic(String location, Set<String> publicPaths) {
+    return publicPaths.contains(Uri.parse(location).path);
   }
 }
 
@@ -43,16 +46,24 @@ abstract final class AppDeepLink {
 ///
 /// Incoming links are held until [markReady] (after launch bootstrap) so the
 /// app still starts on `/launch`. A protected link received while signed out
-/// is kept and opened from [consumePending] after sign-in.
+/// is kept and opened from [consumePending] / [AuthRouterGate] after sign-in.
+/// Auth destinations themselves are owned by [AuthRouterGate], not this class.
 @lazySingleton
 class DeepLinks {
   final GetAuthSessionUseCase _getAuthSession;
+  final SignInRoute _signIn;
+  final SignUpRoute _signUp;
 
   String? _pending;
   var _ready = false;
   StreamSubscription<Uri>? _subscription;
 
-  DeepLinks(this._getAuthSession);
+  DeepLinks(this._getAuthSession, this._signIn, this._signUp);
+
+  Set<String> get _publicPaths => {_signIn.path, _signUp.path};
+
+  /// Held deep-link location, if any (does not clear).
+  String? get pending => _pending;
 
   void start() {
     _subscription ??= AppLinks().uriLinkStream.listen(_onUri);
@@ -61,25 +72,31 @@ class DeepLinks {
   /// Call once bootstrap has finished and the UI may leave `/launch`.
   void markReady() => _ready = true;
 
-  /// Opens a held public link (`/sign-in`, `/sign-up`). Leaves protected links pending.
-  bool consumePendingIfPublic() {
+  /// Returns and clears the held location without navigating.
+  String? takePending() {
     final location = _pending;
-    if (location == null || !AppDeepLink.isPublic(location)) {
-      return false;
-    }
     _pending = null;
-    MyGoRouter.instance.go(location);
-    return true;
+    return location;
   }
+
+  /// Opens a held public link (`SignInRoute`, `SignUpRoute`). Leaves protected links pending.
+//   bool consumePendingIfPublic() {
+//     final location = _pending;
+//     if (location == null || !AppDeepLink.isPublic(location, _publicPaths)) {
+//       return false;
+//     }
+//     _pending = null;
+//     _openLocation(location);
+//     return true;
+//   }
 
   /// Opens a held link after a successful sign-in (or any "go home" navigation).
   bool consumePending() {
-    final location = _pending;
+    final location = takePending();
     if (location == null) {
       return false;
     }
-    _pending = null;
-    MyGoRouter.instance.go(location);
+    _openLocation(location);
     return true;
   }
 
@@ -102,14 +119,31 @@ class DeepLinks {
     }
 
     final session = await _getAuthSession().first;
-    if (session.isSignedIn || AppDeepLink.isPublic(location)) {
+    if (session.isSignedIn || AppDeepLink.isPublic(location, _publicPaths)) {
       _pending = null;
-      MyGoRouter.instance.go(location);
+      _openLocation(location);
       return;
     }
 
+    // Protected link while signed out: keep pending for after sign-in.
+    // Navigate to the protected location so the top-level auth redirect
+    // sends the user to sign-in without clearing [_pending].
     if (!session.isEstablishing) {
-      MyGoRouter.instance.go('/sign-in');
+      MyGoRouter.instance.go(location);
     }
+  }
+
+  /// Prefer typed route ports for known screens; fall back to location for arbitrary deep links.
+  void _openLocation(String location) {
+    final path = Uri.parse(location).path;
+    if (path == _signIn.path) {
+      _signIn.go();
+      return;
+    }
+    if (path == _signUp.path) {
+      _signUp.go();
+      return;
+    }
+    MyGoRouter.instance.go(location);
   }
 }

@@ -1,8 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import 'package:app/di/di.dart';
-import 'package:app/features/auth/auth.dart';
-import 'package:app/router.dart';
+import 'package:app/navigation/routes/home_route.dart';
 import 'package:app/ui/ui.dart';
 
 class BadRoutePageBlocState extends Equatable {
@@ -19,15 +18,8 @@ class BadRoutePageBloc extends PageBloc<BadRoutePageBlocState> {
 
   BadRoutePageBloc._(super.initialState, super.pageHost);
 
-  void goHome() async {
-    final session = await getIt<GetAuthSessionUseCase>()().first;
-    if (isClosed) {
-      return;
-    }
-    if (session.isSignedIn) {
-      getIt<HomeRoute>().go();
-    } else {
-      getIt<SignInRoute>().go(fullscreenDialog: true);
-    }
+  void goHome() {
+    // AuthRouterGate redirects signed-out users to sign-in.
+    getIt<HomeRoute>().go();
   }
 }

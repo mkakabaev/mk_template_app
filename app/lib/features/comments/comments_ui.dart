@@ -1,4 +1,4 @@
 //
-// Presentation barrel for the Comments feature. Import from the router only.
+// Presentation barrel for the Comments feature.
 //
 export 'presentation/pages/post_comments/page.dart';

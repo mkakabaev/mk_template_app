@@ -103,7 +103,7 @@ class ApiClient {
       _sendRequest((restClient) => restClient.getPostsForUser(userId: userId.value));
 
   FutureResult<CommentsDto> getPostComments({required int postId}) =>
-      _sendRequest((restClient) => restClient.getPostComments(postId: postId));
+      _sendRequest((restClient) => restClient.getPostComments(postId: postId), delayMilliseconds: 2000);
 
   // ------------------------------------------------------------------------------------------------
   // Transport

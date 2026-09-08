@@ -4,74 +4,20 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-class MyRoute extends GoRoute {
-  final MyRouteTransition? redirectTransition;
-  MyRoute({
-    required super.path,
-    required GoRouterWidgetBuilder builder,
-    super.routes,
-    super.redirect,
-    this.redirectTransition,
-  }) : super(builder: builder, pageBuilder: (context, state) => MyTransitionPage(state, builder(context, state)));
-
-  @override
-  String get name => '$runtimeType';
-
-  @override
-  GoRouterRedirect? get redirect {
-    return (super.redirect == null) ? null : _redirectWithTransition;
-  }
-
-  Future<String?> _redirectWithTransition(BuildContext context, GoRouterState state) async {
-    final r = super.redirect?.call(context, state);
-    final location = r is Future<String?> ? await r : r;
-    if (location != null && redirectTransition != null) {
-      MyTransitionPage._currentRequest = (transition: redirectTransition, fullScreenDialog: false);
-    }
-    return location;
-  }
-
-  ///
-  /// Make this protected to endorse strong typing go*() methods in descendants
-  ///
-  @protected
-  void performGo({
-    Map<String, String> pathParameters = const <String, String>{},
-    MyRouteTransition? transition,
-    bool fullscreenDialog = false,
-    Object? extra,
-  }) {
-    MyTransitionPage._currentRequest = (transition: transition, fullScreenDialog: fullscreenDialog);
-    router.goNamed(name, pathParameters: pathParameters, extra: extra);
-  }
-
-  @protected
-  void performPush({
-    Map<String, String> pathParameters = const <String, String>{},
-    MyRouteTransition? transition,
-    bool fullscreenDialog = false,
-    Object? extra,
-  }) {
-    MyTransitionPage._currentRequest = (transition: transition, fullScreenDialog: fullscreenDialog);
-    router.pushNamed(name, pathParameters: pathParameters, extra: extra);
-  }
-
-  @protected
-  MyGoRouter get router => MyGoRouter._instance;
-}
-
-///
-/// A common way to add direct parameterless go() navigation. Add this mixin to your MyRoute's descendants
-///
-mixin MyRouteParamlessGo on MyRoute {
-  void go({MyRouteTransition? transition, bool fullscreenDialog = false}) =>
-      performGo(transition: transition, fullscreenDialog: fullscreenDialog);
-}
-
 enum MyRouteTransition { defaultTransition, fade, flip }
 
 class MyTransitionPage<T> extends Page<T> {
   static ({MyRouteTransition? transition, bool fullScreenDialog})? _currentRequest;
+
+  /// Stash transition options for the next page build (from [MyRoute.performGo] / redirects).
+  static void prepareContext({MyRouteTransition? transition, bool fullscreenDialog = false}) {
+    _currentRequest = (transition: transition, fullScreenDialog: fullscreenDialog);
+  }
+
+  /// Clears stashed transition options (string-based [GoRouter] navigations, tests).
+  static void resetContext() {
+    _currentRequest = null;
+  }
 
   factory MyTransitionPage(GoRouterState state, Widget child) {
     return MyTransitionPage._(
@@ -239,43 +185,5 @@ class _MyTransitionPageRoute<T> extends PageRoute<T> with MaterialRouteTransitio
       case MyRouteTransition.defaultTransition:
         return super.buildTransitions(context, animation, secondaryAnimation, child);
     }
-  }
-}
-
-class MyGoRouter extends GoRouter {
-  static late final MyGoRouter _instance; // singleton
-  static MyGoRouter get instance => _instance;
-
-  MyGoRouter({required List<RouteBase> routes, super.initialLocation, super.debugLogDiagnostics, super.onException})
-    : super.routingConfig(
-        routingConfig: ValueNotifier(RoutingConfig(routes: routes, redirect: (_, _) => null, redirectLimit: 5)),
-        // Deep links are handled by [DeepLinks] after launch, not as the initial route.
-        overridePlatformDefaultLocation: true,
-      ) {
-    _instance = this;
-  }
-
-  @override
-  void go(String location, {Object? extra}) {
-    MyTransitionPage._currentRequest = null;
-    super.go(location, extra: extra);
-  }
-
-  @override
-  Future<T?> push<T extends Object?>(String location, {Object? extra}) {
-    MyTransitionPage._currentRequest = null;
-    return super.push(location, extra: extra);
-  }
-
-  @override
-  Future<T?> pushReplacement<T extends Object?>(String location, {Object? extra}) {
-    MyTransitionPage._currentRequest = null;
-    return super.pushReplacement(location, extra: extra);
-  }
-
-  @override
-  Future<T?> replace<T>(String location, {Object? extra}) {
-    MyTransitionPage._currentRequest = null;
-    return super.replace(location, extra: extra);
   }
 }

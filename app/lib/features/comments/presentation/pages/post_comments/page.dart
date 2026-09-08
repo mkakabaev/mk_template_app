@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 
-import 'package:app/features/posts/posts.dart';
 import 'package:app/ui/ui.dart';
 
 import '../../../domain/entities/comments.dart';
@@ -11,10 +10,9 @@ import '../../../domain/entities/comments.dart';
 import 'bloc.dart';
 
 class PostCommentsPage extends StatefulWidget {
-  const PostCommentsPage({super.key, required this.postId, this.post});
+  const PostCommentsPage({super.key, required this.postId});
 
   final int postId;
-  final Post? post;
 
   @override
   State createState() => _PostCommentsPageState();
@@ -27,7 +25,7 @@ class _PostCommentsPageState extends PageState<PostCommentsPage, PostCommentsPag
   @override
   Widget buildPage(BuildContext context, PostCommentsPageBlocState blocState) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.post?.title ?? 'Comments')),
+      appBar: AppBar(title: const Text('Comments')),
       body: _buildBody(context, blocState),
     );
   }
