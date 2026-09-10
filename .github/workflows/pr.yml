@@ -1,0 +1,64 @@
+# PR gate for main: analyze + test mobile/packages/core and the Flutter app.
+name: PR
+
+on:
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: pr-${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  packages-core:
+    name: packages/core
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile/packages/core
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: mobile/app/.fvmrc
+          cache: true
+
+      - name: Resolve dependencies
+        run: dart pub get
+
+      - name: Analyze
+        run: dart analyze --fatal-infos
+
+      - name: Test
+        run: dart test
+
+  app:
+    name: app
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile/app
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: mobile/app/.fvmrc
+          cache: true
+
+      - name: Resolve dependencies
+        # pubspec.yaml uses git mk_kit (pubspec_overrides.yaml is gitignored).
+        # If mk_kit is private, add secret GH_PAT and:
+        #   git config --global url."https://x-access-token:${{ secrets.GH_PAT }}@github.com/".insteadOf "https://github.com/"
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze --fatal-infos
+
+      - name: Test
+        run: flutter test

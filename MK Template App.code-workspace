@@ -2,36 +2,16 @@
 {
     "folders": [
         {
-            "name": "App",
-            "path": "app"
-        },
-        {
-            "name": "Packages",
-            "path": "packages"
-        },
-        {
-            "name": "Backend",
-            "path": "backend"
-        },
-        {
-            "name": "Media",
-            "path": "media"
-        },
-        {
-            "name": "Other",
-            "path": "other"
-        },
-        {
-            "name": "Builds",
-            "path": "builds"
+            "name": "MK Template App",
+            "path": "."
         }
     ],
     "settings": {
         // Backend Python: point Pylance/debugpy at the local venv so imports like uvicorn resolve.
-        "python.defaultInterpreterPath": "${workspaceFolder:Backend}/.venv/bin/python",
+        "python.defaultInterpreterPath": "${workspaceFolder}/backend/.venv/bin/python",
         "python.terminal.activateEnvironment": true,
         "python.analysis.extraPaths": [
-            "${workspaceFolder:Backend}"
+            "${workspaceFolder}/backend"
         ],
         "python.analysis.autoSearchPaths": true,
         "python.analysis.diagnosticMode": "workspace",
@@ -46,14 +26,17 @@
         "markdown.validate.enabled": true,
         "markdown.validate.fileLinks.enabled": "warning",
         "markdown.validate.fragmentLinks.enabled": "warning",
-        "terminal.integrated.cwd": "${workspaceFolder:App}",
+        "terminal.integrated.cwd": "${workspaceFolder}/mobile/app",
         "search.exclude": {
             // "ios/Runner": true,
             ".venv/lib": true,
+            "**/backend/.venv": true,
+            "**/mobile/app/build": true,
+            "**/.dart_tool": true,
         },
         "files.exclude": {
             // "**/.dart_tool": true,
-            "**/.github": true,
+            // "**/.github": true,
             "**/.idea": true,
             // "**/.flutter-plugins-dependencies": true,
             // "**/.fvm": true,
@@ -91,16 +74,16 @@
             //     ]
             // },
             {
-                "label": "Package imports that are NOT your app",
-                "regex": "^package:(?!app).*$",
+                "label": "Package imports that are NOT app/core",
+                "regex": "^package:(?!(?:app|core)/).*$",
                 "order": 100,
                 "regexFlags": [
                     "m"
                 ]
             },
             {
-                "label": "Package imports that ARE your app",
-                "regex": "^package:app.*$",
+                "label": "Package imports that ARE app/core",
+                "regex": "^package:(?:app|core)/.*$",
                 "order": 101,
                 "regexFlags": [
                     "m"
@@ -125,8 +108,8 @@
                 "request": "launch",
                 "program": "${file}",
                 "console": "integratedTerminal",
-                "cwd": "${workspaceFolder:Backend}",
-                "python": "${workspaceFolder:Backend}/.venv/bin/python"
+                "cwd": "${workspaceFolder}/backend",
+                "python": "${workspaceFolder}/backend/.venv/bin/python"
             },
             {
                 "name": "Dev",
@@ -137,7 +120,7 @@
                     "--flavor",
                     "dev"
                 ],
-                "cwd": "${workspaceFolder:App}",
+                "cwd": "${workspaceFolder}/mobile/app",
             },
             {
                 "name": "Dev Release",
@@ -149,7 +132,7 @@
                     "dev",
                     "--release",
                 ],
-                "cwd": "${workspaceFolder:App}",
+                "cwd": "${workspaceFolder}/mobile/app",
             },
             {
                 "name": "Dev Profile",
@@ -161,7 +144,7 @@
                     "dev",
                     "--profile",
                 ],
-                "cwd": "${workspaceFolder:App}",
+                "cwd": "${workspaceFolder}/mobile/app",
             },
             {
                 "name": "Stage",
@@ -172,7 +155,7 @@
                     "--flavor",
                     "stage",
                 ],
-                "cwd": "${workspaceFolder:App}",
+                "cwd": "${workspaceFolder}/mobile/app",
             },
             {
                 "name": "Stage Release",
@@ -184,7 +167,7 @@
                     "stage",
                     "--release",
                 ],
-                "cwd": "${workspaceFolder:App}",
+                "cwd": "${workspaceFolder}/mobile/app",
             },
             {
                 "name": "Stage Profile",
@@ -196,7 +179,7 @@
                     "stage",
                     "--profile",
                 ],
-                "cwd": "${workspaceFolder:App}",
+                "cwd": "${workspaceFolder}/mobile/app",
             },
             {
                 "name": "Prod",
@@ -207,7 +190,7 @@
                     "--flavor",
                     "prod"
                 ],
-                "cwd": "${workspaceFolder:App}",
+                "cwd": "${workspaceFolder}/mobile/app",
             },
             {
                 "name": "Prod Release",
@@ -219,7 +202,7 @@
                     "prod",
                     "--release",
                 ],
-                "cwd": "${workspaceFolder:App}",
+                "cwd": "${workspaceFolder}/mobile/app",
             },
         ]
     },
@@ -245,7 +228,7 @@
                     "lib"
                 ],
                 "options": {
-                    "cwd": "${workspaceFolder:App}"
+                    "cwd": "${workspaceFolder}/mobile/app"
                 },
                 "presentation": {
                     "panel": "dedicated",
@@ -262,7 +245,7 @@
                     "build"
                 ],
                 "options": {
-                    "cwd": "${workspaceFolder:App}"
+                    "cwd": "${workspaceFolder}/mobile/app"
                 },
                 "presentation": {
                     "panel": "dedicated",
@@ -279,10 +262,10 @@
                     "clean"
                 ],
                 "options": {
-                    "cwd": "${workspaceFolder:App}"
+                    "cwd": "${workspaceFolder}/mobile/app"
                 },
                 "presentation": {
-                    "panel": "dedicated", 
+                    "panel": "dedicated",
                     "showReuseMessage": false,
                 }
             },
@@ -295,7 +278,7 @@
                     "icon_font_generator:generator"
                 ],
                 "options": {
-                    "cwd": "${workspaceFolder:App}"
+                    "cwd": "${workspaceFolder}/mobile/app"
                 },
                 "isBackground": true,
                 "presentation": {
@@ -307,6 +290,22 @@
                 "label": "Build App Icons",
                 "type": "shell",
                 "command": "dart run flutter_launcher_icons",
+                "options": {
+                    "cwd": "${workspaceFolder}/mobile/app"
+                },
+                "presentation": {
+                    "panel": "dedicated",
+                    "showReuseMessage": false,
+                },
+                "problemMatcher": []
+            },
+            {
+                "label": "Check PR-readiness (mobile app + packages)",
+                "type": "shell",
+                "command": "./scripts/pr_checks.sh",
+                "options": {
+                    "cwd": "${workspaceFolder}"
+                },
                 "presentation": {
                     "panel": "dedicated",
                     "showReuseMessage": false,
@@ -318,7 +317,7 @@
                 "type": "shell",
                 "command": "./run.zsh",
                 "options": {
-                    "cwd": "${workspaceFolder:Backend}"
+                    "cwd": "${workspaceFolder}/backend"
                 },
                 "isBackground": true,
                 "problemMatcher": {

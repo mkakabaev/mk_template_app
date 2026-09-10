@@ -5,11 +5,11 @@
 *.pyc
 
 # Secrets
-/other/secrets/android/keystores
-/other/secrets/firebase/distribution_token.txt
+/mobile/other/secrets/android/keystores
+/mobile/other/secrets/firebase/distribution_token.txt
 
 ## Testing cloning:
-/other/clone/_clone_test.zsh
+/mobile/other/tools/_clone_test.zsh
 
 # Builds
-/builds/app/builds
+/mobile/builds/app/builds
