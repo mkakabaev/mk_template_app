@@ -19,7 +19,7 @@ from mk.core import (
     Script,
 )
 
-lib_path = Path(__file__).parent
+lib_path = Path(Path(__file__).parent)
 project_path = lib_path + "../../../app"
 build_path = lib_path + "../builds"
 release_notes_dir_path = lib_path + "../release_notes"
@@ -158,12 +158,12 @@ class Builder:
 
     def _load_release_notes(self):
         self.release_notes_file = (
-            release_notes_dir_path + f"{self.flutter_project.version}.txt"
+            release_notes_dir_path + f"{self.flutter_project.version_xyz}.txt"
         )
         self.release_notes_file.ensure_exists()
 
     def _get_output_dir(self, child=None):
-        return Path([build_path, self.flutter_project.version, child])
+        return Path([build_path, self.flutter_project.version_xyz, child])
 
     def _set_logging(self, name, force=False):
         if force or self.log_dir is None:

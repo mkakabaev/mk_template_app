@@ -7,6 +7,10 @@
 # Secrets
 /mobile/other/secrets/android/keystores
 /mobile/other/secrets/firebase/distribution_token.txt
+/mobile/other/secrets/firebase/*.json
+
+# CI temp (e.g. Firebase SA JSON written by Actions)
+/.ci/
 
 ## Testing cloning:
 /mobile/other/tools/_clone_test.zsh
