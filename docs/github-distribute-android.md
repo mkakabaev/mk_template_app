@@ -129,7 +129,7 @@ Workflow run → **Artifacts**, or Firebase App Distribution install link for te
 
 ## Troubleshooting
 
-- **Missing keystore secrets** — add all six `ANDROID_KEYSTORE_*` / `ANDROID_KEYSTORE_PROPERTIES_*` secrets for the flavors you build.
+- **Missing keystore secrets** — add `ANDROID_KEYSTORE_*` / `ANDROID_KEYSTORE_PROPERTIES_*` for the flavors you build. Gradle only requires the keystore for flavors named in the invoked task (e.g. `assembleStageRelease` → `stage` only).
 - **Firebase upload fails** — check `FIREBASE_SERVICE_ACCOUNT_*` (Secrets) and `FIREBASE_APP_ID_*` / `FIREBASE_TESTER_GROUPS_*` (Variables) for that flavor’s project.
 - **CI cannot find Flutter 3.x** — confirm `mobile/app/.fvmrc` matches a published Flutter release.
 - **`mk_kit` clone fails on CI** — repo is private or URL wrong; add `GH_PAT` or make the dependency reachable (same as the [PR workflow](./github-pr.md)).
