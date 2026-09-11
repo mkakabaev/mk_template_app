@@ -48,6 +48,15 @@ android {
         //     keyPassword = "android"
         // }
 
+        fun flavorRequestedInThisBuild(flavorName: String): Boolean {
+            // startParameter.taskNames is what was invoked (e.g. assembleStageRelease),
+            // not every configured variant. Empty during IDE sync — do not fail then.
+            val tasks = gradle.startParameter.taskNames.map { it.lowercase() }
+            if (tasks.isEmpty()) return false
+            val needle = flavorName.lowercase()
+            return tasks.any { it.contains(needle) }
+        }
+
         fun addSigningConfigForFlavor(flavorName: String) {
             val signingConfigName = "${flavorName}"
             create(signingConfigName) {
@@ -55,18 +64,25 @@ android {
                 val keystoreProps = Properties()
                 val keystoresDirectory = "../../../other/secrets/android/keystores"
                 val keystorePropsFile = file("$keystoresDirectory/${flavorName}.keystore.properties")
-    
+
                 if (keystorePropsFile.exists()) {
                     keystoreProps.load(keystorePropsFile.inputStream())
                     storeFile = file("$keystoresDirectory/${keystoreProps.getProperty("storeFile")}")
                     storePassword = keystoreProps.getProperty("storePassword")
                     keyAlias = keystoreProps.getProperty("keyAlias")
                     keyPassword = keystoreProps.getProperty("keyPassword")
+                } else if (flavorRequestedInThisBuild(flavorName)) {
+                    error(
+                        "Keystore properties file not found for flavor '$flavorName' at $keystorePropsFile. " +
+                            "Please generate the keystore using the provided script before building this flavor."
+                    )
                 } else {
-                    error("Keystore properties file not found for flavor '$flavorName' at $keystorePropsFile. " +
-                          "Please generate the keystore using the provided script before building this flavor.")
+                    // Other flavors are still registered (productFlavors reference them) but not built.
+                    logger.warn(
+                        "Skipping keystore for flavor '$flavorName' (not in this build): missing $keystorePropsFile"
+                    )
                 }
-            }       
+            }
         }
 
         // Warning: for new flavors, you need to add the signing config manually here. flavorizr will not do it.
