@@ -1,0 +1,348 @@
+# Build signed Android APKs and upload to Firebase App Distribution.
+# Manual: pick flavor(s). Push to main → stage. Tag v* → prod.
+name: Distribute Android
+
+on:
+  workflow_dispatch:
+    inputs:
+      flavor:
+        description: Flavor(s) to build and distribute
+        type: choice
+        options:
+          - all
+          - dev
+          - stage
+          - prod
+        default: all
+      build_name:
+        description: Marketing version override (e.g. 1.2.0). Empty = pubspec or tag.
+        type: string
+        required: false
+        default: ""
+      notes:
+        description: FAD "What's new" override. Empty = release_notes file or git log.
+        type: string
+        required: false
+        default: ""
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+concurrency:
+  group: distribute-android-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    name: Prepare
+    runs-on: ubuntu-latest
+    outputs:
+      flavors: ${{ steps.resolve.outputs.flavors }}
+      build_name: ${{ steps.resolve.outputs.build_name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve flavors and build name
+        id: resolve
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_FLAVOR: ${{ github.event.inputs.flavor }}
+          INPUT_BUILD_NAME: ${{ github.event.inputs.build_name }}
+        run: |
+          set -euo pipefail
+
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            case "${INPUT_FLAVOR}" in
+              all) flavors='["dev","stage","prod"]' ;;
+              dev|stage|prod) flavors="[\"${INPUT_FLAVOR}\"]" ;;
+              *) echo "Unknown flavor: ${INPUT_FLAVOR}"; exit 1 ;;
+            esac
+          elif [[ "$REF_TYPE" == "tag" ]]; then
+            flavors='["prod"]'
+          else
+            flavors='["stage"]'
+          fi
+
+          if [[ -n "${INPUT_BUILD_NAME:-}" ]]; then
+            build_name="$INPUT_BUILD_NAME"
+          elif [[ "$REF_TYPE" == "tag" && "$REF_NAME" == v* ]]; then
+            build_name="${REF_NAME#v}"
+          else
+            build_name="$(
+              sed -nE 's/^version:[[:space:]]*([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' \
+                mobile/app/pubspec.yaml | head -1
+            )"
+            if [[ -z "$build_name" ]]; then
+              echo "Could not parse version from mobile/app/pubspec.yaml"
+              exit 1
+            fi
+          fi
+
+          echo "flavors=${flavors}"
+          echo "build_name=${build_name}"
+          echo "flavors=${flavors}" >> "$GITHUB_OUTPUT"
+          echo "build_name=${build_name}" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: ${{ matrix.flavor }}
+    needs: prepare
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        flavor: ${{ fromJSON(needs.prepare.outputs.flavors) }}
+    defaults:
+      run:
+        working-directory: mobile/app
+    env:
+      BUILD_NAME: ${{ needs.prepare.outputs.build_name }}
+      BUILD_NUMBER: ${{ github.run_number }}
+      FLAVOR: ${{ matrix.flavor }}
+      GIT_SHA: ${{ github.sha }}
+      GIT_REF: ${{ github.ref_name }}
+      RUN_ID: ${{ github.run_id }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: mobile/app/.fvmrc
+          cache: true
+
+      - name: Resolve dependencies
+        # pubspec.yaml uses git mk_kit (pubspec_overrides.yaml is gitignored).
+        # If mk_kit is private, add secret GH_PAT and:
+        #   git config --global url."https://x-access-token:${{ secrets.GH_PAT }}@github.com/".insteadOf "https://github.com/"
+        run: flutter pub get
+
+      - name: Restore signing and Firebase credentials
+        id: creds
+        working-directory: ${{ github.workspace }}
+        env:
+          KEYSTORE_DEV: ${{ secrets.ANDROID_KEYSTORE_DEV }}
+          KEYSTORE_STAGE: ${{ secrets.ANDROID_KEYSTORE_STAGE }}
+          KEYSTORE_PROD: ${{ secrets.ANDROID_KEYSTORE_PROD }}
+          PROPS_DEV: ${{ secrets.ANDROID_KEYSTORE_PROPERTIES_DEV }}
+          PROPS_STAGE: ${{ secrets.ANDROID_KEYSTORE_PROPERTIES_STAGE }}
+          PROPS_PROD: ${{ secrets.ANDROID_KEYSTORE_PROPERTIES_PROD }}
+          APP_ID_DEV: ${{ vars.FIREBASE_APP_ID_DEV }}
+          APP_ID_STAGE: ${{ vars.FIREBASE_APP_ID_STAGE }}
+          APP_ID_PROD: ${{ vars.FIREBASE_APP_ID_PROD }}
+          SA_DEV: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DEV }}
+          SA_STAGE: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_STAGE }}
+          SA_PROD: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PROD }}
+          GROUPS_DEV: ${{ vars.FIREBASE_TESTER_GROUPS_DEV }}
+          GROUPS_STAGE: ${{ vars.FIREBASE_TESTER_GROUPS_STAGE }}
+          GROUPS_PROD: ${{ vars.FIREBASE_TESTER_GROUPS_PROD }}
+        run: |
+          set -euo pipefail
+          case "$FLAVOR" in
+            dev)
+              keystore_b64="$KEYSTORE_DEV"
+              props="$PROPS_DEV"
+              app_id="$APP_ID_DEV"
+              sa_json="$SA_DEV"
+              groups="$GROUPS_DEV"
+              ;;
+            stage)
+              keystore_b64="$KEYSTORE_STAGE"
+              props="$PROPS_STAGE"
+              app_id="$APP_ID_STAGE"
+              sa_json="$SA_STAGE"
+              groups="$GROUPS_STAGE"
+              ;;
+            prod)
+              keystore_b64="$KEYSTORE_PROD"
+              props="$PROPS_PROD"
+              app_id="$APP_ID_PROD"
+              sa_json="$SA_PROD"
+              groups="$GROUPS_PROD"
+              ;;
+            *)
+              echo "Unknown flavor: $FLAVOR"
+              exit 1
+              ;;
+          esac
+
+          if [[ -z "$keystore_b64" || -z "$props" ]]; then
+            echo "Missing ANDROID_KEYSTORE_* / ANDROID_KEYSTORE_PROPERTIES_* for flavor=$FLAVOR"
+            exit 1
+          fi
+          if [[ -z "$app_id" ]]; then
+            echo "Missing repository variable FIREBASE_APP_ID_* for flavor=$FLAVOR"
+            exit 1
+          fi
+          if [[ -z "$sa_json" ]]; then
+            echo "Missing FIREBASE_SERVICE_ACCOUNT_* for flavor=$FLAVOR"
+            exit 1
+          fi
+          if [[ -z "$groups" ]]; then
+            echo "Missing repository variable FIREBASE_TESTER_GROUPS_* for flavor=$FLAVOR"
+            exit 1
+          fi
+
+          dest="mobile/other/secrets/android/keystores"
+          mkdir -p "$dest"
+          props_path="${dest}/${FLAVOR}.keystore.properties"
+          printf '%s\n' "$props" > "$props_path"
+          store_file="$(sed -nE 's/^storeFile[[:space:]]*=[[:space:]]*//p' "$props_path" | tr -d '\r' | head -1)"
+          if [[ -z "$store_file" ]]; then
+            echo "storeFile missing in keystore properties for $FLAVOR"
+            exit 1
+          fi
+          echo "$keystore_b64" | base64 --decode > "${dest}/${store_file}"
+
+          sa_rel=".ci/firebase-sa-${FLAVOR}.json"
+          mkdir -p "${GITHUB_WORKSPACE}/.ci"
+          printf '%s\n' "$sa_json" > "${GITHUB_WORKSPACE}/${sa_rel}"
+
+          echo "Restored keystore + Firebase credentials for flavor=$FLAVOR"
+          echo "app_id=${app_id}" >> "$GITHUB_OUTPUT"
+          echo "sa_path=${sa_rel}" >> "$GITHUB_OUTPUT"
+          echo "groups=${groups}" >> "$GITHUB_OUTPUT"
+
+      - name: Build APK
+        run: |
+          set -euo pipefail
+          flutter build apk --release \
+            --flavor "$FLAVOR" \
+            --build-name="$BUILD_NAME" \
+            --build-number="$BUILD_NUMBER"
+
+      - name: Locate APK
+        id: apk
+        run: |
+          set -euo pipefail
+          apk="build/app/outputs/flutter-apk/app-${FLAVOR}-release.apk"
+          if [[ ! -f "$apk" ]]; then
+            echo "APK not found at $apk"
+            find build/app/outputs -type f -name '*.apk' || true
+            exit 1
+          fi
+          echo "path=${apk}" >> "$GITHUB_OUTPUT"
+          echo "abs=${GITHUB_WORKSPACE}/mobile/app/${apk}" >> "$GITHUB_OUTPUT"
+
+      - name: Compose release notes
+        id: notes
+        working-directory: ${{ github.workspace }}
+        env:
+          INPUT_NOTES: ${{ github.event.inputs.notes }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sha7="$(echo "$GIT_SHA" | cut -c1-7)"
+          footer=$(printf '%s\n%s (%s) · %s · %s' \
+            "---" "$BUILD_NAME" "$BUILD_NUMBER" "$sha7" "$RUN_URL")
+
+          body=""
+          if [[ "$EVENT_NAME" == "workflow_dispatch" && -n "${INPUT_NOTES:-}" ]]; then
+            body="$INPUT_NOTES"
+          fi
+
+          notes_file="mobile/builds/app/release_notes/${BUILD_NAME}.txt"
+          if [[ -z "$body" && -f "$notes_file" && -s "$notes_file" ]]; then
+            body="$(cat "$notes_file")"
+          fi
+
+          if [[ -z "$body" && "$REF_TYPE" == "tag" ]]; then
+            release_body="$(
+              gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${REF_NAME}" \
+                --jq '.body // empty' 2>/dev/null || true
+            )"
+            if [[ -n "${release_body:-}" ]]; then
+              body="$release_body"
+            fi
+          fi
+
+          if [[ -z "$body" ]]; then
+            prev_tag="$(git describe --tags --abbrev=0 --match 'v*' HEAD^ 2>/dev/null || true)"
+            if [[ -n "${prev_tag:-}" ]]; then
+              body="$(git log --oneline "${prev_tag}..HEAD")"
+            else
+              body="$(git log --oneline -n 20)"
+            fi
+            if [[ -z "$body" ]]; then
+              body="No commit summary available."
+            fi
+          fi
+
+          notes_path="${RUNNER_TEMP}/fad-notes-${FLAVOR}.txt"
+          printf '%s\n\n%s\n' "$body" "$footer" > "$notes_path"
+          echo "path=${notes_path}" >> "$GITHUB_OUTPUT"
+          echo "sha7=${sha7}" >> "$GITHUB_OUTPUT"
+
+      - name: Write build-info.json
+        id: info
+        working-directory: ${{ github.workspace }}
+        env:
+          APK_ABS: ${{ steps.apk.outputs.abs }}
+          SHA7: ${{ steps.notes.outputs.sha7 }}
+        run: |
+          set -euo pipefail
+          info_path="$(dirname "$APK_ABS")/build-info-${FLAVOR}.json"
+          built_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          apk_name="$(basename "$APK_ABS")"
+          python3 -c "
+          import json
+          data = {
+            'build_number': int('${BUILD_NUMBER}'),
+            'build_name': '${BUILD_NAME}',
+            'flavor': '${FLAVOR}',
+            'git_sha': '${GIT_SHA}',
+            'git_sha_short': '${SHA7}',
+            'git_ref': '${GIT_REF}',
+            'run_id': int('${RUN_ID}'),
+            'run_number': int('${BUILD_NUMBER}'),
+            'run_url': '${RUN_URL}',
+            'built_at': '${built_at}',
+            'apk': '${apk_name}',
+          }
+          open('${info_path}', 'w', encoding='utf-8').write(json.dumps(data, indent=2) + '\n')
+          "
+          echo "path=${info_path}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload to Firebase App Distribution
+        uses: wzieba/Firebase-Distribution-Github-Action@v1.7.1
+        with:
+          appId: ${{ steps.creds.outputs.app_id }}
+          serviceCredentialsFile: ${{ steps.creds.outputs.sa_path }}
+          groups: ${{ steps.creds.outputs.groups }}
+          file: ${{ steps.apk.outputs.abs }}
+          releaseNotesFile: ${{ steps.notes.outputs.path }}
+
+      - name: Remove Firebase service account file
+        if: always()
+        working-directory: ${{ github.workspace }}
+        run: rm -f ".ci/firebase-sa-${FLAVOR}.json"
+
+      - name: Upload GitHub artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-${{ matrix.flavor }}-b${{ github.run_number }}-${{ steps.notes.outputs.sha7 }}
+          path: |
+            ${{ steps.apk.outputs.abs }}
+            ${{ steps.info.outputs.path }}
+          if-no-files-found: error
