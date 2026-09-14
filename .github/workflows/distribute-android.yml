@@ -121,7 +121,12 @@ jobs:
           java-version: "17"
 
       - name: Set up Android SDK
+        # Default packages include obsolete `tools` (removed from Google's SDK
+        # repo) → "Failed to find package 'tools'". platform-tools is enough;
+        # Flutter/Gradle install platforms + build-tools as needed.
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
