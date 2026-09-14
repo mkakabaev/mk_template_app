@@ -268,12 +268,17 @@ jobs:
           fi
 
           if [[ -z "$body" && "$REF_TYPE" == "tag" ]]; then
-            release_body="$(
+            # A git tag is not a GitHub Release. gh prints API errors on stdout
+            # and skips --jq, so a missing Release must not become the notes body.
+            if release_body="$(
               gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${REF_NAME}" \
-                --jq '.body // empty' 2>/dev/null || true
-            )"
-            if [[ -n "${release_body:-}" ]]; then
-              body="$release_body"
+                --jq '.body // empty'
+            )"; then
+              if [[ -n "${release_body}" ]]; then
+                body="$release_body"
+              fi
+            else
+              echo "No GitHub Release for ${REF_NAME}; falling back to git log"
             fi
           fi
 

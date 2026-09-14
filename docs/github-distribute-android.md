@@ -96,7 +96,7 @@ Priority:
 
 1. Manual `notes` input (dispatch only)
 2. Non-empty [`mobile/builds/app/release_notes/<build_name>.txt`](../mobile/builds/app/release_notes/) (e.g. `1.2.0.txt`)
-3. GitHub Release body when building a `v*` tag
+3. GitHub Release body for that tag, if a Release exists (a `v*` tag alone is not a Release)
 4. Else `git log` since previous `v*` tag (or last 20 commits)
 
 CI always appends a provenance footer:
