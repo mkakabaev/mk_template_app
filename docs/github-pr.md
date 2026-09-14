@@ -167,6 +167,22 @@ With **0 required approvals**, “self-approve” means: open PR → CI green �
 
 Runs `dart analyze` / `dart test` in `mobile/packages/core` and `flutter analyze` / `flutter test` in `mobile/app` (via FVM).
 
+`flutter test` also runs **golden** tests (pixel compares). Committed PNGs are generated on **Linux** to match PR CI (`ubuntu-latest`). On macOS the golden tests still pump the UI but skip the pixel compare unless you pass `--update-goldens`.
+
+To refresh goldens after a deliberate UI change:
+
+```bash
+./mobile/other/tools/goldens.sh update
+```
+
+To verify committed Linux PNGs from macOS (Docker):
+
+```bash
+./mobile/other/tools/goldens.sh verify
+```
+
+Requires Docker. After `update`, commit the PNG(s) with the test/UI change.
+
 ### Local `mk_kit` override
 
 `mobile/app/pubspec.yaml` depends on `mk_kit` via git. For local path development, keep a **gitignored** `mobile/app/pubspec_overrides.yaml`:
@@ -196,6 +212,7 @@ Workflow: [`.github/workflows/pr.yml`](../.github/workflows/pr.yml)
 - **Status checks missing in ruleset UI** — run the workflow once on a PR, then re-add the checks.
 - **CI cannot find Flutter 3.x** — confirm `mobile/app/.fvmrc` matches a published Flutter release; Actions uses `subosito/flutter-action` with that file.
 - **`mk_kit` clone fails on CI** — repo is private or URL wrong; add `GH_PAT` or make the dependency reachable.
+- **Golden test failed on CI** — UI changed, or PNG was regenerated on macOS. Run `./mobile/other/tools/goldens.sh update` (Docker/Linux), confirm with `./mobile/other/tools/goldens.sh verify`, and commit the PNG.
 - **Need an emergency fix on main** — temporarily add yourself to the ruleset bypass list, push, then remove bypass. Prefer a hot-fix PR when possible.
 
 ## Current repo note

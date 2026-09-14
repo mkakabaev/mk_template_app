@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 
+import 'package:app/di/di.dart';
 import 'package:app/ui/ui.dart';
+
+import '../../../domain/use_cases/get_credentials_hint.dart';
+import '../../../domain/use_cases/sign_in_use_case.dart';
 
 import 'bloc.dart';
 
@@ -16,7 +20,8 @@ class _SignInPageState extends PageState<SignInPage, SignInBloc, SignInBlocState
   late final TextEditingController _passwordController;
 
   @override
-  SignInBloc createBloc() => SignInBloc(host);
+  SignInBloc createBloc() =>
+      SignInBloc(host, getCredentialsHint: getIt<GetCredentialsHintUseCase>(), signIn: getIt<SignInUseCase>());
 
   @override
   void initState() {

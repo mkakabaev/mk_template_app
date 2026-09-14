@@ -58,7 +58,8 @@ class AuthRouterGate extends ChangeNotifier {
       return;
     }
 
-    final splash = Future<void>.delayed(minSplash);
+    // Prefer [Future.value] for a zero splash so widget tests (fake async) do not hang.
+    final splash = minSplash == Duration.zero ? Future<void>.value() : Future<void>.delayed(minSplash);
     await (_waitForAppBootstrap(), splash).wait;
 
     if (_uiReady) {

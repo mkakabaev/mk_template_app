@@ -23,13 +23,20 @@ class PostsPageBlocState extends Equatable {
 }
 
 class PostsPageBloc extends PageBloc<PostsPageBlocState> {
-  factory PostsPageBloc(PageHost pageHost) {
+  final GetMyPostsUseCase _getMyPosts;
+  final ReloadMyPostsUseCase _reloadMyPosts;
+
+  factory PostsPageBloc(
+    PageHost pageHost, {
+    required GetMyPostsUseCase getMyPosts,
+    required ReloadMyPostsUseCase reloadMyPosts,
+  }) {
     final initialState = PostsPageBlocState(myPosts: ValueState.empty());
-    return PostsPageBloc._(initialState, pageHost);
+    return PostsPageBloc._(initialState, pageHost, getMyPosts, reloadMyPosts);
   }
 
-  PostsPageBloc._(super.initialState, super.pageHost) {
-    final myPostsStream = getIt<GetMyPostsUseCase>()();
+  PostsPageBloc._(super.initialState, super.pageHost, this._getMyPosts, this._reloadMyPosts) {
+    final myPostsStream = _getMyPosts();
 
     // Initiate data refreshing on page opening - if we have no data or broken data
     final posts = myPostsStream.value;
@@ -51,7 +58,7 @@ class PostsPageBloc extends PageBloc<PostsPageBlocState> {
 
   Future<void> reloadMyPosts() async {
     pageHost.hideErrors();
-    final _ = await getIt<ReloadMyPostsUseCase>()();
+    final _ = await _reloadMyPosts();
   }
 
   void openComments(Post post) {

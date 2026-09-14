@@ -63,6 +63,7 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  fake_async: ^1.3.3
 
   # Switched to 3rd-party contributor as the original one has not been maintained for 2 years
   icon_font_generator: ^4.1.0
