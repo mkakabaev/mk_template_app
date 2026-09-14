@@ -60,5 +60,7 @@ jobs:
       - name: Analyze
         run: flutter analyze --fatal-infos
 
+      # Includes unit/widget tests and Linux goldens (e.g. Sign In).
+      # Goldens: ./mobile/other/tools/goldens.sh update|verify
       - name: Test
         run: flutter test

@@ -1,0 +1,4 @@
+# Declares tags used by app tests (avoids "tag wasn't specified" warnings).
+tags:
+  golden:
+    description: Pixel-comparison tests; committed PNGs are from Linux (PR CI).

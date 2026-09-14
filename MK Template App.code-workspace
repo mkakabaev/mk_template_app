@@ -52,7 +52,8 @@
         ],
         "cSpell.ignorePaths": [
             "*apple-app-site-association*",
-            "*assetlinks.json*"
+            "*assetlinks.json*",
+            ".github/**/*.yml"
         ],
         "dartimportsorter.sortOnSave": false,
         "dartimportsorter.leaveEmptyLinesBetweenGroups": true,

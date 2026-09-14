@@ -1,10 +1,10 @@
-import 'package:core/core.dart';
 import 'package:equatable/equatable.dart';
 import 'package:mk_kit/mk_kit.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/navigation/routes/sign_up_route.dart';
 import 'package:app/ui/ui.dart';
+import 'package:core/core.dart';
 
 import '../../../domain/entities/credentials_hint.dart';
 import '../../../domain/entities/sign_in_request.dart';
@@ -46,19 +46,26 @@ class SignInBlocState extends Equatable {
 }
 
 class SignInBloc extends PageBloc<SignInBlocState> {
-  factory SignInBloc(PageHost pageHost) {
+  final GetCredentialsHintUseCase _getCredentialsHint;
+  final SignInUseCase _signIn;
+
+  factory SignInBloc(
+    PageHost pageHost, {
+    required GetCredentialsHintUseCase getCredentialsHint,
+    required SignInUseCase signIn,
+  }) {
     const initialState = SignInBlocState(username: '', password: '', isSubmitting: false, hint: null);
-    return SignInBloc._(initialState, pageHost);
+    return SignInBloc._(initialState, pageHost, getCredentialsHint, signIn);
   }
 
-  SignInBloc._(super.initialState, super.pageHost) {
+  SignInBloc._(super.initialState, super.pageHost, this._getCredentialsHint, this._signIn) {
     _fetchCredentialsHint();
   }
 
   // At the very beginning we will ask for user credentials hint from the local API
   // (random seeded demo user). Handy for development; not a production use case.
   void _fetchCredentialsHint() async {
-    final result = await getIt<GetCredentialsHintUseCase>()();
+    final result = await _getCredentialsHint();
     if (isClosed) {
       return;
     }
@@ -105,7 +112,7 @@ class SignInBloc extends PageBloc<SignInBlocState> {
     pageHost.hideErrors();
     emit(state.copyWith(isSubmitting: true));
     final request = SignInRequest(username: state.username, password: state.password);
-    final result = await getIt<SignInUseCase>()(request);
+    final result = await _signIn(request);
 
     // Finalize the procedure. The user might have closed this dialog before the result was returned
     // Also, we don't want to proceed if the user has already switched to a child page (Sign Up, for instance)

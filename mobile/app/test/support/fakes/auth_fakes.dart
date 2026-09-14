@@ -1,0 +1,76 @@
+import 'dart:async';
+
+import 'package:core/core.dart';
+
+import 'package:app/features/app/domain/use_cases/wait_for_app_bootstrap.dart';
+import 'package:app/features/auth/domain/entities/auth_session.dart';
+import 'package:app/features/auth/domain/entities/credentials_hint.dart';
+import 'package:app/features/auth/domain/entities/sign_in_request.dart';
+import 'package:app/features/auth/domain/use_cases/get_auth_session.dart';
+import 'package:app/features/auth/domain/use_cases/get_credentials_hint.dart';
+import 'package:app/features/auth/domain/use_cases/sign_in_use_case.dart';
+import 'package:app/navigation/routes/sign_up_route.dart';
+
+import '../recording_navigation.dart';
+
+class FakeGetAuthSessionUseCase implements GetAuthSessionUseCase {
+  FakeGetAuthSessionUseCase(this.sessions);
+
+  final ValueStream<AuthSession> sessions;
+
+  @override
+  Stream<AuthSession> call() => sessions;
+}
+
+class FakeWaitForAppBootstrapUseCase implements WaitForAppBootstrapUseCase {
+  FakeWaitForAppBootstrapUseCase([Future<void>? established]) : _established = established ?? Future<void>.value();
+
+  final Future<void> _established;
+
+  @override
+  Future<void> call() => _established;
+}
+
+class FakeGetCredentialsHintUseCase implements GetCredentialsHintUseCase {
+  FakeGetCredentialsHintUseCase(Result<CredentialsHint?> result) : this.future(Future.value(result));
+
+  FakeGetCredentialsHintUseCase.future(this.result);
+
+  /// Does not complete. Use when the hint must not arrive during the test.
+  factory FakeGetCredentialsHintUseCase.pending([Completer<Result<CredentialsHint?>>? pending]) =>
+      FakeGetCredentialsHintUseCase.future((pending ?? Completer<Result<CredentialsHint?>>()).future);
+
+  var calls = 0;
+  FutureResult<CredentialsHint?> result;
+
+  @override
+  FutureResult<CredentialsHint?> call() {
+    calls += 1;
+    return result;
+  }
+}
+
+class FakeSignInUseCase implements SignInUseCase {
+  FakeSignInUseCase([Result<void>? result]) : this.future(Future.value(result ?? Result.value(null)));
+
+  FakeSignInUseCase.future(this.result);
+
+  /// Does not complete unless [pending] is completed by the test.
+  factory FakeSignInUseCase.pending([Completer<Result<void>>? pending]) =>
+      FakeSignInUseCase.future((pending ?? Completer<Result<void>>()).future);
+
+  final requests = <SignInRequest>[];
+  FutureResult<void> result;
+
+  void returns(Result<void> value) => result = Future.value(value);
+
+  void waitFor(Completer<Result<void>> pending) => result = pending.future;
+
+  @override
+  FutureResult<void> call(SignInRequest request) {
+    requests.add(request);
+    return result;
+  }
+}
+
+class RecordingSignUpRoute extends SignUpRoute with RecordingNavigation {}
