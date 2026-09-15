@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:app_links/app_links.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/features/auth/auth.dart';
 
+import 'deep_link_source.dart';
 import 'my_go_router.dart';
 import 'routes/sign_in_route.dart';
 import 'routes/sign_up_route.dart';
@@ -84,18 +84,27 @@ abstract final class AppDeepLink {
 /// so the app still starts on `/launch`. A protected link received while signed
 /// out is kept (with [AppDeepLink.pendingTtl]) and opened by [AuthRouterGate]
 /// after sign-in. Auth destinations themselves are owned by the gate.
+///
+/// [start] reads [DeepLinkSource.getInitialLink] (cold start), then listens to
+/// [DeepLinkSource.uriLinkStream] (warm). If the stream re-emits the same URI as
+/// the initial link, that first duplicate is skipped once.
 @lazySingleton
 class DeepLinks {
   final GetAuthSessionUseCase _getAuthSession;
   final SignInRoute _signIn;
   final SignUpRoute _signUp;
+  final DeepLinkSource _source;
 
   String? _pending;
   DateTime? _pendingAt;
   var _ready = false;
+  var _started = false;
   StreamSubscription<Uri>? _subscription;
 
-  DeepLinks(this._getAuthSession, this._signIn, this._signUp);
+  /// When non-null, the next stream event equal to this URI is ignored (cold-start dedupe).
+  Uri? _skipStreamIfEqual;
+
+  DeepLinks(this._getAuthSession, this._signIn, this._signUp, this._source);
 
   Set<String> get _publicPaths => {_signIn.path, _signUp.path};
 
@@ -109,8 +118,39 @@ class DeepLinks {
     return fresh;
   }
 
-  void start() {
-    _subscription ??= AppLinks().uriLinkStream.listen(_onUri);
+  /// Begins listening. Safe to call more than once (no-op after the first).
+  ///
+  /// Awaits the cold-start URI before subscribing so pending is set before
+  /// [markReady] in the usual launch race.
+  Future<void> start() async {
+    if (_started) {
+      return;
+    }
+    _started = true;
+
+    final initial = await _source.getInitialLink();
+    if (initial != null) {
+      _skipStreamIfEqual = initial;
+      await _onUri(initial);
+    }
+
+    _subscription = _source.uriLinkStream.listen(_onStreamUri);
+  }
+
+  /// Cancels the warm-link subscription (tests / GetIt dispose).
+  Future<void> dispose() async {
+    await _subscription?.cancel();
+    _subscription = null;
+  }
+
+  void _onStreamUri(Uri uri) {
+    final skip = _skipStreamIfEqual;
+    if (skip != null && uri == skip) {
+      _skipStreamIfEqual = null;
+      return;
+    }
+    _skipStreamIfEqual = null;
+    unawaited(_onUri(uri));
   }
 
   /// Call once [AuthRouterGate.completeLaunch] has finished so links may navigate.

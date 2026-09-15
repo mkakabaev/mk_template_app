@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # Linux golden PNG update / verify (same Flutter version as PR CI).
 #
-#   ./mobile/other/tools/goldens.sh update   # write PNGs (--update-goldens)
-#   ./mobile/other/tools/goldens.sh verify   # compare committed PNGs
+#   ./mobile/app/test_runners/goldens.sh update   # write PNGs (--update-goldens)
+#   ./mobile/app/test_runners/goldens.sh verify   # compare committed PNGs
 #
 # Requires Docker. Clones Flutter from .fvmrc into a named volume on first use.
 set -euo pipefail
 
-TOOLS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ROOT="$(cd "$TOOLS/../../.." && pwd)"
-APP="$ROOT/mobile/app"
+RUNNERS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+APP="$(cd "$RUNNERS/.." && pwd)"
+ROOT="$(cd "$APP/../.." && pwd)"
 
 FLUTTER_VERSION="$(python3 -c "import json; print(json.load(open('$APP/.fvmrc'))['flutter'])")"
 IMAGE="${FLUTTER_DOCKER_IMAGE:-ghcr.io/cirruslabs/flutter:stable}"

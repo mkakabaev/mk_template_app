@@ -172,13 +172,13 @@ Runs `dart analyze` / `dart test` in `mobile/packages/core` and `flutter analyze
 To refresh goldens after a deliberate UI change:
 
 ```bash
-./mobile/other/tools/goldens.sh update
+./mobile/app/test_runners/goldens.sh update
 ```
 
 To verify committed Linux PNGs from macOS (Docker):
 
 ```bash
-./mobile/other/tools/goldens.sh verify
+./mobile/app/test_runners/goldens.sh verify
 ```
 
 Requires Docker. After `update`, commit the PNG(s) with the test/UI change.
@@ -212,7 +212,7 @@ Workflow: [`.github/workflows/pr.yml`](../.github/workflows/pr.yml)
 - **Status checks missing in ruleset UI** — run the workflow once on a PR, then re-add the checks.
 - **CI cannot find Flutter 3.x** — confirm `mobile/app/.fvmrc` matches a published Flutter release; Actions uses `subosito/flutter-action` with that file.
 - **`mk_kit` clone fails on CI** — repo is private or URL wrong; add `GH_PAT` or make the dependency reachable.
-- **Golden test failed on CI** — UI changed, or PNG was regenerated on macOS. Run `./mobile/other/tools/goldens.sh update` (Docker/Linux), confirm with `./mobile/other/tools/goldens.sh verify`, and commit the PNG.
+- **Golden test failed on CI** — UI changed, or PNG was regenerated on macOS. Run `./mobile/app/test_runners/goldens.sh update` (Docker/Linux), confirm with `./mobile/app/test_runners/goldens.sh verify`, and commit the PNG.
 - **Need an emergency fix on main** — temporarily add yourself to the ruleset bypass list, push, then remove bypass. Prefer a hot-fix PR when possible.
 
 ## Current repo note

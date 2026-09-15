@@ -9,7 +9,8 @@ final class SecureStorage extends KeyValueStorage with LoggerObject {
   String get logName => 'SecureStorage';
 
   /// [provider] defaults to the platform store. Tests pass a memory provider.
-  SecureStorage({KeyValueStorageProvider? provider}) : super(provider: provider ?? SecureStorageProvider()) {
+  SecureStorage({@ignoreParam KeyValueStorageProvider? provider})
+    : super(provider: provider ?? SecureStorageProvider()) {
     onError = (error, stacktrace) {
       log('SecureStorage error', error: error);
     };

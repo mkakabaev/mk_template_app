@@ -61,7 +61,7 @@ base64 -i mobile/other/secrets/android/keystores/dev.keystore | pbcopy
 cat mobile/other/secrets/android/keystores/dev.keystore.properties
 ```
 
-Generate local keystores if needed: `mobile/other/secrets/android/generate_keystore.zsh --flavor=dev` (and stage/prod). See also `mobile/other/secrets/android/android_secrets.adoc`.
+Generate local keystores if needed: `mobile/other/secrets/android/generate_keystore.zsh --flavor=dev` (and stage/prod). See also `mobile/other/secrets/android/android_secrets.md`.
 
 ### Secrets — Firebase service accounts (three projects)
 
@@ -95,7 +95,7 @@ Per project: Firebase project → register one Android app → FAD tester group 
 Priority:
 
 1. Manual `notes` input (dispatch only)
-2. Non-empty [`mobile/builds/app/release_notes/<build_name>.txt`](../mobile/builds/app/release_notes/) (e.g. `1.2.0.txt`)
+2. Non-empty [`mobile/builds/release_notes/<build_name>.txt`](../mobile/builds/release_notes/) (e.g. `1.2.0.txt`)
 3. GitHub Release body for that tag, if a Release exists (a `v*` tag alone is not a Release)
 4. Else `git log` since previous `v*` tag (or last 20 commits)
 

@@ -1,6 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:app/features/auth/domain/entities/auth_session.dart';
 import 'package:app/navigation/deep_links.dart';
+import 'package:core/core.dart';
+
+import '../support/fakes/auth_fakes.dart';
+import '../support/fakes/deep_link_fakes.dart';
 
 void main() {
   group('AppDeepLink.locationFrom', () {
@@ -88,6 +95,76 @@ void main() {
         AppDeepLink.pendingIfFresh(location: '/posts', heldAt: null, now: heldAt),
         isNull,
       );
+    });
+  });
+
+  group('DeepLinks.start', () {
+    late BehaviorSubject<AuthSession> sessions;
+    late RecordingSignInRoute signIn;
+    late RecordingSignUpRoute signUp;
+    late FakeDeepLinkSource source;
+    late DeepLinks deepLinks;
+
+    setUp(() {
+      sessions = BehaviorSubject<AuthSession>.seeded(const AuthSession.signedOut(), sync: true);
+      signIn = RecordingSignInRoute();
+      signUp = RecordingSignUpRoute();
+      source = FakeDeepLinkSource();
+      deepLinks = DeepLinks(FakeGetAuthSessionUseCase(sessions), signIn, signUp, source);
+    });
+
+    tearDown(() async {
+      await sessions.close();
+      await source.dispose();
+    });
+
+    test('holds initial link until markReady', () async {
+      source.initialLink = Uri.parse('mk-app://posts/12/comments');
+      await deepLinks.start();
+
+      expect(deepLinks.pending, '/posts/12/comments');
+      expect(signIn.goCount, 0);
+    });
+
+    test('warm protected link while signed out holds after ready', () async {
+      deepLinks.markReady();
+      await deepLinks.start();
+
+      source.emit(Uri.parse('mk-app://posts/12/comments'));
+      await Future<void>.delayed(Duration.zero);
+
+      expect(deepLinks.pending, '/posts/12/comments');
+      expect(signIn.goCount, 0);
+    });
+
+    test('warm public link after ready opens sign-in', () async {
+      deepLinks.markReady();
+      await deepLinks.start();
+
+      source.emit(Uri.parse('mk-app://sign-in'));
+      await Future<void>.delayed(Duration.zero);
+
+      expect(signIn.goCount, 1);
+    });
+
+    test('skips stream re-emit of the cold-start URI once', () async {
+      final controller = StreamController<Uri>.broadcast();
+      source = FakeDeepLinkSource(
+        initialLink: Uri.parse('mk-app://sign-in'),
+        controller: controller,
+      );
+      deepLinks = DeepLinks(FakeGetAuthSessionUseCase(sessions), signIn, signUp, source);
+      deepLinks.markReady();
+      await deepLinks.start();
+      expect(signIn.goCount, 1);
+
+      controller.add(Uri.parse('mk-app://sign-in'));
+      await Future<void>.delayed(Duration.zero);
+      expect(signIn.goCount, 1);
+
+      controller.add(Uri.parse('mk-app://sign-in'));
+      await Future<void>.delayed(Duration.zero);
+      expect(signIn.goCount, 2);
     });
   });
 }

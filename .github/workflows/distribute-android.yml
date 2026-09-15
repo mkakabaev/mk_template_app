@@ -267,7 +267,7 @@ jobs:
             body="$INPUT_NOTES"
           fi
 
-          notes_file="mobile/builds/app/release_notes/${BUILD_NAME}.txt"
+          notes_file="mobile/builds/release_notes/${BUILD_NAME}.txt"
           if [[ -z "$body" && -f "$notes_file" && -s "$notes_file" ]]; then
             body="$(cat "$notes_file")"
           fi

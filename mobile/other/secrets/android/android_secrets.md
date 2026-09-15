@@ -1,8 +1,8 @@
-= Android Secrets
+# Android Secrets
 
 Здесь хранятся секреты для Android проекта:
 
-== keystores
+## keystores
 
 Пары keystore файла и keystore.properties с паролями для каждого flavor. Каталог добавлен в `.gitignore`.
 

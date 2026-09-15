@@ -10,6 +10,7 @@ import 'package:app/features/auth/domain/use_cases/get_credentials_hint.dart';
 import 'package:app/features/auth/domain/use_cases/sign_in_use_case.dart';
 import 'package:app/features/auth/domain/use_cases/sign_out_use_case.dart';
 import 'package:app/features/auth/domain/use_cases/sign_up_use_case.dart';
+import 'package:app/navigation/routes/sign_in_route.dart';
 import 'package:app/navigation/routes/sign_up_route.dart';
 import 'package:core/core.dart';
 
@@ -53,13 +54,17 @@ class FakeGetCredentialsHintUseCase implements GetCredentialsHintUseCase {
 }
 
 class FakeSignInUseCase implements SignInUseCase {
-  FakeSignInUseCase([Result<void>? result]) : this.future(Future.value(result ?? Result.value(null)));
+  FakeSignInUseCase([Result<void>? result, BehaviorSubject<AuthSession>? sessions])
+    : this.future(Future.value(result ?? Result.value(null)), sessions: sessions);
 
-  FakeSignInUseCase.future(this.result);
+  FakeSignInUseCase.future(this.result, {this.sessions});
 
   /// Does not complete unless [pending] is completed by the test.
-  factory FakeSignInUseCase.pending([Completer<Result<void>>? pending]) =>
-      FakeSignInUseCase.future((pending ?? Completer<Result<void>>()).future);
+  factory FakeSignInUseCase.pending([Completer<Result<void>>? pending, BehaviorSubject<AuthSession>? sessions]) =>
+      FakeSignInUseCase.future((pending ?? Completer<Result<void>>()).future, sessions: sessions);
+
+  /// When set, a successful sign-in adds [AuthSession.signedIn] (mirrors real auth).
+  final BehaviorSubject<AuthSession>? sessions;
 
   final requests = <SignInRequest>[];
   FutureResult<void> result;
@@ -71,7 +76,12 @@ class FakeSignInUseCase implements SignInUseCase {
   @override
   FutureResult<void> call(SignInRequest request) {
     requests.add(request);
-    return result;
+    return result.then((value) {
+      if (value.isValue) {
+        sessions?.add(const AuthSession.signedIn());
+      }
+      return value;
+    });
   }
 }
 
@@ -101,3 +111,5 @@ class FakeSignOutUseCase implements SignOutUseCase {
 }
 
 class RecordingSignUpRoute extends SignUpRoute with RecordingNavigation {}
+
+class RecordingSignInRoute extends SignInRoute with RecordingNavigation {}
