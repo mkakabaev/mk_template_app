@@ -1,15 +1,17 @@
 import 'dart:async';
 
-import 'package:core/core.dart';
-
 import 'package:app/features/app/domain/use_cases/wait_for_app_bootstrap.dart';
 import 'package:app/features/auth/domain/entities/auth_session.dart';
 import 'package:app/features/auth/domain/entities/credentials_hint.dart';
 import 'package:app/features/auth/domain/entities/sign_in_request.dart';
+import 'package:app/features/auth/domain/entities/sign_up_request.dart';
 import 'package:app/features/auth/domain/use_cases/get_auth_session.dart';
 import 'package:app/features/auth/domain/use_cases/get_credentials_hint.dart';
 import 'package:app/features/auth/domain/use_cases/sign_in_use_case.dart';
+import 'package:app/features/auth/domain/use_cases/sign_out_use_case.dart';
+import 'package:app/features/auth/domain/use_cases/sign_up_use_case.dart';
 import 'package:app/navigation/routes/sign_up_route.dart';
+import 'package:core/core.dart';
 
 import '../recording_navigation.dart';
 
@@ -70,6 +72,31 @@ class FakeSignInUseCase implements SignInUseCase {
   FutureResult<void> call(SignInRequest request) {
     requests.add(request);
     return result;
+  }
+}
+
+class FakeSignUpUseCase implements SignUpUseCase {
+  FakeSignUpUseCase([Result<void>? result]) : this.future(Future.value(result ?? Result.value(null)));
+
+  FakeSignUpUseCase.future(this.result);
+
+  final requests = <SignUpRequest>[];
+  FutureResult<void> result;
+
+  @override
+  FutureResult<void> call(SignUpRequest request) {
+    requests.add(request);
+    return result;
+  }
+}
+
+class FakeSignOutUseCase implements SignOutUseCase {
+  var calls = 0;
+
+  @override
+  Future<void> call() {
+    calls += 1;
+    return Future.value();
   }
 }
 

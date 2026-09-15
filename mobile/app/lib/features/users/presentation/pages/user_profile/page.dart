@@ -1,11 +1,16 @@
 import 'dart:async';
 
-import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 
+import 'package:app/di/di.dart';
+import 'package:app/features/auth/auth.dart';
 import 'package:app/ui/ui.dart';
+import 'package:core/core.dart';
 
 import '../../../domain/entities/user.dart';
+import '../../../domain/use_cases/get_my_user.dart';
+import '../../../domain/use_cases/reload_my_user.dart';
+
 import 'bloc.dart';
 
 class UserProfilePage extends StatefulWidget {
@@ -17,7 +22,12 @@ class UserProfilePage extends StatefulWidget {
 
 class _UserProfilePageState extends PageState<UserProfilePage, UserProfilePageBloc, UserProfilePageBlocState> {
   @override
-  UserProfilePageBloc createBloc() => UserProfilePageBloc(host);
+  UserProfilePageBloc createBloc() => UserProfilePageBloc(
+    host,
+    getMyUser: getIt<GetMyUserUseCase>(),
+    reloadMyUser: getIt<ReloadMyUserUseCase>(),
+    signOut: getIt<SignOutUseCase>(),
+  );
 
   @override
   Widget buildPage(BuildContext context, UserProfilePageBlocState blocState) {

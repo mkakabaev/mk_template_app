@@ -1,4 +1,3 @@
-import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:app/app.dart';
@@ -8,6 +7,9 @@ import 'package:app/features/auth/domain/entities/auth_session.dart';
 import 'package:app/features/auth/domain/use_cases/get_auth_session.dart';
 import 'package:app/features/auth/domain/use_cases/get_credentials_hint.dart';
 import 'package:app/features/auth/domain/use_cases/sign_in_use_case.dart';
+import 'package:app/features/auth/domain/use_cases/sign_out_use_case.dart';
+import 'package:app/features/auth/domain/use_cases/sign_up_use_case.dart';
+import 'package:app/features/comments/domain/use_cases/get_comments_for_post.dart';
 import 'package:app/features/posts/domain/entities/post.dart';
 import 'package:app/features/posts/domain/entities/posts.dart';
 import 'package:app/features/posts/domain/use_cases/get_my_posts.dart';
@@ -27,8 +29,10 @@ import 'package:app/navigation/routes/posts_route.dart';
 import 'package:app/navigation/routes/sign_in_route.dart';
 import 'package:app/navigation/routes/sign_up_route.dart';
 import 'package:app/navigation/routes/user_profile_route.dart';
+import 'package:core/core.dart';
 
 import 'fakes/auth_fakes.dart';
+import 'fakes/comments_fakes.dart';
 import 'fakes/posts_fakes.dart';
 import 'fakes/users_fakes.dart';
 import 'test_get_it.dart';
@@ -36,23 +40,11 @@ import 'test_get_it.dart';
 /// Sample data so Posts / User Profile (indexed stack) never sit on a spinner.
 Posts samplePosts() => Posts(
   items: [
-    Post(
-      id: 1,
-      userId: UserId.fromWire(1),
-      title: 'Sample post',
-      body: 'Body',
-      tags: const [],
-      commentsCount: 0,
-    ),
+    Post(id: 1, userId: UserId.fromWire(1), title: 'Sample post', body: 'Body', tags: const [], commentsCount: 0),
   ],
 );
 
-User sampleUser() => User(
-  id: UserId.fromWire(1),
-  username: 'ada',
-  firstName: 'Ada',
-  lastName: 'Lovelace',
-);
+User sampleUser() => User(id: UserId.fromWire(1), username: 'ada', firstName: 'Ada', lastName: 'Lovelace');
 
 /// Registers the real router graph + page use-case fakes, then finishes launch
 /// with a zero splash so [MyApp] can redirect immediately.
@@ -112,6 +104,9 @@ Future<void> registerAppTestDependencies({
     ..registerSingleton<AuthRouterGate>(authGate, dispose: (gate) => gate.dispose())
     ..registerSingleton<GetCredentialsHintUseCase>(FakeGetCredentialsHintUseCase.pending())
     ..registerSingleton<SignInUseCase>(FakeSignInUseCase())
+    ..registerSingleton<SignUpUseCase>(FakeSignUpUseCase())
+    ..registerSingleton<SignOutUseCase>(FakeSignOutUseCase())
+    ..registerSingleton<GetCommentsForPostUseCase>(FakeGetCommentsForPostUseCase())
     ..registerSingleton<GetMyPostsUseCase>(FakeGetMyPostsUseCase(postsState))
     ..registerSingleton<ReloadMyPostsUseCase>(FakeReloadMyPostsUseCase(Future.value(loadedPosts)))
     ..registerSingleton<GetMyUserUseCase>(FakeGetMyUserUseCase(userState))

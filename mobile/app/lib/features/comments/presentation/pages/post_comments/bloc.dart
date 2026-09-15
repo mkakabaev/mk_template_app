@@ -1,8 +1,7 @@
-import 'package:core/core.dart';
 import 'package:equatable/equatable.dart';
 
-import 'package:app/di/di.dart';
 import 'package:app/ui/ui.dart';
+import 'package:core/core.dart';
 
 import '../../../domain/entities/comments.dart';
 import '../../../domain/use_cases/get_comments_for_post.dart';
@@ -21,19 +20,29 @@ class PostCommentsPageBlocState extends Equatable {
 
 class PostCommentsPageBloc extends PageBloc<PostCommentsPageBlocState> {
   final int postId;
+  final GetCommentsForPostUseCase _getCommentsForPost;
 
-  factory PostCommentsPageBloc(PageHost pageHost, {required int postId}) {
-    return PostCommentsPageBloc._(PostCommentsPageBlocState(comments: ValueState.empty()), pageHost, postId);
+  factory PostCommentsPageBloc(
+    PageHost pageHost, {
+    required int postId,
+    required GetCommentsForPostUseCase getCommentsForPost,
+  }) {
+    return PostCommentsPageBloc._(
+      PostCommentsPageBlocState(comments: ValueState.empty()),
+      pageHost,
+      postId,
+      getCommentsForPost,
+    );
   }
 
-  PostCommentsPageBloc._(super.initialState, super.pageHost, this.postId) {
+  PostCommentsPageBloc._(super.initialState, super.pageHost, this.postId, this._getCommentsForPost) {
     Future(() => reloadComments());
   }
 
   Future<void> reloadComments() async {
     pageHost.hideErrors();
     emit(state.copyWith(comments: state.comments.startLoading()));
-    final result = await getIt<GetCommentsForPostUseCase>()(postId);
+    final result = await _getCommentsForPost(postId);
     if (isClosed) {
       return;
     }

@@ -1,9 +1,9 @@
-import 'package:core/core.dart';
 import 'package:equatable/equatable.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/navigation/routes/sign_in_route.dart';
 import 'package:app/ui/ui.dart';
+import 'package:core/core.dart';
 
 import '../../../domain/entities/sign_up_request.dart';
 import '../../../domain/use_cases/sign_up_use_case.dart';
@@ -35,12 +35,14 @@ class SignUpPageBlocState extends Equatable {
 }
 
 class SignUpPageBloc extends PageBloc<SignUpPageBlocState> {
-  factory SignUpPageBloc(PageHost pageHost) {
+  final SignUpUseCase _signUp;
+
+  factory SignUpPageBloc(PageHost pageHost, {required SignUpUseCase signUp}) {
     const initialState = SignUpPageBlocState(username: '', password: '', isSubmitting: false);
-    return SignUpPageBloc._(initialState, pageHost);
+    return SignUpPageBloc._(initialState, pageHost, signUp);
   }
 
-  SignUpPageBloc._(super.initialState, super.pageHost);
+  SignUpPageBloc._(super.initialState, super.pageHost, this._signUp);
 
   void setUsername(String value) {
     emit(state.copyWith(username: value.trim()));
@@ -60,7 +62,7 @@ class SignUpPageBloc extends PageBloc<SignUpPageBlocState> {
     pageHost.hideErrors();
     emit(state.copyWith(isSubmitting: true));
     final request = SignUpRequest(username: state.username, password: state.password);
-    final result = await getIt<SignUpUseCase>()(request);
+    final result = await _signUp(request);
 
     if (isClosed) {
       return;
