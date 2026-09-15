@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'package:app/di/di.dart';
@@ -16,7 +18,8 @@ void main() {
   LoggerObject.outputs = [const DeveloperLogOutput()];
   Analytics.providers = [const LoggingAnalyticsProvider()];
 
-  getIt<DeepLinks>().start();
+  // Cold-start URI is awaited inside [DeepLinks.start]; do not block [runApp].
+  unawaited(getIt<DeepLinks>().start());
   getIt<StartAppBootstrapUseCase>()();
 
   runApp(MyApp());

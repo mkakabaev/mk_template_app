@@ -3,4 +3,3 @@
 //
 export 'domain/entities/comment.dart';
 export 'domain/entities/comments.dart';
-export 'domain/use_cases/get_comments_for_post.dart';

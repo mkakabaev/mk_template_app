@@ -59,6 +59,7 @@ import 'package:app/features/users/domain/use_cases/reload_my_user.dart'
     as _i910;
 import 'package:app/features/users/users.dart' as _i568;
 import 'package:app/navigation/auth_router_gate.dart' as _i417;
+import 'package:app/navigation/deep_link_source.dart' as _i824;
 import 'package:app/navigation/deep_links.dart' as _i637;
 import 'package:app/navigation/routes/bad_route_page_route.dart' as _i390;
 import 'package:app/navigation/routes/home_route.dart' as _i1020;
@@ -90,6 +91,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i321.SignUpRoute>(() => _i321.SignUpRoute());
     gh.lazySingleton<_i93.UserProfileRoute>(() => _i93.UserProfileRoute());
     gh.lazySingleton<_i339.SecureStorage>(() => _i339.SecureStorage());
+    gh.lazySingleton<_i824.DeepLinkSource>(
+      () => _i824.AppLinksDeepLinkSource(),
+    );
     gh.lazySingleton<_i578.PostsRoute>(
       () => _i578.PostsRoute(gh<_i626.PostCommentsRoute>()),
     );
@@ -131,6 +135,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i489.GetAuthSessionUseCase>(),
         gh<_i342.SignInRoute>(),
         gh<_i321.SignUpRoute>(),
+        gh<_i824.DeepLinkSource>(),
       ),
     );
     gh.lazySingleton<_i83.UsersRepository>(

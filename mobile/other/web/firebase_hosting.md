@@ -1,30 +1,25 @@
-// cSpell: ignore highlightjs assetlinks
+<!-- cSpell: ignore assetlinks -->
 
-:source-highlighter: highlight.js
-:highlightjs-theme: tokyo-night-dark
+# Firebase Hosting
 
-= Firebase Hosting
-
-== Quick Start
+## Quick Start
 
 https://firebase.google.com/docs/hosting/quickstart
 
-== Deploy 
+## Deploy
 
-[source, shell]
-----
-
+```shell
 cd ${ROOT_DIR} || exit 1
 
 # add --debug to see the logs and files uploaded
-firebase deploy  --only hosting  
-----
+firebase deploy  --only hosting
+```
 
-== Hosting entry in `firebase.json`
+## Hosting entry in `firebase.json`
+
 (includes app links associations)
 
-[source, json]
-----
+```json
 {
   "hosting": {
     "public": "public",
@@ -55,4 +50,4 @@ firebase deploy  --only hosting
     "rewrites": []
   }
 }
-----
+```

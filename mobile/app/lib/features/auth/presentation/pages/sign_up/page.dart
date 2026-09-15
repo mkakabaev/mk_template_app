@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import 'package:app/di/di.dart';
 import 'package:app/ui/ui.dart';
+
+import '../../../domain/use_cases/sign_up_use_case.dart';
 
 import 'bloc.dart';
 
@@ -16,7 +19,7 @@ class _SignUpPageState extends PageState<SignUpPage, SignUpPageBloc, SignUpPageB
   late final TextEditingController _passwordController;
 
   @override
-  SignUpPageBloc createBloc() => SignUpPageBloc(host);
+  SignUpPageBloc createBloc() => SignUpPageBloc(host, signUp: getIt<SignUpUseCase>());
 
   @override
   void initState() {

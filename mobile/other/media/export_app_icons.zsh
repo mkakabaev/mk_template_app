@@ -3,10 +3,10 @@
 # cSpell: ignore artboards
 # set -x
 set -e
-source "${0:A:h:h}/other/tools/script_lib.zsh"
+source "${0:A:h:h:h}/scripts/script_lib.zsh"
 
 SRC_FILE="${0:A:h}/mk_template_app.sketch"
-ASSETS_ROOT="${0:A:h:h}/app/assets"
+ASSETS_ROOT="${0:A:h:h:h}/app/assets"
 
 ASSET_NAMES=(
   app_icon_ios

@@ -26,9 +26,36 @@ Scheme: `mk-app`. The URI path matches the GoRouter map (`lib/navigation/routes/
 
 `mk-app://posts/12/comments` → `/posts/12/comments`. Triple-slash `mk-app:///posts` works too.
 
+`DeepLinks.start` reads the cold-start URI (`DeepLinkSource.getInitialLink`) before
+subscribing to warm links (`uriLinkStream`). If the stream re-emits that same URI, the
+first duplicate is skipped once. Launch still begins on `/launch`
+(`overridePlatformDefaultLocation`); DeepLinks holds the location until
+`AuthRouterGate.completeLaunch` / `markReady`.
+
 The app must be **fully rebuilt** (not hot-restarted) after scheme / manifest changes. Signed-out users who open a protected link are sent to sign-in; the link opens after login (held for 5 minutes).
 
-### iOS Simulator
+### Automated tests
+
+| Layer | What it covers | Command |
+|---|---|---|
+| Unit | Parsing, TTL, hold/open with `FakeDeepLinkSource` | `flutter test test/navigation/deep_links_test.dart` |
+| Widget | Signed-out warm link → sign-in → comments (fake source) | `flutter test test/navigation/deep_link_flow_test.dart` |
+| Integration | Host `adb` / `simctl` → `app_links` → signed-out hold → fake sign-in → comments | see below |
+
+Warm integration smoke (Android device/emulator or **iOS Simulator**, **dev** flavor). The on-device test waits for a host-opened link — do **not** run `flutter test integration_test/…` alone:
+
+```bash
+flutter devices
+test_runners/deep_link_warm.sh <device-id>
+```
+
+The script starts the integration test with `--dart-define=DEEP_LINK_FROM_HOST=true`, waits for the `DEEP_LINK_WARM_TEST_READY` log line, then opens `mk-app://posts/12/comments` via `adb` (Android) or `simctl openurl` (iOS Simulator). No MethodChannel / test hook in the app. No backend — auth/comments use test fakes.
+
+Optional env: `FLAVOR=dev` (default), `DEEP_LINK_URI=mk-app://…`.
+
+**Why not Patrol?** Patrol would open URLs from the host on Android and iOS without a shell script, and is a fine later upgrade. It was skipped for this slice to avoid a new native test stack for a single smoke: classic `integration_test` + host `adb`/`simctl` is enough, unit/widget tests already cover hold → sign-in → navigate, and swapping later stays small (one thin integration file).
+
+### iOS Simulator (manual)
 
 ```bash
 xcrun simctl openurl booted 'mk-app://posts'
@@ -38,7 +65,7 @@ xcrun simctl openurl booted 'mk-app://sign-in'
 xcrun simctl openurl booted 'mk-app://sign-up'
 ```
 
-### Android emulator
+### Android emulator / device (manual)
 
 ```bash
 adb shell am start -a android.intent.action.VIEW -d 'mk-app://posts'

@@ -61,12 +61,12 @@ app/android/local.properties
 app/android/**/gradle-wrapper.jar
 app/android/**/GeneratedPluginRegistrant.java
 app/android/.cxx/
-other/tools/clone.zsh
-other/tools/_clone_test.zsh
+scripts/clone.zsh
+scripts/_clone_test.zsh
 other/secrets/android/keystores
 other/secrets/firebase/distribution_token.txt
-builds/app/builds
-builds/app/release_notes
+builds/out
+builds/release_notes
 
 EOF
 
@@ -119,7 +119,7 @@ renaming_files() {
     print_header "Renaming files..."
 
     _rename_file "" "${old_app_name}.code-workspace" "$app_name.code-workspace"
-    _rename_file "media/assets" "${old_project_name}.sketch" "$project_name.sketch"
+    _rename_file "other/media" "${old_project_name}.sketch" "$project_name.sketch"
 
     # android domain. pretty specific moving 
     _rename_file "app/android/app/src/main/kotlin" "com/kakabaev/$old_project_name/" "${(j:/:)bundle_id_parts}"

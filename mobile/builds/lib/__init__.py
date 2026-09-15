@@ -20,8 +20,8 @@ from mk.core import (
 )
 
 lib_path = Path(Path(__file__).parent)
-project_path = lib_path + "../../../app"
-build_path = lib_path + "../builds"
+project_path = lib_path + "../../app"
+build_path = lib_path + "../out"
 release_notes_dir_path = lib_path + "../release_notes"
 log_dir = None
 

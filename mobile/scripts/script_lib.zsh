@@ -8,12 +8,18 @@ die() {
 }
 
 typeset -r system_name=$(uname)
-typeset -r other_directory="${0:A:h:h}"
-typeset -r root_directory="${other_directory:h}"
+# Resolve from this file (works when sourced from other scripts).
+typeset -r _script_lib_path="${(%):-%x}"
+typeset -r scripts_directory="${_script_lib_path:A:h}"
+typeset -r root_directory="${scripts_directory:h}"
+typeset -r app_directory="${root_directory}/app"
 
-# just to check if the root directory is correct
-if [[ "${other_directory:t}" != "other" ]]; then
-    die "Something wrong with paths: the other_directory name is 'others' (found '${other_directory:t}')"
+# just to check if the scripts directory is correct
+if [[ "${scripts_directory:t}" != "scripts" ]]; then
+    die "Something wrong with paths: expected 'scripts' directory (found '${scripts_directory:t}')"
+fi
+if [[ ! -d "$app_directory" ]]; then
+    die "Something wrong with paths: app directory not found at '$app_directory'"
 fi
 
 print_bold() { 

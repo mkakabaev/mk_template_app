@@ -1,11 +1,13 @@
 import 'dart:async';
 
-import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 
+import 'package:app/di/di.dart';
 import 'package:app/ui/ui.dart';
+import 'package:core/core.dart';
 
 import '../../../domain/entities/comments.dart';
+import '../../../domain/use_cases/get_comments_for_post.dart';
 
 import 'bloc.dart';
 
@@ -20,7 +22,8 @@ class PostCommentsPage extends StatefulWidget {
 
 class _PostCommentsPageState extends PageState<PostCommentsPage, PostCommentsPageBloc, PostCommentsPageBlocState> {
   @override
-  PostCommentsPageBloc createBloc() => PostCommentsPageBloc(host, postId: widget.postId);
+  PostCommentsPageBloc createBloc() =>
+      PostCommentsPageBloc(host, postId: widget.postId, getCommentsForPost: getIt<GetCommentsForPostUseCase>());
 
   @override
   Widget buildPage(BuildContext context, PostCommentsPageBlocState blocState) {

@@ -9,4 +9,4 @@ Human runbooks for GitHub Actions and day-to-day GitHub usage (not agent guidanc
 
 Shared tooling: `gh` CLI (`brew install gh && gh auth login`), Flutter version from `mobile/app/.fvmrc`.
 
-Goldens (Sign In, etc.): committed PNGs are Linux-generated. Refresh with `./mobile/other/tools/goldens.sh update` (Docker); check locally with `./mobile/other/tools/goldens.sh verify`. See [Pull requests](./github-pr.md#local-checks-same-as-ci).
+Goldens (Sign In, etc.): committed PNGs are Linux-generated. Refresh with `./mobile/app/test_runners/goldens.sh update` (Docker); check locally with `./mobile/app/test_runners/goldens.sh verify`. See [Pull requests](./github-pr.md#local-checks-same-as-ci).
