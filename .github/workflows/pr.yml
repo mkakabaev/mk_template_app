@@ -106,6 +106,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # App tests build image_processor, which requires the stb submodule.
+          submodules: recursive
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
