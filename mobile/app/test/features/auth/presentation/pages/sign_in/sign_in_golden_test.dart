@@ -8,6 +8,7 @@ import 'package:app/features/auth/auth_ui.dart';
 import 'package:app/features/auth/domain/entities/credentials_hint.dart';
 import 'package:app/features/auth/domain/use_cases/get_credentials_hint.dart';
 import 'package:app/features/auth/domain/use_cases/sign_in.dart';
+import 'package:app/l10n/l10n.dart';
 import 'package:core/core.dart';
 
 import '../../../../../support/fakes/auth_fakes.dart';
@@ -38,6 +39,8 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         debugShowCheckedModeBanner: false,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.purple),
           fontFamily: 'Roboto',

@@ -1,6 +1,8 @@
 import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 
+import 'package:app/l10n/l10n.dart';
+
 import 'buttons.dart';
 
 class MyErrorWidget extends StatelessWidget {
@@ -12,6 +14,7 @@ class MyErrorWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.all(20),
       child: SizedBox(
@@ -19,7 +22,7 @@ class MyErrorWidget extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text('Something went wrong', style: theme.textTheme.headlineMedium, textAlign: TextAlign.center),
+            Text(l10n.somethingWentWrong, style: theme.textTheme.headlineMedium, textAlign: TextAlign.center),
             const SizedBox(height: 4),
             Text(
               error.message,
@@ -27,7 +30,7 @@ class MyErrorWidget extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
-            MyButton.secondary(title: 'Retry', onTap: onRetry),
+            MyButton.secondary(title: l10n.retry, onTap: onRetry),
           ],
         ),
       ),

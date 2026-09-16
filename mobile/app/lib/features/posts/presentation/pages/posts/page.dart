@@ -4,6 +4,7 @@ import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 
 import 'package:app/di/di.dart';
+import 'package:app/l10n/l10n.dart';
 import 'package:app/ui/ui.dart';
 
 import '../../../domain/entities/posts.dart';
@@ -27,7 +28,7 @@ class _PostsPageState extends PageState<PostsPage, PostsPageBloc, PostsPageBlocS
   @override
   Widget buildPage(BuildContext context, PostsPageBlocState blocState) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Posts')),
+      appBar: AppBar(title: Text(context.l10n.posts)),
       body: _buildBody(context, blocState),
     );
   }
@@ -46,7 +47,7 @@ class _PostsPageState extends PageState<PostsPage, PostsPageBloc, PostsPageBlocS
     return const MyLoadingWidget();
   }
 
-  Widget _buildPosts(BuildContext _, Posts posts) {
+  Widget _buildPosts(BuildContext context, Posts posts) {
     return RefreshIndicator(
       strokeWidth: 4.0,
       onRefresh: bloc.reloadMyPosts,
@@ -61,7 +62,7 @@ class _PostsPageState extends PageState<PostsPage, PostsPageBloc, PostsPageBlocS
               return ListTile(
                 title: Text(item.title),
                 subtitle: Text(item.body, maxLines: 2, overflow: TextOverflow.ellipsis),
-                trailing: Text(item.commentsCount == 1 ? '1 comment' : '${item.commentsCount} comments'),
+                trailing: Text(context.l10n.commentsCount(item.commentsCount)),
                 onTap: () => bloc.openComments(item),
               );
             },

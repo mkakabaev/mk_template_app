@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:app/di/di.dart';
+import 'package:app/l10n/l10n.dart';
 import 'package:app/ui/ui.dart';
 
 import '../../../domain/use_cases/sign_up.dart';
@@ -56,10 +57,11 @@ class _SignUpPageState extends PageState<SignUpPage, SignUpPageBloc, SignUpPageB
   @override
   Widget buildPage(BuildContext context, SignUpPageBlocState blocState) {
     final isSubmitting = blocState.isSubmitting;
+    final l10n = context.l10n;
     return GestureDetector(
       onTap: host.dropFocus,
       child: Scaffold(
-        appBar: AppBar(title: const Text('Sign Up')),
+        appBar: AppBar(title: Text(l10n.signUp)),
         body: SingleChildScrollView(
           child: Padding(
             padding: const EdgeInsets.all(20),
@@ -70,19 +72,19 @@ class _SignUpPageState extends PageState<SignUpPage, SignUpPageBloc, SignUpPageB
                 MyTextField(
                   controller: _usernameController,
                   role: MyTextFieldRole.username,
-                  label: 'Username',
+                  label: l10n.username,
                   isRequired: true,
                   validation: blocState.usernameValidation,
                 ),
                 MyTextField(
                   controller: _passwordController,
                   role: MyTextFieldRole.password,
-                  label: 'Password',
+                  label: l10n.password,
                   isRequired: true,
                   validation: blocState.passwordValidation,
                 ),
                 MyButton(
-                  title: "Sign Up",
+                  title: l10n.signUp,
                   isEnabled: blocState.canSubmit,
                   showProgress: isSubmitting,
                   onTap: bloc.signUp,
@@ -91,9 +93,9 @@ class _SignUpPageState extends PageState<SignUpPage, SignUpPageBloc, SignUpPageB
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text("Already have an account?"),
+                    Text(l10n.alreadyHaveAccount),
                     MyButton.secondary(
-                      title: "Sign In",
+                      title: l10n.signIn,
                       onTap: bloc.goToSignIn,
                       margin: const EdgeInsets.only(left: 4),
                     ),

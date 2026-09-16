@@ -6,6 +6,7 @@ import 'package:image_processor/image_processor.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/features/auth/auth.dart';
+import 'package:app/l10n/l10n.dart';
 import 'package:app/ui/ui.dart';
 import 'package:core/core.dart';
 
@@ -33,16 +34,17 @@ class _UserProfilePageState extends PageState<UserProfilePage, UserProfilePageBl
 
   @override
   Widget buildPage(BuildContext context, UserProfilePageBlocState blocState) {
+    final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('User Profile'),
-        actions: [IconButton(onPressed: bloc.openSettings, icon: const Icon(Icons.settings), tooltip: 'Settings')],
+        title: Text(l10n.userProfile),
+        actions: [IconButton(onPressed: bloc.openSettings, icon: const Icon(Icons.settings), tooltip: l10n.settings)],
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(child: _buildBody(context, blocState)),
-          MyButton(title: "Sign Out", onTap: () => unawaited(bloc.signOut()), margin: const EdgeInsets.all(20)),
+          MyButton(title: l10n.signOut, onTap: () => unawaited(bloc.signOut()), margin: const EdgeInsets.all(20)),
         ],
       ),
     );
@@ -64,6 +66,7 @@ class _UserProfilePageState extends PageState<UserProfilePage, UserProfilePageBl
 
   Widget _buildUser(BuildContext context, User user, bool isLoading) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return RefreshIndicator(
       strokeWidth: 4.0,
       onRefresh: bloc.reloadUser,
@@ -81,7 +84,7 @@ class _UserProfilePageState extends PageState<UserProfilePage, UserProfilePageBl
                 Text(user.fullName, style: theme.textTheme.headlineMedium),
                 const Spacer(flex: 6),
                 Text(
-                  isLoading ? 'Refreshing...' : 'Swipe to refresh the data',
+                  isLoading ? l10n.refreshing : l10n.swipeToRefresh,
                   style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.secondary),
                 ),
               ],

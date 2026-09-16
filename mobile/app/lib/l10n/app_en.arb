@@ -1,0 +1,45 @@
+{
+  "@@locale": "en",
+  "appTitle": "MK Template App",
+  "settings": "Settings",
+  "appearance": "Appearance",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "themeSystem": "System",
+  "signIn": "Sign In",
+  "signUp": "Sign Up",
+  "signOut": "Sign Out",
+  "username": "Username",
+  "password": "Password",
+  "requiredField": "This field is mandatory",
+  "dontHaveAccount": "Don't have an account?",
+  "alreadyHaveAccount": "Already have an account?",
+  "demoCredentialsDescription": "The local API seeds demo users on first start. You can try the following credentials:",
+  "insert": "Insert",
+  "userProfile": "User Profile",
+  "refreshing": "Refreshing...",
+  "swipeToRefresh": "Swipe to refresh the data",
+  "posts": "Posts",
+  "comments": "Comments",
+  "commentsCount": "{count, plural, one{{count} comment} other{{count} comments}}",
+  "@commentsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noCommentsYet": "No comments yet",
+  "somethingWentWrong": "Something went wrong",
+  "retry": "Retry",
+  "oops": "Oops!",
+  "unableToOpen": "Unable to open {uri}",
+  "@unableToOpen": {
+    "placeholders": {
+      "uri": {
+        "type": "String"
+      }
+    }
+  },
+  "goHome": "Go home"
+}
