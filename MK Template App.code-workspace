@@ -282,6 +282,25 @@
                 }
             },
             {
+                "label": "Pigeon: Regenerate bindings",
+                "type": "shell",
+                "command": "dart",
+                "args": [
+                    "run",
+                    "pigeon",
+                    "--input",
+                    "pigeons/platform_monitor_api.dart"
+                ],
+                "options": {
+                    "cwd": "${workspaceFolder}/mobile/packages/platform_monitor"
+                },
+                "presentation": {
+                    "panel": "dedicated",
+                    "showReuseMessage": true,
+                },
+                "problemMatcher": []
+            },
+            {
                 "label": "Build Font Icons",
                 "type": "shell",
                 "command": "dart",
