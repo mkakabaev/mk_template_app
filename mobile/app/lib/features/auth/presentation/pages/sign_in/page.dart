@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:app/di/di.dart';
+import 'package:app/l10n/l10n.dart';
 import 'package:app/ui/ui.dart';
 
 import '../../../domain/use_cases/get_credentials_hint.dart';
@@ -58,11 +59,12 @@ class _SignInPageState extends PageState<SignInPage, SignInBloc, SignInBlocState
   @override
   Widget buildPage(BuildContext context, SignInBlocState blocState) {
     final isSubmitting = blocState.isSubmitting;
+    final l10n = context.l10n;
     return GestureDetector(
       onTap: host.dropFocus,
       child: Scaffold(
         // backgroundColor: Colors.orange[100],
-        appBar: AppBar(title: const Text('Sign In')),
+        appBar: AppBar(title: Text(l10n.signIn)),
         body: SingleChildScrollView(
           child: Padding(
             padding: const EdgeInsets.all(20),
@@ -74,7 +76,7 @@ class _SignInPageState extends PageState<SignInPage, SignInBloc, SignInBlocState
                 MyTextField(
                   controller: _usernameController,
                   role: MyTextFieldRole.username,
-                  label: 'Username',
+                  label: l10n.username,
                   isRequired: true,
                   // autofocus: true,
                   validation: blocState.usernameValidation,
@@ -83,13 +85,13 @@ class _SignInPageState extends PageState<SignInPage, SignInBloc, SignInBlocState
                 MyTextField(
                   controller: _passwordController,
                   role: MyTextFieldRole.password,
-                  label: 'Password',
+                  label: l10n.password,
                   isRequired: true,
                   validation: blocState.passwordValidation,
                 ),
 
                 MyButton(
-                  title: "Sign In",
+                  title: l10n.signIn,
                   isEnabled: blocState.canSubmit,
                   showProgress: isSubmitting,
                   onTap: bloc.signIn,
@@ -100,13 +102,13 @@ class _SignInPageState extends PageState<SignInPage, SignInBloc, SignInBlocState
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text("Don't have an account?"),
-                    MyButton.secondary(title: "Sign Up", onTap: bloc.signUp, margin: const EdgeInsets.only(left: 4)),
+                    Text(l10n.dontHaveAccount),
+                    MyButton.secondary(title: l10n.signUp, onTap: bloc.signUp, margin: const EdgeInsets.only(left: 4)),
                   ],
                 ),
 
                 // Hint
-                _buildHint(blocState),
+                _buildHint(context, blocState),
               ],
             ),
           ),
@@ -115,22 +117,19 @@ class _SignInPageState extends PageState<SignInPage, SignInBloc, SignInBlocState
     );
   }
 
-  Widget _buildHint(SignInBlocState blocState) {
+  Widget _buildHint(BuildContext context, SignInBlocState blocState) {
     final hint = blocState.hint;
+    final l10n = context.l10n;
     return AnimatedOpacity(
       duration: const Duration(milliseconds: 300),
       opacity: blocState.showHint ? 1 : 0,
       child: Column(
         children: [
           const Divider(height: 40, endIndent: 20, indent: 20),
-          const Text(
-            'The local API seeds demo users on first start. '
-            'You can try the following credentials: \n',
-            textAlign: TextAlign.center,
-          ),
-          for (final r in [('Username', hint?.username), ('Password', hint?.password)])
+          Text(l10n.demoCredentialsDescription, textAlign: TextAlign.center),
+          for (final r in [(l10n.username, hint?.username), (l10n.password, hint?.password)])
             Text('${r.$1}: ${r.$2}', style: const TextStyle(fontWeight: FontWeight.w500)),
-          MyButton.secondary(title: 'Insert', isEnabled: !blocState.isSubmitting, onTap: bloc.applyCredentialsHint),
+          MyButton.secondary(title: l10n.insert, isEnabled: !blocState.isSubmitting, onTap: bloc.applyCredentialsHint),
         ],
       ),
     );

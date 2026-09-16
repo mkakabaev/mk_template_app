@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'package:app/di/di.dart';
+import 'package:app/l10n/l10n.dart';
 import 'package:app/ui/ui.dart';
 import 'package:core/core.dart';
 
@@ -28,7 +29,7 @@ class _PostCommentsPageState extends PageState<PostCommentsPage, PostCommentsPag
   @override
   Widget buildPage(BuildContext context, PostCommentsPageBlocState blocState) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Comments')),
+      appBar: AppBar(title: Text(context.l10n.comments)),
       body: _buildBody(context, blocState),
     );
   }
@@ -47,7 +48,7 @@ class _PostCommentsPageState extends PageState<PostCommentsPage, PostCommentsPag
     return const MyLoadingWidget();
   }
 
-  Widget _buildComments(BuildContext _, Comments comments) {
+  Widget _buildComments(BuildContext context, Comments comments) {
     return RefreshIndicator(
       strokeWidth: 4.0,
       onRefresh: bloc.reloadComments,
@@ -55,7 +56,7 @@ class _PostCommentsPageState extends PageState<PostCommentsPage, PostCommentsPag
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
           if (comments.items.isEmpty)
-            const SliverFillRemaining(child: Center(child: Text('No comments yet')))
+            SliverFillRemaining(child: Center(child: Text(context.l10n.noCommentsYet)))
           else
             SliverList.separated(
               itemCount: comments.items.length,

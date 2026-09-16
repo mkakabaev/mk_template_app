@@ -4,7 +4,7 @@
 # What it verifies (no Flutter flavor; not an APK/IPA build):
 #   1. mobile/packages/core — dart analyze (--fatal-infos) + dart test
 #   2. mobile/packages/image_processor — dart analyze + dart test (build hooks)
-#   3. mobile/packages/platform_monitor — flutter analyze + flutter test
+#   3. mobile/packages/platform_monitor — verify Pigeon bindings + flutter analyze + flutter test
 #   4. mobile/app — flutter analyze (--fatal-infos) + flutter test
 #   5. If app/pubspec_overrides.yaml exists (local mk_kit path), temporarily
 #      drop it and re-run pub get so pubspec.lock stays on the git dependency
@@ -44,6 +44,11 @@ cd "$MOBILE/packages/image_processor"
 echo "==> mobile/packages/platform_monitor"
 cd "$MOBILE/packages/platform_monitor"
 "${FLUTTER[@]}" pub get
+"${DART[@]}" run pigeon --input pigeons/platform_monitor_api.dart
+git diff --exit-code -- \
+  lib/src/platform_monitor_api.g.dart \
+  android/src/main/kotlin/com/kakabaev/mk_template_app/platform_monitor/PlatformMonitorApi.g.kt \
+  ios/platform_monitor/Sources/platform_monitor/PlatformMonitorApi.g.swift
 "${FLUTTER[@]}" analyze --fatal-infos
 "${FLUTTER[@]}" test
 

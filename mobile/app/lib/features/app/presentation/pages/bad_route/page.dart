@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:app/l10n/l10n.dart';
 import 'package:app/ui/ui.dart';
 import 'bloc.dart';
 
@@ -18,17 +19,18 @@ class _BadRoutePageState extends PageState<BadRoutePage, BadRoutePageBloc, BadRo
 
   @override
   Widget buildPage(BuildContext context, BadRoutePageBlocState blocState) {
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Oops!')),
+      appBar: AppBar(title: Text(l10n.oops)),
       body: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text("Unable to open ${widget.uri}", textAlign: TextAlign.center),
+            Text(l10n.unableToOpen(widget.uri.toString()), textAlign: TextAlign.center),
             const SizedBox(height: 20),
-            MyButton(title: "Go home", onTap: bloc.goHome),
+            MyButton(title: l10n.goHome, onTap: bloc.goHome),
           ],
         ),
       ),

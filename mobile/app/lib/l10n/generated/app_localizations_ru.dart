@@ -1,0 +1,107 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Russian (`ru`).
+class AppLocalizationsRu extends AppLocalizations {
+  AppLocalizationsRu([String locale = 'ru']) : super(locale);
+
+  @override
+  String get appTitle => 'MK Template App';
+
+  @override
+  String get settings => 'Настройки';
+
+  @override
+  String get appearance => 'Оформление';
+
+  @override
+  String get themeLight => 'Светлая';
+
+  @override
+  String get themeDark => 'Тёмная';
+
+  @override
+  String get themeSystem => 'Системная';
+
+  @override
+  String get signIn => 'Войти';
+
+  @override
+  String get signUp => 'Регистрация';
+
+  @override
+  String get signOut => 'Выйти';
+
+  @override
+  String get username => 'Имя пользователя';
+
+  @override
+  String get password => 'Пароль';
+
+  @override
+  String get requiredField => 'Обязательное поле';
+
+  @override
+  String get dontHaveAccount => 'Нет учётной записи?';
+
+  @override
+  String get alreadyHaveAccount => 'Уже есть учётная запись?';
+
+  @override
+  String get demoCredentialsDescription =>
+      'Локальный API создаёт демопользователей при первом запуске. Можно использовать следующие данные:';
+
+  @override
+  String get insert => 'Вставить';
+
+  @override
+  String get userProfile => 'Профиль пользователя';
+
+  @override
+  String get refreshing => 'Обновление...';
+
+  @override
+  String get swipeToRefresh => 'Потяните, чтобы обновить данные';
+
+  @override
+  String get posts => 'Публикации';
+
+  @override
+  String get comments => 'Комментарии';
+
+  @override
+  String commentsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count комментария',
+      many: '$count комментариев',
+      few: '$count комментария',
+      one: '$count комментарий',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noCommentsYet => 'Комментариев пока нет';
+
+  @override
+  String get somethingWentWrong => 'Что-то пошло не так';
+
+  @override
+  String get retry => 'Повторить';
+
+  @override
+  String get oops => 'Ой!';
+
+  @override
+  String unableToOpen(String uri) {
+    return 'Не удалось открыть $uri';
+  }
+
+  @override
+  String get goHome => 'На главную';
+}
