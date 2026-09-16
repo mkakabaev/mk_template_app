@@ -207,6 +207,7 @@
             },
         ]
     },
+    // see icons and labale here: https://code.visualstudio.com/api/references/icons-in-labels
     "tasks": {
         "version": "2.0.0",
         "tasks": [
@@ -301,7 +302,7 @@
                 "problemMatcher": []
             },
             {
-                "label": "Check PR-readiness (mobile app + packages)",
+                "label": "PR: Check readiness (mobile app + packages)",
                 "type": "shell",
                 "command": "./scripts/pr_checks.sh",
                 "options": {
@@ -311,7 +312,24 @@
                     "panel": "dedicated",
                     "showReuseMessage": false,
                 },
-                "problemMatcher": []
+                "problemMatcher": [],
+                "icon": {
+                    "id": "git-pull-request",
+                    "color": "terminal.ansiGreen"
+                }
+            },
+            {
+                "label": "PR: Create for latest commit",
+                "type": "shell",
+                "command": "gh pr create --web --title \"$(git log -1 --pretty=%s)\"",
+                "options": {
+                    "cwd": "${workspaceFolder}"
+                },
+                "problemMatcher": [],
+                "icon": {
+                    "id": "git-pull-request",
+                    "color": "terminal.ansiGreen"
+                }
             },
             {
                 "label": "Backend",

@@ -16,6 +16,8 @@ import 'image_processor.dart';
 class IsolateImageProcessor implements ImageProcessor {
   IsolateImageProcessor();
 
+  static final shared = IsolateImageProcessor();
+
   final Map<int, Completer<String>> _pending = <int, Completer<String>>{};
   int _nextId = 0;
   Future<_WorkerHandle>? _worker;
@@ -168,7 +170,13 @@ class IsolateImageProcessor implements ImageProcessor {
   Future<String> _enqueue(
     _ProcessingRequest Function(int id) createRequest,
   ) async {
+    // Public methods perform the same check before preparing paths, but that
+    // preparation awaits filesystem work. Check again at the queue boundary
+    // so a concurrent dispose cannot enqueue a new job.
+    _ensureActive();
     final handle = await (_worker ??= _startWorker());
+    // dispose() may have run while a newly spawned worker was becoming ready.
+    _ensureActive();
     final id = _nextId++;
     final completer = Completer<String>();
     _pending[id] = completer;

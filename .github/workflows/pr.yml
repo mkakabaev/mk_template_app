@@ -64,6 +64,39 @@ jobs:
       - name: Test
         run: dart test
 
+  packages-platform-monitor:
+    name: packages/platform_monitor
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile/packages/platform_monitor
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: mobile/app/.fvmrc
+          cache: true
+
+      - name: Resolve dependencies
+        run: flutter pub get
+
+      - name: Verify generated Pigeon bindings
+        run: |
+          dart run pigeon --input pigeons/platform_monitor_api.dart
+          git diff --exit-code -- \
+            lib/src/platform_monitor_api.g.dart \
+            android/src/main/kotlin/com/kakabaev/mk_template_app/platform_monitor/PlatformMonitorApi.g.kt \
+            ios/platform_monitor/Sources/platform_monitor/PlatformMonitorApi.g.swift
+
+      - name: Analyze
+        run: flutter analyze --fatal-infos
+
+      - name: Test
+        run: flutter test
+
   app:
     name: app
     runs-on: ubuntu-latest
@@ -73,6 +106,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # App tests build image_processor, which requires the stb submodule.
+          submodules: recursive
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2

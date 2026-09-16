@@ -1,0 +1,8 @@
+input: pigeons/platform_monitor_api.dart
+dart_out: lib/src/platform_monitor_api.g.dart
+dart_options:
+  package_name: platform_monitor
+kotlin_out: android/src/main/kotlin/com/kakabaev/mk_template_app/platform_monitor/PlatformMonitorApi.g.kt
+kotlin_options:
+  package: com.kakabaev.mk_template_app.platform_monitor
+swift_out: ios/platform_monitor/Sources/platform_monitor/PlatformMonitorApi.g.swift
