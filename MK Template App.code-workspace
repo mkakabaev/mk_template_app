@@ -210,6 +210,13 @@
     // see icons and labale here: https://code.visualstudio.com/api/references/icons-in-labels
     "tasks": {
         "version": "2.0.0",
+        "inputs": [
+            {
+                "id": "featureName",
+                "type": "promptString",
+                "description": "Feature branch name (without feat/)",
+            },
+        ],
         "tasks": [
             {
                 "label": "BuildRunner + Format",
@@ -337,9 +344,28 @@
                 }
             },
             {
+                "label": "Git: Create feature branch from main",
+                "type": "shell",
+                "command": "zsh",
+                "args": [
+                    "-c",
+                    "git switch main && git pull --ff-only && git switch -c \"feat/$1\"",
+                    "--",
+                    "${input:featureName}",
+                ],
+                "options": {
+                    "cwd": "${workspaceFolder}"
+                },
+                "problemMatcher": [],
+                "icon": {
+                    "id": "git-branch",
+                    "color": "terminal.ansiGreen"
+                }
+            },
+            {
                 "label": "PR: Create for latest commit",
                 "type": "shell",
-                "command": "gh pr create --web --title \"$(git log -1 --pretty=%s)\"",
+                "command": "gh pr create --base main --web --title \"$(git log -1 --pretty=%s)\"",
                 "options": {
                     "cwd": "${workspaceFolder}"
                 },
