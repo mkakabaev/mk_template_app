@@ -87,14 +87,8 @@ void main() {
     });
 
     test('returns null when hold is incomplete', () {
-      expect(
-        AppDeepLink.pendingIfFresh(location: null, heldAt: heldAt, now: heldAt),
-        isNull,
-      );
-      expect(
-        AppDeepLink.pendingIfFresh(location: '/posts', heldAt: null, now: heldAt),
-        isNull,
-      );
+      expect(AppDeepLink.pendingIfFresh(location: null, heldAt: heldAt, now: heldAt), isNull);
+      expect(AppDeepLink.pendingIfFresh(location: '/posts', heldAt: null, now: heldAt), isNull);
     });
   });
 
@@ -149,10 +143,7 @@ void main() {
 
     test('skips stream re-emit of the cold-start URI once', () async {
       final controller = StreamController<Uri>.broadcast();
-      source = FakeDeepLinkSource(
-        initialLink: Uri.parse('mk-app://sign-in'),
-        controller: controller,
-      );
+      source = FakeDeepLinkSource(initialLink: Uri.parse('mk-app://sign-in'), controller: controller);
       deepLinks = DeepLinks(FakeGetAuthSessionUseCase(sessions), signIn, signUp, source);
       deepLinks.markReady();
       await deepLinks.start();

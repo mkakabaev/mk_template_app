@@ -6,7 +6,7 @@ import 'package:app/ui/ui.dart';
 import 'package:core/core.dart';
 
 import '../../../domain/entities/sign_up_request.dart';
-import '../../../domain/use_cases/sign_up_use_case.dart';
+import '../../../domain/use_cases/sign_up.dart';
 import '../../../domain/use_cases/validate_password.dart';
 import '../../../domain/use_cases/validate_username.dart';
 

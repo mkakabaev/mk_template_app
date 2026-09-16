@@ -18,48 +18,45 @@ const _fromHost = bool.fromEnvironment('DEEP_LINK_FROM_HOST');
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets(
-    'warm signed-out deep link holds then opens comments after sign-in',
-    (tester) async {
-      await registerAppTestDependencies(
-        session: const AuthSession.signedOut(),
-        deepLinkSource: AppLinksDeepLinkSource(),
-        startDeepLinks: true,
-      );
-      await pumpApp(tester);
+  testWidgets('warm signed-out deep link holds then opens comments after sign-in', (tester) async {
+    await registerAppTestDependencies(
+      session: const AuthSession.signedOut(),
+      deepLinkSource: AppLinksDeepLinkSource(),
+      startDeepLinks: true,
+    );
+    await pumpApp(tester);
 
-      expect(find.text('Sign In'), findsWidgets);
+    expect(find.text('Sign In'), findsWidgets);
 
-      // Host script waits for this line, then opens mk-app:// via adb / simctl.
-      // ignore: avoid_print
-      print(_deepLinkWarmReadyMarker);
+    // Host script waits for this line, then opens mk-app:// via adb / simctl.
+    // ignore: avoid_print
+    print(_deepLinkWarmReadyMarker);
 
-      const expectedPending = '/posts/12/comments';
-      final deepLinks = getIt<DeepLinks>();
-      final deadline = DateTime.now().add(const Duration(seconds: 60));
-      while (deepLinks.pending != expectedPending && DateTime.now().isBefore(deadline)) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      expect(
-        deepLinks.pending,
-        expectedPending,
-        reason: 'No deep link within 60s. Run via test_runners/deep_link_warm.sh <device-id>, '
-            'not flutter test alone.',
-      );
-      expect(find.text('Sign In'), findsWidgets);
-      expect(find.text('Comments'), findsNothing);
+    const expectedPending = '/posts/12/comments';
+    final deepLinks = getIt<DeepLinks>();
+    final deadline = DateTime.now().add(const Duration(seconds: 60));
+    while (deepLinks.pending != expectedPending && DateTime.now().isBefore(deadline)) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(
+      deepLinks.pending,
+      expectedPending,
+      reason:
+          'No deep link within 60s. Run via test_runners/deep_link_warm.sh <device-id>, '
+          'not flutter test alone.',
+    );
+    expect(find.text('Sign In'), findsWidgets);
+    expect(find.text('Comments'), findsNothing);
 
-      final fields = find.byType(TextField);
-      await tester.enterText(fields.at(0), 'ada');
-      await tester.enterText(fields.at(1), 'secret');
-      await tester.pump();
-      await tester.ensureVisible(find.widgetWithText(FilledButton, 'Sign In'));
-      await tester.tap(find.widgetWithText(FilledButton, 'Sign In'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 350));
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), 'ada');
+    await tester.enterText(fields.at(1), 'secret');
+    await tester.pump();
+    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Sign In'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign In'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
 
-      expect(find.text('Comments'), findsOneWidget);
-    },
-    skip: !_fromHost,
-  );
+    expect(find.text('Comments'), findsOneWidget);
+  }, skip: !_fromHost);
 }

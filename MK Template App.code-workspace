@@ -227,10 +227,20 @@
                 "command": "dart",
                 "args": [
                     "format",
-                    "lib"
+                    "app/lib",
+                    "app/test",
+                    "app/integration_test",
+                    "packages/core",
+                    "packages/image_processor",
+                    "packages/platform_monitor/pigeons",
+                    "packages/platform_monitor/lib/platform_monitor.dart",
+                    // this is to exclude the generated file - CI does not like it
+                    "packages/platform_monitor/lib/src/platform_monitor_bridge.dart",
+                    "packages/platform_monitor/test",
+                    "packages/platform_monitor/example"
                 ],
                 "options": {
-                    "cwd": "${workspaceFolder}/mobile/app"
+                    "cwd": "${workspaceFolder}/mobile"
                 },
                 "presentation": {
                     "panel": "dedicated",
@@ -270,6 +280,25 @@
                     "panel": "dedicated",
                     "showReuseMessage": false,
                 }
+            },
+            {
+                "label": "Pigeon: Regenerate bindings",
+                "type": "shell",
+                "command": "dart",
+                "args": [
+                    "run",
+                    "pigeon",
+                    "--input",
+                    "pigeons/platform_monitor_api.dart"
+                ],
+                "options": {
+                    "cwd": "${workspaceFolder}/mobile/packages/platform_monitor"
+                },
+                "presentation": {
+                    "panel": "dedicated",
+                    "showReuseMessage": true,
+                },
+                "problemMatcher": []
             },
             {
                 "label": "Build Font Icons",

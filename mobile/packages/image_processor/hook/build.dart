@@ -10,10 +10,7 @@ void main(List<String> args) async {
       // Must match the Dart file that contains `@Native` bindings (path under lib/).
       assetName: 'src/bindings/image_processor_bindings_generated.dart',
       sources: ['src/image_processor.c'],
-      includes: [
-        'src',
-        'third_party/stb',
-      ],
+      includes: ['src', 'third_party/stb'],
     );
     await cbuilder.run(
       input: input,

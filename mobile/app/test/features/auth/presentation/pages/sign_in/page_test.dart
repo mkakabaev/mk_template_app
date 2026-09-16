@@ -9,7 +9,7 @@ import 'package:app/features/auth/auth_ui.dart';
 import 'package:app/features/auth/domain/entities/credentials_hint.dart';
 import 'package:app/features/auth/domain/entities/sign_in_request.dart';
 import 'package:app/features/auth/domain/use_cases/get_credentials_hint.dart';
-import 'package:app/features/auth/domain/use_cases/sign_in_use_case.dart';
+import 'package:app/features/auth/domain/use_cases/sign_in.dart';
 
 import '../../../../../support/fakes/auth_fakes.dart';
 import '../../../../../support/pump_page.dart';

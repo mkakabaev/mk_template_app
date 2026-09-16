@@ -7,9 +7,7 @@ import 'package:flutter/services.dart';
 Future<void> loadTestFonts() async {
   final fontsDir = _materialFontsDir();
   if (fontsDir == null) {
-    throw StateError(
-      'Could not find Flutter material_fonts. Set FLUTTER_ROOT or run via FVM.',
-    );
+    throw StateError('Could not find Flutter material_fonts. Set FLUTTER_ROOT or run via FVM.');
   }
 
   Future<ByteData> font(String name) async {
@@ -37,10 +35,7 @@ Future<void> loadTestFonts() async {
 }
 
 String? _materialFontsDir() {
-  final roots = <String?>[
-    Platform.environment['FLUTTER_ROOT'],
-    _flutterRootFromWhich(),
-  ];
+  final roots = <String?>[Platform.environment['FLUTTER_ROOT'], _flutterRootFromWhich()];
   for (final root in roots) {
     if (root == null || root.isEmpty) continue;
     final dir = '$root/bin/cache/artifacts/material_fonts';

@@ -1,6 +1,8 @@
 import 'package:equatable/equatable.dart';
 
+import 'package:app/di/di.dart';
 import 'package:app/features/auth/auth.dart';
+import 'package:app/navigation/routes/settings_route.dart';
 import 'package:app/ui/ui.dart';
 import 'package:core/core.dart';
 
@@ -64,6 +66,10 @@ class UserProfilePageBloc extends PageBloc<UserProfilePageBlocState> {
 
   Future<void> signOut() async {
     await _signOut();
+  }
+
+  void openSettings() {
+    getIt<SettingsRoute>().push();
   }
 
   Future<void> reloadUser() async {

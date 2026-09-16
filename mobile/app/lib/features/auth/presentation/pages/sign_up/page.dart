@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:app/di/di.dart';
 import 'package:app/ui/ui.dart';
 
-import '../../../domain/use_cases/sign_up_use_case.dart';
+import '../../../domain/use_cases/sign_up.dart';
 
 import 'bloc.dart';
 

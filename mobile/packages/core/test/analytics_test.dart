@@ -49,26 +49,11 @@ void main() {
     Analytics.providers = [provider];
 
     Analytics.screen('PostsRoute', properties: {'path': '/posts', 'tab': 0});
-    expect(
-      Analytics.context,
-      equals({
-        'screen': 'PostsRoute',
-        'path': '/posts',
-        'tab': 0,
-      }),
-    );
+    expect(Analytics.context, equals({'screen': 'PostsRoute', 'path': '/posts', 'tab': 0}));
 
     Analytics.track('clicked', properties: {'button': 'ok'});
     expect(provider.tracks.single.$1, 'clicked');
-    expect(
-      provider.tracks.single.$2,
-      equals({
-        'screen': 'PostsRoute',
-        'path': '/posts',
-        'tab': 0,
-        'button': 'ok',
-      }),
-    );
+    expect(provider.tracks.single.$2, equals({'screen': 'PostsRoute', 'path': '/posts', 'tab': 0, 'button': 'ok'}));
   });
 
   test('track call-site properties win over ambient context', () {
@@ -78,13 +63,7 @@ void main() {
     Analytics.screen('PostsRoute', properties: {'path': '/posts'});
     Analytics.track('clicked', properties: {'path': '/override'});
 
-    expect(
-      provider.tracks.single.$2,
-      equals({
-        'screen': 'PostsRoute',
-        'path': '/override',
-      }),
-    );
+    expect(provider.tracks.single.$2, equals({'screen': 'PostsRoute', 'path': '/override'}));
   });
 
   test('reset clears ambient context', () {
