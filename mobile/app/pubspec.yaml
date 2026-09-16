@@ -54,7 +54,7 @@ dependencies:
   image_processor:
     path: ../packages/image_processor
 
-  # can be overrided locally (see pubspec_overrides.yaml) 
+  # can be overridden locally (see pubspec_overrides.yaml) 
   mk_kit:
     git:
       url: https://github.com/mkakabaev/mk_kit.git

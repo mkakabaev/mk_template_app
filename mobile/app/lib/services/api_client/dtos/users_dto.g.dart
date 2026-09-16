@@ -8,7 +8,12 @@ part of 'users_dto.dart';
 
 UsersDto _$UsersDtoFromJson(Map<String, dynamic> json) => UsersDto(
   users:
-      (json['users'] as List<dynamic>?)?.map((e) => UserDto.fromJson(e as Map<String, dynamic>)).toList() ?? const [],
+      (json['users'] as List<dynamic>?)
+          ?.map((e) => UserDto.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
 );
 
-Map<String, dynamic> _$UsersDtoToJson(UsersDto instance) => <String, dynamic>{'users': instance.users};
+Map<String, dynamic> _$UsersDtoToJson(UsersDto instance) => <String, dynamic>{
+  'users': instance.users,
+};

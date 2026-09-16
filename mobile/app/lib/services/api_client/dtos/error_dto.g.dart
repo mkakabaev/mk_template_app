@@ -8,7 +8,10 @@ part of 'error_dto.dart';
 
 ErrorDto _$ErrorDtoFromJson(Map<String, dynamic> json) {
   $checkKeys(json, requiredKeys: const ['code', 'message']);
-  return ErrorDto(code: json['code'] as String, message: json['message'] as String);
+  return ErrorDto(
+    code: json['code'] as String,
+    message: json['message'] as String,
+  );
 }
 
 Map<String, dynamic> _$ErrorDtoToJson(ErrorDto instance) => <String, dynamic>{
