@@ -31,6 +31,16 @@ void main() {
     );
   });
 
+  test('IsolateImageProcessor rejects requests after disposal', () async {
+    final processor = IsolateImageProcessor();
+    await processor.dispose();
+
+    await expectLater(
+      processor.rotateImageFile(inputPath: 'any', degrees: 180),
+      throwsA(isA<StateError>()),
+    );
+  });
+
   test('scale and rotation share the build-hook worker queue', () async {
     final sample = File('example/assets/sample.png');
     expect(sample.existsSync(), isTrue, reason: 'run from package root');

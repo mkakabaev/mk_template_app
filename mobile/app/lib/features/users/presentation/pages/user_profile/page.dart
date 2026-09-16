@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:image_processor/image_processor.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/features/auth/auth.dart';
@@ -71,7 +73,7 @@ class _UserProfilePageState extends PageState<UserProfilePage, UserProfilePageBl
                 const Spacer(flex: 1),
                 Padding(
                   padding: const EdgeInsets.all(20),
-                  child: CircleAvatar(radius: 100, backgroundImage: NetworkImage(user.imageUrl ?? '')),
+                  child: _UpsideDownAvatar(imageUrl: user.imageUrl),
                 ),
                 Text(user.fullName, style: theme.textTheme.headlineMedium),
                 const Spacer(flex: 6),
@@ -84,6 +86,133 @@ class _UserProfilePageState extends PageState<UserProfilePage, UserProfilePageBl
           ),
         ],
       ),
+    );
+  }
+}
+
+class _UpsideDownAvatar extends StatefulWidget {
+  const _UpsideDownAvatar({required this.imageUrl});
+
+  final String? imageUrl;
+
+  @override
+  State<_UpsideDownAvatar> createState() => _UpsideDownAvatarState();
+}
+
+class _UpsideDownAvatarState extends State<_UpsideDownAvatar> {
+  File? _processedImage;
+  Object? _error;
+  int _loadGeneration = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_loadAvatar());
+  }
+
+  @override
+  void didUpdateWidget(covariant _UpsideDownAvatar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.imageUrl != oldWidget.imageUrl) {
+      unawaited(_loadAvatar());
+    }
+  }
+
+  @override
+  void dispose() {
+    _loadGeneration++;
+    unawaited(_deleteFile(_processedImage));
+    super.dispose();
+  }
+
+  Future<void> _loadAvatar() async {
+    final generation = ++_loadGeneration;
+    final imageUrl = widget.imageUrl;
+    final previousImage = _processedImage;
+
+    setState(() {
+      _processedImage = null;
+      _error = null;
+    });
+    unawaited(_deleteFile(previousImage));
+
+    if (imageUrl == null || imageUrl.isEmpty) {
+      return;
+    }
+
+    File? downloadedImage;
+    File? rotatedImage;
+    try {
+      downloadedImage = await _downloadToTemporaryFile(imageUrl);
+      final outputPath = await IsolateImageProcessor.shared.rotateImageFile(inputPath: downloadedImage.path, degrees: 180);
+      rotatedImage = File(outputPath);
+
+      if (!mounted || generation != _loadGeneration) {
+        await _deleteFile(rotatedImage);
+        return;
+      }
+      setState(() => _processedImage = rotatedImage);
+    } catch (error) {
+      await _deleteFile(rotatedImage);
+      if (mounted && generation == _loadGeneration) {
+        setState(() => _error = error);
+      }
+    } finally {
+      await _deleteFile(downloadedImage);
+    }
+  }
+
+  Future<File> _downloadToTemporaryFile(String imageUrl) async {
+    final uri = Uri.parse(imageUrl);
+    if (uri.scheme != 'http' && uri.scheme != 'https') {
+      throw ArgumentError.value(imageUrl, 'imageUrl', 'must use HTTP or HTTPS');
+    }
+
+    final client = HttpClient();
+    try {
+      final request = await client.getUrl(uri);
+      final response = await request.close();
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        await response.drain<void>();
+        throw HttpException('Avatar request failed with status ${response.statusCode}', uri: uri);
+      }
+
+      final input = File('${Directory.systemTemp.path}/avatar_${DateTime.now().microsecondsSinceEpoch}.image');
+      final sink = input.openWrite();
+      try {
+        await response.pipe(sink);
+      } catch (_) {
+        await sink.close();
+        await _deleteFile(input);
+        rethrow;
+      }
+      return input;
+    } finally {
+      client.close(force: true);
+    }
+  }
+
+  Future<void> _deleteFile(File? file) async {
+    try {
+      if (file != null && await file.exists()) {
+        await file.delete();
+      }
+    } on FileSystemException {
+      // Temporary-file cleanup is best effort.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final image = _processedImage;
+    return CircleAvatar(
+      radius: 100,
+      backgroundImage: image == null ? null : FileImage(image),
+      child: image == null
+          ? _error == null && widget.imageUrl?.isNotEmpty == true
+                ? const CircularProgressIndicator()
+                : const Icon(Icons.person, size: 100)
+          : null,
     );
   }
 }

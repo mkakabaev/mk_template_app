@@ -48,6 +48,8 @@ dependencies:
 
   core:
     path: ../packages/core
+  image_processor:
+    path: ../packages/image_processor
 
   # can be overrided locally (see pubspec_overrides.yaml) 
   mk_kit:
