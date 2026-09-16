@@ -1,0 +1,17 @@
+# Run with `dart run ffigen --config ffigen.yaml`.
+name: ImageProcessorBindings
+description: |
+  Bindings for `src/image_processor.h`.
+
+  Regenerate bindings with `dart run ffigen --config ffigen.yaml`.
+output: "lib/src/bindings/image_processor_bindings_generated.dart"
+headers:
+  entry-points:
+    - "src/image_processor.h"
+  include-directives:
+    - "src/image_processor.h"
+# Emit `@Native` externals resolved via the build-hook code asset (package_ffi).
+ffi-native:
+comments:
+  style: any
+  length: full

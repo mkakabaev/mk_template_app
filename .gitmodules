@@ -1,0 +1,3 @@
+[submodule "mobile/packages/image_processor/third_party/stb"]
+	path = mobile/packages/image_processor/third_party/stb
+	url = https://github.com/nothings/stb.git

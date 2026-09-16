@@ -1,4 +1,4 @@
-# PR gate for main: analyze + test mobile/packages/core and the Flutter app.
+# PR gate for main: analyze + test packages and the Flutter app.
 name: PR
 
 on:
@@ -32,6 +32,35 @@ jobs:
       - name: Analyze
         run: dart analyze --fatal-infos
 
+      - name: Test
+        run: dart test
+
+  packages-image-processor:
+    name: packages/image_processor
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile/packages/image_processor
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # stb lives under third_party/stb as a git submodule.
+          submodules: recursive
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: mobile/app/.fvmrc
+          cache: true
+
+      - name: Resolve dependencies
+        run: dart pub get
+
+      - name: Analyze
+        run: dart analyze --fatal-infos
+
+      # Host build hooks compile the C lib for Linux; no Android/iOS example build.
       - name: Test
         run: dart test
 

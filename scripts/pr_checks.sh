@@ -3,8 +3,9 @@
 #
 # What it verifies (no Flutter flavor; not an APK/IPA build):
 #   1. mobile/packages/core — dart analyze (--fatal-infos) + dart test
-#   2. mobile/app           — flutter analyze (--fatal-infos) + flutter test
-#   3. If app/pubspec_overrides.yaml exists (local mk_kit path), temporarily
+#   2. mobile/packages/image_processor — dart analyze + dart test (build hooks)
+#   3. mobile/app — flutter analyze (--fatal-infos) + flutter test
+#   4. If app/pubspec_overrides.yaml exists (local mk_kit path), temporarily
 #      drop it and re-run pub get so pubspec.lock stays on the git dependency
 #      that CI can resolve.
 #
@@ -25,6 +26,15 @@ fi
 # --- packages/core (pure Dart kernel) ---
 echo "==> mobile/packages/core"
 cd "$MOBILE/packages/core"
+"${DART[@]}" pub get
+"${DART[@]}" analyze --fatal-infos
+"${DART[@]}" test
+
+# --- packages/image_processor (package_ffi + build hooks) ---
+echo "==> mobile/packages/image_processor"
+cd "$ROOT"
+git submodule update --init --recursive -- mobile/packages/image_processor/third_party/stb
+cd "$MOBILE/packages/image_processor"
 "${DART[@]}" pub get
 "${DART[@]}" analyze --fatal-infos
 "${DART[@]}" test
