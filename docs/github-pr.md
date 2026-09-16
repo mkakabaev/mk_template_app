@@ -4,7 +4,7 @@ Human runbook for GitHub branch protection and day-to-day PR flow.
 
 Index of all GitHub docs: [GitHub workflows](./github-workflow.md).
 
-This repo prefers **pull requests only** into `main`. On plans that support it, direct pushes are blocked by branch protection/rulesets and every PR should pass the **PR** GitHub Actions workflow (`packages/core` + `app` analyze/test) before merge. On **GitHub Free + private repo**, that enforcement is usually unavailable — see [Protect `main`](#3-protect-main-if-your-plan-allows-it).
+This repo prefers **pull requests only** into `main`. On plans that support it, direct pushes are blocked by branch protection/rulesets and every PR should pass the **PR** GitHub Actions workflow (`packages/core` + `packages/image_processor` + `app` analyze/test) before merge. On **GitHub Free + private repo**, that enforcement is usually unavailable — see [Protect `main`](#3-protect-main-if-your-plan-allows-it).
 
 ## One-time setup
 
@@ -58,6 +58,7 @@ If the repo is **public**, or you later move to **Team**, use either:
      - Enable **Require branches to be up to date before merging** (optional but nice)
      - Add checks (names must match the job `name:` in `.github/workflows/pr.yml`):
        - `packages/core`
+       - `packages/image_processor`
        - `app`
      - If the checks do not appear in the dropdown yet, merge a PR that runs the workflow once, then edit the ruleset and add them
 7. **Do not** add yourself to “Bypass list” unless you intentionally want an escape hatch
@@ -65,7 +66,7 @@ If the repo is **public**, or you later move to **Team**, use either:
 
 #### Classic branch protection (same idea, older UI)
 
-Settings → Branches → rule for `main`: require a pull request; require status checks `packages/core` and `app`; disallow force pushes.
+Settings → Branches → rule for `main`: require a pull request; require status checks `packages/core`, `packages/image_processor`, and `app`; disallow force pushes.
 
 #### `gh` ruleset create (only if the API accepts it on your plan)
 
@@ -103,6 +104,7 @@ gh api repos/mkakabaev/mk_template_app/rulesets \
         "do_not_enforce_on_create": false,
         "required_status_checks": [
           { "context": "packages/core" },
+          { "context": "packages/image_processor" },
           { "context": "app" }
         ]
       }
@@ -139,7 +141,7 @@ git push -u origin HEAD
 gh pr create --fill
 # or open the compare URL Git prints
 
-# Wait for checks (packages/core + app) to go green, then merge
+# Wait for checks (packages/core + packages/image_processor + app) to go green, then merge
 gh pr merge --squash --delete-branch
 
 git checkout main
@@ -165,7 +167,7 @@ With **0 required approvals**, “self-approve” means: open PR → CI green �
 ./scripts/pr_checks.sh
 ```
 
-Runs `dart analyze` / `dart test` in `mobile/packages/core` and `flutter analyze` / `flutter test` in `mobile/app` (via FVM).
+Runs `dart analyze` / `dart test` in `mobile/packages/core` and `mobile/packages/image_processor` (initializes the stb submodule for FFI), plus `flutter analyze` / `flutter test` in `mobile/app` (via FVM).
 
 `flutter test` also runs **golden** tests (pixel compares). Committed PNGs are generated on **Linux** to match PR CI (`ubuntu-latest`). On macOS the golden tests still pump the UI but skip the pixel compare unless you pass `--update-goldens`.
 
@@ -205,7 +207,8 @@ Workflow: [`.github/workflows/pr.yml`](../.github/workflows/pr.yml)
 
 - Triggers on every PR into `main`
 - Flutter version comes from `mobile/app/.fvmrc` (keep that file accurate)
-- Job names `packages/core` and `app` are the status-check names used by the ruleset
+- Job names `packages/core`, `packages/image_processor`, and `app` are the status-check names used by the ruleset
+- `packages/image_processor` checks out git submodules (stb) and runs host build hooks during `dart test`
 
 ## Troubleshooting
 
