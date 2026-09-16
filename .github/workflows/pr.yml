@@ -3,7 +3,7 @@ name: PR
 
 on:
   pull_request:
-    branches: [main, develop]
+    branches: [main]
 
 concurrency:
   group: pr-${{ github.workflow }}-${{ github.event.pull_request.number }}
