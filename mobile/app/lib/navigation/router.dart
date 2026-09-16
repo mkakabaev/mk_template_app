@@ -12,6 +12,7 @@ import 'routes/bad_route_page_route.dart';
 import 'routes/home_route.dart';
 import 'routes/launch_route.dart';
 import 'routes/posts_route.dart';
+import 'routes/settings_route.dart';
 import 'routes/sign_in_route.dart';
 import 'routes/sign_up_route.dart';
 import 'routes/user_profile_route.dart';
@@ -32,6 +33,7 @@ MyGoRouter createAppRouter() {
       getIt<SignUpRoute>(),
       getIt<HomeRoute>(),
       getIt<BadRoutePageRoute>(),
+      getIt<SettingsRoute>(),
       StatefulShellRoute.indexedStack(
         pageBuilder: (context, state, navigationShell) => MyTransitionPage(
           state,

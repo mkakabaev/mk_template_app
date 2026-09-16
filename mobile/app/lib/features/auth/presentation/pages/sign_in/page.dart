@@ -4,7 +4,7 @@ import 'package:app/di/di.dart';
 import 'package:app/ui/ui.dart';
 
 import '../../../domain/use_cases/get_credentials_hint.dart';
-import '../../../domain/use_cases/sign_in_use_case.dart';
+import '../../../domain/use_cases/sign_in.dart';
 
 import 'bloc.dart';
 

@@ -9,7 +9,7 @@ import 'package:core/core.dart';
 import '../../../domain/entities/credentials_hint.dart';
 import '../../../domain/entities/sign_in_request.dart';
 import '../../../domain/use_cases/get_credentials_hint.dart';
-import '../../../domain/use_cases/sign_in_use_case.dart';
+import '../../../domain/use_cases/sign_in.dart';
 import '../../../domain/use_cases/validate_password.dart';
 import '../../../domain/use_cases/validate_username.dart';
 

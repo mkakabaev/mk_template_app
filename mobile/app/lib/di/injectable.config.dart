@@ -22,7 +22,7 @@ import 'package:app/features/app/domain/use_cases/wait_for_app_bootstrap.dart'
     as _i995;
 import 'package:app/features/auth/auth.dart' as _i489;
 import 'package:app/features/auth/data/repositories/auth_repository+impl.dart'
-    as _i158;
+    as _i159;
 import 'package:app/features/auth/domain/repositories/auth_repository.dart'
     as _i765;
 import 'package:app/features/auth/domain/use_cases/get_auth_session.dart'
@@ -31,12 +31,9 @@ import 'package:app/features/auth/domain/use_cases/get_credentials_hint.dart'
     as _i989;
 import 'package:app/features/auth/domain/use_cases/initialize_auth_session.dart'
     as _i487;
-import 'package:app/features/auth/domain/use_cases/sign_in_use_case.dart'
-    as _i409;
-import 'package:app/features/auth/domain/use_cases/sign_out_use_case.dart'
-    as _i416;
-import 'package:app/features/auth/domain/use_cases/sign_up_use_case.dart'
-    as _i925;
+import 'package:app/features/auth/domain/use_cases/sign_in.dart' as _i729;
+import 'package:app/features/auth/domain/use_cases/sign_out.dart' as _i405;
+import 'package:app/features/auth/domain/use_cases/sign_up.dart' as _i646;
 import 'package:app/features/comments/data/repositories/comments_repository+impl.dart'
     as _i1021;
 import 'package:app/features/comments/domain/repositories/comments_repository.dart'
@@ -50,15 +47,25 @@ import 'package:app/features/posts/domain/repositories/posts_repository.dart'
 import 'package:app/features/posts/domain/use_cases/get_my_posts.dart' as _i964;
 import 'package:app/features/posts/domain/use_cases/reload_my_posts.dart'
     as _i353;
+import 'package:app/features/settings/data/repositories/settings_repository+impl.dart'
+    as _i616;
+import 'package:app/features/settings/domain/repositories/settings_repository.dart'
+    as _i437;
+import 'package:app/features/settings/domain/use_cases/initialize_settings.dart'
+    as _i748;
+import 'package:app/features/settings/domain/use_cases/observe_settings.dart'
+    as _i983;
+import 'package:app/features/settings/domain/use_cases/set_theme_mode.dart'
+    as _i673;
 import 'package:app/features/users/data/repositories/users_repository+impl.dart'
     as _i415;
 import 'package:app/features/users/domain/repositories/users_repository.dart'
     as _i83;
-import 'package:app/features/users/domain/use_cases/get_my_user.dart' as _i983;
+import 'package:app/features/users/domain/use_cases/get_my_user.dart' as _i984;
 import 'package:app/features/users/domain/use_cases/reload_my_user.dart'
     as _i910;
 import 'package:app/features/users/users.dart' as _i568;
-import 'package:app/navigation/auth_router_gate.dart' as _i417;
+import 'package:app/navigation/auth_router_gate.dart' as _i416;
 import 'package:app/navigation/deep_link_source.dart' as _i824;
 import 'package:app/navigation/deep_links.dart' as _i637;
 import 'package:app/navigation/routes/bad_route_page_route.dart' as _i390;
@@ -66,10 +73,13 @@ import 'package:app/navigation/routes/home_route.dart' as _i1020;
 import 'package:app/navigation/routes/launch_route.dart' as _i516;
 import 'package:app/navigation/routes/post_comments_route.dart' as _i626;
 import 'package:app/navigation/routes/posts_route.dart' as _i578;
+import 'package:app/navigation/routes/settings_route.dart' as _i46;
 import 'package:app/navigation/routes/sign_in_route.dart' as _i342;
 import 'package:app/navigation/routes/sign_up_route.dart' as _i321;
 import 'package:app/navigation/routes/user_profile_route.dart' as _i93;
 import 'package:app/services/api_client/api_client.dart' as _i595;
+import 'package:app/services/preferences_storage/preferences_storage.dart'
+    as _i158;
 import 'package:app/services/secure_storage/secure_storage.dart' as _i339;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
@@ -87,12 +97,28 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i1020.HomeRoute>(() => _i1020.HomeRoute());
     gh.lazySingleton<_i516.LaunchRoute>(() => _i516.LaunchRoute());
     gh.lazySingleton<_i626.PostCommentsRoute>(() => _i626.PostCommentsRoute());
+    gh.lazySingleton<_i46.SettingsRoute>(() => _i46.SettingsRoute());
     gh.lazySingleton<_i342.SignInRoute>(() => _i342.SignInRoute());
     gh.lazySingleton<_i321.SignUpRoute>(() => _i321.SignUpRoute());
     gh.lazySingleton<_i93.UserProfileRoute>(() => _i93.UserProfileRoute());
+    gh.lazySingleton<_i158.PreferencesStorage>(
+      () => _i158.PreferencesStorage(),
+    );
     gh.lazySingleton<_i339.SecureStorage>(() => _i339.SecureStorage());
     gh.lazySingleton<_i824.DeepLinkSource>(
       () => _i824.AppLinksDeepLinkSource(),
+    );
+    gh.lazySingleton<_i437.SettingsRepository>(
+      () => _i616.SettingsRepositoryImpl(gh<_i158.PreferencesStorage>()),
+    );
+    gh.factory<_i748.InitializeSettingsUseCase>(
+      () => _i748.InitializeSettingsUseCase(gh<_i437.SettingsRepository>()),
+    );
+    gh.factory<_i983.ObserveSettingsUseCase>(
+      () => _i983.ObserveSettingsUseCase(gh<_i437.SettingsRepository>()),
+    );
+    gh.factory<_i673.SetThemeModeUseCase>(
+      () => _i673.SetThemeModeUseCase(gh<_i437.SettingsRepository>()),
     );
     gh.lazySingleton<_i578.PostsRoute>(
       () => _i578.PostsRoute(gh<_i626.PostCommentsRoute>()),
@@ -101,7 +127,7 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i595.ApiClient(gh<_i433.AppConfig>()),
     );
     gh.lazySingleton<_i765.AuthRepository>(
-      () => _i158.AuthRepositoryImpl(
+      () => _i159.AuthRepositoryImpl(
         gh<_i595.ApiClient>(),
         gh<_i339.SecureStorage>(),
       ),
@@ -118,14 +144,14 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i487.InitializeAuthSessionUseCase>(
       () => _i487.InitializeAuthSessionUseCase(gh<_i765.AuthRepository>()),
     );
-    gh.factory<_i409.SignInUseCase>(
-      () => _i409.SignInUseCase(gh<_i765.AuthRepository>()),
+    gh.factory<_i729.SignInUseCase>(
+      () => _i729.SignInUseCase(gh<_i765.AuthRepository>()),
     );
-    gh.factory<_i416.SignOutUseCase>(
-      () => _i416.SignOutUseCase(gh<_i765.AuthRepository>()),
+    gh.factory<_i405.SignOutUseCase>(
+      () => _i405.SignOutUseCase(gh<_i765.AuthRepository>()),
     );
-    gh.factory<_i925.SignUpUseCase>(
-      () => _i925.SignUpUseCase(gh<_i765.AuthRepository>()),
+    gh.factory<_i646.SignUpUseCase>(
+      () => _i646.SignUpUseCase(gh<_i765.AuthRepository>()),
     );
     gh.factory<_i292.GetCommentsForPostUseCase>(
       () => _i292.GetCommentsForPostUseCase(gh<_i240.CommentsRepository>()),
@@ -144,8 +170,8 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i489.GetAuthSessionUseCase>(),
       ),
     );
-    gh.factory<_i983.GetMyUserUseCase>(
-      () => _i983.GetMyUserUseCase(gh<_i83.UsersRepository>()),
+    gh.factory<_i984.GetMyUserUseCase>(
+      () => _i984.GetMyUserUseCase(gh<_i83.UsersRepository>()),
     );
     gh.factory<_i910.ReloadMyUserUseCase>(
       () => _i910.ReloadMyUserUseCase(gh<_i83.UsersRepository>()),
@@ -175,8 +201,8 @@ extension GetItInjectableX on _i174.GetIt {
       () =>
           _i995.WaitForAppBootstrapUseCase(gh<_i816.AppBootstrapRepository>()),
     );
-    gh.lazySingleton<_i417.AuthRouterGate>(
-      () => _i417.AuthRouterGate(
+    gh.lazySingleton<_i416.AuthRouterGate>(
+      () => _i416.AuthRouterGate(
         gh<_i489.GetAuthSessionUseCase>(),
         gh<_i901.WaitForAppBootstrapUseCase>(),
         gh<_i637.DeepLinks>(),

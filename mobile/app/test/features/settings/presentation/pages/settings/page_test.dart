@@ -1,0 +1,48 @@
+import 'package:core/core.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:app/di/di.dart';
+import 'package:app/features/settings/presentation/pages/settings/page.dart';
+import 'package:app/features/settings/settings.dart';
+
+import '../../../../../support/fakes/settings_fakes.dart';
+import '../../../../../support/pump_page.dart';
+import '../../../../../support/test_get_it.dart';
+
+void main() {
+  late BehaviorSubject<AppSettings> settings;
+  late FakeSetThemeModeUseCase setThemeMode;
+
+  setUp(() async {
+    await resetTestGetIt();
+    settings = BehaviorSubject.seeded(const AppSettings(), sync: true);
+    setThemeMode = FakeSetThemeModeUseCase((mode) async => settings.add(settings.value.copyWith(themeMode: mode)));
+    getIt
+      ..registerSingleton<ObserveSettingsUseCase>(FakeObserveSettingsUseCase(settings))
+      ..registerSingleton<SetThemeModeUseCase>(setThemeMode);
+  });
+
+  tearDown(() async {
+    await resetTestGetIt();
+    await settings.close();
+  });
+
+  testWidgets('shows all appearance choices', (tester) async {
+    await pumpPage(tester, const SettingsPage());
+
+    expect(find.text('Appearance'), findsOneWidget);
+    expect(find.text('Light'), findsOneWidget);
+    expect(find.text('Dark'), findsOneWidget);
+    expect(find.text('System'), findsOneWidget);
+  });
+
+  testWidgets('applies a selection immediately', (tester) async {
+    await pumpPage(tester, const SettingsPage());
+
+    await tester.tap(find.text('Dark'));
+    await tester.pump();
+
+    expect(setThemeMode.calls, [AppThemeMode.dark]);
+    expect(settings.value.themeMode, AppThemeMode.dark);
+  });
+}

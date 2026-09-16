@@ -34,7 +34,10 @@ class _UserProfilePageState extends PageState<UserProfilePage, UserProfilePageBl
   @override
   Widget buildPage(BuildContext context, UserProfilePageBlocState blocState) {
     return Scaffold(
-      appBar: AppBar(title: const Text('User Profile')),
+      appBar: AppBar(
+        title: const Text('User Profile'),
+        actions: [IconButton(onPressed: bloc.openSettings, icon: const Icon(Icons.settings), tooltip: 'Settings')],
+      ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -144,7 +147,10 @@ class _UpsideDownAvatarState extends State<_UpsideDownAvatar> {
     File? rotatedImage;
     try {
       downloadedImage = await _downloadToTemporaryFile(imageUrl);
-      final outputPath = await IsolateImageProcessor.shared.rotateImageFile(inputPath: downloadedImage.path, degrees: 180);
+      final outputPath = await IsolateImageProcessor.shared.rotateImageFile(
+        inputPath: downloadedImage.path,
+        degrees: 180,
+      );
       rotatedImage = File(outputPath);
 
       if (!mounted || generation != _loadGeneration) {

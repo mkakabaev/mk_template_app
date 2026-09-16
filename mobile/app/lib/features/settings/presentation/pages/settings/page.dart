@@ -1,0 +1,59 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+
+import 'package:app/di/di.dart';
+import 'package:app/ui/ui.dart';
+
+import '../../../domain/entities/app_settings.dart';
+import '../../../domain/entities/app_theme_mode.dart';
+import '../../../domain/use_cases/observe_settings.dart';
+import '../../../domain/use_cases/set_theme_mode.dart';
+
+import 'bloc.dart';
+
+class SettingsPage extends StatefulWidget {
+  const SettingsPage({super.key});
+
+  @override
+  State<SettingsPage> createState() => _SettingsPageState();
+}
+
+class _SettingsPageState extends PageState<SettingsPage, SettingsPageBloc, AppSettings> {
+  @override
+  SettingsPageBloc createBloc() => SettingsPageBloc(
+    host,
+    observeSettings: getIt<ObserveSettingsUseCase>(),
+    setThemeMode: getIt<SetThemeModeUseCase>(),
+  );
+
+  @override
+  Widget buildPage(BuildContext context, AppSettings blocState) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Settings')),
+      body: ListView(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Text('Appearance', style: Theme.of(context).textTheme.titleMedium),
+          ),
+          RadioGroup(
+            groupValue: blocState.themeMode,
+            onChanged: (value) {
+              if (value != null) {
+                unawaited(bloc.setThemeMode(value));
+              }
+            },
+            child: const Column(
+              children: [
+                RadioListTile(value: AppThemeMode.light, title: Text('Light')),
+                RadioListTile(value: AppThemeMode.dark, title: Text('Dark')),
+                RadioListTile(value: AppThemeMode.system, title: Text('System')),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -6,14 +6,15 @@ import 'package:app/features/app/domain/use_cases/wait_for_app_bootstrap.dart';
 import 'package:app/features/auth/domain/entities/auth_session.dart';
 import 'package:app/features/auth/domain/use_cases/get_auth_session.dart';
 import 'package:app/features/auth/domain/use_cases/get_credentials_hint.dart';
-import 'package:app/features/auth/domain/use_cases/sign_in_use_case.dart';
-import 'package:app/features/auth/domain/use_cases/sign_out_use_case.dart';
-import 'package:app/features/auth/domain/use_cases/sign_up_use_case.dart';
+import 'package:app/features/auth/domain/use_cases/sign_in.dart';
+import 'package:app/features/auth/domain/use_cases/sign_out.dart';
+import 'package:app/features/auth/domain/use_cases/sign_up.dart';
 import 'package:app/features/comments/domain/use_cases/get_comments_for_post.dart';
 import 'package:app/features/posts/domain/entities/post.dart';
 import 'package:app/features/posts/domain/entities/posts.dart';
 import 'package:app/features/posts/domain/use_cases/get_my_posts.dart';
 import 'package:app/features/posts/domain/use_cases/reload_my_posts.dart';
+import 'package:app/features/settings/settings.dart';
 import 'package:app/features/users/domain/entities/user.dart';
 import 'package:app/features/users/domain/entities/user_id.dart';
 import 'package:app/features/users/domain/use_cases/get_my_user.dart';
@@ -27,6 +28,7 @@ import 'package:app/navigation/routes/home_route.dart';
 import 'package:app/navigation/routes/launch_route.dart';
 import 'package:app/navigation/routes/post_comments_route.dart';
 import 'package:app/navigation/routes/posts_route.dart';
+import 'package:app/navigation/routes/settings_route.dart';
 import 'package:app/navigation/routes/sign_in_route.dart';
 import 'package:app/navigation/routes/sign_up_route.dart';
 import 'package:app/navigation/routes/user_profile_route.dart';
@@ -36,6 +38,7 @@ import 'fakes/auth_fakes.dart';
 import 'fakes/comments_fakes.dart';
 import 'fakes/deep_link_fakes.dart';
 import 'fakes/posts_fakes.dart';
+import 'fakes/settings_fakes.dart';
 import 'fakes/users_fakes.dart';
 import 'test_get_it.dart';
 
@@ -53,12 +56,18 @@ class AppTestHarness {
   final DeepLinks deepLinks;
   final DeepLinkSource deepLinkSource;
   final BehaviorSubject<AuthSession> authSession;
+  final BehaviorSubject<AppSettings> settings;
 
   /// Non-null when [deepLinkSource] is a [FakeDeepLinkSource].
   FakeDeepLinkSource? get fakeDeepLinkSource =>
       deepLinkSource is FakeDeepLinkSource ? deepLinkSource as FakeDeepLinkSource : null;
 
-  const AppTestHarness({required this.deepLinks, required this.deepLinkSource, required this.authSession});
+  const AppTestHarness({
+    required this.deepLinks,
+    required this.deepLinkSource,
+    required this.authSession,
+    required this.settings,
+  });
 }
 
 /// Registers the real router graph + page use-case fakes, then finishes launch
@@ -71,6 +80,7 @@ Future<AppTestHarness> registerAppTestDependencies({
   AuthSession session = const AuthSession.signedOut(),
   Posts? posts,
   User? user,
+  AppThemeMode themeMode = AppThemeMode.system,
   DeepLinkSource? deepLinkSource,
   bool startDeepLinks = false,
 }) async {
@@ -81,6 +91,7 @@ Future<AppTestHarness> registerAppTestDependencies({
   final loadedUser = ValueState.loaded(user ?? sampleUser());
 
   final authSession = BehaviorSubject<AuthSession>.seeded(session, sync: true);
+  final settingsState = BehaviorSubject<AppSettings>.seeded(AppSettings(themeMode: themeMode), sync: true);
   final postsState = BehaviorSubject<ValueState<Posts>>.seeded(loadedPosts, sync: true);
   final userState = BehaviorSubject<ValueState<User>>.seeded(loadedUser, sync: true);
 
@@ -92,6 +103,7 @@ Future<AppTestHarness> registerAppTestDependencies({
   final badRoute = BadRoutePageRoute();
   final homeRoute = HomeRoute();
   final userProfileRoute = UserProfileRoute();
+  final settingsRoute = SettingsRoute();
 
   final source = deepLinkSource ?? FakeDeepLinkSource();
   final getAuthSession = FakeGetAuthSessionUseCase(authSession);
@@ -121,7 +133,12 @@ Future<AppTestHarness> registerAppTestDependencies({
     ..registerSingleton<BadRoutePageRoute>(badRoute)
     ..registerSingleton<HomeRoute>(homeRoute)
     ..registerSingleton<UserProfileRoute>(userProfileRoute)
+    ..registerSingleton<SettingsRoute>(settingsRoute)
     ..registerSingleton<AuthRouterGate>(authGate, dispose: (gate) => gate.dispose())
+    ..registerSingleton<ObserveSettingsUseCase>(FakeObserveSettingsUseCase(settingsState))
+    ..registerSingleton<SetThemeModeUseCase>(
+      FakeSetThemeModeUseCase((mode) async => settingsState.add(settingsState.value.copyWith(themeMode: mode))),
+    )
     ..registerSingleton<GetCredentialsHintUseCase>(FakeGetCredentialsHintUseCase.pending())
     ..registerSingleton<SignInUseCase>(FakeSignInUseCase(null, authSession))
     ..registerSingleton<SignUpUseCase>(FakeSignUpUseCase())
@@ -135,6 +152,7 @@ Future<AppTestHarness> registerAppTestDependencies({
   addTearDown(() async {
     await resetTestGetIt();
     await authSession.close();
+    await settingsState.close();
     await postsState.close();
     await userState.close();
     if (source is FakeDeepLinkSource) {
@@ -150,7 +168,12 @@ Future<AppTestHarness> registerAppTestDependencies({
   // Win the `??=` race before [LaunchPageBloc] so tests skip the 2s splash.
   await authGate.completeLaunch(minSplash: Duration.zero);
 
-  return AppTestHarness(deepLinks: deepLinks, deepLinkSource: source, authSession: authSession);
+  return AppTestHarness(
+    deepLinks: deepLinks,
+    deepLinkSource: source,
+    authSession: authSession,
+    settings: settingsState,
+  );
 }
 
 /// Pumps [MyApp] and advances past the 300ms route transition.

@@ -40,6 +40,19 @@ Cross-feature **no**: `PostsRepositoryImpl(UsersRepository)`.
 
 A 1-line use case is the stable port, not wasted ceremony.
 
+Use-case filenames describe the operation without a redundant `_use_case`
+suffix (for example, `sign_in.dart`); class names retain the `UseCase` suffix
+(for example, `SignInUseCase`).
+
+Name use cases that return live streams `Observe…UseCase` (for example,
+`ObserveSettingsUseCase`) and keep the operation behind `call()`. Reserve
+`Get…UseCase` for one-time reads. Do not use `$` suffixes or generic names such
+as `getStream()`.
+
+Prefer one typed aggregate stream for cohesive state, such as `AppSettings`,
+over one observer per field. Mutations remain explicit operations, such as
+`SetThemeModeUseCase`.
+
 ## Pages and `*_ui.dart`
 
 Pages live in the feature (`presentation/pages/`). That colocation is the structure; the second barrel is a Dart visibility workaround, not a second module.

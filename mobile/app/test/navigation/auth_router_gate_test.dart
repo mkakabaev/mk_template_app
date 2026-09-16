@@ -42,11 +42,7 @@ void main() {
 
     test('establishing: no redirect', () {
       expect(
-        decide(
-          uiReady: true,
-          session: const AuthSession.establishing([]),
-          matchedLocation: '/posts',
-        ),
+        decide(uiReady: true, session: const AuthSession.establishing([]), matchedLocation: '/posts'),
         isA<AuthRedirectStay>(),
       );
     });

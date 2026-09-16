@@ -227,10 +227,13 @@
                 "command": "dart",
                 "args": [
                     "format",
-                    "lib"
+                    "app/lib",
+                    "app/test",
+                    "app/integration_test",
+                    "packages"
                 ],
                 "options": {
-                    "cwd": "${workspaceFolder}/mobile/app"
+                    "cwd": "${workspaceFolder}/mobile"
                 },
                 "presentation": {
                     "panel": "dedicated",
