@@ -8,8 +8,11 @@ part of 'comments_dto.dart';
 
 CommentsDto _$CommentsDtoFromJson(Map<String, dynamic> json) => CommentsDto(
   comments:
-      (json['comments'] as List<dynamic>?)?.map((e) => CommentDto.fromJson(e as Map<String, dynamic>)).toList() ??
+      (json['comments'] as List<dynamic>?)
+          ?.map((e) => CommentDto.fromJson(e as Map<String, dynamic>))
+          .toList() ??
       const [],
 );
 
-Map<String, dynamic> _$CommentsDtoToJson(CommentsDto instance) => <String, dynamic>{'comments': instance.comments};
+Map<String, dynamic> _$CommentsDtoToJson(CommentsDto instance) =>
+    <String, dynamic>{'comments': instance.comments};

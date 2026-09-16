@@ -33,6 +33,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: any
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
@@ -51,7 +54,7 @@ dependencies:
   image_processor:
     path: ../packages/image_processor
 
-  # can be overrided locally (see pubspec_overrides.yaml) 
+  # can be overridden locally (see pubspec_overrides.yaml) 
   mk_kit:
     git:
       url: https://github.com/mkakabaev/mk_kit.git
@@ -97,6 +100,8 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+  generate: true
+
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.

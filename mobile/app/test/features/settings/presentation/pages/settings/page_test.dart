@@ -1,4 +1,5 @@
 import 'package:core/core.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:app/di/di.dart';
@@ -34,6 +35,15 @@ void main() {
     expect(find.text('Light'), findsOneWidget);
     expect(find.text('Dark'), findsOneWidget);
     expect(find.text('System'), findsOneWidget);
+  });
+
+  testWidgets('shows Russian translations when Russian is selected', (tester) async {
+    await pumpPage(tester, const SettingsPage(), locale: const Locale('ru'));
+
+    expect(find.text('Оформление'), findsOneWidget);
+    expect(find.text('Светлая'), findsOneWidget);
+    expect(find.text('Тёмная'), findsOneWidget);
+    expect(find.text('Системная'), findsOneWidget);
   });
 
   testWidgets('applies a selection immediately', (tester) async {

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'package:app/di/di.dart';
+import 'package:app/l10n/l10n.dart';
 import 'package:app/ui/ui.dart';
 
 import '../../../domain/entities/app_settings.dart';
@@ -29,13 +30,14 @@ class _SettingsPageState extends PageState<SettingsPage, SettingsPageBloc, AppSe
 
   @override
   Widget buildPage(BuildContext context, AppSettings blocState) {
+    final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Settings')),
+      appBar: AppBar(title: Text(l10n.settings)),
       body: ListView(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: Text('Appearance', style: Theme.of(context).textTheme.titleMedium),
+            child: Text(l10n.appearance, style: Theme.of(context).textTheme.titleMedium),
           ),
           RadioGroup(
             groupValue: blocState.themeMode,
@@ -44,11 +46,11 @@ class _SettingsPageState extends PageState<SettingsPage, SettingsPageBloc, AppSe
                 unawaited(bloc.setThemeMode(value));
               }
             },
-            child: const Column(
+            child: Column(
               children: [
-                RadioListTile(value: AppThemeMode.light, title: Text('Light')),
-                RadioListTile(value: AppThemeMode.dark, title: Text('Dark')),
-                RadioListTile(value: AppThemeMode.system, title: Text('System')),
+                RadioListTile(value: AppThemeMode.light, title: Text(l10n.themeLight)),
+                RadioListTile(value: AppThemeMode.dark, title: Text(l10n.themeDark)),
+                RadioListTile(value: AppThemeMode.system, title: Text(l10n.themeSystem)),
               ],
             ),
           ),

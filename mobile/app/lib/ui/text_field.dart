@@ -1,6 +1,8 @@
 import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 
+import 'package:app/l10n/l10n.dart';
+
 enum MyTextFieldRole { username, password }
 
 class MyTextField extends StatefulWidget {
@@ -68,7 +70,7 @@ class _MyTextFieldState extends State<MyTextField> {
     String? errorText;
     switch (widget.validation) {
       case InputValidationEmpty():
-        errorText = widget.isRequired && _focusLeavedAtLeastOnce ? 'This field is mandatory' : null;
+        errorText = widget.isRequired && _focusLeavedAtLeastOnce ? context.l10n.requiredField : null;
 
       case InputValidationValid():
         break;

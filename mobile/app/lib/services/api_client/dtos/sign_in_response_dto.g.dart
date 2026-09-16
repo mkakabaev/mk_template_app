@@ -7,7 +7,10 @@ part of 'sign_in_response_dto.dart';
 // **************************************************************************
 
 SignInResponseDto _$SignInResponseDtoFromJson(Map<String, dynamic> json) {
-  $checkKeys(json, requiredKeys: const ['username', 'accessToken', 'refreshToken', 'id']);
+  $checkKeys(
+    json,
+    requiredKeys: const ['username', 'accessToken', 'refreshToken', 'id'],
+  );
   return SignInResponseDto(
     username: json['username'] as String,
     token: json['accessToken'] as String,

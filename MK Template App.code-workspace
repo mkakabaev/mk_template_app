@@ -224,20 +224,9 @@
             {
                 "label": "Format project",
                 "type": "shell",
-                "command": "dart",
+                "command": "zsh",
                 "args": [
-                    "format",
-                    "app/lib",
-                    "app/test",
-                    "app/integration_test",
-                    "packages/core",
-                    "packages/image_processor",
-                    "packages/platform_monitor/pigeons",
-                    "packages/platform_monitor/lib/platform_monitor.dart",
-                    // this is to exclude the generated file - CI does not like it
-                    "packages/platform_monitor/lib/src/platform_monitor_bridge.dart",
-                    "packages/platform_monitor/test",
-                    "packages/platform_monitor/example"
+                    "scripts/format.zsh"
                 ],
                 "options": {
                     "cwd": "${workspaceFolder}/mobile"
