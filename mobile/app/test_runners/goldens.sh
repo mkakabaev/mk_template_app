@@ -53,6 +53,16 @@ echo "==> goldens $MODE (Flutter $FLUTTER_VERSION, image $IMAGE)"
 
 TEST_CMD_STR=$(printf '%q ' "${TEST_CMD[@]}")
 
+# Docker resolves the git mk_kit dependency and rewrites this file. Preserve
+# the caller's lockfile even when the container or a golden comparison fails.
+LOCK_BACKUP="$(mktemp)"
+cp "$APP/pubspec.lock" "$LOCK_BACKUP"
+restore_lockfile() {
+  cp "$LOCK_BACKUP" "$APP/pubspec.lock"
+  rm -f "$LOCK_BACKUP"
+}
+trap restore_lockfile EXIT
+
 docker run --rm \
   -v "$ROOT":/app \
   -w /app/mobile/app \
@@ -72,18 +82,17 @@ docker run --rm \
     export PATH=\"/opt/flutter-sdk/bin:\$PATH\"
     flutter --version
     flutter config --no-analytics >/dev/null
+    if ! command -v clang >/dev/null 2>&1; then
+      echo \"==> installing Clang for native asset build hooks\"
+      apt-get update
+      DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends clang
+      rm -rf /var/lib/apt/lists/*
+    fi
     test -f \"\$FLUTTER_ROOT/bin/cache/artifacts/material_fonts/Roboto-Regular.ttf\" \
       || flutter precache --linux
     flutter pub get
     $TEST_CMD_STR
   "
-
-# Docker pub get may rewrite pubspec.lock to the git mk_kit entry; restore local override.
-if command -v fvm >/dev/null 2>&1; then
-  (cd "$APP" && fvm flutter pub get >/dev/null)
-else
-  (cd "$APP" && flutter pub get >/dev/null)
-fi
 
 if [[ "$MODE" == update ]]; then
   echo "==> Updated:"
