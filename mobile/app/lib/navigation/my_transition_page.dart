@@ -5,22 +5,21 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'my_route_extra.dart';
-
-export 'my_route_extra.dart' show MyRouteTransition;
+import 'my_route_presentation.dart';
 
 class MyTransitionPage<T> extends Page<T> {
   /// Builds a page using [routePresentation] defaults, overridden by [MyRouteExtra] on [state.extra].
-  factory MyTransitionPage(
-    GoRouterState state,
-    Widget child, {
-    MyRoutePresentation routePresentation = const MyRoutePresentation(),
-  }) {
+  factory MyTransitionPage.k11(GoRouterState state, Widget child, MyRoutePresentation routePresentation) {
     final extra = MyRouteExtra.from(state.extra);
+    final effectivePresentation = routePresentation.copyWith(
+      transition: extra?.transition,
+      fullscreenDialog: extra?.fullscreenDialog,
+    );
     return MyTransitionPage._(
       key: state.pageKey,
       child: child,
-      transition: extra?.transition ?? routePresentation.transition,
-      fullscreenDialog: extra?.fullscreenDialog ?? routePresentation.fullscreenDialog,
+      transition: effectivePresentation.transition,
+      fullscreenDialog: effectivePresentation.fullscreenDialog,
     );
   }
 

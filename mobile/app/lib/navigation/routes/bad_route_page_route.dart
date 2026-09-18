@@ -9,14 +9,8 @@ class BadRoutePageRoute extends MyRoute {
     : super(
         name: 'BadRoutePageRoute',
         path: '/404',
-        builder: (_, state) => BadRoutePage(
-          uri: switch (MyRouteExtra.dataOf(state.extra)) {
-            final String s => Uri.parse(s),
-            final Uri uri => uri,
-            _ => state.uri,
-          },
-        ),
+        builder: (_, state) => BadRoutePage(uri: MyRouteExtra.from(state.extra)?.data as Uri? ?? state.uri),
       );
 
-  void go({required Uri uri}) => performGo(data: uri.toString());
+  void go({required Uri uri}) => performGo(data: uri);
 }

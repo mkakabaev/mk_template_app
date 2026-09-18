@@ -3,15 +3,15 @@ import 'package:go_router/go_router.dart';
 
 import 'my_go_router.dart';
 import 'my_route_extra.dart';
+import 'my_route_presentation.dart';
 import 'my_transition_page.dart';
 
-export 'my_route_extra.dart';
-export 'my_transition_page.dart' show MyTransitionPage;
+export 'my_route_presentation.dart' show MyRoutePresentation, MyRouteTransition;
+export 'my_route_extra.dart' show MyRouteExtra;
 
 class MyRoute extends GoRoute {
   final MyRoutePresentation presentation;
 
-  /// When false, [AnalyticsNavigationTracker] ignores this route.
   final bool trackAnalytics;
 
   MyRoute({
@@ -25,16 +25,12 @@ class MyRoute extends GoRoute {
   }) : super(
          name: name,
          builder: builder,
-         pageBuilder: (context, state) =>
-             MyTransitionPage(state, builder(context, state), routePresentation: presentation),
+         pageBuilder: (context, state) => MyTransitionPage.k11(state, builder(context, state), presentation),
        );
 
   @override
   String get name => super.name!;
 
-  ///
-  /// Make this protected to endorse strong typing go*() methods in descendants
-  ///
   @protected
   void performGo({
     Map<String, String> pathParameters = const <String, String>{},
