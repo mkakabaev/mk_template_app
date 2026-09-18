@@ -8,11 +8,13 @@ class PostCommentsRoute extends MyRoute {
   PostCommentsRoute()
     : super(
         name: 'PostCommentsRoute',
-        path: ':postId/comments',
-        builder: (_, state) => PostCommentsPage(postId: int.parse(state.pathParameters['postId']!)),
+        path: ':$_postIdKey/comments',
+        builder: (_, state) => PostCommentsPage(postId: int.parse(state.pathParameters[_postIdKey]!)),
       );
 
-  void go({required int postId}) => performGo(pathParameters: {'postId': '$postId'});
+  void go({required int postId}) => performGo(pathParameters: {_postIdKey: '$postId'});
 
-  void push({required int postId}) => performPush(pathParameters: {'postId': '$postId'});
+  void push({required int postId}) => performPush(pathParameters: {_postIdKey: '$postId'});
 }
+
+const _postIdKey = 'postId';
