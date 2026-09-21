@@ -48,12 +48,9 @@ void main() {
         ),
       ),
     );
-    expect(
-      await store.getCommentsForPost(12),
-      [
-        const LocalCommentDto(id: 4, postId: 12, userId: 9, body: 'Nice', username: 'ada'),
-      ],
-    );
+    expect(await store.getCommentsForPost(12), [
+      const LocalCommentDto(id: 4, postId: 12, userId: 9, body: 'Nice', username: 'ada'),
+    ]);
   });
 
   test('maps an empty list', () async {
@@ -73,9 +70,7 @@ void main() {
   });
 
   test('serves cached comments when the API fails', () async {
-    store.seedComments(12, [
-      const LocalCommentDto(id: 4, postId: 12, userId: 9, body: 'Nice', username: 'ada'),
-    ]);
+    store.seedComments(12, [const LocalCommentDto(id: 4, postId: 12, userId: 9, body: 'Nice', username: 'ada')]);
     api.commentsResult = Result.error(MyError('offline'));
 
     final repo = buildRepo();
@@ -103,9 +98,7 @@ void main() {
       ),
     );
     final repo = buildRepo();
-    users.add(
-      ValueState.loaded(User(id: UserId.fromWire(9), username: 'ada', firstName: 'Ada', lastName: 'Lovelace')),
-    );
+    users.add(ValueState.loaded(User(id: UserId.fromWire(9), username: 'ada', firstName: 'Ada', lastName: 'Lovelace')));
     await repo.reloadCommentsForPost(12);
     final beforeSignOut = repo.commentsForPost(12);
     expect(beforeSignOut.value.hasValue, isTrue);

@@ -194,6 +194,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i568.ReloadMyUserUseCase>(),
       ),
     );
+    gh.factory<_i62.StartAppBootstrapUseCase>(
+      () => _i62.StartAppBootstrapUseCase(gh<_i816.AppBootstrapRepository>()),
+    );
+    gh.factory<_i995.WaitForAppBootstrapUseCase>(
+      () =>
+          _i995.WaitForAppBootstrapUseCase(gh<_i816.AppBootstrapRepository>()),
+    );
     gh.factory<_i417.ObserveCommentsForPostUseCase>(
       () => _i417.ObserveCommentsForPostUseCase(gh<_i240.CommentsRepository>()),
     );
@@ -212,13 +219,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i353.ReloadMyPostsUseCase>(
       () => _i353.ReloadMyPostsUseCase(gh<_i829.PostsRepository>()),
-    );
-    gh.factory<_i62.StartAppBootstrapUseCase>(
-      () => _i62.StartAppBootstrapUseCase(gh<_i816.AppBootstrapRepository>()),
-    );
-    gh.factory<_i995.WaitForAppBootstrapUseCase>(
-      () =>
-          _i995.WaitForAppBootstrapUseCase(gh<_i816.AppBootstrapRepository>()),
     );
     gh.lazySingleton<_i416.AuthRouterGate>(
       () => _i416.AuthRouterGate(

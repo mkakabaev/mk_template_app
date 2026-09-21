@@ -146,25 +146,13 @@ class PostsRepositoryImpl with LoggerObject implements PostsRepository {
 }
 
 extension on PostDto {
-  LocalPostDto toLocalPostDto() => LocalPostDto(
-    id: id,
-    userId: userId.value,
-    title: title,
-    body: body,
-    tags: tags,
-    commentsCount: commentsCount,
-  );
+  LocalPostDto toLocalPostDto() =>
+      LocalPostDto(id: id, userId: userId.value, title: title, body: body, tags: tags, commentsCount: commentsCount);
 }
 
 extension on LocalPostDto {
-  Post toPost() => Post(
-    id: id,
-    title: title,
-    body: body,
-    userId: UserId.fromWire(userId),
-    tags: tags,
-    commentsCount: commentsCount,
-  );
+  Post toPost() =>
+      Post(id: id, title: title, body: body, userId: UserId.fromWire(userId), tags: tags, commentsCount: commentsCount);
 }
 
 extension on Iterable<Post> {

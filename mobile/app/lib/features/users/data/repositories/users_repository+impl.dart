@@ -93,21 +93,11 @@ extension on UserDto {
 }
 
 extension on LocalUserDto {
-  User toUser() => User(
-    username: username,
-    firstName: firstName,
-    lastName: lastName,
-    imageUrl: imageUrl,
-    id: UserId.fromWire(id),
-  );
+  User toUser() =>
+      User(username: username, firstName: firstName, lastName: lastName, imageUrl: imageUrl, id: UserId.fromWire(id));
 }
 
 extension on User {
-  LocalUserDto toLocalUserDto() => LocalUserDto(
-    id: id.toWire,
-    username: username,
-    firstName: firstName,
-    lastName: lastName,
-    imageUrl: imageUrl,
-  );
+  LocalUserDto toLocalUserDto() =>
+      LocalUserDto(id: id.toWire, username: username, firstName: firstName, lastName: lastName, imageUrl: imageUrl);
 }

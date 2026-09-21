@@ -18,14 +18,7 @@ void main() {
 
   test('replace and watch posts for a user', () async {
     const posts = [
-      LocalPostDto(
-        id: 1,
-        userId: 9,
-        title: 'A',
-        body: 'B',
-        tags: ['x'],
-        commentsCount: 0,
-      ),
+      LocalPostDto(id: 1, userId: 9, title: 'A', body: 'B', tags: ['x'], commentsCount: 0),
     ];
 
     final events = <List<LocalPostDto>>[];
@@ -41,9 +34,7 @@ void main() {
   });
 
   test('replace comments and clearUserData removes profile, posts and comments', () async {
-    await store.replaceUser(
-      const LocalUserDto(id: 3, username: 'ada', firstName: 'Ada', lastName: 'Lovelace'),
-    );
+    await store.replaceUser(const LocalUserDto(id: 3, username: 'ada', firstName: 'Ada', lastName: 'Lovelace'));
     await store.replacePostsForUser(3, [
       const LocalPostDto(id: 10, userId: 3, title: 't', body: 'b', tags: [], commentsCount: 1),
     ]);

@@ -111,11 +111,12 @@ class DriftLocalStore implements LocalStore {
   @override
   Future<void> clearUserData(int userId) {
     return _db.transaction(() async {
-      final postIds = await (_db.selectOnly(_db.cachedPosts)
-            ..addColumns([_db.cachedPosts.id])
-            ..where(_db.cachedPosts.userId.equals(userId)))
-          .map((row) => row.read(_db.cachedPosts.id)!)
-          .get();
+      final postIds =
+          await (_db.selectOnly(_db.cachedPosts)
+                ..addColumns([_db.cachedPosts.id])
+                ..where(_db.cachedPosts.userId.equals(userId)))
+              .map((row) => row.read(_db.cachedPosts.id)!)
+              .get();
 
       if (postIds.isNotEmpty) {
         await (_db.delete(_db.cachedComments)..where((t) => t.postId.isIn(postIds))).go();

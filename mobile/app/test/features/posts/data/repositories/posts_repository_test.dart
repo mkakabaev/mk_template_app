@@ -43,14 +43,8 @@ void main() {
     commentsCount: 2,
   );
 
-  LocalPostDto localPost() => LocalPostDto(
-    id: 7,
-    userId: userId.value,
-    title: 'Hello',
-    body: 'Body',
-    tags: const ['dart'],
-    commentsCount: 2,
-  );
+  LocalPostDto localPost() =>
+      LocalPostDto(id: 7, userId: userId.value, title: 'Hello', body: 'Body', tags: const ['dart'], commentsCount: 2);
 
   PostsDto postsDto() => PostsDto(
     posts: [
