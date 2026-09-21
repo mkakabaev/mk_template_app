@@ -35,7 +35,7 @@ MyGoRouter createAppRouter() {
       getIt<BadRoutePageRoute>(),
       getIt<SettingsRoute>(),
       StatefulShellRoute.indexedStack(
-        pageBuilder: (context, state, navigationShell) => MyTransitionPage.k11(
+        pageBuilder: (context, state, navigationShell) => MyTransitionPage(
           state,
           HomePage(navigationShell: navigationShell),
           const MyRoutePresentation(transition: .flip),

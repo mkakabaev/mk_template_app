@@ -1,11 +1,11 @@
 import 'package:core/core.dart';
 
 import 'package:app/features/users/domain/entities/user.dart';
-import 'package:app/features/users/domain/use_cases/get_my_user.dart';
+import 'package:app/features/users/domain/use_cases/observe_my_user.dart';
 import 'package:app/features/users/domain/use_cases/reload_my_user.dart';
 
-class FakeGetMyUserUseCase implements GetMyUserUseCase {
-  FakeGetMyUserUseCase(this.user);
+class FakeObserveMyUserUseCase implements ObserveMyUserUseCase {
+  FakeObserveMyUserUseCase(this.user);
 
   final ValueStream<ValueState<User>> user;
 

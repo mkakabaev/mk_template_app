@@ -5,7 +5,7 @@ import 'package:app/features/auth/domain/entities/auth_session.dart';
 import 'package:app/features/auth/domain/entities/credentials_hint.dart';
 import 'package:app/features/auth/domain/entities/sign_in_request.dart';
 import 'package:app/features/auth/domain/entities/sign_up_request.dart';
-import 'package:app/features/auth/domain/use_cases/get_auth_session.dart';
+import 'package:app/features/auth/domain/use_cases/observe_auth_session.dart';
 import 'package:app/features/auth/domain/use_cases/get_credentials_hint.dart';
 import 'package:app/features/auth/domain/use_cases/sign_in.dart';
 import 'package:app/features/auth/domain/use_cases/sign_out.dart';
@@ -16,13 +16,13 @@ import 'package:core/core.dart';
 
 import '../recording_navigation.dart';
 
-class FakeGetAuthSessionUseCase implements GetAuthSessionUseCase {
-  FakeGetAuthSessionUseCase(this.sessions);
+class FakeObserveAuthSessionUseCase implements ObserveAuthSessionUseCase {
+  FakeObserveAuthSessionUseCase(this.sessions);
 
   final ValueStream<AuthSession> sessions;
 
   @override
-  Stream<AuthSession> call() => sessions;
+  ValueStream<AuthSession> call() => sessions;
 }
 
 class FakeWaitForAppBootstrapUseCase implements WaitForAppBootstrapUseCase {
@@ -78,7 +78,7 @@ class FakeSignInUseCase implements SignInUseCase {
     requests.add(request);
     return result.then((value) {
       if (value.isValue) {
-        sessions?.add(const AuthSession.signedIn());
+        sessions?.add(const AuthSession.signedIn(1));
       }
       return value;
     });

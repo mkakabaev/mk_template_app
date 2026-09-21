@@ -16,7 +16,7 @@ void main() {
   });
 
   testWidgets('signed-in session lands on posts after launch', (tester) async {
-    await registerAppTestDependencies(session: const AuthSession.signedIn());
+    await registerAppTestDependencies(session: const AuthSession.signedIn(1));
     await pumpApp(tester);
 
     expect(find.text('Posts'), findsWidgets);
@@ -26,7 +26,7 @@ void main() {
 
   testWidgets('applies the selected theme mode reactively', (tester) async {
     final harness = await registerAppTestDependencies(
-      session: const AuthSession.signedIn(),
+      session: const AuthSession.signedIn(1),
       themeMode: AppThemeMode.light,
     );
     await pumpApp(tester);
@@ -40,7 +40,7 @@ void main() {
   });
 
   testWidgets('opens settings from the user profile gear', (tester) async {
-    await registerAppTestDependencies(session: const AuthSession.signedIn());
+    await registerAppTestDependencies(session: const AuthSession.signedIn(1));
     await pumpApp(tester);
 
     await tester.tap(find.text('User Profile'));

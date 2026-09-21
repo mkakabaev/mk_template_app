@@ -1,6 +1,6 @@
 import 'package:app/di/di.dart';
 
-import '../entities/auth_session.dart';
+import '../entities/auth_session_gate.dart';
 import '../repositories/auth_repository.dart';
 
 @injectable

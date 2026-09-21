@@ -4,7 +4,8 @@ import 'package:app/ui/ui.dart';
 import 'package:core/core.dart';
 
 import '../../../domain/entities/comments.dart';
-import '../../../domain/use_cases/get_comments_for_post.dart';
+import '../../../domain/use_cases/observe_comments_for_post.dart';
+import '../../../domain/use_cases/reload_comments_for_post.dart';
 
 class PostCommentsPageBlocState extends Equatable {
   final ValueState<Comments> comments;
@@ -20,36 +21,44 @@ class PostCommentsPageBlocState extends Equatable {
 
 class PostCommentsPageBloc extends PageBloc<PostCommentsPageBlocState> {
   final int postId;
-  final GetCommentsForPostUseCase _getCommentsForPost;
+  final ObserveCommentsForPostUseCase _observeCommentsForPost;
+  final ReloadCommentsForPostUseCase _reloadCommentsForPost;
 
   factory PostCommentsPageBloc(
     PageHost pageHost, {
     required int postId,
-    required GetCommentsForPostUseCase getCommentsForPost,
+    required ObserveCommentsForPostUseCase observeCommentsForPost,
+    required ReloadCommentsForPostUseCase reloadCommentsForPost,
   }) {
     return PostCommentsPageBloc._(
       PostCommentsPageBlocState(comments: ValueState.empty()),
       pageHost,
       postId,
-      getCommentsForPost,
+      observeCommentsForPost,
+      reloadCommentsForPost,
     );
   }
 
-  PostCommentsPageBloc._(super.initialState, super.pageHost, this.postId, this._getCommentsForPost) {
-    Future(() => reloadComments());
+  PostCommentsPageBloc._(
+    super.initialState,
+    super.pageHost,
+    this.postId,
+    this._observeCommentsForPost,
+    this._reloadCommentsForPost,
+  ) {
+    final commentsStream = _observeCommentsForPost(postId);
+
+    disposeBag.subscriptions <<
+        commentsStream.listen((value) {
+          if (value case ValueStateLoadFailed(:final error, value: final items) when items != null) {
+            pageHost.showError(error);
+          }
+          emit(state.copyWith(comments: value));
+        });
   }
 
   Future<void> reloadComments() async {
     pageHost.hideErrors();
-    emit(state.copyWith(comments: state.comments.startLoading()));
-    final result = await _getCommentsForPost(postId);
-    if (isClosed) {
-      return;
-    }
-    final next = state.comments.endLoading(result);
-    if (next case ValueStateLoadFailed(:final error, value: final items) when items != null) {
-      pageHost.showError(error);
-    }
-    emit(state.copyWith(comments: next));
+    final _ = await _reloadCommentsForPost(postId);
   }
 }

@@ -1,13 +1,14 @@
 import 'dart:async';
 
-import 'package:core/core.dart';
 import 'package:mk_kit/mk_kit.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/services/api_client/api_client.dart';
 import 'package:app/services/secure_storage/secure_storage.dart';
+import 'package:core/core.dart';
 
 import '../../domain/entities/auth_session.dart';
+import '../../domain/entities/auth_session_gate.dart';
 import '../../domain/entities/credentials_hint.dart';
 import '../../domain/entities/sign_in_request.dart';
 import '../../domain/entities/sign_up_request.dart';
@@ -73,19 +74,21 @@ class AuthRepositoryImpl with LoggerObject, DescriptionProvider implements AuthR
       refreshToken: credentials.refreshToken,
       userId: credentials.userId,
     ));
-    await _runGates();
+    await _runGates(userId: credentials.userId);
   }
 
   // Runs all gates in parallel, emitting step-level progress into the session
   // stream. Advances to signedIn when all succeed; signs out on any failure.
-  Future<void> _runGates() async {
+  Future<void> _runGates({required int userId}) async {
     assert(_gates.isNotEmpty, 'Establishing gates were not provided — call initialize() first');
 
-    final statuses = {for (final g in _gates) g.key: GateStatus.pending};
+    final Map<String, AuthSessionEstablishingStatus> statuses = {for (final g in _gates) g.key: .pending};
 
     void emitProgress() {
-      final steps = _gates.map((g) => AuthSessionStep(key: g.key, label: g.label, status: statuses[g.key]!)).toList();
-      _sessionSubject.add(AuthSession.establishing(steps));
+      final steps = _gates
+          .map((g) => AuthSessionEstablishingStep(key: g.key, label: g.label, status: statuses[g.key]!))
+          .toList();
+      _sessionSubject.add(AuthSession.establishing(steps, userId));
     }
 
     emitProgress();
@@ -94,14 +97,14 @@ class AuthRepositoryImpl with LoggerObject, DescriptionProvider implements AuthR
 
     await Future.wait(
       _gates.map((gate) async {
-        statuses[gate.key] = GateStatus.inProgress;
+        statuses[gate.key] = .inProgress;
         emitProgress();
         try {
           await gate.work();
-          statuses[gate.key] = GateStatus.done;
+          statuses[gate.key] = .done;
         } catch (e) {
           log('Establishing gate "${gate.key}" failed', error: e);
-          statuses[gate.key] = GateStatus.failed;
+          statuses[gate.key] = .failed;
           anyFailed = true;
         }
         emitProgress();
@@ -114,7 +117,7 @@ class AuthRepositoryImpl with LoggerObject, DescriptionProvider implements AuthR
       _apiClient.setCredentials(null);
       _sessionSubject.add(const AuthSession.signedOut());
     } else {
-      _sessionSubject.add(const AuthSession.signedIn());
+      _sessionSubject.add(AuthSession.signedIn(userId));
     }
   }
 
@@ -122,12 +125,14 @@ class AuthRepositoryImpl with LoggerObject, DescriptionProvider implements AuthR
   // Public API
 
   @override
-  Stream<AuthSession> get authSession => _sessionSubject.stream;
+  ValueStream<AuthSession> get authSession => _sessionSubject;
 
   @override
   Future<void> signOut() async {
     final current = _sessionSubject.value;
-    if (!current.isSignedIn && !current.isEstablishing) return;
+    if (!current.isSignedIn && !current.isEstablishing) {
+      return;
+    }
 
     await saveCredentials(null);
     _apiClient.setCredentials(null);
@@ -165,7 +170,7 @@ class AuthRepositoryImpl with LoggerObject, DescriptionProvider implements AuthR
   Future<void> _establishSession(SignInResponseDto dto) async {
     _apiClient.setCredentials((token: dto.token, refreshToken: dto.refreshToken, userId: dto.userId));
     await saveCredentials(SavedCredentialsDto(userId: dto.userId, token: dto.token, refreshToken: dto.refreshToken));
-    await _runGates();
+    await _runGates(userId: dto.userId);
   }
 
   // ------------------------------------------------------------------------------------------------

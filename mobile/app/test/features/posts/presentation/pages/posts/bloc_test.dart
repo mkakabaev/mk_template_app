@@ -29,7 +29,7 @@ void main() {
   tearDown(resetTestGetIt);
 
   PostsPageBloc buildBloc() {
-    final bloc = PostsPageBloc(host, getMyPosts: FakeGetMyPostsUseCase(posts), reloadMyPosts: reload);
+    final bloc = PostsPageBloc(host, observeMyPosts: FakeObserveMyPostsUseCase(posts), reloadMyPosts: reload);
     addTearDown(() async {
       if (!bloc.isClosed) await bloc.close();
     });

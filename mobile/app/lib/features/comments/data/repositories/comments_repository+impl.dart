@@ -1,8 +1,12 @@
-import 'package:core/core.dart';
+import 'dart:async';
+
+import 'package:mk_kit/mk_kit.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/features/users/users.dart';
 import 'package:app/services/api_client/api_client.dart';
+import 'package:app/services/local_store/local_store.dart';
+import 'package:core/core.dart';
 
 import '../../domain/entities/comment.dart';
 import '../../domain/entities/comments.dart';
@@ -11,21 +15,136 @@ import '../../domain/repositories/comments_repository.dart';
 @LazySingleton(as: CommentsRepository)
 class CommentsRepositoryImpl implements CommentsRepository {
   final ApiClient _apiClient;
+  final LocalStore _localStore;
+  final _disposeBag = DisposeBag();
+  final _sessions = <int, _CommentsSession>{};
+  UserId? _activeUserId;
 
-  CommentsRepositoryImpl(this._apiClient);
+  CommentsRepositoryImpl(this._apiClient, this._localStore, ObserveMyUserUseCase observeMyUserUseCase) {
+    _disposeBag.subscriptions <<
+        observeMyUserUseCase().map((s) => s.value?.id).listen((userId) {
+          if (_activeUserId == userId) {
+            return;
+          }
+          if (_activeUserId != null && userId == null) {
+            unawaited(_clearSessions());
+          }
+          _activeUserId = userId;
+        });
+  }
 
   @override
-  FutureResult<Comments> getCommentsForPost(int postId) async {
-    final comments = await _apiClient.getPostComments(postId: postId);
-    return comments.map((dto) => dto.toComments());
+  ValueStream<ValueState<Comments>> commentsForPost(int postId) => _session(postId).valueStream;
+
+  @override
+  Future<ValueState<Comments>> reloadCommentsForPost(int postId) => _session(postId).reload();
+
+  _CommentsSession _session(int postId) =>
+      _sessions.putIfAbsent(postId, () => _CommentsSession(postId, _apiClient, _localStore));
+
+  Future<void> _clearSessions() async {
+    final sessions = _sessions.values.toList();
+    _sessions.clear();
+    for (final session in sessions) {
+      await session.dispose();
+    }
+  }
+}
+
+class _CommentsSession {
+  final int postId;
+  final ApiClient _apiClient;
+  final LocalStore _localStore;
+  final _subject = BehaviorSubject<ValueState<Comments>>.seeded(ValueState.empty());
+  StreamSubscription<List<LocalCommentDto>>? _watchSub;
+  Comments? _cached;
+  var _isSyncing = false;
+  MyError? _syncError;
+  Completer<ValueState<Comments>>? _reloadCompleter;
+
+  ValueStream<ValueState<Comments>> get valueStream => _subject.stream;
+
+  _CommentsSession(this.postId, this._apiClient, this._localStore) {
+    _watchSub = _localStore.watchCommentsForPost(postId).listen((rows) {
+      // Ignore the initial empty emission until we have a snapshot (or a non-empty cache).
+      if (rows.isEmpty && _cached == null) {
+        return;
+      }
+      _cached = Comments(items: rows.map((e) => e.toComment()).sortedById());
+      _emit();
+    });
+  }
+
+  Future<void> dispose() async {
+    await _watchSub?.cancel();
+    _watchSub = null;
+    await _subject.close();
+  }
+
+  Future<ValueState<Comments>> reload() async {
+    final existing = _reloadCompleter;
+    if (existing != null) {
+      return existing.future;
+    }
+
+    final completer = _reloadCompleter = Completer<ValueState<Comments>>();
+    _isSyncing = true;
+    _syncError = null;
+    _emit();
+
+    try {
+      final result = await _apiClient.getPostComments(postId: postId);
+      if (result.isError) {
+        _syncError = result.requiredError;
+      } else {
+        final local = result.requiredValue.comments.map((e) => e.toLocalCommentDto()).toList();
+        await _localStore.replaceCommentsForPost(postId, local);
+        // Watch may lag; apply network result immediately for callers awaiting reload.
+        _cached = Comments(items: local.map((e) => e.toComment()).sortedById());
+      }
+    } catch (e) {
+      _syncError = MyError.from(e);
+    } finally {
+      _isSyncing = false;
+      _emit();
+      completer.complete(_subject.value);
+      _reloadCompleter = null;
+    }
+
+    return completer.future;
+  }
+
+  void _emit() {
+    if (_subject.isClosed) {
+      return;
+    }
+    final comments = _cached;
+    if (_isSyncing) {
+      _subject.value = ValueState.loading(comments);
+      return;
+    }
+    if (_syncError != null) {
+      _subject.value = ValueState.loadFailed(_syncError!, comments);
+      return;
+    }
+    if (comments != null) {
+      _subject.value = ValueState.loaded(comments);
+      return;
+    }
+    assert(false, 'Should be unreachable - comments should always be available by the time we emit');
   }
 }
 
 extension on CommentDto {
-  Comment toComment() =>
-      Comment(id: id, body: body, postId: postId, userId: UserId.fromWire(userId.value), username: username);
+  LocalCommentDto toLocalCommentDto() =>
+      LocalCommentDto(id: id, postId: postId, userId: userId.value, body: body, username: username);
 }
 
-extension on CommentsDto {
-  Comments toComments() => Comments(items: comments.map((e) => e.toComment()).toList());
+extension on LocalCommentDto {
+  Comment toComment() =>
+      Comment(id: id, body: body, postId: postId, userId: UserId.fromWire(userId), username: username);
+}
+
+extension on Iterable<Comment> {
+  List<Comment> sortedById() => [...this]..sort((a, b) => a.id.compareTo(b.id));
 }

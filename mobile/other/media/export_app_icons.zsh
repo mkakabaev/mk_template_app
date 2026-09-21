@@ -3,7 +3,7 @@
 # cSpell: ignore artboards
 # set -x
 set -e
-source "${0:A:h:h:h}/scripts/script_lib.zsh"
+source "${0:A:h:h:h:h}/scripts/script_lib.zsh"
 
 SRC_FILE="${0:A:h}/mk_template_app.sketch"
 ASSETS_ROOT="${0:A:h:h:h}/app/assets"

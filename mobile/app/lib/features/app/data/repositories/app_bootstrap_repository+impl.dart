@@ -11,11 +11,11 @@ import '../../domain/repositories/app_bootstrap_repository.dart';
 @LazySingleton(as: AppBootstrapRepository)
 class AppBootstrapRepositoryImpl implements AppBootstrapRepository {
   final InitializeAuthSessionUseCase _initializeAuthSessionUseCase;
-  final ReloadMyUserUseCase _reloadMyUserUseCase;
+  final ReloadMyUserUseCase _reloadMyUser;
   final _established = Completer<void>();
   var _started = false;
 
-  AppBootstrapRepositoryImpl(this._initializeAuthSessionUseCase, this._reloadMyUserUseCase);
+  AppBootstrapRepositoryImpl(this._initializeAuthSessionUseCase, this._reloadMyUser);
 
   @override
   Future<void> get established => _established.future;
@@ -39,9 +39,16 @@ class AppBootstrapRepositoryImpl implements AppBootstrapRepository {
         key: 'user_info',
         label: 'Fetching user info',
         work: () async {
-          final state = await _reloadMyUserUseCase();
-          if (state case ValueStateLoadFailed(:final error)) {
+          final state = await _reloadMyUser();
+          if (state case ValueStateLoadFailed(:final error, :final value)) {
+            // Cold start offline: keep session if we already hydrated a cached profile.
+            if (value != null && (error.type == MyErrorType.offline || error.type == MyErrorType.network)) {
+              return;
+            }
             throw error;
+          }
+          if (state case ValueStateEmpty()) {
+            throw MyError('User profile is not available');
           }
         },
       ),

@@ -17,7 +17,7 @@ import 'routes/sign_up_route.dart';
 /// Single auth gate for GoRouter: top-level [redirect] + [ChangeNotifier] for [GoRouter.refreshListenable].
 @lazySingleton
 class AuthRouterGate extends ChangeNotifier {
-  final GetAuthSessionUseCase _getAuthSession;
+  final ObserveAuthSessionUseCase _observeAuthSession;
   final WaitForAppBootstrapUseCase _waitForAppBootstrap;
   final DeepLinks _deepLinks;
   final SignInRoute _signIn;
@@ -32,7 +32,7 @@ class AuthRouterGate extends ChangeNotifier {
   Future<void>? _completeLaunchFuture;
 
   AuthRouterGate(
-    this._getAuthSession,
+    this._observeAuthSession,
     this._waitForAppBootstrap,
     this._deepLinks,
     this._signIn,
@@ -41,7 +41,7 @@ class AuthRouterGate extends ChangeNotifier {
     this._posts,
     this._badRoute,
   ) {
-    _subscription = _getAuthSession().listen((session) {
+    _subscription = _observeAuthSession().listen((session) {
       _session = session;
       notifyListeners();
     });

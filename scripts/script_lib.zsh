@@ -11,8 +11,9 @@ typeset -r system_name=$(uname)
 # Resolve from this file (works when sourced from other scripts).
 typeset -r _script_lib_path="${(%):-%x}"
 typeset -r scripts_directory="${_script_lib_path:A:h}"
-typeset -r root_directory="${scripts_directory:h}"
-typeset -r app_directory="${root_directory}/app"
+typeset -r repo_directory="${scripts_directory:h}"
+typeset -r mobile_directory="${repo_directory}/mobile"
+typeset -r app_directory="${mobile_directory}/app"
 
 # just to check if the scripts directory is correct
 if [[ "${scripts_directory:t}" != "scripts" ]]; then

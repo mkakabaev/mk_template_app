@@ -6,24 +6,29 @@ import 'package:app/features/posts/domain/entities/post.dart';
 import 'package:app/features/posts/domain/entities/posts.dart';
 import 'package:app/features/users/users.dart';
 import 'package:app/services/api_client/api_client.dart';
+import 'package:app/services/local_store/local_store.dart';
 
 import '../../../../support/fakes/api_client_fake.dart';
+import '../../../../support/fakes/local_store_fake.dart';
 
 void main() {
   late FakeApiClient api;
+  late FakeLocalStore store;
   late BehaviorSubject<ValueState<User>> users;
 
   setUp(() {
     api = FakeApiClient();
+    store = FakeLocalStore();
     users = BehaviorSubject<ValueState<User>>();
   });
 
   tearDown(() async {
     await users.close();
     await api.close();
+    await store.close();
   });
 
-  PostsRepositoryImpl buildRepo() => PostsRepositoryImpl(api, _ScriptedGetMyUserUseCase(users));
+  PostsRepositoryImpl buildRepo() => PostsRepositoryImpl(api, store, _ScriptedObserveMyUserUseCase(users));
 
   const userId = UserIdDto(3);
 
@@ -37,6 +42,9 @@ void main() {
     tags: const ['dart'],
     commentsCount: 2,
   );
+
+  LocalPostDto localPost() =>
+      LocalPostDto(id: 7, userId: userId.value, title: 'Hello', body: 'Body', tags: const ['dart'], commentsCount: 2);
 
   PostsDto postsDto() => PostsDto(
     posts: [
@@ -55,6 +63,7 @@ void main() {
 
     expect(api.postsRequests, [userId]);
     expect(state, ValueState<Posts>.loaded(Posts(items: [post()])));
+    expect(await store.getPostsForUser(userId.value), [localPost()]);
   });
 
   test('maps an empty list', () async {
@@ -76,10 +85,36 @@ void main() {
 
     expect(state, ValueState<Posts>.loadFailed(MyError('down'), null));
   });
+
+  test('serves cached posts when the API fails', () async {
+    store.seedPosts(userId.value, [localPost()]);
+    api.postsResult = Result.error(MyError('offline'));
+    final repo = buildRepo();
+    users.add(ValueState.loaded(user()));
+    await pumpEventQueue();
+
+    final state = await repo.reloadMyPosts();
+
+    expect(state, ValueState<Posts>.loadFailed(MyError('offline'), Posts(items: [post()])));
+  });
+
+  test('clears user data on logout', () async {
+    store.seedPosts(userId.value, [localPost()]);
+    api.postsResult = Result.value(postsDto());
+    final repo = buildRepo();
+    users.add(ValueState.loaded(user()));
+    await repo.reloadMyPosts();
+
+    users.add(ValueState.empty());
+    await pumpEventQueue();
+
+    expect(store.clearUserDataCalls, [userId.value]);
+    expect(repo.myPosts.value, ValueState<Posts>.empty());
+  });
 }
 
-class _ScriptedGetMyUserUseCase implements GetMyUserUseCase {
-  _ScriptedGetMyUserUseCase(this.users);
+class _ScriptedObserveMyUserUseCase implements ObserveMyUserUseCase {
+  _ScriptedObserveMyUserUseCase(this.users);
 
   final ValueStream<ValueState<User>> users;
 

@@ -6,6 +6,7 @@ import 'package:mk_kit/mk_kit.dart' hide isEmpty;
 import 'package:app/features/auth/data/dtos/saved_credentials_dto.dart';
 import 'package:app/features/auth/data/repositories/auth_repository+impl.dart';
 import 'package:app/features/auth/domain/entities/auth_session.dart';
+import 'package:app/features/auth/domain/entities/auth_session_gate.dart';
 import 'package:app/features/auth/domain/entities/credentials_hint.dart';
 import 'package:app/features/auth/domain/entities/sign_in_request.dart';
 import 'package:app/features/auth/domain/entities/sign_up_request.dart';
@@ -58,7 +59,7 @@ void main() {
       expect(api.signInRequests.single.expirationInMinutes, expirationInMinutes);
       expect(api.setCredentialsCalls, [(token: 'access', refreshToken: 'refresh', userId: 4)]);
       expect(await storage.getJsonMap(savedKey), {'userId': 4, 'token': 'access', 'refreshToken': 'refresh'});
-      expect(await lastSession(repo), isA<AuthSessionSignedIn>());
+      expect(await lastSession(repo), isA<AuthSessionSignedIn>().having((s) => s.userId, 'userId', 4));
     });
 
     test('returns the API error and does not establish a session', () async {
@@ -99,7 +100,7 @@ void main() {
     expect(api.signUpRequests.single.username, 'ada');
     expect(api.signUpRequests.single.password, 'secret');
     expect(api.setCredentialsCalls.single?.userId, 4);
-    expect(await lastSession(repo), isA<AuthSessionSignedIn>());
+    expect(await lastSession(repo), isA<AuthSessionSignedIn>().having((s) => s.userId, 'userId', 4));
   });
 
   group('credentials hint', () {
@@ -152,7 +153,7 @@ void main() {
       await repo.initialize([gate()]);
 
       expect(api.setCredentialsCalls, [(token: 'saved', refreshToken: 'r', userId: 9)]);
-      expect(await lastSession(repo), isA<AuthSessionSignedIn>());
+      expect(await lastSession(repo), isA<AuthSessionSignedIn>().having((s) => s.userId, 'userId', 9));
     });
 
     test('treats an empty token as signed out', () async {

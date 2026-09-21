@@ -7,7 +7,7 @@ import 'package:app/ui/ui.dart';
 
 import '../../../domain/entities/post.dart';
 import '../../../domain/entities/posts.dart';
-import '../../../domain/use_cases/get_my_posts.dart';
+import '../../../domain/use_cases/observe_my_posts.dart';
 import '../../../domain/use_cases/reload_my_posts.dart';
 
 class PostsPageBlocState extends Equatable {
@@ -23,20 +23,20 @@ class PostsPageBlocState extends Equatable {
 }
 
 class PostsPageBloc extends PageBloc<PostsPageBlocState> {
-  final GetMyPostsUseCase _getMyPosts;
+  final ObserveMyPostsUseCase _observeMyPosts;
   final ReloadMyPostsUseCase _reloadMyPosts;
 
   factory PostsPageBloc(
     PageHost pageHost, {
-    required GetMyPostsUseCase getMyPosts,
+    required ObserveMyPostsUseCase observeMyPosts,
     required ReloadMyPostsUseCase reloadMyPosts,
   }) {
     final initialState = PostsPageBlocState(myPosts: ValueState.empty());
-    return PostsPageBloc._(initialState, pageHost, getMyPosts, reloadMyPosts);
+    return PostsPageBloc._(initialState, pageHost, observeMyPosts, reloadMyPosts);
   }
 
-  PostsPageBloc._(super.initialState, super.pageHost, this._getMyPosts, this._reloadMyPosts) {
-    final myPostsStream = _getMyPosts();
+  PostsPageBloc._(super.initialState, super.pageHost, this._observeMyPosts, this._reloadMyPosts) {
+    final myPostsStream = _observeMyPosts();
 
     // Initiate data refreshing on page opening - if we have no data or broken data
     final posts = myPostsStream.value;

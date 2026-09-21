@@ -7,7 +7,7 @@ import 'package:app/ui/ui.dart';
 import 'package:core/core.dart';
 
 import '../../../domain/entities/user.dart';
-import '../../../domain/use_cases/get_my_user.dart';
+import '../../../domain/use_cases/observe_my_user.dart';
 import '../../../domain/use_cases/reload_my_user.dart';
 
 class UserProfilePageBlocState extends Equatable {
@@ -23,27 +23,27 @@ class UserProfilePageBlocState extends Equatable {
 }
 
 class UserProfilePageBloc extends PageBloc<UserProfilePageBlocState> {
-  final GetMyUserUseCase _getMyUser;
+  final ObserveMyUserUseCase _observeMyUser;
   final ReloadMyUserUseCase _reloadMyUser;
   final SignOutUseCase _signOut;
 
   factory UserProfilePageBloc(
     PageHost pageHost, {
-    required GetMyUserUseCase getMyUser,
+    required ObserveMyUserUseCase observeMyUser,
     required ReloadMyUserUseCase reloadMyUser,
     required SignOutUseCase signOut,
   }) {
     return UserProfilePageBloc._(
       UserProfilePageBlocState(user: ValueState.empty()),
       pageHost,
-      getMyUser,
+      observeMyUser,
       reloadMyUser,
       signOut,
     );
   }
 
-  UserProfilePageBloc._(super.initialState, super.pageHost, this._getMyUser, this._reloadMyUser, this._signOut) {
-    final myUserStream = _getMyUser();
+  UserProfilePageBloc._(super.initialState, super.pageHost, this._observeMyUser, this._reloadMyUser, this._signOut) {
+    final myUserStream = _observeMyUser();
 
     // Initiate data refreshing on page opening - if we have no data or broken data
     final userState = myUserStream.value;

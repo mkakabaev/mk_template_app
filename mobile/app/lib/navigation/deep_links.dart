@@ -90,7 +90,7 @@ abstract final class AppDeepLink {
 /// the initial link, that first duplicate is skipped once.
 @lazySingleton
 class DeepLinks {
-  final GetAuthSessionUseCase _getAuthSession;
+  final ObserveAuthSessionUseCase _observeAuthSession;
   final SignInRoute _signIn;
   final SignUpRoute _signUp;
   final DeepLinkSource _source;
@@ -104,7 +104,7 @@ class DeepLinks {
   /// When non-null, the next stream event equal to this URI is ignored (cold-start dedupe).
   Uri? _skipStreamIfEqual;
 
-  DeepLinks(this._getAuthSession, this._signIn, this._signUp, this._source);
+  DeepLinks(this._observeAuthSession, this._signIn, this._signUp, this._source);
 
   Set<String> get _publicPaths => {_signIn.path, _signUp.path};
 
@@ -187,7 +187,7 @@ class DeepLinks {
       return;
     }
 
-    final session = await _getAuthSession().first;
+    final session = await _observeAuthSession().first;
     if (!session.isSignedIn && !AppDeepLink.isPublic(location, _publicPaths)) {
       // Hold for AuthRouterGate after sign-in. Do not go() — that would show home first.
       return;

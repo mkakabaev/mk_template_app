@@ -25,7 +25,7 @@ class MyRoute extends GoRoute {
   }) : super(
          name: name,
          builder: builder,
-         pageBuilder: (context, state) => MyTransitionPage.k11(state, builder(context, state), presentation),
+         pageBuilder: (context, state) => MyTransitionPage(state, builder(context, state), presentation),
        );
 
   @override
