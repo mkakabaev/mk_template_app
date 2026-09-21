@@ -4,10 +4,16 @@ import 'package:core/core.dart';
 
 import 'package:app/app_config.dart';
 import 'package:app/services/api_client/api_client.dart';
+import 'package:app/services/local_store/local_store.dart';
 
 /// In-memory [ApiClient]. Repositories see the same methods; nothing hits Dio.
 class FakeApiClient extends ApiClient {
-  FakeApiClient() : super(const AppConfig(flavor: Flavor.dev, title: 'test', apiBaseUrl: 'http://test.invalid'));
+  FakeApiClient() : super(const AppConfig(
+    flavor: Flavor.dev,
+    title: 'test',
+    apiBaseUrl: 'http://test.invalid',
+    localStoreEngine: LocalStoreEngine.drift,
+  ));
 
   final signInRequests = <SignInRequestDto>[];
   Result<SignInResponseDto> signInResult = Result.error(MyError('signIn not stubbed'));

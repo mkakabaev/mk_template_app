@@ -35,7 +35,7 @@ Inside a feature the folders are still `presentation` → use cases → own repo
 | Services | `core`, DTO types | Feature entities (`User`, `Post`, `UserId`), use cases, pages |
 | `core` package | Dart + async/rxdart/equatable | Flutter, `app/`, GetIt |
 
-Cross-feature **yes**: `PostsRepositoryImpl(GetMyUserUseCase)`.  
+Cross-feature **yes**: `PostsRepositoryImpl(ObserveMyUserUseCase)`.  
 Cross-feature **no**: `PostsRepositoryImpl(UsersRepository)`.
 
 A 1-line use case is the stable port, not wasted ceremony.

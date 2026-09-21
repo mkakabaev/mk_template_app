@@ -6,10 +6,10 @@ import '../entities/posts.dart';
 import '../repositories/posts_repository.dart';
 
 @injectable
-class GetMyPostsUseCase {
+class ObserveMyPostsUseCase {
   final PostsRepository _repository;
 
-  const GetMyPostsUseCase(this._repository);
+  const ObserveMyPostsUseCase(this._repository);
 
   ValueStream<ValueState<Posts>> call() {
     final result = _repository.myPosts;

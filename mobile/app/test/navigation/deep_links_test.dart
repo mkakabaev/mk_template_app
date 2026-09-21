@@ -104,7 +104,7 @@ void main() {
       signIn = RecordingSignInRoute();
       signUp = RecordingSignUpRoute();
       source = FakeDeepLinkSource();
-      deepLinks = DeepLinks(FakeGetAuthSessionUseCase(sessions), signIn, signUp, source);
+      deepLinks = DeepLinks(FakeObserveAuthSessionUseCase(sessions), signIn, signUp, source);
     });
 
     tearDown(() async {
@@ -144,7 +144,7 @@ void main() {
     test('skips stream re-emit of the cold-start URI once', () async {
       final controller = StreamController<Uri>.broadcast();
       source = FakeDeepLinkSource(initialLink: Uri.parse('mk-app://sign-in'), controller: controller);
-      deepLinks = DeepLinks(FakeGetAuthSessionUseCase(sessions), signIn, signUp, source);
+      deepLinks = DeepLinks(FakeObserveAuthSessionUseCase(sessions), signIn, signUp, source);
       deepLinks.markReady();
       await deepLinks.start();
       expect(signIn.goCount, 1);

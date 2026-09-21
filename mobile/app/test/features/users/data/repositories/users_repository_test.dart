@@ -2,29 +2,34 @@ import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:app/features/auth/domain/entities/auth_session.dart';
-import 'package:app/features/auth/domain/use_cases/get_auth_session.dart';
+import 'package:app/features/auth/domain/use_cases/observe_auth_session.dart';
 import 'package:app/features/users/data/repositories/users_repository+impl.dart';
 import 'package:app/features/users/domain/entities/user.dart';
 import 'package:app/features/users/domain/entities/user_id.dart';
 import 'package:app/services/api_client/api_client.dart';
+import 'package:app/services/local_store/local_store.dart';
 
 import '../../../../support/fakes/api_client_fake.dart';
+import '../../../../support/fakes/local_store_fake.dart';
 
 void main() {
   late FakeApiClient api;
+  late FakeLocalStore store;
   late BehaviorSubject<AuthSession> session;
 
   setUp(() {
     api = FakeApiClient();
-    session = BehaviorSubject<AuthSession>.seeded(const AuthSession.signedIn());
+    store = FakeLocalStore();
+    session = BehaviorSubject<AuthSession>.seeded(const AuthSession.signedIn(8));
   });
 
   tearDown(() async {
     await session.close();
     await api.close();
+    await store.close();
   });
 
-  UsersRepositoryImpl buildRepo() => UsersRepositoryImpl(api, _ScriptedGetAuthSessionUseCase(session));
+  UsersRepositoryImpl buildRepo() => UsersRepositoryImpl(api, store, _ScriptedObserveAuthSessionUseCase(session));
 
   User user({String? imageUrl = 'https://cdn/ada.png'}) {
     return User(id: UserId.fromWire(8), username: 'ada', firstName: 'Ada', lastName: 'Lovelace', imageUrl: imageUrl);
@@ -32,6 +37,10 @@ void main() {
 
   UserDto userDto({String? imageUrl = 'https://cdn/ada.png'}) {
     return UserDto(id: const UserIdDto(8), username: 'ada', firstName: 'Ada', lastName: 'Lovelace', imageUrl: imageUrl);
+  }
+
+  LocalUserDto localUser({String? imageUrl = 'https://cdn/ada.png'}) {
+    return LocalUserDto(id: 8, username: 'ada', firstName: 'Ada', lastName: 'Lovelace', imageUrl: imageUrl);
   }
 
   test('maps the profile, including a missing image', () async {
@@ -42,6 +51,7 @@ void main() {
 
     expect(loaded, ValueState<User>.loaded(user()));
     expect(api.getMyUserCalls, 1);
+    expect(await store.getUser(8), localUser());
 
     api.getMyUserResult = Result.value(userDto(imageUrl: null));
     final withoutImage = await repo.reloadMyUser();
@@ -58,7 +68,16 @@ void main() {
     expect(state, ValueState<User>.loadFailed(MyError.network('down'), null));
   });
 
-  test('updateMyUser writes the entity without calling the API', () async {
+  test('serves cached profile when the API is offline', () async {
+    store.seedUser(localUser());
+    api.getMyUserResult = Result.error(MyError.offline('offline'));
+
+    final state = await buildRepo().reloadMyUser();
+
+    expect(state, ValueState<User>.loadFailed(MyError.offline('offline'), user()));
+  });
+
+  test('updateMyUser writes the entity and local store without calling the API', () async {
     final repo = buildRepo();
     final edited = user(imageUrl: null);
 
@@ -67,6 +86,7 @@ void main() {
     expect(result.isValue, isTrue);
     expect(repo.myUser.value, ValueState<User>.loaded(edited));
     expect(api.getMyUserCalls, 0);
+    expect(await store.getUser(8), localUser(imageUrl: null));
   });
 
   test('clears the profile when the session ends', () async {
@@ -81,11 +101,11 @@ void main() {
   });
 }
 
-class _ScriptedGetAuthSessionUseCase implements GetAuthSessionUseCase {
-  _ScriptedGetAuthSessionUseCase(this.session);
+class _ScriptedObserveAuthSessionUseCase implements ObserveAuthSessionUseCase {
+  _ScriptedObserveAuthSessionUseCase(this.session);
 
-  final Stream<AuthSession> session;
+  final ValueStream<AuthSession> session;
 
   @override
-  Stream<AuthSession> call() => session;
+  ValueStream<AuthSession> call() => session;
 }

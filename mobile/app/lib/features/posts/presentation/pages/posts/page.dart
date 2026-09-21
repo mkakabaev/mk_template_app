@@ -8,7 +8,7 @@ import 'package:app/l10n/l10n.dart';
 import 'package:app/ui/ui.dart';
 
 import '../../../domain/entities/posts.dart';
-import '../../../domain/use_cases/get_my_posts.dart';
+import '../../../domain/use_cases/observe_my_posts.dart';
 import '../../../domain/use_cases/reload_my_posts.dart';
 
 import 'bloc.dart';
@@ -23,7 +23,7 @@ class PostsPage extends StatefulWidget {
 class _PostsPageState extends PageState<PostsPage, PostsPageBloc, PostsPageBlocState> {
   @override
   PostsPageBloc createBloc() =>
-      PostsPageBloc(host, getMyPosts: getIt<GetMyPostsUseCase>(), reloadMyPosts: getIt<ReloadMyPostsUseCase>());
+      PostsPageBloc(host, observeMyPosts: getIt<ObserveMyPostsUseCase>(), reloadMyPosts: getIt<ReloadMyPostsUseCase>());
 
   @override
   Widget buildPage(BuildContext context, PostsPageBlocState blocState) {

@@ -35,7 +35,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         yield
         engine.dispose()
 
-    app = FastAPI(title="MK Template API", lifespan=lifespan)
+    app = FastAPI(title="MK Template App API", lifespan=lifespan)
     app.state.settings = settings
     app.state.session_factory = factory
 

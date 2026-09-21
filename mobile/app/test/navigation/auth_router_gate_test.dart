@@ -35,14 +35,14 @@ void main() {
 
     test('not ready: elsewhere sends to launch', () {
       expect(
-        decide(uiReady: false, session: const AuthSession.signedIn(), matchedLocation: '/posts'),
+        decide(uiReady: false, session: const AuthSession.signedIn(1), matchedLocation: '/posts'),
         isA<AuthRedirectToLaunch>(),
       );
     });
 
     test('establishing: no redirect', () {
       expect(
-        decide(uiReady: true, session: const AuthSession.establishing([]), matchedLocation: '/posts'),
+        decide(uiReady: true, session: const AuthSession.establishing([], 1), matchedLocation: '/posts'),
         isA<AuthRedirectStay>(),
       );
     });
@@ -56,7 +56,7 @@ void main() {
 
     test('signedIn on sign-in goes to posts', () {
       expect(
-        decide(uiReady: true, session: const AuthSession.signedIn(), matchedLocation: '/sign-in'),
+        decide(uiReady: true, session: const AuthSession.signedIn(1), matchedLocation: '/sign-in'),
         isA<AuthRedirectToPosts>(),
       );
     });
@@ -64,7 +64,7 @@ void main() {
     test('signedIn on launch with pending deep link', () {
       final decision = decide(
         uiReady: true,
-        session: const AuthSession.signedIn(),
+        session: const AuthSession.signedIn(1),
         matchedLocation: '/launch',
         pendingLocation: '/posts/12/comments',
       );
@@ -74,7 +74,7 @@ void main() {
 
     test('signedIn on posts stays', () {
       expect(
-        decide(uiReady: true, session: const AuthSession.signedIn(), matchedLocation: '/posts'),
+        decide(uiReady: true, session: const AuthSession.signedIn(1), matchedLocation: '/posts'),
         isA<AuthRedirectStay>(),
       );
     });
@@ -122,13 +122,13 @@ void main() {
       const pending = '/posts/12/comments';
       final first = decide(
         uiReady: true,
-        session: const AuthSession.signedIn(),
+        session: const AuthSession.signedIn(1),
         matchedLocation: '/sign-in',
         pendingLocation: pending,
       );
       final second = decide(
         uiReady: true,
-        session: const AuthSession.signedIn(),
+        session: const AuthSession.signedIn(1),
         matchedLocation: '/sign-in',
         pendingLocation: pending,
       );

@@ -2,7 +2,7 @@
 
 # cSpell: ignore keytool storepass
 set -e
-source "${0:A:h:h:h:h}/scripts/script_lib.zsh"
+source "${0:A:h:h:h:h:h}/scripts/script_lib.zsh"
 
 print_usage() {
     print_bold "" 

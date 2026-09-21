@@ -8,7 +8,8 @@ import 'package:app/ui/ui.dart';
 import 'package:core/core.dart';
 
 import '../../../domain/entities/comments.dart';
-import '../../../domain/use_cases/get_comments_for_post.dart';
+import '../../../domain/use_cases/observe_comments_for_post.dart';
+import '../../../domain/use_cases/reload_comments_for_post.dart';
 
 import 'bloc.dart';
 
@@ -23,8 +24,12 @@ class PostCommentsPage extends StatefulWidget {
 
 class _PostCommentsPageState extends PageState<PostCommentsPage, PostCommentsPageBloc, PostCommentsPageBlocState> {
   @override
-  PostCommentsPageBloc createBloc() =>
-      PostCommentsPageBloc(host, postId: widget.postId, getCommentsForPost: getIt<GetCommentsForPostUseCase>());
+  PostCommentsPageBloc createBloc() => PostCommentsPageBloc(
+    host,
+    postId: widget.postId,
+    observeCommentsForPost: getIt<ObserveCommentsForPostUseCase>(),
+    reloadCommentsForPost: getIt<ReloadCommentsForPostUseCase>(),
+  );
 
   @override
   Widget buildPage(BuildContext context, PostCommentsPageBlocState blocState) {

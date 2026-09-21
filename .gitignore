@@ -13,7 +13,7 @@
 /.ci/
 
 ## Testing cloning:
-/mobile/scripts/_clone_test.zsh
+/scripts/_clone_test.zsh
 
 # Builds
 /mobile/builds/out

@@ -1,12 +1,12 @@
 #!/bin/zsh
 
 set -euo pipefail
-source "${0:A:h}/script_lib.zsh"
+source "${0:A:h:h:h}/scripts/script_lib.zsh"
 
 typeset -a dart_files=()
 
 while IFS= read -r -d $'\0' file; do
-  relative_path="${file#"$root_directory"/}"
+  relative_path="${file#"$mobile_directory"/}"
 
   case "$relative_path" in
     */generated/* | *.g.dart | *.gen.dart | *_generated.dart | *.freezed.dart | *.mocks.dart | */injectable.config.dart)
@@ -16,7 +16,7 @@ while IFS= read -r -d $'\0' file; do
 
   dart_files+=("$file")
 done < <(
-  find "$root_directory" \
+  find "$mobile_directory" \
     \( -type d \( -name .dart_tool -o -name build \) -prune \) -o \
     \( -type f -name '*.dart' -print0 \)
 )

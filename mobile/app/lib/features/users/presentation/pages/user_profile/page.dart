@@ -11,7 +11,7 @@ import 'package:app/ui/ui.dart';
 import 'package:core/core.dart';
 
 import '../../../domain/entities/user.dart';
-import '../../../domain/use_cases/get_my_user.dart';
+import '../../../domain/use_cases/observe_my_user.dart';
 import '../../../domain/use_cases/reload_my_user.dart';
 
 import 'bloc.dart';
@@ -27,7 +27,7 @@ class _UserProfilePageState extends PageState<UserProfilePage, UserProfilePageBl
   @override
   UserProfilePageBloc createBloc() => UserProfilePageBloc(
     host,
-    getMyUser: getIt<GetMyUserUseCase>(),
+    observeMyUser: getIt<ObserveMyUserUseCase>(),
     reloadMyUser: getIt<ReloadMyUserUseCase>(),
     signOut: getIt<SignOutUseCase>(),
   );

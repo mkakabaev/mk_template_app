@@ -5,10 +5,10 @@ import '../entities/user.dart';
 import '../repositories/users_repository.dart';
 
 @injectable
-class GetMyUserUseCase {
+class ObserveMyUserUseCase {
   final UsersRepository _repository;
 
-  const GetMyUserUseCase(this._repository);
+  const ObserveMyUserUseCase(this._repository);
 
   ValueStream<ValueState<User>> call() => _repository.myUser;
 }

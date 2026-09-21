@@ -29,44 +29,58 @@ create_output_directory() {
 # ------------------------------------------------------------------------------------------------
 
 copy_project_files() {
-    typeset -r source_dir="${root_directory}"
+    typeset -r source_dir="${repo_directory}"
     typeset -r ignore_file_path=$(mktemp)
 cat <<EOF > "$ignore_file_path"
 
 .DS_Store
 .dart_tool/
 .git
+.ci/
 .flutter-plugins
 .flutter-plugins-dependencies
 *.iml
 *.ipr
 *.iws
 *.pyc
-__pycache__
+__pycache__/
 .idea/
-app/build/
-app/ios/Pods/
-app/ios/.symlinks/
-app/ios/Flutter/flutter_export_environment.sh
-app/ios/Flutter/ephemeral
-app/ios/Flutter/Generated.sh
-app/ios/Flutter/Generated.xcconfig
-app/ios/Flutter.podspec
-app/ios/Runner/GeneratedPluginRegistrant.*
-app/ios/Runner.xcworkspace/xcuserdata
-app/android/.gradle/
-app/android/capture/
-app/android/.kotlin/
-app/android/local.properties
-app/android/**/gradle-wrapper.jar
-app/android/**/GeneratedPluginRegistrant.java
-app/android/.cxx/
-scripts/clone.zsh
+.venv/
+*.egg-info/
+.pytest_cache/
+backend/data/*.sqlite
+backend/data/*.db
+backend/data/*.db-journal
+backend/data/*.db-wal
+backend/data/*.db-shm
+backend/.env
+mobile/app/build/
+mobile/**/build/
+mobile/app/ios/Pods/
+mobile/app/ios/.symlinks/
+mobile/app/ios/Flutter/flutter_export_environment.sh
+mobile/app/ios/Flutter/ephemeral
+mobile/app/ios/Flutter/Generated.sh
+mobile/app/ios/Flutter/Generated.xcconfig
+mobile/app/ios/Flutter.podspec
+mobile/app/ios/Runner/GeneratedPluginRegistrant.*
+mobile/app/ios/Runner.xcworkspace/xcuserdata
+mobile/app/android/.gradle/
+mobile/app/pubspec_overrides.yaml
+mobile/**/.gradle/
+mobile/app/android/capture/
+mobile/app/android/.kotlin/
+mobile/app/android/local.properties
+mobile/app/android/**/gradle-wrapper.jar
+mobile/app/android/**/GeneratedPluginRegistrant.java
+mobile/app/android/.cxx/
+mobile/other/secrets/android/keystores
+mobile/other/secrets/firebase/distribution_token.txt
+mobile/other/secrets/firebase/*.json
+mobile/builds/out
+mobile/builds/release_notes
 scripts/_clone_test.zsh
-other/secrets/android/keystores
-other/secrets/firebase/distribution_token.txt
-builds/out
-builds/release_notes
+scripts/clone.zsh
 
 EOF
 
@@ -119,16 +133,23 @@ renaming_files() {
     print_header "Renaming files..."
 
     _rename_file "" "${old_app_name}.code-workspace" "$app_name.code-workspace"
-    _rename_file "other/media" "${old_project_name}.sketch" "$project_name.sketch"
+    _rename_file "mobile/other/media" "${old_project_name}.sketch" "$project_name.sketch"
 
-    # android domain. pretty specific moving 
-    _rename_file "app/android/app/src/main/kotlin" "com/kakabaev/$old_project_name/" "${(j:/:)bundle_id_parts}"
-    # _delete_file "app/android/app/src/main/kotlin/com/kakabaev/$old_project_name/"
-    _delete_file "app/android/app/src/main/kotlin/com/kakabaev"
-    _rename_file "other" "────────── TA/" "──────────"
+    # android domain. pretty specific moving
+    local kotlin_roots=(
+        "mobile/app/android/app/src/main/kotlin"
+        "mobile/packages/image_processor/example/android/app/src/main/kotlin"
+        "mobile/packages/platform_monitor/android/src/main/kotlin"
+        "mobile/packages/platform_monitor/android/src/test/kotlin"
+        "mobile/packages/platform_monitor/example/android/app/src/main/kotlin"
+    )
+    for kotlin_root in "${kotlin_roots[@]}"; do
+        _rename_file "$kotlin_root" "com/kakabaev/$old_project_name/" "${(j:/:)bundle_id_parts}"
+        _delete_file "$kotlin_root/com/kakabaev"
+    done
 
-    # check if we renamed all
-    if find "$output_directory" \( -iname '*template*' -o -iname '*mk*'  \) | grep . ; then
+    # check if we renamed all template identity leftovers
+    if find "$output_directory" \( -iname "*${old_project_name}*" -o -iname "*${old_app_name}*" \) | grep . ; then
         die "Found at least one non-renamed file or directory ^"
     fi
 }
@@ -185,7 +206,7 @@ _add_placeholder() {
 add_placeholders() {
     print_header "Adding placeholders..."
 
-    _add_placeholder "other/secrets/firebase/distribution_token.txt" "{ PUT FB TOKEN HERE}"
+    _add_placeholder "mobile/other/secrets/firebase/distribution_token.txt" "{ PUT FB TOKEN HERE}"
 }
 
 # ------------------------------------------------------------------------------------------------
@@ -250,7 +271,8 @@ print_usage() {
 
 parse_args $@
 
-print_var root_directory
+print_var repo_directory
+print_var mobile_directory
 load_required_arg output output_directory
 load_required_arg project_name
 load_required_arg app_name
@@ -268,3 +290,4 @@ copy_project_files
 renaming_files
 patch_files
 add_placeholders
+zsh "$output_directory/mobile/scripts/pub_get.zsh"

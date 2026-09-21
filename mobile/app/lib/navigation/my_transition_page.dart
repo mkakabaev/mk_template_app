@@ -9,7 +9,7 @@ import 'my_route_presentation.dart';
 
 class MyTransitionPage<T> extends Page<T> {
   /// Builds a page using [routePresentation] defaults, overridden by [MyRouteExtra] on [state.extra].
-  factory MyTransitionPage.k11(GoRouterState state, Widget child, MyRoutePresentation routePresentation) {
+  factory MyTransitionPage(GoRouterState state, Widget child, MyRoutePresentation routePresentation) {
     final extra = MyRouteExtra.from(state.extra);
     final effectivePresentation = routePresentation.copyWith(
       transition: extra?.transition,

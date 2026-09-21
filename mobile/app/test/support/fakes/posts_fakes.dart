@@ -1,14 +1,14 @@
 import 'package:core/core.dart';
 
 import 'package:app/features/posts/domain/entities/posts.dart';
-import 'package:app/features/posts/domain/use_cases/get_my_posts.dart';
+import 'package:app/features/posts/domain/use_cases/observe_my_posts.dart';
 import 'package:app/features/posts/domain/use_cases/reload_my_posts.dart';
 import 'package:app/navigation/routes/post_comments_route.dart';
 
 import '../recording_navigation.dart';
 
-class FakeGetMyPostsUseCase implements GetMyPostsUseCase {
-  FakeGetMyPostsUseCase(this.posts);
+class FakeObserveMyPostsUseCase implements ObserveMyPostsUseCase {
+  FakeObserveMyPostsUseCase(this.posts);
 
   final ValueStream<ValueState<Posts>> posts;
 
