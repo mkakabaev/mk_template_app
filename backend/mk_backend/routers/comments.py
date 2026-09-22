@@ -13,7 +13,7 @@ router = APIRouter(tags=["comments"])
 
 @router.get("/posts/{post_id}/comments", response_model=CommentsOut)
 def get_post_comments(
-    post_id: int,
+    post_id: str,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> CommentsOut:

@@ -9,7 +9,7 @@ part of 'saved_credentials_dto.dart';
 SavedCredentialsDto _$SavedCredentialsDtoFromJson(Map<String, dynamic> json) {
   $checkKeys(json, requiredKeys: const ['token']);
   return SavedCredentialsDto(
-    userId: (json['userId'] as num).toInt(),
+    userId: json['userId'] as String,
     token: json['token'] as String,
     refreshToken: json['refreshToken'] as String? ?? '',
   );

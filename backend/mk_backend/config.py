@@ -4,7 +4,7 @@ from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _BACKEND_ROOT = Path(__file__).resolve().parent.parent
-_DEFAULT_SQLITE = _BACKEND_ROOT / "data" / "app.sqlite"
+_DEFAULT_SQLITE = _BACKEND_ROOT / "data" / "template_app_backend.sqlite"
 
 
 class Settings(BaseSettings):

@@ -18,7 +18,7 @@ class UsersRepositoryImpl implements UsersRepository {
   final ApiClient _apiClient;
   final LocalStore _localStore;
   late final ValueStateHost<User> _myUserHost;
-  int? _sessionUserId;
+  String? _sessionUserId;
 
   @override
   ValueStream<ValueState<User>> get myUser => _myUserHost.valueStream;

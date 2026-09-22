@@ -35,7 +35,7 @@ void main() {
     return AuthSessionGate(key: 'user_info', label: 'Fetching user info', work: work ?? () async {});
   }
 
-  const response = SignInResponseDto(username: 'ada', token: 'access', refreshToken: 'refresh', userId: 4);
+  const response = SignInResponseDto(username: 'ada', token: 'access', refreshToken: 'refresh', userId: '4');
 
   Future<AuthSession> lastSession(AuthRepositoryImpl repo) async {
     final sessions = <AuthSession>[];
@@ -57,9 +57,9 @@ void main() {
       expect(api.signInRequests.single.username, 'ada');
       expect(api.signInRequests.single.password, 'secret');
       expect(api.signInRequests.single.expirationInMinutes, expirationInMinutes);
-      expect(api.setCredentialsCalls, [(token: 'access', refreshToken: 'refresh', userId: 4)]);
-      expect(await storage.getJsonMap(savedKey), {'userId': 4, 'token': 'access', 'refreshToken': 'refresh'});
-      expect(await lastSession(repo), isA<AuthSessionSignedIn>().having((s) => s.userId, 'userId', 4));
+      expect(api.setCredentialsCalls, [(token: 'access', refreshToken: 'refresh', userId: '4')]);
+      expect(await storage.getJsonMap(savedKey), {'userId': '4', 'token': 'access', 'refreshToken': 'refresh'});
+      expect(await lastSession(repo), isA<AuthSessionSignedIn>().having((s) => s.userId, 'userId', '4'));
     });
 
     test('returns the API error and does not establish a session', () async {
@@ -83,7 +83,7 @@ void main() {
       final result = await repo.signIn(const SignInRequest(username: 'ada', password: 'secret'));
 
       expect(result.isValue, isTrue);
-      expect(api.setCredentialsCalls, [(token: 'access', refreshToken: 'refresh', userId: 4), null]);
+      expect(api.setCredentialsCalls, [(token: 'access', refreshToken: 'refresh', userId: '4'), null]);
       expect(await storage.getJsonMap(savedKey), isNull);
       expect(await lastSession(repo), isA<AuthSessionSignedOut>());
     });
@@ -99,8 +99,8 @@ void main() {
     expect(result.isValue, isTrue);
     expect(api.signUpRequests.single.username, 'ada');
     expect(api.signUpRequests.single.password, 'secret');
-    expect(api.setCredentialsCalls.single?.userId, 4);
-    expect(await lastSession(repo), isA<AuthSessionSignedIn>().having((s) => s.userId, 'userId', 4));
+    expect(api.setCredentialsCalls.single?.userId, '4');
+    expect(await lastSession(repo), isA<AuthSessionSignedIn>().having((s) => s.userId, 'userId', '4'));
   });
 
   group('credentials hint', () {
@@ -147,17 +147,17 @@ void main() {
     });
 
     test('restores saved credentials onto the client', () async {
-      await storage.setJson(savedKey, const SavedCredentialsDto(userId: 9, token: 'saved', refreshToken: 'r').toJson());
+      await storage.setJson(savedKey, const SavedCredentialsDto(userId: '9', token: 'saved', refreshToken: 'r').toJson());
       final repo = buildRepo();
 
       await repo.initialize([gate()]);
 
-      expect(api.setCredentialsCalls, [(token: 'saved', refreshToken: 'r', userId: 9)]);
-      expect(await lastSession(repo), isA<AuthSessionSignedIn>().having((s) => s.userId, 'userId', 9));
+      expect(api.setCredentialsCalls, [(token: 'saved', refreshToken: 'r', userId: '9')]);
+      expect(await lastSession(repo), isA<AuthSessionSignedIn>().having((s) => s.userId, 'userId', '9'));
     });
 
     test('treats an empty token as signed out', () async {
-      await storage.setJson(savedKey, const SavedCredentialsDto(userId: 9, token: '').toJson());
+      await storage.setJson(savedKey, const SavedCredentialsDto(userId: '9', token: '').toJson());
       final repo = buildRepo();
 
       await repo.initialize([gate()]);
@@ -179,7 +179,7 @@ void main() {
 
   group('session lifetime', () {
     test('an unauthorized error signs the session out', () async {
-      await storage.setJson(savedKey, const SavedCredentialsDto(userId: 9, token: 'saved', refreshToken: 'r').toJson());
+      await storage.setJson(savedKey, const SavedCredentialsDto(userId: '9', token: 'saved', refreshToken: 'r').toJson());
       final repo = buildRepo();
       await repo.initialize([gate()]);
 
@@ -195,10 +195,10 @@ void main() {
       final repo = buildRepo();
       await repo.initialize([gate()]);
 
-      api.emitRefreshed((token: 'next', refreshToken: 'next-r', userId: 4));
+      api.emitRefreshed((token: 'next', refreshToken: 'next-r', userId: '4'));
       await pumpEventQueue();
 
-      expect(await storage.getJsonMap(savedKey), {'userId': 4, 'token': 'next', 'refreshToken': 'next-r'});
+      expect(await storage.getJsonMap(savedKey), {'userId': '4', 'token': 'next', 'refreshToken': 'next-r'});
     });
   });
 }

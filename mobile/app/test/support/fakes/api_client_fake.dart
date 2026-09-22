@@ -33,7 +33,7 @@ class FakeApiClient extends ApiClient {
   final postsRequests = <UserIdDto>[];
   Result<PostsDto> postsResult = Result.error(MyError('posts not stubbed'));
 
-  final commentRequests = <int>[];
+  final commentRequests = <PostIdDto>[];
   Result<CommentsDto> commentsResult = Result.error(MyError('comments not stubbed'));
 
   final setCredentialsCalls = <ApiClientCredentials?>[];
@@ -93,7 +93,7 @@ class FakeApiClient extends ApiClient {
   }
 
   @override
-  FutureResult<CommentsDto> getPostComments({required int postId}) {
+  FutureResult<CommentsDto> getPostComments({required PostIdDto postId}) {
     commentRequests.add(postId);
     return Future.value(commentsResult);
   }

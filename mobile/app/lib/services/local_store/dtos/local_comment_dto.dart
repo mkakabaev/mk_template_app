@@ -1,9 +1,9 @@
 import 'package:equatable/equatable.dart';
 
 class LocalCommentDto extends Equatable {
-  final int id;
-  final int postId;
-  final int userId;
+  final String id;
+  final String postId;
+  final String userId;
   final String body;
   final String username;
   final DateTime? updatedAt;

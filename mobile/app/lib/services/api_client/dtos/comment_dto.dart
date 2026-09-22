@@ -14,11 +14,13 @@ class CommentDto {
     required this.username,
   });
 
-  final int id;
+  @JsonKey(fromJson: CommentIdDto.fromJson, toJson: CommentIdDto.toJson, required: true)
+  final CommentIdDto id;
+
   final String body;
 
-  @JsonKey(name: "postId", required: true)
-  final int postId;
+  @JsonKey(name: "postId", fromJson: PostIdDto.fromJson, toJson: PostIdDto.toJson, required: true)
+  final PostIdDto postId;
 
   @JsonKey(name: "userId", fromJson: UserIdDto.fromJson, toJson: UserIdDto.toJson, required: true)
   final UserIdDto userId;

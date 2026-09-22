@@ -15,7 +15,9 @@ class PostDto {
     required this.commentsCount,
   });
 
-  final int id;
+  @JsonKey(fromJson: PostIdDto.fromJson, toJson: PostIdDto.toJson, required: true)
+  final PostIdDto id;
+
   final String title;
   final String body;
 

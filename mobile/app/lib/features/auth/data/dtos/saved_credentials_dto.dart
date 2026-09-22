@@ -6,7 +6,7 @@ part 'saved_credentials_dto.g.dart';
 class SavedCredentialsDto {
   const SavedCredentialsDto({required this.userId, required this.token, this.refreshToken = ''});
 
-  final int userId;
+  final String userId;
 
   @JsonKey(required: true)
   final String token;

@@ -2,8 +2,8 @@ import 'package:equatable/equatable.dart';
 
 /// Persistence DTO for [LocalStore].
 class LocalPostDto extends Equatable {
-  final int id;
-  final int userId;
+  final String id;
+  final String userId;
   final String title;
   final String body;
   final List<String> tags;

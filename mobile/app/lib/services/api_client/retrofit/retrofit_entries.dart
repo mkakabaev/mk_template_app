@@ -32,9 +32,9 @@ abstract class RestClient {
 
   @GET('/user/{id}/posts')
   @Auth()
-  Future<PostsDto> getPostsForUser({@Path('id') required int userId, @Query('limit') int? limit});
+  Future<PostsDto> getPostsForUser({@Path('id') required String userId, @Query('limit') int? limit});
 
   @GET('/posts/{postId}/comments')
   @Auth()
-  Future<CommentsDto> getPostComments({@Path('postId') required int postId});
+  Future<CommentsDto> getPostComments({@Path('postId') required String postId});
 }

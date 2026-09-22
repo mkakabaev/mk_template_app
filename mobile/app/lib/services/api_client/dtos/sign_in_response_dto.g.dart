@@ -15,6 +15,6 @@ SignInResponseDto _$SignInResponseDtoFromJson(Map<String, dynamic> json) {
     username: json['username'] as String,
     token: json['accessToken'] as String,
     refreshToken: json['refreshToken'] as String,
-    userId: (json['id'] as num).toInt(),
+    userId: json['id'] as String,
   );
 }

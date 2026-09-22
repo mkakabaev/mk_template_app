@@ -1,5 +1,6 @@
 import 'package:app/di/di.dart';
 import 'package:app/features/comments/comments_ui.dart';
+import 'package:app/features/posts/posts.dart';
 
 import '../my_route.dart';
 
@@ -9,12 +10,12 @@ class PostCommentsRoute extends MyRoute {
     : super(
         name: 'PostCommentsRoute',
         path: ':$_postIdKey/comments',
-        builder: (_, state) => PostCommentsPage(postId: int.parse(state.pathParameters[_postIdKey]!)),
+        builder: (_, state) => PostCommentsPage(postId: PostId.fromWire(state.pathParameters[_postIdKey]!)),
       );
 
-  void go({required int postId}) => performGo(pathParameters: {_postIdKey: '$postId'});
+  void go({required PostId postId}) => performGo(pathParameters: {_postIdKey: postId.toWire});
 
-  void push({required int postId}) => performPush(pathParameters: {_postIdKey: '$postId'});
+  void push({required PostId postId}) => performPush(pathParameters: {_postIdKey: postId.toWire});
 }
 
 const _postIdKey = 'postId';

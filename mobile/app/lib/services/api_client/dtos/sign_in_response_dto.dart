@@ -23,7 +23,7 @@ class SignInResponseDto {
   final String refreshToken;
 
   @JsonKey(required: true, name: 'id')
-  final int userId;
+  final String userId;
 
   factory SignInResponseDto.fromJson(Map<String, dynamic> json) => _$SignInResponseDtoFromJson(json);
 }
