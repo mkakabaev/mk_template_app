@@ -147,7 +147,10 @@ void main() {
     });
 
     test('restores saved credentials onto the client', () async {
-      await storage.setJson(savedKey, const SavedCredentialsDto(userId: '9', token: 'saved', refreshToken: 'r').toJson());
+      await storage.setJson(
+        savedKey,
+        const SavedCredentialsDto(userId: '9', token: 'saved', refreshToken: 'r').toJson(),
+      );
       final repo = buildRepo();
 
       await repo.initialize([gate()]);
@@ -179,7 +182,10 @@ void main() {
 
   group('session lifetime', () {
     test('an unauthorized error signs the session out', () async {
-      await storage.setJson(savedKey, const SavedCredentialsDto(userId: '9', token: 'saved', refreshToken: 'r').toJson());
+      await storage.setJson(
+        savedKey,
+        const SavedCredentialsDto(userId: '9', token: 'saved', refreshToken: 'r').toJson(),
+      );
       final repo = buildRepo();
       await repo.initialize([gate()]);
 

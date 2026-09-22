@@ -36,7 +36,13 @@ void main() {
   }
 
   UserDto userDto({String? imageUrl = 'https://cdn/ada.png'}) {
-    return UserDto(id: const UserIdDto('8'), username: 'ada', firstName: 'Ada', lastName: 'Lovelace', imageUrl: imageUrl);
+    return UserDto(
+      id: const UserIdDto('8'),
+      username: 'ada',
+      firstName: 'Ada',
+      lastName: 'Lovelace',
+      imageUrl: imageUrl,
+    );
   }
 
   LocalUserDto localUser({String? imageUrl = 'https://cdn/ada.png'}) {

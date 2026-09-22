@@ -49,7 +49,14 @@ void main() {
 
   PostsDto postsDto() => PostsDto(
     posts: [
-      PostDto(id: const PostIdDto('7'), title: 'Hello', body: 'Body', userId: userId, tags: const ['dart'], commentsCount: 2),
+      PostDto(
+        id: const PostIdDto('7'),
+        title: 'Hello',
+        body: 'Body',
+        userId: userId,
+        tags: const ['dart'],
+        commentsCount: 2,
+      ),
     ],
   );
 

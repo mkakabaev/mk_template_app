@@ -36,7 +36,8 @@ class FakeLocalStore implements LocalStore {
   Stream<List<LocalPostDto>> watchPostsForUser(String userId) => _postsSubject(userId).stream;
 
   @override
-  Future<List<LocalPostDto>> getPostsForUser(String userId) async => List.unmodifiable(_postsByUser[userId] ?? const []);
+  Future<List<LocalPostDto>> getPostsForUser(String userId) async =>
+      List.unmodifiable(_postsByUser[userId] ?? const []);
 
   @override
   Future<void> replacePostsForUser(String userId, List<LocalPostDto> posts) async {

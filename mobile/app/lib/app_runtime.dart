@@ -20,6 +20,6 @@ class AppRuntime {
     }
 
     _isInitialized = true;
-     documentsDirectoryPath = (await getApplicationDocumentsDirectory()).path;
+    documentsDirectoryPath = (await getApplicationDocumentsDirectory()).path;
   }
 }

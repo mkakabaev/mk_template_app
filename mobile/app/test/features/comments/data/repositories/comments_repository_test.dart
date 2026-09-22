@@ -137,7 +137,9 @@ void main() {
       ),
     );
     final repo = buildRepo();
-    users.add(ValueState.loaded(User(id: UserId.fromWire('9'), username: 'ada', firstName: 'Ada', lastName: 'Lovelace')));
+    users.add(
+      ValueState.loaded(User(id: UserId.fromWire('9'), username: 'ada', firstName: 'Ada', lastName: 'Lovelace')),
+    );
     await repo.reloadCommentsForPost(domainPostId);
     final beforeSignOut = repo.commentsForPost(domainPostId);
     expect(beforeSignOut.value.hasValue, isTrue);
