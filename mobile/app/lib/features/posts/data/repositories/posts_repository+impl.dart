@@ -9,6 +9,7 @@ import 'package:app/services/api_client/api_client.dart';
 import 'package:app/services/local_store/local_store.dart';
 
 import '../../domain/entities/post.dart';
+import '../../domain/entities/post_id.dart';
 import '../../domain/entities/posts.dart';
 import '../../domain/repositories/posts_repository.dart';
 
@@ -146,15 +147,27 @@ class PostsRepositoryImpl with LoggerObject implements PostsRepository {
 }
 
 extension on PostDto {
-  LocalPostDto toLocalPostDto() =>
-      LocalPostDto(id: id, userId: userId.value, title: title, body: body, tags: tags, commentsCount: commentsCount);
+  LocalPostDto toLocalPostDto() => LocalPostDto(
+    id: id.value,
+    userId: userId.value,
+    title: title,
+    body: body,
+    tags: tags,
+    commentsCount: commentsCount,
+  );
 }
 
 extension on LocalPostDto {
-  Post toPost() =>
-      Post(id: id, title: title, body: body, userId: UserId.fromWire(userId), tags: tags, commentsCount: commentsCount);
+  Post toPost() => Post(
+    id: PostId.fromWire(id),
+    title: title,
+    body: body,
+    userId: UserId.fromWire(userId),
+    tags: tags,
+    commentsCount: commentsCount,
+  );
 }
 
 extension on Iterable<Post> {
-  List<Post> sortedById() => [...this]..sort((a, b) => a.id.compareTo(b.id));
+  List<Post> sortedById() => [...this]..sort((a, b) => a.id.stringValue.compareTo(b.id.stringValue));
 }

@@ -13,7 +13,7 @@ router = APIRouter(tags=["posts"])
 
 @router.get("/user/{user_id}/posts", response_model=PostsOut)
 def get_posts_for_user(
-    user_id: int,
+    user_id: str,
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
     limit: int | None = Query(default=None),

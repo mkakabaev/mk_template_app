@@ -12,7 +12,7 @@ UserDto _$UserDtoFromJson(Map<String, dynamic> json) {
     username: json['username'] as String,
     firstName: json['firstName'] as String? ?? '',
     lastName: json['lastName'] as String? ?? '',
-    id: UserIdDto.fromJson((json['id'] as num).toInt()),
+    id: UserIdDto.fromJson(json['id'] as String),
     imageUrl: json['image'] as String?,
   );
 }

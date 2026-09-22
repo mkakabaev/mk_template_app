@@ -21,7 +21,7 @@ class RegisterRequest(BaseModel):
 class TokenResponse(BaseModel):
     model_config = ConfigDict(populate_by_name=True, ser_json_by_alias=True)
 
-    id: int
+    id: str
     username: str
     access_token: str = Field(serialization_alias="accessToken")
     refresh_token: str = Field(serialization_alias="refreshToken")

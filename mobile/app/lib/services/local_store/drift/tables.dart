@@ -18,9 +18,13 @@ class StringListConverter extends TypeConverter<List<String>, String> {
   String toSql(List<String> value) => jsonEncode(value);
 }
 
-class CachedPosts extends Table {
-  IntColumn get id => integer()();
-  IntColumn get userId => integer()();
+@DataClassName('PostRow')
+class PostTable extends Table {
+  @override
+  String get tableName => 'post';
+
+  TextColumn get id => text()();
+  TextColumn get userId => text()();
   TextColumn get title => text()();
   TextColumn get body => text()();
   TextColumn get tags => text().map(const StringListConverter())();
@@ -31,10 +35,14 @@ class CachedPosts extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
-class CachedComments extends Table {
-  IntColumn get id => integer()();
-  IntColumn get postId => integer()();
-  IntColumn get userId => integer()();
+@DataClassName('CommentRow')
+class CommentTable extends Table {
+  @override
+  String get tableName => 'comment';
+
+  TextColumn get id => text()();
+  TextColumn get postId => text()();
+  TextColumn get userId => text()();
   TextColumn get body => text()();
   TextColumn get username => text()();
   DateTimeColumn get updatedAt => dateTime().nullable()();
@@ -43,8 +51,12 @@ class CachedComments extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
-class CachedUsers extends Table {
-  IntColumn get id => integer()();
+@DataClassName('UserRow')
+class UserTable extends Table {
+  @override
+  String get tableName => 'user';
+
+  TextColumn get id => text()();
   TextColumn get username => text()();
   TextColumn get firstName => text()();
   TextColumn get lastName => text()();

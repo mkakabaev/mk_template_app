@@ -78,7 +78,7 @@ class FakeSignInUseCase implements SignInUseCase {
     requests.add(request);
     return result.then((value) {
       if (value.isValue) {
-        sessions?.add(const AuthSession.signedIn(1));
+        sessions?.add(const AuthSession.signedIn('1'));
       }
       return value;
     });

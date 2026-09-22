@@ -20,7 +20,7 @@ void main() {
   setUp(() {
     api = FakeApiClient();
     store = FakeLocalStore();
-    session = BehaviorSubject<AuthSession>.seeded(const AuthSession.signedIn(8));
+    session = BehaviorSubject<AuthSession>.seeded(const AuthSession.signedIn('8'));
   });
 
   tearDown(() async {
@@ -32,15 +32,21 @@ void main() {
   UsersRepositoryImpl buildRepo() => UsersRepositoryImpl(api, store, _ScriptedObserveAuthSessionUseCase(session));
 
   User user({String? imageUrl = 'https://cdn/ada.png'}) {
-    return User(id: UserId.fromWire(8), username: 'ada', firstName: 'Ada', lastName: 'Lovelace', imageUrl: imageUrl);
+    return User(id: UserId.fromWire('8'), username: 'ada', firstName: 'Ada', lastName: 'Lovelace', imageUrl: imageUrl);
   }
 
   UserDto userDto({String? imageUrl = 'https://cdn/ada.png'}) {
-    return UserDto(id: const UserIdDto(8), username: 'ada', firstName: 'Ada', lastName: 'Lovelace', imageUrl: imageUrl);
+    return UserDto(
+      id: const UserIdDto('8'),
+      username: 'ada',
+      firstName: 'Ada',
+      lastName: 'Lovelace',
+      imageUrl: imageUrl,
+    );
   }
 
   LocalUserDto localUser({String? imageUrl = 'https://cdn/ada.png'}) {
-    return LocalUserDto(id: 8, username: 'ada', firstName: 'Ada', lastName: 'Lovelace', imageUrl: imageUrl);
+    return LocalUserDto(id: '8', username: 'ada', firstName: 'Ada', lastName: 'Lovelace', imageUrl: imageUrl);
   }
 
   test('maps the profile, including a missing image', () async {
@@ -51,13 +57,13 @@ void main() {
 
     expect(loaded, ValueState<User>.loaded(user()));
     expect(api.getMyUserCalls, 1);
-    expect(await store.getUser(8), localUser());
+    expect(await store.getUser('8'), localUser());
 
     api.getMyUserResult = Result.value(userDto(imageUrl: null));
     final withoutImage = await repo.reloadMyUser();
 
     expect(withoutImage.value?.imageUrl, isNull);
-    expect(withoutImage.value?.id, UserId.fromWire(8));
+    expect(withoutImage.value?.id, UserId.fromWire('8'));
   });
 
   test('surfaces an API error as a failed load', () async {
@@ -86,7 +92,7 @@ void main() {
     expect(result.isValue, isTrue);
     expect(repo.myUser.value, ValueState<User>.loaded(edited));
     expect(api.getMyUserCalls, 0);
-    expect(await store.getUser(8), localUser(imageUrl: null));
+    expect(await store.getUser('8'), localUser(imageUrl: null));
   });
 
   test('clears the profile when the session ends', () async {

@@ -125,6 +125,19 @@
                 "cwd": "${workspaceFolder}/mobile/app",
             },
             {
+                "name": "Dev Hive",
+                "program": "lib/main.dart",
+                "request": "launch",
+                "type": "dart",
+                "args": [
+                    "--flavor",
+                    "dev",
+                    "--dart-define",
+                    "LOCAL_STORE=hive",
+                ],
+                "cwd": "${workspaceFolder}/mobile/app",
+            },
+            {
                 "name": "Dev Release",
                 "program": "lib/main.dart",
                 "request": "launch",

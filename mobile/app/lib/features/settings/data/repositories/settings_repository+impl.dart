@@ -29,8 +29,8 @@ class SettingsRepositoryImpl implements SettingsRepository {
     _initialized = true;
 
     final storedValue = await _storage.getString(_themeModeKey);
-    final mode = AppThemeMode.values.where((value) => value.name == storedValue).firstOrNull;
-    _settingsSubject.add(AppSettings(themeMode: mode ?? AppThemeMode.system));
+    final themeMode = AppThemeMode.values.byNameOrNull(storedValue) ?? .system;
+    _settingsSubject.add(AppSettings(themeMode: themeMode));
   }
 
   void _updateSettings(AppSettings Function(AppSettings settings) updater) {

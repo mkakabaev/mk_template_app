@@ -6,29 +6,27 @@ import 'tables.dart';
 
 part 'database.g.dart';
 
-@DriftDatabase(tables: [CachedPosts, CachedComments, CachedUsers])
+@DriftDatabase(tables: [PostTable, CommentTable, UserTable])
 class LocalStoreDatabase extends _$LocalStoreDatabase {
+  static const String fileName = 'local_store';
+
   LocalStoreDatabase([QueryExecutor? executor]) : super(executor ?? _openExecutor());
 
   @visibleForTesting
   LocalStoreDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 1;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (Migrator m) async {
       await m.createAll();
     },
-    onUpgrade: (Migrator m, int from, int to) async {
-      if (from < 2) {
-        await m.createTable(cachedUsers);
-      }
-    },
+    onUpgrade: (Migrator m, int from, int to) async {},
   );
 
   static QueryExecutor _openExecutor() {
-    return driftDatabase(name: 'local_store');
+    return driftDatabase(name: fileName);
   }
 }

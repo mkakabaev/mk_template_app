@@ -5,7 +5,7 @@ extension type const UserId._(String _value) implements Object, StringIdentifier
     validate('user id');
   }
 
-  factory UserId.fromWire(int value) => UserId(value.toString());
+  factory UserId.fromWire(String value) => UserId(value);
 
-  int get toWire => int.parse(stringValue);
+  String get toWire => stringValue;
 }

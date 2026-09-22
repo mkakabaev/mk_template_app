@@ -243,7 +243,7 @@ def test_bearer_exp_from_authorization_header():
     from mk_backend.middleware import _bearer_exp_from_scope
     from mk_backend.security import TOKEN_TYPE_ACCESS, create_token
 
-    token = create_token(1, TOKEN_TYPE_ACCESS, "secret", timedelta(seconds=30))
+    token = create_token("user-1", TOKEN_TYPE_ACCESS, "secret", timedelta(seconds=30))
     exp = _bearer_exp_from_scope({"headers": [(b"authorization", f"Bearer {token}".encode())]})
     assert exp is not None
     assert abs(exp - (time() + 30)) < 2

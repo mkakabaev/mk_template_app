@@ -3,12 +3,14 @@ import 'dart:async';
 import 'package:mk_kit/mk_kit.dart';
 
 import 'package:app/di/di.dart';
+import 'package:app/features/posts/posts.dart';
 import 'package:app/features/users/users.dart';
 import 'package:app/services/api_client/api_client.dart';
 import 'package:app/services/local_store/local_store.dart';
 import 'package:core/core.dart';
 
 import '../../domain/entities/comment.dart';
+import '../../domain/entities/comment_id.dart';
 import '../../domain/entities/comments.dart';
 import '../../domain/repositories/comments_repository.dart';
 
@@ -17,7 +19,7 @@ class CommentsRepositoryImpl implements CommentsRepository {
   final ApiClient _apiClient;
   final LocalStore _localStore;
   final _disposeBag = DisposeBag();
-  final _sessions = <int, _CommentsSession>{};
+  final _sessions = <PostId, _CommentsSession>{};
   UserId? _activeUserId;
 
   CommentsRepositoryImpl(this._apiClient, this._localStore, ObserveMyUserUseCase observeMyUserUseCase) {
@@ -34,12 +36,12 @@ class CommentsRepositoryImpl implements CommentsRepository {
   }
 
   @override
-  ValueStream<ValueState<Comments>> commentsForPost(int postId) => _session(postId).valueStream;
+  ValueStream<ValueState<Comments>> commentsForPost(PostId postId) => _session(postId).valueStream;
 
   @override
-  Future<ValueState<Comments>> reloadCommentsForPost(int postId) => _session(postId).reload();
+  Future<ValueState<Comments>> reloadCommentsForPost(PostId postId) => _session(postId).reload();
 
-  _CommentsSession _session(int postId) =>
+  _CommentsSession _session(PostId postId) =>
       _sessions.putIfAbsent(postId, () => _CommentsSession(postId, _apiClient, _localStore));
 
   Future<void> _clearSessions() async {
@@ -52,7 +54,7 @@ class CommentsRepositoryImpl implements CommentsRepository {
 }
 
 class _CommentsSession {
-  final int postId;
+  final PostId postId;
   final ApiClient _apiClient;
   final LocalStore _localStore;
   final _subject = BehaviorSubject<ValueState<Comments>>.seeded(ValueState.empty());
@@ -65,7 +67,7 @@ class _CommentsSession {
   ValueStream<ValueState<Comments>> get valueStream => _subject.stream;
 
   _CommentsSession(this.postId, this._apiClient, this._localStore) {
-    _watchSub = _localStore.watchCommentsForPost(postId).listen((rows) {
+    _watchSub = _localStore.watchCommentsForPost(postId.toWire).listen((rows) {
       // Ignore the initial empty emission until we have a snapshot (or a non-empty cache).
       if (rows.isEmpty && _cached == null) {
         return;
@@ -93,12 +95,12 @@ class _CommentsSession {
     _emit();
 
     try {
-      final result = await _apiClient.getPostComments(postId: postId);
+      final result = await _apiClient.getPostComments(postId: PostIdDto(postId.toWire));
       if (result.isError) {
         _syncError = result.requiredError;
       } else {
         final local = result.requiredValue.comments.map((e) => e.toLocalCommentDto()).toList();
-        await _localStore.replaceCommentsForPost(postId, local);
+        await _localStore.replaceCommentsForPost(postId.toWire, local);
         // Watch may lag; apply network result immediately for callers awaiting reload.
         _cached = Comments(items: local.map((e) => e.toComment()).sortedById());
       }
@@ -137,14 +139,19 @@ class _CommentsSession {
 
 extension on CommentDto {
   LocalCommentDto toLocalCommentDto() =>
-      LocalCommentDto(id: id, postId: postId, userId: userId.value, body: body, username: username);
+      LocalCommentDto(id: id.value, postId: postId.value, userId: userId.value, body: body, username: username);
 }
 
 extension on LocalCommentDto {
-  Comment toComment() =>
-      Comment(id: id, body: body, postId: postId, userId: UserId.fromWire(userId), username: username);
+  Comment toComment() => Comment(
+    id: CommentId.fromWire(id),
+    body: body,
+    postId: PostId.fromWire(postId),
+    userId: UserId.fromWire(userId),
+    username: username,
+  );
 }
 
 extension on Iterable<Comment> {
-  List<Comment> sortedById() => [...this]..sort((a, b) => a.id.compareTo(b.id));
+  List<Comment> sortedById() => [...this]..sort((a, b) => a.id.stringValue.compareTo(b.id.stringValue));
 }

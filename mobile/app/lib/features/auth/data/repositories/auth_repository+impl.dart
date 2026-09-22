@@ -79,7 +79,7 @@ class AuthRepositoryImpl with LoggerObject, DescriptionProvider implements AuthR
 
   // Runs all gates in parallel, emitting step-level progress into the session
   // stream. Advances to signedIn when all succeed; signs out on any failure.
-  Future<void> _runGates({required int userId}) async {
+  Future<void> _runGates({required String userId}) async {
     assert(_gates.isNotEmpty, 'Establishing gates were not provided — call initialize() first');
 
     final Map<String, AuthSessionEstablishingStatus> statuses = {for (final g in _gates) g.key: .pending};

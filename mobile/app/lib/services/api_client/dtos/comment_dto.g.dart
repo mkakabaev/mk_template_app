@@ -7,21 +7,21 @@ part of 'comment_dto.dart';
 // **************************************************************************
 
 CommentDto _$CommentDtoFromJson(Map<String, dynamic> json) {
-  $checkKeys(json, requiredKeys: const ['postId', 'userId']);
+  $checkKeys(json, requiredKeys: const ['id', 'postId', 'userId']);
   return CommentDto(
-    id: (json['id'] as num).toInt(),
+    id: CommentIdDto.fromJson(json['id'] as String),
     body: json['body'] as String,
-    postId: (json['postId'] as num).toInt(),
-    userId: UserIdDto.fromJson((json['userId'] as num).toInt()),
+    postId: PostIdDto.fromJson(json['postId'] as String),
+    userId: UserIdDto.fromJson(json['userId'] as String),
     username: json['username'] as String,
   );
 }
 
 Map<String, dynamic> _$CommentDtoToJson(CommentDto instance) =>
     <String, dynamic>{
-      'id': instance.id,
+      'id': CommentIdDto.toJson(instance.id),
       'body': instance.body,
-      'postId': instance.postId,
+      'postId': PostIdDto.toJson(instance.postId),
       'userId': UserIdDto.toJson(instance.userId),
       'username': instance.username,
     };

@@ -11,6 +11,7 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
 import 'package:app/app_config.dart' as _i433;
+import 'package:app/app_runtime.dart' as _i133;
 import 'package:app/features/app/app.dart' as _i901;
 import 'package:app/features/app/data/repositories/app_bootstrap_repository+impl.dart'
     as _i519;
@@ -100,6 +101,7 @@ extension GetItInjectableX on _i174.GetIt {
     final appConfigModule = _$AppConfigModule();
     final localStoreModule = _$LocalStoreModule();
     gh.lazySingleton<_i433.AppConfig>(() => appConfigModule.appConfig());
+    gh.lazySingleton<_i133.AppRuntime>(() => _i133.AppRuntime());
     gh.lazySingleton<_i390.BadRoutePageRoute>(() => _i390.BadRoutePageRoute());
     gh.lazySingleton<_i1020.HomeRoute>(() => _i1020.HomeRoute());
     gh.lazySingleton<_i516.LaunchRoute>(() => _i516.LaunchRoute());
@@ -127,14 +129,17 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i673.SetThemeModeUseCase>(
       () => _i673.SetThemeModeUseCase(gh<_i437.SettingsRepository>()),
     );
+    gh.lazySingleton<_i978.LocalStore>(
+      () => localStoreModule.localStore(
+        gh<_i433.AppConfig>(),
+        gh<_i133.AppRuntime>(),
+      ),
+    );
     gh.lazySingleton<_i578.PostsRoute>(
       () => _i578.PostsRoute(gh<_i626.PostCommentsRoute>()),
     );
     gh.lazySingleton<_i595.ApiClient>(
       () => _i595.ApiClient(gh<_i433.AppConfig>()),
-    );
-    gh.lazySingleton<_i978.LocalStore>(
-      () => localStoreModule.localStore(gh<_i433.AppConfig>()),
     );
     gh.lazySingleton<_i765.AuthRepository>(
       () => _i159.AuthRepositoryImpl(

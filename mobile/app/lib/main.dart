@@ -10,6 +10,7 @@ import 'package:app/navigation/deep_links.dart';
 import 'package:core/core.dart';
 
 import 'app.dart';
+import 'app_runtime.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,6 +21,7 @@ Future<void> main() async {
   Analytics.providers = [const LoggingAnalyticsProvider()];
 
   await getIt<InitializeSettingsUseCase>()();
+  await getIt<AppRuntime>().initialize();
 
   // Cold-start URI is awaited inside [DeepLinks.start]; do not block [runApp].
   unawaited(getIt<DeepLinks>().start());

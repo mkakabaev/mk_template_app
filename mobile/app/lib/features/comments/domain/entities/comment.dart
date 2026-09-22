@@ -1,10 +1,13 @@
+import 'package:app/features/posts/posts.dart';
 import 'package:app/features/users/users.dart';
 import 'package:equatable/equatable.dart';
 
+import 'comment_id.dart';
+
 class Comment extends Equatable {
-  final int id;
+  final CommentId id;
   final String body;
-  final int postId;
+  final PostId postId;
   final UserId userId;
   final String username;
 

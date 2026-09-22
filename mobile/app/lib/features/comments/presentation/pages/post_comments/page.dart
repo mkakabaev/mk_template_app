@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/l10n/l10n.dart';
+import 'package:app/features/posts/posts.dart';
 import 'package:app/ui/ui.dart';
 import 'package:core/core.dart';
 
@@ -16,7 +17,7 @@ import 'bloc.dart';
 class PostCommentsPage extends StatefulWidget {
   const PostCommentsPage({super.key, required this.postId});
 
-  final int postId;
+  final PostId postId;
 
   @override
   State createState() => _PostCommentsPageState();

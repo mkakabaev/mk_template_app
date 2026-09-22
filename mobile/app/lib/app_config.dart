@@ -9,6 +9,7 @@ enum Flavor { dev, stage, prod }
 /// Immutable process configuration for the active [Flavor].
 ///
 /// Prefer injecting this over reading flavor globals from services.
+/// For runtime paths and similar process facts, see `AppRuntime`.
 class AppConfig {
   final Flavor flavor;
   final String title;

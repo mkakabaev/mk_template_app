@@ -20,7 +20,7 @@ const _delayMillisecondsZoneKey = #apiClientDelayMilliseconds;
 typedef ApiClientCredentials = ({
   String token,
   String refreshToken,
-  int userId, // Not required for the API, but just as a demonstration of external data passed to the client
+  String userId, // Not required for the API, but just as a demonstration of external data passed to the client
 });
 
 ///
@@ -101,8 +101,8 @@ class ApiClient {
   FutureResult<PostsDto> getPostsForUser({required UserIdDto userId}) =>
       _sendRequest((restClient) => restClient.getPostsForUser(userId: userId.value));
 
-  FutureResult<CommentsDto> getPostComments({required int postId}) =>
-      _sendRequest((restClient) => restClient.getPostComments(postId: postId), delayMilliseconds: 2000);
+  FutureResult<CommentsDto> getPostComments({required PostIdDto postId}) =>
+      _sendRequest((restClient) => restClient.getPostComments(postId: postId.value), delayMilliseconds: 2000);
 
   // ------------------------------------------------------------------------------------------------
   // Transport

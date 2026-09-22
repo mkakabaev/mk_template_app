@@ -12,6 +12,7 @@ import 'package:app/features/auth/domain/use_cases/sign_up.dart';
 import 'package:app/features/comments/domain/use_cases/observe_comments_for_post.dart';
 import 'package:app/features/comments/domain/use_cases/reload_comments_for_post.dart';
 import 'package:app/features/posts/domain/entities/post.dart';
+import 'package:app/features/posts/domain/entities/post_id.dart';
 import 'package:app/features/posts/domain/entities/posts.dart';
 import 'package:app/features/posts/domain/use_cases/observe_my_posts.dart';
 import 'package:app/features/posts/domain/use_cases/reload_my_posts.dart';
@@ -44,13 +45,21 @@ import 'fakes/users_fakes.dart';
 import 'test_get_it.dart';
 
 /// Sample data so Posts / User Profile (indexed stack) never sit on a spinner.
-Posts samplePosts() => Posts(
-  items: [
-    Post(id: 1, userId: UserId.fromWire(1), title: 'Sample post', body: 'Body', tags: const [], commentsCount: 0),
-  ],
-);
+Posts samplePosts() =>
+    Posts(
+      items: [
+        Post(
+          id: PostId.fromWire('1'),
+          userId: UserId.fromWire('1'),
+          title: 'Sample post',
+          body: 'Body',
+          tags: const [],
+          commentsCount: 0,
+        ),
+      ],
+    );
 
-User sampleUser() => User(id: UserId.fromWire(1), username: 'ada', firstName: 'Ada', lastName: 'Lovelace');
+User sampleUser() => User(id: UserId.fromWire('1'), username: 'ada', firstName: 'Ada', lastName: 'Lovelace');
 
 /// Handles returned by [registerAppTestDependencies] for injecting links / session.
 class AppTestHarness {

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/features/posts/domain/entities/post.dart';
+import 'package:app/features/posts/domain/entities/post_id.dart';
 import 'package:app/features/posts/domain/entities/posts.dart';
 import 'package:app/features/posts/presentation/pages/posts/bloc.dart';
 import 'package:app/features/users/users.dart';
@@ -37,8 +38,15 @@ void main() {
   }
 
   /// The bloc reloads with [Future], an event-queue task. Flush it in tests that start empty.
-  Post post({int id = 7, String title = 'Hello'}) {
-    return Post(id: id, userId: UserId.fromWire(3), title: title, body: 'Body', tags: const [], commentsCount: 2);
+  Post post({String id = '7', String title = 'Hello'}) {
+    return Post(
+      id: PostId.fromWire(id),
+      userId: UserId.fromWire('3'),
+      title: title,
+      body: 'Body',
+      tags: const [],
+      commentsCount: 2,
+    );
   }
 
   Posts loadedPosts([Post? item]) => Posts(items: [item ?? post()]);
@@ -120,7 +128,7 @@ void main() {
     getIt.registerSingleton<PostCommentsRoute>(route);
     final bloc = buildBloc();
 
-    bloc.openComments(post(id: 12));
+    bloc.openComments(post(id: '12'));
 
     expect(route.pushes.single.pathParameters, {'postId': '12'});
   });

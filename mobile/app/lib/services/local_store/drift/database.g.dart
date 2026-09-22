@@ -3,28 +3,28 @@
 part of 'database.dart';
 
 // ignore_for_file: type=lint
-class $CachedPostsTable extends CachedPosts
-    with TableInfo<$CachedPostsTable, CachedPost> {
+class $PostTableTable extends PostTable
+    with TableInfo<$PostTableTable, PostRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $CachedPostsTable(this.attachedDatabase, [this._alias]);
+  $PostTableTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
-  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
     'id',
     aliasedName,
     false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
   );
   static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
   @override
-  late final GeneratedColumn<int> userId = GeneratedColumn<int>(
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
     'user_id',
     aliasedName,
     false,
-    type: DriftSqlType.int,
+    type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
   static const VerificationMeta _titleMeta = const VerificationMeta('title');
@@ -53,7 +53,7 @@ class $CachedPostsTable extends CachedPosts
         false,
         type: DriftSqlType.string,
         requiredDuringInsert: true,
-      ).withConverter<List<String>>($CachedPostsTable.$convertertags);
+      ).withConverter<List<String>>($PostTableTable.$convertertags);
   static const VerificationMeta _commentsCountMeta = const VerificationMeta(
     'commentsCount',
   );
@@ -90,16 +90,18 @@ class $CachedPostsTable extends CachedPosts
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'cached_posts';
+  static const String $name = 'post';
   @override
   VerificationContext validateIntegrity(
-    Insertable<CachedPost> instance, {
+    Insertable<PostRow> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
     }
     if (data.containsKey('user_id')) {
       context.handle(
@@ -148,15 +150,15 @@ class $CachedPostsTable extends CachedPosts
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  CachedPost map(Map<String, dynamic> data, {String? tablePrefix}) {
+  PostRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return CachedPost(
+    return PostRow(
       id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
+        DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
       userId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
+        DriftSqlType.string,
         data['${effectivePrefix}user_id'],
       )!,
       title: attachedDatabase.typeMapping.read(
@@ -167,7 +169,7 @@ class $CachedPostsTable extends CachedPosts
         DriftSqlType.string,
         data['${effectivePrefix}body'],
       )!,
-      tags: $CachedPostsTable.$convertertags.fromSql(
+      tags: $PostTableTable.$convertertags.fromSql(
         attachedDatabase.typeMapping.read(
           DriftSqlType.string,
           data['${effectivePrefix}tags'],
@@ -185,23 +187,23 @@ class $CachedPostsTable extends CachedPosts
   }
 
   @override
-  $CachedPostsTable createAlias(String alias) {
-    return $CachedPostsTable(attachedDatabase, alias);
+  $PostTableTable createAlias(String alias) {
+    return $PostTableTable(attachedDatabase, alias);
   }
 
   static TypeConverter<List<String>, String> $convertertags =
       const StringListConverter();
 }
 
-class CachedPost extends DataClass implements Insertable<CachedPost> {
-  final int id;
-  final int userId;
+class PostRow extends DataClass implements Insertable<PostRow> {
+  final String id;
+  final String userId;
   final String title;
   final String body;
   final List<String> tags;
   final int commentsCount;
   final DateTime? updatedAt;
-  const CachedPost({
+  const PostRow({
     required this.id,
     required this.userId,
     required this.title,
@@ -213,13 +215,13 @@ class CachedPost extends DataClass implements Insertable<CachedPost> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    map['id'] = Variable<int>(id);
-    map['user_id'] = Variable<int>(userId);
+    map['id'] = Variable<String>(id);
+    map['user_id'] = Variable<String>(userId);
     map['title'] = Variable<String>(title);
     map['body'] = Variable<String>(body);
     {
       map['tags'] = Variable<String>(
-        $CachedPostsTable.$convertertags.toSql(tags),
+        $PostTableTable.$convertertags.toSql(tags),
       );
     }
     map['comments_count'] = Variable<int>(commentsCount);
@@ -229,8 +231,8 @@ class CachedPost extends DataClass implements Insertable<CachedPost> {
     return map;
   }
 
-  CachedPostsCompanion toCompanion(bool nullToAbsent) {
-    return CachedPostsCompanion(
+  PostTableCompanion toCompanion(bool nullToAbsent) {
+    return PostTableCompanion(
       id: Value(id),
       userId: Value(userId),
       title: Value(title),
@@ -243,14 +245,14 @@ class CachedPost extends DataClass implements Insertable<CachedPost> {
     );
   }
 
-  factory CachedPost.fromJson(
+  factory PostRow.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return CachedPost(
-      id: serializer.fromJson<int>(json['id']),
-      userId: serializer.fromJson<int>(json['userId']),
+    return PostRow(
+      id: serializer.fromJson<String>(json['id']),
+      userId: serializer.fromJson<String>(json['userId']),
       title: serializer.fromJson<String>(json['title']),
       body: serializer.fromJson<String>(json['body']),
       tags: serializer.fromJson<List<String>>(json['tags']),
@@ -262,8 +264,8 @@ class CachedPost extends DataClass implements Insertable<CachedPost> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
-      'id': serializer.toJson<int>(id),
-      'userId': serializer.toJson<int>(userId),
+      'id': serializer.toJson<String>(id),
+      'userId': serializer.toJson<String>(userId),
       'title': serializer.toJson<String>(title),
       'body': serializer.toJson<String>(body),
       'tags': serializer.toJson<List<String>>(tags),
@@ -272,15 +274,15 @@ class CachedPost extends DataClass implements Insertable<CachedPost> {
     };
   }
 
-  CachedPost copyWith({
-    int? id,
-    int? userId,
+  PostRow copyWith({
+    String? id,
+    String? userId,
     String? title,
     String? body,
     List<String>? tags,
     int? commentsCount,
     Value<DateTime?> updatedAt = const Value.absent(),
-  }) => CachedPost(
+  }) => PostRow(
     id: id ?? this.id,
     userId: userId ?? this.userId,
     title: title ?? this.title,
@@ -289,8 +291,8 @@ class CachedPost extends DataClass implements Insertable<CachedPost> {
     commentsCount: commentsCount ?? this.commentsCount,
     updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
   );
-  CachedPost copyWithCompanion(CachedPostsCompanion data) {
-    return CachedPost(
+  PostRow copyWithCompanion(PostTableCompanion data) {
+    return PostRow(
       id: data.id.present ? data.id.value : this.id,
       userId: data.userId.present ? data.userId.value : this.userId,
       title: data.title.present ? data.title.value : this.title,
@@ -305,7 +307,7 @@ class CachedPost extends DataClass implements Insertable<CachedPost> {
 
   @override
   String toString() {
-    return (StringBuffer('CachedPost(')
+    return (StringBuffer('PostRow(')
           ..write('id: $id, ')
           ..write('userId: $userId, ')
           ..write('title: $title, ')
@@ -323,7 +325,7 @@ class CachedPost extends DataClass implements Insertable<CachedPost> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is CachedPost &&
+      (other is PostRow &&
           other.id == this.id &&
           other.userId == this.userId &&
           other.title == this.title &&
@@ -333,15 +335,16 @@ class CachedPost extends DataClass implements Insertable<CachedPost> {
           other.updatedAt == this.updatedAt);
 }
 
-class CachedPostsCompanion extends UpdateCompanion<CachedPost> {
-  final Value<int> id;
-  final Value<int> userId;
+class PostTableCompanion extends UpdateCompanion<PostRow> {
+  final Value<String> id;
+  final Value<String> userId;
   final Value<String> title;
   final Value<String> body;
   final Value<List<String>> tags;
   final Value<int> commentsCount;
   final Value<DateTime?> updatedAt;
-  const CachedPostsCompanion({
+  final Value<int> rowid;
+  const PostTableCompanion({
     this.id = const Value.absent(),
     this.userId = const Value.absent(),
     this.title = const Value.absent(),
@@ -349,28 +352,32 @@ class CachedPostsCompanion extends UpdateCompanion<CachedPost> {
     this.tags = const Value.absent(),
     this.commentsCount = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
   });
-  CachedPostsCompanion.insert({
-    this.id = const Value.absent(),
-    required int userId,
+  PostTableCompanion.insert({
+    required String id,
+    required String userId,
     required String title,
     required String body,
     required List<String> tags,
     required int commentsCount,
     this.updatedAt = const Value.absent(),
-  }) : userId = Value(userId),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       userId = Value(userId),
        title = Value(title),
        body = Value(body),
        tags = Value(tags),
        commentsCount = Value(commentsCount);
-  static Insertable<CachedPost> custom({
-    Expression<int>? id,
-    Expression<int>? userId,
+  static Insertable<PostRow> custom({
+    Expression<String>? id,
+    Expression<String>? userId,
     Expression<String>? title,
     Expression<String>? body,
     Expression<String>? tags,
     Expression<int>? commentsCount,
     Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -380,19 +387,21 @@ class CachedPostsCompanion extends UpdateCompanion<CachedPost> {
       if (tags != null) 'tags': tags,
       if (commentsCount != null) 'comments_count': commentsCount,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
     });
   }
 
-  CachedPostsCompanion copyWith({
-    Value<int>? id,
-    Value<int>? userId,
+  PostTableCompanion copyWith({
+    Value<String>? id,
+    Value<String>? userId,
     Value<String>? title,
     Value<String>? body,
     Value<List<String>>? tags,
     Value<int>? commentsCount,
     Value<DateTime?>? updatedAt,
+    Value<int>? rowid,
   }) {
-    return CachedPostsCompanion(
+    return PostTableCompanion(
       id: id ?? this.id,
       userId: userId ?? this.userId,
       title: title ?? this.title,
@@ -400,6 +409,7 @@ class CachedPostsCompanion extends UpdateCompanion<CachedPost> {
       tags: tags ?? this.tags,
       commentsCount: commentsCount ?? this.commentsCount,
       updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
     );
   }
 
@@ -407,10 +417,10 @@ class CachedPostsCompanion extends UpdateCompanion<CachedPost> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     if (id.present) {
-      map['id'] = Variable<int>(id.value);
+      map['id'] = Variable<String>(id.value);
     }
     if (userId.present) {
-      map['user_id'] = Variable<int>(userId.value);
+      map['user_id'] = Variable<String>(userId.value);
     }
     if (title.present) {
       map['title'] = Variable<String>(title.value);
@@ -420,7 +430,7 @@ class CachedPostsCompanion extends UpdateCompanion<CachedPost> {
     }
     if (tags.present) {
       map['tags'] = Variable<String>(
-        $CachedPostsTable.$convertertags.toSql(tags.value),
+        $PostTableTable.$convertertags.toSql(tags.value),
       );
     }
     if (commentsCount.present) {
@@ -429,55 +439,59 @@ class CachedPostsCompanion extends UpdateCompanion<CachedPost> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
     return map;
   }
 
   @override
   String toString() {
-    return (StringBuffer('CachedPostsCompanion(')
+    return (StringBuffer('PostTableCompanion(')
           ..write('id: $id, ')
           ..write('userId: $userId, ')
           ..write('title: $title, ')
           ..write('body: $body, ')
           ..write('tags: $tags, ')
           ..write('commentsCount: $commentsCount, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
 }
 
-class $CachedCommentsTable extends CachedComments
-    with TableInfo<$CachedCommentsTable, CachedComment> {
+class $CommentTableTable extends CommentTable
+    with TableInfo<$CommentTableTable, CommentRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $CachedCommentsTable(this.attachedDatabase, [this._alias]);
+  $CommentTableTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
-  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
     'id',
     aliasedName,
     false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
   );
   static const VerificationMeta _postIdMeta = const VerificationMeta('postId');
   @override
-  late final GeneratedColumn<int> postId = GeneratedColumn<int>(
+  late final GeneratedColumn<String> postId = GeneratedColumn<String>(
     'post_id',
     aliasedName,
     false,
-    type: DriftSqlType.int,
+    type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
   static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
   @override
-  late final GeneratedColumn<int> userId = GeneratedColumn<int>(
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
     'user_id',
     aliasedName,
     false,
-    type: DriftSqlType.int,
+    type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
   static const VerificationMeta _bodyMeta = const VerificationMeta('body');
@@ -524,16 +538,18 @@ class $CachedCommentsTable extends CachedComments
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'cached_comments';
+  static const String $name = 'comment';
   @override
   VerificationContext validateIntegrity(
-    Insertable<CachedComment> instance, {
+    Insertable<CommentRow> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
     }
     if (data.containsKey('post_id')) {
       context.handle(
@@ -579,19 +595,19 @@ class $CachedCommentsTable extends CachedComments
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  CachedComment map(Map<String, dynamic> data, {String? tablePrefix}) {
+  CommentRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return CachedComment(
+    return CommentRow(
       id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
+        DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
       postId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
+        DriftSqlType.string,
         data['${effectivePrefix}post_id'],
       )!,
       userId: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
+        DriftSqlType.string,
         data['${effectivePrefix}user_id'],
       )!,
       body: attachedDatabase.typeMapping.read(
@@ -610,19 +626,19 @@ class $CachedCommentsTable extends CachedComments
   }
 
   @override
-  $CachedCommentsTable createAlias(String alias) {
-    return $CachedCommentsTable(attachedDatabase, alias);
+  $CommentTableTable createAlias(String alias) {
+    return $CommentTableTable(attachedDatabase, alias);
   }
 }
 
-class CachedComment extends DataClass implements Insertable<CachedComment> {
-  final int id;
-  final int postId;
-  final int userId;
+class CommentRow extends DataClass implements Insertable<CommentRow> {
+  final String id;
+  final String postId;
+  final String userId;
   final String body;
   final String username;
   final DateTime? updatedAt;
-  const CachedComment({
+  const CommentRow({
     required this.id,
     required this.postId,
     required this.userId,
@@ -633,9 +649,9 @@ class CachedComment extends DataClass implements Insertable<CachedComment> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    map['id'] = Variable<int>(id);
-    map['post_id'] = Variable<int>(postId);
-    map['user_id'] = Variable<int>(userId);
+    map['id'] = Variable<String>(id);
+    map['post_id'] = Variable<String>(postId);
+    map['user_id'] = Variable<String>(userId);
     map['body'] = Variable<String>(body);
     map['username'] = Variable<String>(username);
     if (!nullToAbsent || updatedAt != null) {
@@ -644,8 +660,8 @@ class CachedComment extends DataClass implements Insertable<CachedComment> {
     return map;
   }
 
-  CachedCommentsCompanion toCompanion(bool nullToAbsent) {
-    return CachedCommentsCompanion(
+  CommentTableCompanion toCompanion(bool nullToAbsent) {
+    return CommentTableCompanion(
       id: Value(id),
       postId: Value(postId),
       userId: Value(userId),
@@ -657,15 +673,15 @@ class CachedComment extends DataClass implements Insertable<CachedComment> {
     );
   }
 
-  factory CachedComment.fromJson(
+  factory CommentRow.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return CachedComment(
-      id: serializer.fromJson<int>(json['id']),
-      postId: serializer.fromJson<int>(json['postId']),
-      userId: serializer.fromJson<int>(json['userId']),
+    return CommentRow(
+      id: serializer.fromJson<String>(json['id']),
+      postId: serializer.fromJson<String>(json['postId']),
+      userId: serializer.fromJson<String>(json['userId']),
       body: serializer.fromJson<String>(json['body']),
       username: serializer.fromJson<String>(json['username']),
       updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
@@ -675,23 +691,23 @@ class CachedComment extends DataClass implements Insertable<CachedComment> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
-      'id': serializer.toJson<int>(id),
-      'postId': serializer.toJson<int>(postId),
-      'userId': serializer.toJson<int>(userId),
+      'id': serializer.toJson<String>(id),
+      'postId': serializer.toJson<String>(postId),
+      'userId': serializer.toJson<String>(userId),
       'body': serializer.toJson<String>(body),
       'username': serializer.toJson<String>(username),
       'updatedAt': serializer.toJson<DateTime?>(updatedAt),
     };
   }
 
-  CachedComment copyWith({
-    int? id,
-    int? postId,
-    int? userId,
+  CommentRow copyWith({
+    String? id,
+    String? postId,
+    String? userId,
     String? body,
     String? username,
     Value<DateTime?> updatedAt = const Value.absent(),
-  }) => CachedComment(
+  }) => CommentRow(
     id: id ?? this.id,
     postId: postId ?? this.postId,
     userId: userId ?? this.userId,
@@ -699,8 +715,8 @@ class CachedComment extends DataClass implements Insertable<CachedComment> {
     username: username ?? this.username,
     updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
   );
-  CachedComment copyWithCompanion(CachedCommentsCompanion data) {
-    return CachedComment(
+  CommentRow copyWithCompanion(CommentTableCompanion data) {
+    return CommentRow(
       id: data.id.present ? data.id.value : this.id,
       postId: data.postId.present ? data.postId.value : this.postId,
       userId: data.userId.present ? data.userId.value : this.userId,
@@ -712,7 +728,7 @@ class CachedComment extends DataClass implements Insertable<CachedComment> {
 
   @override
   String toString() {
-    return (StringBuffer('CachedComment(')
+    return (StringBuffer('CommentRow(')
           ..write('id: $id, ')
           ..write('postId: $postId, ')
           ..write('userId: $userId, ')
@@ -729,7 +745,7 @@ class CachedComment extends DataClass implements Insertable<CachedComment> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is CachedComment &&
+      (other is CommentRow &&
           other.id == this.id &&
           other.postId == this.postId &&
           other.userId == this.userId &&
@@ -738,39 +754,44 @@ class CachedComment extends DataClass implements Insertable<CachedComment> {
           other.updatedAt == this.updatedAt);
 }
 
-class CachedCommentsCompanion extends UpdateCompanion<CachedComment> {
-  final Value<int> id;
-  final Value<int> postId;
-  final Value<int> userId;
+class CommentTableCompanion extends UpdateCompanion<CommentRow> {
+  final Value<String> id;
+  final Value<String> postId;
+  final Value<String> userId;
   final Value<String> body;
   final Value<String> username;
   final Value<DateTime?> updatedAt;
-  const CachedCommentsCompanion({
+  final Value<int> rowid;
+  const CommentTableCompanion({
     this.id = const Value.absent(),
     this.postId = const Value.absent(),
     this.userId = const Value.absent(),
     this.body = const Value.absent(),
     this.username = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
   });
-  CachedCommentsCompanion.insert({
-    this.id = const Value.absent(),
-    required int postId,
-    required int userId,
+  CommentTableCompanion.insert({
+    required String id,
+    required String postId,
+    required String userId,
     required String body,
     required String username,
     this.updatedAt = const Value.absent(),
-  }) : postId = Value(postId),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       postId = Value(postId),
        userId = Value(userId),
        body = Value(body),
        username = Value(username);
-  static Insertable<CachedComment> custom({
-    Expression<int>? id,
-    Expression<int>? postId,
-    Expression<int>? userId,
+  static Insertable<CommentRow> custom({
+    Expression<String>? id,
+    Expression<String>? postId,
+    Expression<String>? userId,
     Expression<String>? body,
     Expression<String>? username,
     Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -779,24 +800,27 @@ class CachedCommentsCompanion extends UpdateCompanion<CachedComment> {
       if (body != null) 'body': body,
       if (username != null) 'username': username,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
     });
   }
 
-  CachedCommentsCompanion copyWith({
-    Value<int>? id,
-    Value<int>? postId,
-    Value<int>? userId,
+  CommentTableCompanion copyWith({
+    Value<String>? id,
+    Value<String>? postId,
+    Value<String>? userId,
     Value<String>? body,
     Value<String>? username,
     Value<DateTime?>? updatedAt,
+    Value<int>? rowid,
   }) {
-    return CachedCommentsCompanion(
+    return CommentTableCompanion(
       id: id ?? this.id,
       postId: postId ?? this.postId,
       userId: userId ?? this.userId,
       body: body ?? this.body,
       username: username ?? this.username,
       updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
     );
   }
 
@@ -804,13 +828,13 @@ class CachedCommentsCompanion extends UpdateCompanion<CachedComment> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     if (id.present) {
-      map['id'] = Variable<int>(id.value);
+      map['id'] = Variable<String>(id.value);
     }
     if (postId.present) {
-      map['post_id'] = Variable<int>(postId.value);
+      map['post_id'] = Variable<String>(postId.value);
     }
     if (userId.present) {
-      map['user_id'] = Variable<int>(userId.value);
+      map['user_id'] = Variable<String>(userId.value);
     }
     if (body.present) {
       map['body'] = Variable<String>(body.value);
@@ -821,37 +845,41 @@ class CachedCommentsCompanion extends UpdateCompanion<CachedComment> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
     return map;
   }
 
   @override
   String toString() {
-    return (StringBuffer('CachedCommentsCompanion(')
+    return (StringBuffer('CommentTableCompanion(')
           ..write('id: $id, ')
           ..write('postId: $postId, ')
           ..write('userId: $userId, ')
           ..write('body: $body, ')
           ..write('username: $username, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
 }
 
-class $CachedUsersTable extends CachedUsers
-    with TableInfo<$CachedUsersTable, CachedUser> {
+class $UserTableTable extends UserTable
+    with TableInfo<$UserTableTable, UserRow> {
   @override
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
-  $CachedUsersTable(this.attachedDatabase, [this._alias]);
+  $UserTableTable(this.attachedDatabase, [this._alias]);
   static const VerificationMeta _idMeta = const VerificationMeta('id');
   @override
-  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
     'id',
     aliasedName,
     false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
   );
   static const VerificationMeta _usernameMeta = const VerificationMeta(
     'username',
@@ -921,16 +949,18 @@ class $CachedUsersTable extends CachedUsers
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'cached_users';
+  static const String $name = 'user';
   @override
   VerificationContext validateIntegrity(
-    Insertable<CachedUser> instance, {
+    Insertable<UserRow> instance, {
     bool isInserting = false,
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
     if (data.containsKey('id')) {
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
     }
     if (data.containsKey('username')) {
       context.handle(
@@ -974,11 +1004,11 @@ class $CachedUsersTable extends CachedUsers
   @override
   Set<GeneratedColumn> get $primaryKey => {id};
   @override
-  CachedUser map(Map<String, dynamic> data, {String? tablePrefix}) {
+  UserRow map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return CachedUser(
+    return UserRow(
       id: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
+        DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
       username: attachedDatabase.typeMapping.read(
@@ -1005,19 +1035,19 @@ class $CachedUsersTable extends CachedUsers
   }
 
   @override
-  $CachedUsersTable createAlias(String alias) {
-    return $CachedUsersTable(attachedDatabase, alias);
+  $UserTableTable createAlias(String alias) {
+    return $UserTableTable(attachedDatabase, alias);
   }
 }
 
-class CachedUser extends DataClass implements Insertable<CachedUser> {
-  final int id;
+class UserRow extends DataClass implements Insertable<UserRow> {
+  final String id;
   final String username;
   final String firstName;
   final String lastName;
   final String? imageUrl;
   final DateTime? updatedAt;
-  const CachedUser({
+  const UserRow({
     required this.id,
     required this.username,
     required this.firstName,
@@ -1028,7 +1058,7 @@ class CachedUser extends DataClass implements Insertable<CachedUser> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    map['id'] = Variable<int>(id);
+    map['id'] = Variable<String>(id);
     map['username'] = Variable<String>(username);
     map['first_name'] = Variable<String>(firstName);
     map['last_name'] = Variable<String>(lastName);
@@ -1041,8 +1071,8 @@ class CachedUser extends DataClass implements Insertable<CachedUser> {
     return map;
   }
 
-  CachedUsersCompanion toCompanion(bool nullToAbsent) {
-    return CachedUsersCompanion(
+  UserTableCompanion toCompanion(bool nullToAbsent) {
+    return UserTableCompanion(
       id: Value(id),
       username: Value(username),
       firstName: Value(firstName),
@@ -1056,13 +1086,13 @@ class CachedUser extends DataClass implements Insertable<CachedUser> {
     );
   }
 
-  factory CachedUser.fromJson(
+  factory UserRow.fromJson(
     Map<String, dynamic> json, {
     ValueSerializer? serializer,
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
-    return CachedUser(
-      id: serializer.fromJson<int>(json['id']),
+    return UserRow(
+      id: serializer.fromJson<String>(json['id']),
       username: serializer.fromJson<String>(json['username']),
       firstName: serializer.fromJson<String>(json['firstName']),
       lastName: serializer.fromJson<String>(json['lastName']),
@@ -1074,7 +1104,7 @@ class CachedUser extends DataClass implements Insertable<CachedUser> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
-      'id': serializer.toJson<int>(id),
+      'id': serializer.toJson<String>(id),
       'username': serializer.toJson<String>(username),
       'firstName': serializer.toJson<String>(firstName),
       'lastName': serializer.toJson<String>(lastName),
@@ -1083,14 +1113,14 @@ class CachedUser extends DataClass implements Insertable<CachedUser> {
     };
   }
 
-  CachedUser copyWith({
-    int? id,
+  UserRow copyWith({
+    String? id,
     String? username,
     String? firstName,
     String? lastName,
     Value<String?> imageUrl = const Value.absent(),
     Value<DateTime?> updatedAt = const Value.absent(),
-  }) => CachedUser(
+  }) => UserRow(
     id: id ?? this.id,
     username: username ?? this.username,
     firstName: firstName ?? this.firstName,
@@ -1098,8 +1128,8 @@ class CachedUser extends DataClass implements Insertable<CachedUser> {
     imageUrl: imageUrl.present ? imageUrl.value : this.imageUrl,
     updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
   );
-  CachedUser copyWithCompanion(CachedUsersCompanion data) {
-    return CachedUser(
+  UserRow copyWithCompanion(UserTableCompanion data) {
+    return UserRow(
       id: data.id.present ? data.id.value : this.id,
       username: data.username.present ? data.username.value : this.username,
       firstName: data.firstName.present ? data.firstName.value : this.firstName,
@@ -1111,7 +1141,7 @@ class CachedUser extends DataClass implements Insertable<CachedUser> {
 
   @override
   String toString() {
-    return (StringBuffer('CachedUser(')
+    return (StringBuffer('UserRow(')
           ..write('id: $id, ')
           ..write('username: $username, ')
           ..write('firstName: $firstName, ')
@@ -1128,7 +1158,7 @@ class CachedUser extends DataClass implements Insertable<CachedUser> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      (other is CachedUser &&
+      (other is UserRow &&
           other.id == this.id &&
           other.username == this.username &&
           other.firstName == this.firstName &&
@@ -1137,38 +1167,43 @@ class CachedUser extends DataClass implements Insertable<CachedUser> {
           other.updatedAt == this.updatedAt);
 }
 
-class CachedUsersCompanion extends UpdateCompanion<CachedUser> {
-  final Value<int> id;
+class UserTableCompanion extends UpdateCompanion<UserRow> {
+  final Value<String> id;
   final Value<String> username;
   final Value<String> firstName;
   final Value<String> lastName;
   final Value<String?> imageUrl;
   final Value<DateTime?> updatedAt;
-  const CachedUsersCompanion({
+  final Value<int> rowid;
+  const UserTableCompanion({
     this.id = const Value.absent(),
     this.username = const Value.absent(),
     this.firstName = const Value.absent(),
     this.lastName = const Value.absent(),
     this.imageUrl = const Value.absent(),
     this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
   });
-  CachedUsersCompanion.insert({
-    this.id = const Value.absent(),
+  UserTableCompanion.insert({
+    required String id,
     required String username,
     required String firstName,
     required String lastName,
     this.imageUrl = const Value.absent(),
     this.updatedAt = const Value.absent(),
-  }) : username = Value(username),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       username = Value(username),
        firstName = Value(firstName),
        lastName = Value(lastName);
-  static Insertable<CachedUser> custom({
-    Expression<int>? id,
+  static Insertable<UserRow> custom({
+    Expression<String>? id,
     Expression<String>? username,
     Expression<String>? firstName,
     Expression<String>? lastName,
     Expression<String>? imageUrl,
     Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1177,24 +1212,27 @@ class CachedUsersCompanion extends UpdateCompanion<CachedUser> {
       if (lastName != null) 'last_name': lastName,
       if (imageUrl != null) 'image_url': imageUrl,
       if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
     });
   }
 
-  CachedUsersCompanion copyWith({
-    Value<int>? id,
+  UserTableCompanion copyWith({
+    Value<String>? id,
     Value<String>? username,
     Value<String>? firstName,
     Value<String>? lastName,
     Value<String?>? imageUrl,
     Value<DateTime?>? updatedAt,
+    Value<int>? rowid,
   }) {
-    return CachedUsersCompanion(
+    return UserTableCompanion(
       id: id ?? this.id,
       username: username ?? this.username,
       firstName: firstName ?? this.firstName,
       lastName: lastName ?? this.lastName,
       imageUrl: imageUrl ?? this.imageUrl,
       updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
     );
   }
 
@@ -1202,7 +1240,7 @@ class CachedUsersCompanion extends UpdateCompanion<CachedUser> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     if (id.present) {
-      map['id'] = Variable<int>(id.value);
+      map['id'] = Variable<String>(id.value);
     }
     if (username.present) {
       map['username'] = Variable<String>(username.value);
@@ -1219,18 +1257,22 @@ class CachedUsersCompanion extends UpdateCompanion<CachedUser> {
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
     return map;
   }
 
   @override
   String toString() {
-    return (StringBuffer('CachedUsersCompanion(')
+    return (StringBuffer('UserTableCompanion(')
           ..write('id: $id, ')
           ..write('username: $username, ')
           ..write('firstName: $firstName, ')
           ..write('lastName: $lastName, ')
           ..write('imageUrl: $imageUrl, ')
-          ..write('updatedAt: $updatedAt')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
           ..write(')'))
         .toString();
   }
@@ -1239,56 +1281,58 @@ class CachedUsersCompanion extends UpdateCompanion<CachedUser> {
 abstract class _$LocalStoreDatabase extends GeneratedDatabase {
   _$LocalStoreDatabase(QueryExecutor e) : super(e);
   $LocalStoreDatabaseManager get managers => $LocalStoreDatabaseManager(this);
-  late final $CachedPostsTable cachedPosts = $CachedPostsTable(this);
-  late final $CachedCommentsTable cachedComments = $CachedCommentsTable(this);
-  late final $CachedUsersTable cachedUsers = $CachedUsersTable(this);
+  late final $PostTableTable postTable = $PostTableTable(this);
+  late final $CommentTableTable commentTable = $CommentTableTable(this);
+  late final $UserTableTable userTable = $UserTableTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
-    cachedPosts,
-    cachedComments,
-    cachedUsers,
+    postTable,
+    commentTable,
+    userTable,
   ];
 }
 
-typedef $$CachedPostsTableCreateCompanionBuilder =
-    CachedPostsCompanion Function({
-      Value<int> id,
-      required int userId,
+typedef $$PostTableTableCreateCompanionBuilder =
+    PostTableCompanion Function({
+      required String id,
+      required String userId,
       required String title,
       required String body,
       required List<String> tags,
       required int commentsCount,
       Value<DateTime?> updatedAt,
+      Value<int> rowid,
     });
-typedef $$CachedPostsTableUpdateCompanionBuilder =
-    CachedPostsCompanion Function({
-      Value<int> id,
-      Value<int> userId,
+typedef $$PostTableTableUpdateCompanionBuilder =
+    PostTableCompanion Function({
+      Value<String> id,
+      Value<String> userId,
       Value<String> title,
       Value<String> body,
       Value<List<String>> tags,
       Value<int> commentsCount,
       Value<DateTime?> updatedAt,
+      Value<int> rowid,
     });
 
-class $$CachedPostsTableFilterComposer
-    extends Composer<_$LocalStoreDatabase, $CachedPostsTable> {
-  $$CachedPostsTableFilterComposer({
+class $$PostTableTableFilterComposer
+    extends Composer<_$LocalStoreDatabase, $PostTableTable> {
+  $$PostTableTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id => $composableBuilder(
+  ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get userId => $composableBuilder(
+  ColumnFilters<String> get userId => $composableBuilder(
     column: $table.userId,
     builder: (column) => ColumnFilters(column),
   );
@@ -1320,21 +1364,21 @@ class $$CachedPostsTableFilterComposer
   );
 }
 
-class $$CachedPostsTableOrderingComposer
-    extends Composer<_$LocalStoreDatabase, $CachedPostsTable> {
-  $$CachedPostsTableOrderingComposer({
+class $$PostTableTableOrderingComposer
+    extends Composer<_$LocalStoreDatabase, $PostTableTable> {
+  $$PostTableTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get id => $composableBuilder(
+  ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get userId => $composableBuilder(
+  ColumnOrderings<String> get userId => $composableBuilder(
     column: $table.userId,
     builder: (column) => ColumnOrderings(column),
   );
@@ -1365,19 +1409,19 @@ class $$CachedPostsTableOrderingComposer
   );
 }
 
-class $$CachedPostsTableAnnotationComposer
-    extends Composer<_$LocalStoreDatabase, $CachedPostsTable> {
-  $$CachedPostsTableAnnotationComposer({
+class $$PostTableTableAnnotationComposer
+    extends Composer<_$LocalStoreDatabase, $PostTableTable> {
+  $$PostTableTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
+  GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<int> get userId =>
+  GeneratedColumn<String> get userId =>
       $composableBuilder(column: $table.userId, builder: (column) => column);
 
   GeneratedColumn<String> get title =>
@@ -1398,47 +1442,46 @@ class $$CachedPostsTableAnnotationComposer
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 }
 
-class $$CachedPostsTableTableManager
+class $$PostTableTableTableManager
     extends
         RootTableManager<
           _$LocalStoreDatabase,
-          $CachedPostsTable,
-          CachedPost,
-          $$CachedPostsTableFilterComposer,
-          $$CachedPostsTableOrderingComposer,
-          $$CachedPostsTableAnnotationComposer,
-          $$CachedPostsTableCreateCompanionBuilder,
-          $$CachedPostsTableUpdateCompanionBuilder,
+          $PostTableTable,
+          PostRow,
+          $$PostTableTableFilterComposer,
+          $$PostTableTableOrderingComposer,
+          $$PostTableTableAnnotationComposer,
+          $$PostTableTableCreateCompanionBuilder,
+          $$PostTableTableUpdateCompanionBuilder,
           (
-            CachedPost,
-            BaseReferences<_$LocalStoreDatabase, $CachedPostsTable, CachedPost>,
+            PostRow,
+            BaseReferences<_$LocalStoreDatabase, $PostTableTable, PostRow>,
           ),
-          CachedPost,
+          PostRow,
           PrefetchHooks Function()
         > {
-  $$CachedPostsTableTableManager(
-    _$LocalStoreDatabase db,
-    $CachedPostsTable table,
-  ) : super(
+  $$PostTableTableTableManager(_$LocalStoreDatabase db, $PostTableTable table)
+    : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$CachedPostsTableFilterComposer($db: db, $table: table),
+              $$PostTableTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$CachedPostsTableOrderingComposer($db: db, $table: table),
+              $$PostTableTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$CachedPostsTableAnnotationComposer($db: db, $table: table),
+              $$PostTableTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
-                Value<int> id = const Value.absent(),
-                Value<int> userId = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<String> userId = const Value.absent(),
                 Value<String> title = const Value.absent(),
                 Value<String> body = const Value.absent(),
                 Value<List<String>> tags = const Value.absent(),
                 Value<int> commentsCount = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
-              }) => CachedPostsCompanion(
+                Value<int> rowid = const Value.absent(),
+              }) => PostTableCompanion(
                 id: id,
                 userId: userId,
                 title: title,
@@ -1446,17 +1489,19 @@ class $$CachedPostsTableTableManager
                 tags: tags,
                 commentsCount: commentsCount,
                 updatedAt: updatedAt,
+                rowid: rowid,
               ),
           createCompanionCallback:
               ({
-                Value<int> id = const Value.absent(),
-                required int userId,
+                required String id,
+                required String userId,
                 required String title,
                 required String body,
                 required List<String> tags,
                 required int commentsCount,
                 Value<DateTime?> updatedAt = const Value.absent(),
-              }) => CachedPostsCompanion.insert(
+                Value<int> rowid = const Value.absent(),
+              }) => PostTableCompanion.insert(
                 id: id,
                 userId: userId,
                 title: title,
@@ -1464,15 +1509,16 @@ class $$CachedPostsTableTableManager
                 tags: tags,
                 commentsCount: commentsCount,
                 updatedAt: updatedAt,
+                rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$CachedPostsTable, CachedPost>(table),
+                  e.readTable<$PostTableTable, PostRow>(table),
                   BaseReferences<
                     _$LocalStoreDatabase,
-                    $CachedPostsTable,
-                    CachedPost
+                    $PostTableTable,
+                    PostRow
                   >(db, table, e),
                 ),
               )
@@ -1482,62 +1528,61 @@ class $$CachedPostsTableTableManager
       );
 }
 
-typedef $$CachedPostsTableProcessedTableManager =
+typedef $$PostTableTableProcessedTableManager =
     ProcessedTableManager<
       _$LocalStoreDatabase,
-      $CachedPostsTable,
-      CachedPost,
-      $$CachedPostsTableFilterComposer,
-      $$CachedPostsTableOrderingComposer,
-      $$CachedPostsTableAnnotationComposer,
-      $$CachedPostsTableCreateCompanionBuilder,
-      $$CachedPostsTableUpdateCompanionBuilder,
-      (
-        CachedPost,
-        BaseReferences<_$LocalStoreDatabase, $CachedPostsTable, CachedPost>,
-      ),
-      CachedPost,
+      $PostTableTable,
+      PostRow,
+      $$PostTableTableFilterComposer,
+      $$PostTableTableOrderingComposer,
+      $$PostTableTableAnnotationComposer,
+      $$PostTableTableCreateCompanionBuilder,
+      $$PostTableTableUpdateCompanionBuilder,
+      (PostRow, BaseReferences<_$LocalStoreDatabase, $PostTableTable, PostRow>),
+      PostRow,
       PrefetchHooks Function()
     >;
-typedef $$CachedCommentsTableCreateCompanionBuilder =
-    CachedCommentsCompanion Function({
-      Value<int> id,
-      required int postId,
-      required int userId,
+typedef $$CommentTableTableCreateCompanionBuilder =
+    CommentTableCompanion Function({
+      required String id,
+      required String postId,
+      required String userId,
       required String body,
       required String username,
       Value<DateTime?> updatedAt,
+      Value<int> rowid,
     });
-typedef $$CachedCommentsTableUpdateCompanionBuilder =
-    CachedCommentsCompanion Function({
-      Value<int> id,
-      Value<int> postId,
-      Value<int> userId,
+typedef $$CommentTableTableUpdateCompanionBuilder =
+    CommentTableCompanion Function({
+      Value<String> id,
+      Value<String> postId,
+      Value<String> userId,
       Value<String> body,
       Value<String> username,
       Value<DateTime?> updatedAt,
+      Value<int> rowid,
     });
 
-class $$CachedCommentsTableFilterComposer
-    extends Composer<_$LocalStoreDatabase, $CachedCommentsTable> {
-  $$CachedCommentsTableFilterComposer({
+class $$CommentTableTableFilterComposer
+    extends Composer<_$LocalStoreDatabase, $CommentTableTable> {
+  $$CommentTableTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id => $composableBuilder(
+  ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get postId => $composableBuilder(
+  ColumnFilters<String> get postId => $composableBuilder(
     column: $table.postId,
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<int> get userId => $composableBuilder(
+  ColumnFilters<String> get userId => $composableBuilder(
     column: $table.userId,
     builder: (column) => ColumnFilters(column),
   );
@@ -1558,26 +1603,26 @@ class $$CachedCommentsTableFilterComposer
   );
 }
 
-class $$CachedCommentsTableOrderingComposer
-    extends Composer<_$LocalStoreDatabase, $CachedCommentsTable> {
-  $$CachedCommentsTableOrderingComposer({
+class $$CommentTableTableOrderingComposer
+    extends Composer<_$LocalStoreDatabase, $CommentTableTable> {
+  $$CommentTableTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get id => $composableBuilder(
+  ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get postId => $composableBuilder(
+  ColumnOrderings<String> get postId => $composableBuilder(
     column: $table.postId,
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get userId => $composableBuilder(
+  ColumnOrderings<String> get userId => $composableBuilder(
     column: $table.userId,
     builder: (column) => ColumnOrderings(column),
   );
@@ -1598,22 +1643,22 @@ class $$CachedCommentsTableOrderingComposer
   );
 }
 
-class $$CachedCommentsTableAnnotationComposer
-    extends Composer<_$LocalStoreDatabase, $CachedCommentsTable> {
-  $$CachedCommentsTableAnnotationComposer({
+class $$CommentTableTableAnnotationComposer
+    extends Composer<_$LocalStoreDatabase, $CommentTableTable> {
+  $$CommentTableTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
+  GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<int> get postId =>
+  GeneratedColumn<String> get postId =>
       $composableBuilder(column: $table.postId, builder: (column) => column);
 
-  GeneratedColumn<int> get userId =>
+  GeneratedColumn<String> get userId =>
       $composableBuilder(column: $table.userId, builder: (column) => column);
 
   GeneratedColumn<String> get body =>
@@ -1626,81 +1671,85 @@ class $$CachedCommentsTableAnnotationComposer
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 }
 
-class $$CachedCommentsTableTableManager
+class $$CommentTableTableTableManager
     extends
         RootTableManager<
           _$LocalStoreDatabase,
-          $CachedCommentsTable,
-          CachedComment,
-          $$CachedCommentsTableFilterComposer,
-          $$CachedCommentsTableOrderingComposer,
-          $$CachedCommentsTableAnnotationComposer,
-          $$CachedCommentsTableCreateCompanionBuilder,
-          $$CachedCommentsTableUpdateCompanionBuilder,
+          $CommentTableTable,
+          CommentRow,
+          $$CommentTableTableFilterComposer,
+          $$CommentTableTableOrderingComposer,
+          $$CommentTableTableAnnotationComposer,
+          $$CommentTableTableCreateCompanionBuilder,
+          $$CommentTableTableUpdateCompanionBuilder,
           (
-            CachedComment,
+            CommentRow,
             BaseReferences<
               _$LocalStoreDatabase,
-              $CachedCommentsTable,
-              CachedComment
+              $CommentTableTable,
+              CommentRow
             >,
           ),
-          CachedComment,
+          CommentRow,
           PrefetchHooks Function()
         > {
-  $$CachedCommentsTableTableManager(
+  $$CommentTableTableTableManager(
     _$LocalStoreDatabase db,
-    $CachedCommentsTable table,
+    $CommentTableTable table,
   ) : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$CachedCommentsTableFilterComposer($db: db, $table: table),
+              $$CommentTableTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$CachedCommentsTableOrderingComposer($db: db, $table: table),
+              $$CommentTableTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$CachedCommentsTableAnnotationComposer($db: db, $table: table),
+              $$CommentTableTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
-                Value<int> id = const Value.absent(),
-                Value<int> postId = const Value.absent(),
-                Value<int> userId = const Value.absent(),
+                Value<String> id = const Value.absent(),
+                Value<String> postId = const Value.absent(),
+                Value<String> userId = const Value.absent(),
                 Value<String> body = const Value.absent(),
                 Value<String> username = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
-              }) => CachedCommentsCompanion(
+                Value<int> rowid = const Value.absent(),
+              }) => CommentTableCompanion(
                 id: id,
                 postId: postId,
                 userId: userId,
                 body: body,
                 username: username,
                 updatedAt: updatedAt,
+                rowid: rowid,
               ),
           createCompanionCallback:
               ({
-                Value<int> id = const Value.absent(),
-                required int postId,
-                required int userId,
+                required String id,
+                required String postId,
+                required String userId,
                 required String body,
                 required String username,
                 Value<DateTime?> updatedAt = const Value.absent(),
-              }) => CachedCommentsCompanion.insert(
+                Value<int> rowid = const Value.absent(),
+              }) => CommentTableCompanion.insert(
                 id: id,
                 postId: postId,
                 userId: userId,
                 body: body,
                 username: username,
                 updatedAt: updatedAt,
+                rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$CachedCommentsTable, CachedComment>(table),
+                  e.readTable<$CommentTableTable, CommentRow>(table),
                   BaseReferences<
                     _$LocalStoreDatabase,
-                    $CachedCommentsTable,
-                    CachedComment
+                    $CommentTableTable,
+                    CommentRow
                   >(db, table, e),
                 ),
               )
@@ -1710,56 +1759,54 @@ class $$CachedCommentsTableTableManager
       );
 }
 
-typedef $$CachedCommentsTableProcessedTableManager =
+typedef $$CommentTableTableProcessedTableManager =
     ProcessedTableManager<
       _$LocalStoreDatabase,
-      $CachedCommentsTable,
-      CachedComment,
-      $$CachedCommentsTableFilterComposer,
-      $$CachedCommentsTableOrderingComposer,
-      $$CachedCommentsTableAnnotationComposer,
-      $$CachedCommentsTableCreateCompanionBuilder,
-      $$CachedCommentsTableUpdateCompanionBuilder,
+      $CommentTableTable,
+      CommentRow,
+      $$CommentTableTableFilterComposer,
+      $$CommentTableTableOrderingComposer,
+      $$CommentTableTableAnnotationComposer,
+      $$CommentTableTableCreateCompanionBuilder,
+      $$CommentTableTableUpdateCompanionBuilder,
       (
-        CachedComment,
-        BaseReferences<
-          _$LocalStoreDatabase,
-          $CachedCommentsTable,
-          CachedComment
-        >,
+        CommentRow,
+        BaseReferences<_$LocalStoreDatabase, $CommentTableTable, CommentRow>,
       ),
-      CachedComment,
+      CommentRow,
       PrefetchHooks Function()
     >;
-typedef $$CachedUsersTableCreateCompanionBuilder =
-    CachedUsersCompanion Function({
-      Value<int> id,
+typedef $$UserTableTableCreateCompanionBuilder =
+    UserTableCompanion Function({
+      required String id,
       required String username,
       required String firstName,
       required String lastName,
       Value<String?> imageUrl,
       Value<DateTime?> updatedAt,
+      Value<int> rowid,
     });
-typedef $$CachedUsersTableUpdateCompanionBuilder =
-    CachedUsersCompanion Function({
-      Value<int> id,
+typedef $$UserTableTableUpdateCompanionBuilder =
+    UserTableCompanion Function({
+      Value<String> id,
       Value<String> username,
       Value<String> firstName,
       Value<String> lastName,
       Value<String?> imageUrl,
       Value<DateTime?> updatedAt,
+      Value<int> rowid,
     });
 
-class $$CachedUsersTableFilterComposer
-    extends Composer<_$LocalStoreDatabase, $CachedUsersTable> {
-  $$CachedUsersTableFilterComposer({
+class $$UserTableTableFilterComposer
+    extends Composer<_$LocalStoreDatabase, $UserTableTable> {
+  $$UserTableTableFilterComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<int> get id => $composableBuilder(
+  ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnFilters(column),
   );
@@ -1790,16 +1837,16 @@ class $$CachedUsersTableFilterComposer
   );
 }
 
-class $$CachedUsersTableOrderingComposer
-    extends Composer<_$LocalStoreDatabase, $CachedUsersTable> {
-  $$CachedUsersTableOrderingComposer({
+class $$UserTableTableOrderingComposer
+    extends Composer<_$LocalStoreDatabase, $UserTableTable> {
+  $$UserTableTableOrderingComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<int> get id => $composableBuilder(
+  ColumnOrderings<String> get id => $composableBuilder(
     column: $table.id,
     builder: (column) => ColumnOrderings(column),
   );
@@ -1830,16 +1877,16 @@ class $$CachedUsersTableOrderingComposer
   );
 }
 
-class $$CachedUsersTableAnnotationComposer
-    extends Composer<_$LocalStoreDatabase, $CachedUsersTable> {
-  $$CachedUsersTableAnnotationComposer({
+class $$UserTableTableAnnotationComposer
+    extends Composer<_$LocalStoreDatabase, $UserTableTable> {
+  $$UserTableTableAnnotationComposer({
     required super.$db,
     required super.$table,
     super.joinBuilder,
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<int> get id =>
+  GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
   GeneratedColumn<String> get username =>
@@ -1858,77 +1905,79 @@ class $$CachedUsersTableAnnotationComposer
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
 }
 
-class $$CachedUsersTableTableManager
+class $$UserTableTableTableManager
     extends
         RootTableManager<
           _$LocalStoreDatabase,
-          $CachedUsersTable,
-          CachedUser,
-          $$CachedUsersTableFilterComposer,
-          $$CachedUsersTableOrderingComposer,
-          $$CachedUsersTableAnnotationComposer,
-          $$CachedUsersTableCreateCompanionBuilder,
-          $$CachedUsersTableUpdateCompanionBuilder,
+          $UserTableTable,
+          UserRow,
+          $$UserTableTableFilterComposer,
+          $$UserTableTableOrderingComposer,
+          $$UserTableTableAnnotationComposer,
+          $$UserTableTableCreateCompanionBuilder,
+          $$UserTableTableUpdateCompanionBuilder,
           (
-            CachedUser,
-            BaseReferences<_$LocalStoreDatabase, $CachedUsersTable, CachedUser>,
+            UserRow,
+            BaseReferences<_$LocalStoreDatabase, $UserTableTable, UserRow>,
           ),
-          CachedUser,
+          UserRow,
           PrefetchHooks Function()
         > {
-  $$CachedUsersTableTableManager(
-    _$LocalStoreDatabase db,
-    $CachedUsersTable table,
-  ) : super(
+  $$UserTableTableTableManager(_$LocalStoreDatabase db, $UserTableTable table)
+    : super(
         TableManagerState(
           db: db,
           table: table,
           createFilteringComposer: () =>
-              $$CachedUsersTableFilterComposer($db: db, $table: table),
+              $$UserTableTableFilterComposer($db: db, $table: table),
           createOrderingComposer: () =>
-              $$CachedUsersTableOrderingComposer($db: db, $table: table),
+              $$UserTableTableOrderingComposer($db: db, $table: table),
           createComputedFieldComposer: () =>
-              $$CachedUsersTableAnnotationComposer($db: db, $table: table),
+              $$UserTableTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
-                Value<int> id = const Value.absent(),
+                Value<String> id = const Value.absent(),
                 Value<String> username = const Value.absent(),
                 Value<String> firstName = const Value.absent(),
                 Value<String> lastName = const Value.absent(),
                 Value<String?> imageUrl = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
-              }) => CachedUsersCompanion(
+                Value<int> rowid = const Value.absent(),
+              }) => UserTableCompanion(
                 id: id,
                 username: username,
                 firstName: firstName,
                 lastName: lastName,
                 imageUrl: imageUrl,
                 updatedAt: updatedAt,
+                rowid: rowid,
               ),
           createCompanionCallback:
               ({
-                Value<int> id = const Value.absent(),
+                required String id,
                 required String username,
                 required String firstName,
                 required String lastName,
                 Value<String?> imageUrl = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
-              }) => CachedUsersCompanion.insert(
+                Value<int> rowid = const Value.absent(),
+              }) => UserTableCompanion.insert(
                 id: id,
                 username: username,
                 firstName: firstName,
                 lastName: lastName,
                 imageUrl: imageUrl,
                 updatedAt: updatedAt,
+                rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
               .map(
                 (e) => (
-                  e.readTable<$CachedUsersTable, CachedUser>(table),
+                  e.readTable<$UserTableTable, UserRow>(table),
                   BaseReferences<
                     _$LocalStoreDatabase,
-                    $CachedUsersTable,
-                    CachedUser
+                    $UserTableTable,
+                    UserRow
                   >(db, table, e),
                 ),
               )
@@ -1938,31 +1987,28 @@ class $$CachedUsersTableTableManager
       );
 }
 
-typedef $$CachedUsersTableProcessedTableManager =
+typedef $$UserTableTableProcessedTableManager =
     ProcessedTableManager<
       _$LocalStoreDatabase,
-      $CachedUsersTable,
-      CachedUser,
-      $$CachedUsersTableFilterComposer,
-      $$CachedUsersTableOrderingComposer,
-      $$CachedUsersTableAnnotationComposer,
-      $$CachedUsersTableCreateCompanionBuilder,
-      $$CachedUsersTableUpdateCompanionBuilder,
-      (
-        CachedUser,
-        BaseReferences<_$LocalStoreDatabase, $CachedUsersTable, CachedUser>,
-      ),
-      CachedUser,
+      $UserTableTable,
+      UserRow,
+      $$UserTableTableFilterComposer,
+      $$UserTableTableOrderingComposer,
+      $$UserTableTableAnnotationComposer,
+      $$UserTableTableCreateCompanionBuilder,
+      $$UserTableTableUpdateCompanionBuilder,
+      (UserRow, BaseReferences<_$LocalStoreDatabase, $UserTableTable, UserRow>),
+      UserRow,
       PrefetchHooks Function()
     >;
 
 class $LocalStoreDatabaseManager {
   final _$LocalStoreDatabase _db;
   $LocalStoreDatabaseManager(this._db);
-  $$CachedPostsTableTableManager get cachedPosts =>
-      $$CachedPostsTableTableManager(_db, _db.cachedPosts);
-  $$CachedCommentsTableTableManager get cachedComments =>
-      $$CachedCommentsTableTableManager(_db, _db.cachedComments);
-  $$CachedUsersTableTableManager get cachedUsers =>
-      $$CachedUsersTableTableManager(_db, _db.cachedUsers);
+  $$PostTableTableTableManager get postTable =>
+      $$PostTableTableTableManager(_db, _db.postTable);
+  $$CommentTableTableTableManager get commentTable =>
+      $$CommentTableTableTableManager(_db, _db.commentTable);
+  $$UserTableTableTableManager get userTable =>
+      $$UserTableTableTableManager(_db, _db.userTable);
 }

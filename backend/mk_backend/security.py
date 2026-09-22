@@ -31,14 +31,14 @@ def verify_password(plain: str, hashed: str) -> bool:
 
 
 def create_token(
-    user_id: int,
+    user_id: str,
     typ: Literal["access", "refresh"],
     secret: str,
     expires_delta: timedelta,
 ) -> str:
     now = datetime.now(UTC)
     payload = {
-        "sub": str(user_id),
+        "sub": user_id,
         "exp": now + expires_delta,
         "iat": now,
         "jti": str(uuid4()),
@@ -47,7 +47,7 @@ def create_token(
     return jwt.encode(payload, secret, algorithm="HS256")
 
 
-def issue_token_pair(user_id: int, settings: Settings, access_expire_seconds: int) -> tuple[str, str]:
+def issue_token_pair(user_id: str, settings: Settings, access_expire_seconds: int) -> tuple[str, str]:
     access = create_token(
         user_id,
         TOKEN_TYPE_ACCESS,
@@ -63,11 +63,11 @@ def issue_token_pair(user_id: int, settings: Settings, access_expire_seconds: in
     return access, refresh
 
 
-def decode_access_token(token: str, secret: str) -> int:
+def decode_access_token(token: str, secret: str) -> str:
     return _decode_typed_token(token, secret, TOKEN_TYPE_ACCESS)
 
 
-def decode_refresh_token(token: str, secret: str) -> int:
+def decode_refresh_token(token: str, secret: str) -> str:
     return _decode_typed_token(token, secret, TOKEN_TYPE_REFRESH)
 
 
@@ -83,7 +83,7 @@ def peek_token_exp(token: str) -> int | None:
     return None
 
 
-def _decode_typed_token(token: str, secret: str, expected_typ: str) -> int:
+def _decode_typed_token(token: str, secret: str, expected_typ: str) -> str:
     try:
         payload = jwt.decode(token, secret, algorithms=["HS256"])
     except jwt.ExpiredSignatureError as exc:
@@ -95,7 +95,6 @@ def _decode_typed_token(token: str, secret: str, expected_typ: str) -> int:
         raise ApiError("INVALID_TOKEN", "Invalid token", 401)
 
     sub = payload.get("sub")
-    try:
-        return int(sub)
-    except (TypeError, ValueError) as exc:
-        raise ApiError("INVALID_TOKEN", "Invalid token", 401) from exc
+    if not isinstance(sub, str) or not sub:
+        raise ApiError("INVALID_TOKEN", "Invalid token", 401)
+    return sub

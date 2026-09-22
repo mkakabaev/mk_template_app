@@ -5,27 +5,27 @@ import 'package:rxdart/rxdart.dart';
 
 /// In-memory [LocalStore] for unit tests.
 class FakeLocalStore implements LocalStore {
-  final _usersById = <int, LocalUserDto>{};
-  final _postsByUser = <int, List<LocalPostDto>>{};
-  final _commentsByPost = <int, List<LocalCommentDto>>{};
-  final _postsControllers = <int, BehaviorSubject<List<LocalPostDto>>>{};
-  final _commentsControllers = <int, BehaviorSubject<List<LocalCommentDto>>>{};
+  final _usersById = <String, LocalUserDto>{};
+  final _postsByUser = <String, List<LocalPostDto>>{};
+  final _commentsByPost = <String, List<LocalCommentDto>>{};
+  final _postsControllers = <String, BehaviorSubject<List<LocalPostDto>>>{};
+  final _commentsControllers = <String, BehaviorSubject<List<LocalCommentDto>>>{};
 
-  var clearUserDataCalls = <int>[];
+  var clearUserDataCalls = <String>[];
   var closed = false;
 
-  BehaviorSubject<List<LocalPostDto>> _postsSubject(int userId) => _postsControllers.putIfAbsent(
+  BehaviorSubject<List<LocalPostDto>> _postsSubject(String userId) => _postsControllers.putIfAbsent(
     userId,
     () => BehaviorSubject<List<LocalPostDto>>.seeded(List.unmodifiable(_postsByUser[userId] ?? const [])),
   );
 
-  BehaviorSubject<List<LocalCommentDto>> _commentsSubject(int postId) => _commentsControllers.putIfAbsent(
+  BehaviorSubject<List<LocalCommentDto>> _commentsSubject(String postId) => _commentsControllers.putIfAbsent(
     postId,
     () => BehaviorSubject<List<LocalCommentDto>>.seeded(List.unmodifiable(_commentsByPost[postId] ?? const [])),
   );
 
   @override
-  Future<LocalUserDto?> getUser(int userId) async => _usersById[userId];
+  Future<LocalUserDto?> getUser(String userId) async => _usersById[userId];
 
   @override
   Future<void> replaceUser(LocalUserDto user) async {
@@ -33,32 +33,33 @@ class FakeLocalStore implements LocalStore {
   }
 
   @override
-  Stream<List<LocalPostDto>> watchPostsForUser(int userId) => _postsSubject(userId).stream;
+  Stream<List<LocalPostDto>> watchPostsForUser(String userId) => _postsSubject(userId).stream;
 
   @override
-  Future<List<LocalPostDto>> getPostsForUser(int userId) async => List.unmodifiable(_postsByUser[userId] ?? const []);
+  Future<List<LocalPostDto>> getPostsForUser(String userId) async =>
+      List.unmodifiable(_postsByUser[userId] ?? const []);
 
   @override
-  Future<void> replacePostsForUser(int userId, List<LocalPostDto> posts) async {
+  Future<void> replacePostsForUser(String userId, List<LocalPostDto> posts) async {
     _postsByUser[userId] = List.of(posts);
     _postsSubject(userId).add(List.unmodifiable(posts));
   }
 
   @override
-  Stream<List<LocalCommentDto>> watchCommentsForPost(int postId) => _commentsSubject(postId).stream;
+  Stream<List<LocalCommentDto>> watchCommentsForPost(String postId) => _commentsSubject(postId).stream;
 
   @override
-  Future<List<LocalCommentDto>> getCommentsForPost(int postId) async =>
+  Future<List<LocalCommentDto>> getCommentsForPost(String postId) async =>
       List.unmodifiable(_commentsByPost[postId] ?? const []);
 
   @override
-  Future<void> replaceCommentsForPost(int postId, List<LocalCommentDto> comments) async {
+  Future<void> replaceCommentsForPost(String postId, List<LocalCommentDto> comments) async {
     _commentsByPost[postId] = List.of(comments);
     _commentsSubject(postId).add(List.unmodifiable(comments));
   }
 
   @override
-  Future<void> clearUserData(int userId) async {
+  Future<void> clearUserData(String userId) async {
     clearUserDataCalls.add(userId);
     _usersById.remove(userId);
     final postIds = (_postsByUser[userId] ?? const []).map((p) => p.id).toList();
@@ -86,12 +87,12 @@ class FakeLocalStore implements LocalStore {
     _usersById[user.id] = user;
   }
 
-  void seedPosts(int userId, List<LocalPostDto> posts) {
+  void seedPosts(String userId, List<LocalPostDto> posts) {
     _postsByUser[userId] = List.of(posts);
     _postsSubject(userId).add(List.unmodifiable(posts));
   }
 
-  void seedComments(int postId, List<LocalCommentDto> comments) {
+  void seedComments(String postId, List<LocalCommentDto> comments) {
     _commentsByPost[postId] = List.of(comments);
     _commentsSubject(postId).add(List.unmodifiable(comments));
   }

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:app/features/posts/data/repositories/posts_repository+impl.dart';
 import 'package:app/features/posts/domain/entities/post.dart';
+import 'package:app/features/posts/domain/entities/post_id.dart';
 import 'package:app/features/posts/domain/entities/posts.dart';
 import 'package:app/features/users/users.dart';
 import 'package:app/services/api_client/api_client.dart';
@@ -30,12 +31,12 @@ void main() {
 
   PostsRepositoryImpl buildRepo() => PostsRepositoryImpl(api, store, _ScriptedObserveMyUserUseCase(users));
 
-  const userId = UserIdDto(3);
+  const userId = UserIdDto('3');
 
   User user() => User(id: UserId.fromWire(userId.value), username: 'ada', firstName: 'Ada', lastName: 'Lovelace');
 
   Post post() => Post(
-    id: 7,
+    id: PostId.fromWire('7'),
     userId: UserId.fromWire(userId.value),
     title: 'Hello',
     body: 'Body',
@@ -44,11 +45,18 @@ void main() {
   );
 
   LocalPostDto localPost() =>
-      LocalPostDto(id: 7, userId: userId.value, title: 'Hello', body: 'Body', tags: const ['dart'], commentsCount: 2);
+      LocalPostDto(id: '7', userId: userId.value, title: 'Hello', body: 'Body', tags: const ['dart'], commentsCount: 2);
 
   PostsDto postsDto() => PostsDto(
     posts: [
-      PostDto(id: 7, title: 'Hello', body: 'Body', userId: userId, tags: const ['dart'], commentsCount: 2),
+      PostDto(
+        id: const PostIdDto('7'),
+        title: 'Hello',
+        body: 'Body',
+        userId: userId,
+        tags: const ['dart'],
+        commentsCount: 2,
+      ),
     ],
   );
 

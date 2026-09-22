@@ -1,8 +1,10 @@
 import 'package:app/features/users/users.dart';
 import 'package:equatable/equatable.dart';
 
+import 'post_id.dart';
+
 class Post extends Equatable {
-  final int id;
+  final PostId id;
   final String title;
   final UserId userId;
   final String body;

@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import 'package:app/features/posts/posts.dart';
 import 'package:app/ui/ui.dart';
 import 'package:core/core.dart';
 
@@ -20,13 +21,13 @@ class PostCommentsPageBlocState extends Equatable {
 }
 
 class PostCommentsPageBloc extends PageBloc<PostCommentsPageBlocState> {
-  final int postId;
+  final PostId postId;
   final ObserveCommentsForPostUseCase _observeCommentsForPost;
   final ReloadCommentsForPostUseCase _reloadCommentsForPost;
 
   factory PostCommentsPageBloc(
     PageHost pageHost, {
-    required int postId,
+    required PostId postId,
     required ObserveCommentsForPostUseCase observeCommentsForPost,
     required ReloadCommentsForPostUseCase reloadCommentsForPost,
   }) {

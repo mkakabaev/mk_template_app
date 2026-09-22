@@ -9,24 +9,24 @@ export 'dtos/local_user_dto.dart';
 /// Compile-time [LocalStore] engine, selected via [AppConfig.localStoreEngine].
 enum LocalStoreEngine { drift, hive }
 
-/// Disk-backed cache for feed entities. Implementations: Drift now, Hive later.
+/// Disk-backed cache for feed entities. Implementations: Drift and Hive CE.
 ///
 /// List order from watch/get is **not** part of the contract; callers sort if needed.
 /// Does **not** store auth tokens — credentials stay in SecureStorage.
 abstract interface class LocalStore {
-  Future<LocalUserDto?> getUser(int userId);
+  Future<LocalUserDto?> getUser(String userId);
   Future<void> replaceUser(LocalUserDto user);
 
-  Stream<List<LocalPostDto>> watchPostsForUser(int userId);
-  Future<List<LocalPostDto>> getPostsForUser(int userId);
-  Future<void> replacePostsForUser(int userId, List<LocalPostDto> posts);
+  Stream<List<LocalPostDto>> watchPostsForUser(String userId);
+  Future<List<LocalPostDto>> getPostsForUser(String userId);
+  Future<void> replacePostsForUser(String userId, List<LocalPostDto> posts);
 
-  Stream<List<LocalCommentDto>> watchCommentsForPost(int postId);
-  Future<List<LocalCommentDto>> getCommentsForPost(int postId);
-  Future<void> replaceCommentsForPost(int postId, List<LocalCommentDto> comments);
+  Stream<List<LocalCommentDto>> watchCommentsForPost(String postId);
+  Future<List<LocalCommentDto>> getCommentsForPost(String postId);
+  Future<void> replaceCommentsForPost(String postId, List<LocalCommentDto> comments);
 
   /// Removes profile, posts, and related comments for [userId] — e.g. logout / user switch.
-  Future<void> clearUserData(int userId);
+  Future<void> clearUserData(String userId);
 
   Future<void> close();
 }

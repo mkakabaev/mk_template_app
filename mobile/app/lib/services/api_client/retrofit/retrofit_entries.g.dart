@@ -158,7 +158,7 @@ class _RestClient implements RestClient {
   }
 
   @override
-  Future<PostsDto> getPostsForUser({required int userId, int? limit}) async {
+  Future<PostsDto> getPostsForUser({required String userId, int? limit}) async {
     final _extra = <String, dynamic>{'mode': 'bearer'};
     final queryParameters = <String, dynamic>{r'limit': limit};
     queryParameters.removeWhere((k, v) => v == null);
@@ -186,7 +186,7 @@ class _RestClient implements RestClient {
   }
 
   @override
-  Future<CommentsDto> getPostComments({required int postId}) async {
+  Future<CommentsDto> getPostComments({required String postId}) async {
     final _extra = <String, dynamic>{'mode': 'bearer'};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
