@@ -9,7 +9,7 @@ export 'dtos/local_user_dto.dart';
 /// Compile-time [LocalStore] engine, selected via [AppConfig.localStoreEngine].
 enum LocalStoreEngine { drift, hive }
 
-/// Disk-backed cache for feed entities. Implementations: Drift now, Hive later.
+/// Disk-backed cache for feed entities. Implementations: Drift and Hive CE.
 ///
 /// List order from watch/get is **not** part of the contract; callers sort if needed.
 /// Does **not** store auth tokens — credentials stay in SecureStorage.

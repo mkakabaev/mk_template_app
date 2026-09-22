@@ -1,21 +1,24 @@
-import 'dart:async';
-
 import 'package:core/core.dart';
 import 'package:drift/drift.dart';
+import 'package:path/path.dart' as p;
 
+import 'package:app/app_runtime.dart';
 import 'package:app/services/local_store/local_store.dart';
 
 import 'database.dart';
 
 class DriftLocalStore with LoggerObject implements LocalStore {
+  final AppRuntime? _appRuntime;
   final LocalStoreDatabase _db;
 
   @override
   String get logName => 'DriftLocalStore';
 
-  DriftLocalStore({LocalStoreDatabase? database}) : _db = database ?? LocalStoreDatabase() {
-    if (database == null) {
-      unawaited(_logDatabasePathOnStart());
+  DriftLocalStore({AppRuntime? appRuntime, LocalStoreDatabase? database})
+    : _appRuntime = appRuntime,
+      _db = database ?? LocalStoreDatabase() {
+    if (_appRuntime != null) {
+      _logDatabasePathOnStart();
     }
   }
 
@@ -139,9 +142,12 @@ class DriftLocalStore with LoggerObject implements LocalStore {
     });
   }
 
-  Future<void> _logDatabasePathOnStart() async {
-    final path = await LocalStoreDatabase.resolveFilePath();
-    log('Database path: $path');
+  void _logDatabasePathOnStart() {
+    final runtime = _appRuntime;
+    if (runtime == null) {
+      return;
+    }
+    log('Database path: ${p.join(runtime.documentsDirectoryPath, '${LocalStoreDatabase.fileName}.sqlite')}');
   }
 
   LocalUserDto _userFromRow(UserRow row) => LocalUserDto(

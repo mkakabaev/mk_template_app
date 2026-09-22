@@ -5,7 +5,7 @@ import 'app_theme_mode.dart';
 class AppSettings extends Equatable {
   final AppThemeMode themeMode;
 
-  const AppSettings({this.themeMode = AppThemeMode.system});
+  const AppSettings({this.themeMode = .system});
 
   AppSettings copyWith({AppThemeMode? themeMode}) {
     return AppSettings(themeMode: themeMode ?? this.themeMode);

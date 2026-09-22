@@ -1,8 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter/foundation.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 
 import 'tables.dart';
 
@@ -25,15 +23,8 @@ class LocalStoreDatabase extends _$LocalStoreDatabase {
     onCreate: (Migrator m) async {
       await m.createAll();
     },
-    onUpgrade: (Migrator m, int from, int to) async {
-    },
+    onUpgrade: (Migrator m, int from, int to) async {},
   );
-
-  /// On-disk path used by [driftDatabase] for [fileName] (documents dir + `$fileName.sqlite`).
-  static Future<String> resolveFilePath() async {
-    final directory = await getApplicationDocumentsDirectory();
-    return p.join(directory.path, '$fileName.sqlite');
-  }
 
   static QueryExecutor _openExecutor() {
     return driftDatabase(name: fileName);
