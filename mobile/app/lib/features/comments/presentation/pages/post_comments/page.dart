@@ -33,7 +33,8 @@ class _PostCommentsPageState extends PageState<PostCommentsPage, PostCommentsPag
   );
 
   @override
-  Widget buildPage(BuildContext context, PostCommentsPageBlocState blocState) {
+  Widget buildPage(BuildContext context) {
+    final blocState = bloc.state;
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.comments)),
       body: _buildBody(context, blocState),

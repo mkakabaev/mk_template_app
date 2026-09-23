@@ -28,7 +28,7 @@ class _HomePageState extends PageState<HomePage, HomePageBloc, HomePageBlocState
   HomePageBloc createBloc() => HomePageBloc(host);
 
   @override
-  Widget buildPage(BuildContext context, HomePageBlocState blocState) {
+  Widget buildPage(BuildContext context) {
     final labels = [context.l10n.posts, context.l10n.userProfile];
     return Scaffold(
       body: widget.navigationShell,

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mk_kit/mk_kit.dart';
@@ -15,6 +16,13 @@ abstract class PageState<T extends StatefulWidget, BLOC extends PageBloc<BLOC_ST
   @protected
   late final BLOC bloc;
 
+  /// When true, bloc emissions do not rebuild [buildPage].
+  /// Subscribe pieces of the page with [blocSelector].
+  /// Override with a constant value.
+  /// [bloc.state] inside [buildPage] updates only when [buildPage] runs again.
+  @protected
+  bool get useBlocSelectors => false;
+
   @override
   void initState() {
     super.initState();
@@ -23,6 +31,11 @@ abstract class PageState<T extends StatefulWidget, BLOC extends PageBloc<BLOC_ST
 
     disposeBag.name = "$runtimeType";
     disposeBag.closables << (bloc = createBloc());
+    disposeBag.subscriptions <<
+        bloc.stream.listen((state) {
+          if (!mounted) return;
+          didBlocChange(context, state);
+        });
   }
 
   @override
@@ -34,16 +47,30 @@ abstract class PageState<T extends StatefulWidget, BLOC extends PageBloc<BLOC_ST
   @protected
   BLOC createBloc();
 
+  @nonVirtual
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<BLOC, BLOC_STATE>(bloc: bloc, listener: didBlocChange, builder: buildPage);
+    if (useBlocSelectors) {
+      return buildPage(context);
+    }
+
+    return BlocBuilder<BLOC, BLOC_STATE>(bloc: bloc, builder: (context, _) => buildPage(context));
+  }
+
+  /// Rebuilds [builder] when [selector] returns a value that is not `==` to the previous one.
+  /// [useBlocSelectors] must be true. The selected value must implement `==`.
+  @protected
+  Widget blocSelector<T1>({
+    required BlocWidgetSelector<BLOC_STATE, T1> selector,
+    required BlocWidgetBuilder<T1> builder,
+  }) {
+    assert(useBlocSelectors, 'blocSelector requires useBlocSelectors');
+    return BlocSelector<BLOC, BLOC_STATE, T1>(bloc: bloc, selector: selector, builder: builder);
   }
 
   @protected
-  void didBlocChange(BuildContext context, BLOC_STATE blocState) {
-    // nothing in the base
-  }
+  void didBlocChange(BuildContext context, BLOC_STATE blocState) {}
 
   @protected
-  Widget buildPage(BuildContext context, BLOC_STATE blocState);
+  Widget buildPage(BuildContext context);
 }

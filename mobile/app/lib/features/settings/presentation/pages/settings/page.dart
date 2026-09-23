@@ -29,7 +29,8 @@ class _SettingsPageState extends PageState<SettingsPage, SettingsPageBloc, AppSe
   );
 
   @override
-  Widget buildPage(BuildContext context, AppSettings blocState) {
+  Widget buildPage(BuildContext context) {
+    final blocState = bloc.state;
     final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settings)),

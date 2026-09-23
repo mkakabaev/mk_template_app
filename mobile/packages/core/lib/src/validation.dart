@@ -1,6 +1,8 @@
+import 'package:equatable/equatable.dart';
+
 import 'error.dart';
 
-sealed class InputValidation {
+sealed class InputValidation extends Equatable {
   const InputValidation();
   const factory InputValidation.empty() = InputValidationEmpty;
   const factory InputValidation.valid() = InputValidationValid;
@@ -8,6 +10,9 @@ sealed class InputValidation {
 
   bool get isValid => false;
   bool get isEmpty => false;
+
+  @override
+  List<Object?> get props => const [];
 }
 
 class InputValidationEmpty extends InputValidation {
@@ -27,4 +32,7 @@ class InputValidationValid extends InputValidation {
 class InputValidationInvalid extends InputValidation {
   final MyError error;
   const InputValidationInvalid(this.error);
+
+  @override
+  List<Object?> get props => [error];
 }

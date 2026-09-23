@@ -55,7 +55,8 @@ class _SignUpPageState extends PageState<SignUpPage, SignUpPageBloc, SignUpPageB
   }
 
   @override
-  Widget buildPage(BuildContext context, SignUpPageBlocState blocState) {
+  Widget buildPage(BuildContext context) {
+    final blocState = bloc.state;
     final isSubmitting = blocState.isSubmitting;
     final l10n = context.l10n;
     return GestureDetector(

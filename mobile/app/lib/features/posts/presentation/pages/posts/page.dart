@@ -26,7 +26,8 @@ class _PostsPageState extends PageState<PostsPage, PostsPageBloc, PostsPageBlocS
       PostsPageBloc(host, observeMyPosts: getIt<ObserveMyPostsUseCase>(), reloadMyPosts: getIt<ReloadMyPostsUseCase>());
 
   @override
-  Widget buildPage(BuildContext context, PostsPageBlocState blocState) {
+  Widget buildPage(BuildContext context) {
+    final blocState = bloc.state;
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.posts)),
       body: _buildBody(context, blocState),
