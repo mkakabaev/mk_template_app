@@ -18,7 +18,7 @@ class _BadRoutePageState extends PageState<BadRoutePage, BadRoutePageBloc, BadRo
   BadRoutePageBloc createBloc() => BadRoutePageBloc(host);
 
   @override
-  Widget buildPage(BuildContext context, BadRoutePageBlocState blocState) {
+  Widget buildPage(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(title: Text(l10n.oops)),

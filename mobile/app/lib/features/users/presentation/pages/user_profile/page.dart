@@ -33,7 +33,8 @@ class _UserProfilePageState extends PageState<UserProfilePage, UserProfilePageBl
   );
 
   @override
-  Widget buildPage(BuildContext context, UserProfilePageBlocState blocState) {
+  Widget buildPage(BuildContext context) {
+    final blocState = bloc.state;
     final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(

@@ -16,7 +16,7 @@ class _LaunchPageState extends PageState<LaunchPage, LaunchPageBloc, LaunchPageB
   LaunchPageBloc createBloc() => LaunchPageBloc(host);
 
   @override
-  Widget buildPage(BuildContext context, LaunchPageBlocState blocState) {
+  Widget buildPage(BuildContext context) {
     return const Scaffold(body: Center(child: CircularProgressIndicator()));
   }
 }
