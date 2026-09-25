@@ -20,6 +20,11 @@ TESTS=(
   test/features/auth/presentation/pages/sign_in/sign_in_golden_test.dart
 )
 
+# Passed to both update and verify so generated PNGs match compares.
+DART_DEFINES=(
+  --dart-define=RIVERPOD_PAGES=true
+)
+
 usage() {
   cat <<EOF
 Usage: $(basename "$0") update|verify
@@ -34,10 +39,10 @@ EOF
 MODE="${1:-}"
 case "$MODE" in
   update)
-    TEST_CMD=(flutter test --update-goldens "${TESTS[@]}")
+    TEST_CMD=(flutter test "${DART_DEFINES[@]}" --update-goldens "${TESTS[@]}")
     ;;
   verify)
-    TEST_CMD=(flutter test --tags golden)
+    TEST_CMD=(flutter test "${DART_DEFINES[@]}" --tags golden)
     ;;
   -h | --help | help)
     usage

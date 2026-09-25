@@ -49,3 +49,6 @@ app.*.map.json
 /android/app/release
 # Widget Preview related
 .widget_preview/
+
+# Flutter golden comparison output, next to any test file
+**/test/**/failures/

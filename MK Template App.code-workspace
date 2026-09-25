@@ -56,6 +56,9 @@
             ".github/**/*.yml",
             "**/*.g.dart"
         ],
+        "dart.flutterTestAdditionalArgs": [
+            "--dart-define=RIVERPOD_PAGES=true"
+        ],
         "dartimportsorter.sortOnSave": false,
         "dartimportsorter.leaveEmptyLinesBetweenGroups": true,
         "dartimportsorter.matchingRules": [
@@ -119,8 +122,10 @@
                 "request": "launch",
                 "type": "dart",
                 "args": [
-                    "--flavor", "dev",
-                    "--dart-define", "RIVERPOD_PAGES=true",
+                    "--flavor",
+                    "dev",
+                    "--dart-define",
+                    "RIVERPOD_PAGES=true",
                 ],
                 "cwd": "${workspaceFolder}/mobile/app",
             },
@@ -130,9 +135,12 @@
                 "request": "launch",
                 "type": "dart",
                 "args": [
-                    "--flavor", "dev",
-                    "--dart-define", "LOCAL_STORE=hive",
-                    "--dart-define", "RIVERPOD_PAGES=true",
+                    "--flavor",
+                    "dev",
+                    "--dart-define",
+                    "LOCAL_STORE=hive",
+                    "--dart-define",
+                    "RIVERPOD_PAGES=true",
                 ],
                 "cwd": "${workspaceFolder}/mobile/app",
             },
@@ -142,8 +150,10 @@
                 "request": "launch",
                 "type": "dart",
                 "args": [
-                    "--flavor", "dev",
-                    "--dart-define", "RIVERPOD_PAGES=true",
+                    "--flavor",
+                    "dev",
+                    "--dart-define",
+                    "RIVERPOD_PAGES=true",
                     "--release",
                 ],
                 "cwd": "${workspaceFolder}/mobile/app",
@@ -154,8 +164,10 @@
                 "request": "launch",
                 "type": "dart",
                 "args": [
-                    "--flavor", "dev",
-                    "--dart-define", "RIVERPOD_PAGES=true",
+                    "--flavor",
+                    "dev",
+                    "--dart-define",
+                    "RIVERPOD_PAGES=true",
                     "--profile",
                 ],
                 "cwd": "${workspaceFolder}/mobile/app",

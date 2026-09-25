@@ -147,4 +147,4 @@ jobs:
       # Includes unit/widget tests and Linux goldens (e.g. Sign In).
       # Goldens: ./mobile/app/test_runners/goldens.sh update|verify
       - name: Test
-        run: flutter test
+        run: flutter test --dart-define=RIVERPOD_PAGES=true

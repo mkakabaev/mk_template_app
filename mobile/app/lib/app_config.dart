@@ -32,17 +32,31 @@ class AppConfig {
     return AppConfig(
       flavor: flavor,
       title: switch (flavor) {
-        Flavor.dev => 'MK Template App Dev',
-        Flavor.stage => 'MK Template App Stage',
-        Flavor.prod => 'MK Template App',
+        .dev => 'MK Template App Dev',
+        .stage => 'MK Template App Stage',
+        .prod => 'MK Template App',
       },
       apiBaseUrl: switch (flavor) {
-        Flavor.dev || Flavor.stage || Flavor.prod => 'http://127.0.0.1:8000',
+        .dev || .stage || .prod => 'http://127.0.0.1:8000',
       },
-      localStoreEngine: LocalStoreEngine.values.byName(localStoreRaw),
+      localStoreEngine: .values.byName(localStoreRaw),
       riverpodPages: riverpodPages,
     );
   }
+
+  AppConfig copyWith({
+    Flavor? flavor,
+    String? title,
+    String? apiBaseUrl,
+    LocalStoreEngine? localStoreEngine,
+    bool? riverpodPages,
+  }) => AppConfig(
+    flavor: flavor ?? this.flavor,
+    title: title ?? this.title,
+    apiBaseUrl: apiBaseUrl ?? this.apiBaseUrl,
+    localStoreEngine: localStoreEngine ?? this.localStoreEngine,
+    riverpodPages: riverpodPages ?? this.riverpodPages,
+  );
 }
 
 @module
