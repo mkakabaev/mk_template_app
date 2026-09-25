@@ -1,3 +1,4 @@
+import 'package:app/navigation/routes/post_comments+riverpod.dart';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,7 +12,6 @@ import 'package:app/features/posts/domain/use_cases/reload_my_posts.dart';
 import 'package:app/features/posts/presentation/pages/posts_riverpod/page.dart';
 import 'package:app/features/users/users.dart';
 import 'package:app/ui/ui.dart';
-import 'package:app/navigation/routes/post_comments.dart';
 
 import '../../../../../support/fakes/posts_fakes.dart';
 import '../../../../../support/pump_page.dart';
@@ -96,8 +96,8 @@ void main() {
   });
 
   testWidgets('openComments pushes the post id', (tester) async {
-    final route = RecordingPostCommentsRoute();
-    getIt.registerSingleton<PostCommentsRoute>(route);
+    final route = RecordingPostCommentsRiverpodRoute();
+    getIt.registerSingleton<PostCommentsRiverpodRoute>(route);
     posts.add(ValueState.loaded(loadedPosts(post(id: '12'))));
 
     await pumpPosts(tester);
