@@ -13,6 +13,3 @@ CommentsDto _$CommentsDtoFromJson(Map<String, dynamic> json) => CommentsDto(
           .toList() ??
       const [],
 );
-
-Map<String, dynamic> _$CommentsDtoToJson(CommentsDto instance) =>
-    <String, dynamic>{'comments': instance.comments};

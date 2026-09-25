@@ -3,7 +3,7 @@ import 'package:app/features/posts/posts_ui.dart';
 
 import '../my_route.dart';
 
-import 'post_comments_route.dart';
+import 'post_comments.dart';
 
 @lazySingleton
 class PostsRoute extends MyRoute with MyRouteParamlessGo {

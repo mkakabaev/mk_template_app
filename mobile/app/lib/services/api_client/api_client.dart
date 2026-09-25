@@ -94,7 +94,7 @@ class ApiClient {
       _sendRequest((restClient) => restClient.register(request));
 
   FutureResult<CredentialsHintDto> getCredentialsHint() =>
-      _sendRequest((restClient) => restClient.getCredentialsHint());
+      _sendRequest((restClient) => restClient.getCredentialsHint(), delayMilliseconds: 1000);
 
   FutureResult<UserDto> getMyUser() => _sendRequest((restClient) => restClient.getMyUser(), delayMilliseconds: 1000);
 

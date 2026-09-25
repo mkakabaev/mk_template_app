@@ -50,11 +50,16 @@ abstract class PageState<T extends StatefulWidget, BLOC extends PageBloc<BLOC_ST
   @nonVirtual
   @override
   Widget build(BuildContext context) {
-    if (useBlocSelectors) {
-      return buildPage(context);
-    }
-
-    return BlocBuilder<BLOC, BLOC_STATE>(bloc: bloc, builder: (context, _) => buildPage(context));
+    // this is for detached children of the page, which need to access the bloc and the page host
+    return BlocProvider<BLOC>.value(
+      value: bloc,
+      child: PageHostScope(
+        host: host,
+        child: useBlocSelectors
+            ? buildPage(context)
+            : BlocBuilder(bloc: bloc, builder: (context, _) => buildPage(context)),
+      ),
+    );
   }
 
   /// Rebuilds [builder] when [selector] returns a value that is not `==` to the previous one.
@@ -63,9 +68,10 @@ abstract class PageState<T extends StatefulWidget, BLOC extends PageBloc<BLOC_ST
   Widget blocSelector<T1>({
     required BlocWidgetSelector<BLOC_STATE, T1> selector,
     required BlocWidgetBuilder<T1> builder,
+    Key? key,
   }) {
     assert(useBlocSelectors, 'blocSelector requires useBlocSelectors');
-    return BlocSelector<BLOC, BLOC_STATE, T1>(bloc: bloc, selector: selector, builder: builder);
+    return BlocSelector<BLOC, BLOC_STATE, T1>(key: key, bloc: bloc, selector: selector, builder: builder);
   }
 
   @protected

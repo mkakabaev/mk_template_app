@@ -1,6 +1,8 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:app/app.dart';
+import 'package:app/app_config.dart';
 import 'package:app/di/di.dart';
 import 'package:app/features/app/domain/use_cases/wait_for_app_bootstrap.dart';
 import 'package:app/features/auth/domain/entities/auth_session.dart';
@@ -25,15 +27,19 @@ import 'package:app/navigation/auth_router_gate.dart';
 import 'package:app/navigation/deep_link_source.dart';
 import 'package:app/navigation/deep_links.dart';
 import 'package:app/navigation/my_go_router.dart';
-import 'package:app/navigation/routes/bad_route_page_route.dart';
-import 'package:app/navigation/routes/home_route.dart';
-import 'package:app/navigation/routes/launch_route.dart';
-import 'package:app/navigation/routes/post_comments_route.dart';
-import 'package:app/navigation/routes/posts_route.dart';
-import 'package:app/navigation/routes/settings_route.dart';
-import 'package:app/navigation/routes/sign_in_route.dart';
-import 'package:app/navigation/routes/sign_up_route.dart';
-import 'package:app/navigation/routes/user_profile_route.dart';
+import 'package:app/navigation/routes/bad_route_page.dart';
+import 'package:app/navigation/routes/home.dart';
+import 'package:app/navigation/routes/launch.dart';
+import 'package:app/navigation/routes/post_comments+riverpod.dart';
+import 'package:app/navigation/routes/post_comments.dart';
+import 'package:app/navigation/routes/posts+riverpod.dart';
+import 'package:app/navigation/routes/posts.dart';
+import 'package:app/navigation/routes/settings+riverpod.dart';
+import 'package:app/navigation/routes/settings.dart';
+import 'package:app/navigation/routes/sign_in+riverpod.dart';
+import 'package:app/navigation/routes/sign_in.dart';
+import 'package:app/navigation/routes/sign_up.dart';
+import 'package:app/navigation/routes/user_profile.dart';
 import 'package:core/core.dart';
 
 import 'fakes/auth_fakes.dart';
@@ -42,6 +48,7 @@ import 'fakes/deep_link_fakes.dart';
 import 'fakes/posts_fakes.dart';
 import 'fakes/settings_fakes.dart';
 import 'fakes/users_fakes.dart';
+import 'test_app_config.dart';
 import 'test_get_it.dart';
 
 /// Sample data so Posts / User Profile (indexed stack) never sit on a spinner.
@@ -106,14 +113,18 @@ Future<AppTestHarness> registerAppTestDependencies({
   final userState = BehaviorSubject<ValueState<User>>.seeded(loadedUser, sync: true);
 
   final signInRoute = SignInRoute();
+  final signInRiverpodRoute = SignInRiverpodRoute();
   final signUpRoute = SignUpRoute();
   final launchRoute = LaunchRoute();
   final commentsRoute = PostCommentsRoute();
+  final commentsRiverpodRoute = PostCommentsRiverpodRoute();
   final postsRoute = PostsRoute(commentsRoute);
+  final postsRiverpodRoute = PostsRiverpodRoute(commentsRiverpodRoute);
   final badRoute = BadRoutePageRoute();
   final homeRoute = HomeRoute();
   final userProfileRoute = UserProfileRoute();
   final settingsRoute = SettingsRoute();
+  final settingsRiverpodRoute = SettingsRiverpodRoute();
 
   final source = deepLinkSource ?? FakeDeepLinkSource();
   final observeAuthSession = FakeObserveAuthSessionUseCase(authSession);
@@ -125,25 +136,31 @@ Future<AppTestHarness> registerAppTestDependencies({
     deepLinks,
     signInRoute,
     signUpRoute,
+    signInRiverpodRoute,
     launchRoute,
     postsRoute,
     badRoute,
   );
 
   getIt
+    ..registerSingleton<AppConfig>(testAppConfig)
     ..registerSingleton<ObserveAuthSessionUseCase>(observeAuthSession)
     ..registerSingleton<WaitForAppBootstrapUseCase>(waitForBootstrap)
     ..registerSingleton<DeepLinkSource>(source)
     ..registerSingleton<DeepLinks>(deepLinks, dispose: (links) => links.dispose())
     ..registerSingleton<SignInRoute>(signInRoute)
+    ..registerSingleton<SignInRiverpodRoute>(signInRiverpodRoute)
     ..registerSingleton<SignUpRoute>(signUpRoute)
     ..registerSingleton<LaunchRoute>(launchRoute)
     ..registerSingleton<PostCommentsRoute>(commentsRoute)
+    ..registerSingleton<PostCommentsRiverpodRoute>(commentsRiverpodRoute)
     ..registerSingleton<PostsRoute>(postsRoute)
+    ..registerSingleton<PostsRiverpodRoute>(postsRiverpodRoute)
     ..registerSingleton<BadRoutePageRoute>(badRoute)
     ..registerSingleton<HomeRoute>(homeRoute)
     ..registerSingleton<UserProfileRoute>(userProfileRoute)
     ..registerSingleton<SettingsRoute>(settingsRoute)
+    ..registerSingleton<SettingsRiverpodRoute>(settingsRiverpodRoute)
     ..registerSingleton<AuthRouterGate>(authGate, dispose: (gate) => gate.dispose())
     ..registerSingleton<ObserveSettingsUseCase>(FakeObserveSettingsUseCase(settingsState))
     ..registerSingleton<SetThemeModeUseCase>(
@@ -189,7 +206,7 @@ Future<AppTestHarness> registerAppTestDependencies({
 
 /// Pumps [MyApp] and advances past the 300ms route transition.
 Future<void> pumpApp(WidgetTester tester) async {
-  await tester.pumpWidget(MyApp());
+  await tester.pumpWidget(ProviderScope(child: MyApp()));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 350));
 }

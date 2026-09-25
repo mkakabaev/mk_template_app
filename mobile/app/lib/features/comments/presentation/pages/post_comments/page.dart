@@ -1,10 +1,9 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
 import 'package:app/di/di.dart';
-import 'package:app/l10n/l10n.dart';
 import 'package:app/features/posts/posts.dart';
+import 'package:app/l10n/l10n.dart';
+import 'package:app/navigation/routes/post_comments+riverpod.dart';
 import 'package:app/ui/ui.dart';
 import 'package:core/core.dart';
 
@@ -36,7 +35,10 @@ class _PostCommentsPageState extends PageState<PostCommentsPage, PostCommentsPag
   Widget buildPage(BuildContext context) {
     final blocState = bloc.state;
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.comments)),
+      appBar: ComparisonAppBar.bloc(
+        title: Text(context.l10n.comments),
+        onOpenRiverpod: () => getIt<PostCommentsRiverpodRoute>().push(postId: widget.postId),
+      ),
       body: _buildBody(context, blocState),
     );
   }
@@ -49,7 +51,7 @@ class _PostCommentsPageState extends PageState<PostCommentsPage, PostCommentsPag
     }
 
     if (error != null) {
-      return MyErrorWidget(error: error, onRetry: () => unawaited(bloc.reloadComments()));
+      return MyErrorWidget(error: error, onRetry: bloc.reloadComments);
     }
 
     return const MyLoadingWidget();

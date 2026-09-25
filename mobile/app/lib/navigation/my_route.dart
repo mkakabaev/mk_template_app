@@ -11,7 +11,6 @@ export 'my_route_extra.dart' show MyRouteExtra;
 
 class MyRoute extends GoRoute {
   final MyRoutePresentation presentation;
-
   final bool trackAnalytics;
 
   MyRoute({
@@ -52,6 +51,15 @@ class MyRoute extends GoRoute {
     bool? fullscreenDialog,
     Object? data,
   }) {
+    final location = router.namedLocation(name, pathParameters: pathParameters);
+    final target = router.configuration.findMatch(Uri.parse(location));
+    if (pushReentersShell(router.routerDelegate.currentConfiguration, target)) {
+      // The shell is already under another pushed page. Pushing into it again
+      // builds a second shell page with the same key and the navigator asserts.
+      router.onException(uri: Uri.parse(location));
+      return;
+    }
+
     router.pushNamed(
       name,
       pathParameters: pathParameters,
@@ -68,6 +76,26 @@ class MyRoute extends GoRoute {
 
   @protected
   MyGoRouter get router => MyGoRouter.instance;
+}
+
+/// Whether [target] would place a shell page on the root navigator while that
+/// same shell is already underneath the current page.
+///
+/// Pushing `/posts/:id/comments` from `/posts` merges into the existing shell.
+/// Pushing it from `/posts-riverpod` (itself pushed on top of the shell) does not.
+@visibleForTesting
+bool pushReentersShell(RouteMatchList current, RouteMatchList target) {
+  if (target.isError || target.matches.isEmpty || current.matches.isEmpty) {
+    return false;
+  }
+  final incoming = target.matches.last;
+  if (incoming is! ShellRouteMatch) {
+    return false;
+  }
+  if (current.matches.last.route == incoming.route) {
+    return false;
+  }
+  return current.matches.any((match) => match.route == incoming.route);
 }
 
 ///

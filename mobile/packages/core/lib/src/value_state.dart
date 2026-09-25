@@ -97,7 +97,11 @@ class ValueStateHost<T extends Object> {
   late final BehaviorSubject<ValueState<T>> _subject;
   final FutureResult<T> Function() loader;
 
-  ValueStateHost(this.loader) {
+  /// Cache read while [reload] is already in the loading state. A returned value is
+  /// shown as loading data and kept when the loader fails.
+  final Future<T?> Function()? hydrate;
+
+  ValueStateHost(this.loader, {this.hydrate}) {
     _subject = BehaviorSubject<ValueState<T>>.seeded(
       ValueState<T>.empty(),
       onListen: () {
@@ -132,6 +136,13 @@ class ValueStateHost<T extends Object> {
     final completer = _reloadCompleter = Completer<ValueState<T>>();
     _subject.value = _subject.value.startLoading();
     try {
+      final hydrate = this.hydrate;
+      if (hydrate != null && !_subject.value.hasValue) {
+        final seeded = await hydrate();
+        if (seeded != null && _subject.value.isLoading && !_subject.value.hasValue) {
+          _subject.value = ValueState.loading(seeded);
+        }
+      }
       final r = await loader();
       _subject.value = _subject.value.endLoading(r);
       completer.complete(_subject.value);

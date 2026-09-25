@@ -2,7 +2,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'error_dto.g.dart';
 
-@JsonSerializable()
+@JsonSerializable(createToJson: false)
 class ErrorDto {
   const ErrorDto({required this.code, required this.message});
 
@@ -13,5 +13,4 @@ class ErrorDto {
   final String message;
 
   factory ErrorDto.fromJson(Map<String, dynamic> json) => _$ErrorDtoFromJson(json);
-  Map<String, dynamic> toJson() => _$ErrorDtoToJson(this);
 }

@@ -13,7 +13,3 @@ UsersDto _$UsersDtoFromJson(Map<String, dynamic> json) => UsersDto(
           .toList() ??
       const [],
 );
-
-Map<String, dynamic> _$UsersDtoToJson(UsersDto instance) => <String, dynamic>{
-  'users': instance.users,
-};

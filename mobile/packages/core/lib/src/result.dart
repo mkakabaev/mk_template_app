@@ -13,18 +13,18 @@ extension MyResultExtension<T> on Result<T> {
     if (error == null) {
       throw StateError('Result is not an error. Check isError before calling requiredError');
     }
-    if (error is MyError) {
-      return error;
-    }
-    return MyError("$error");
+    return MyError.from(error);
   }
 
   ///
   /// Easy way to return the value unconditionally. This reduces amount of code needed to handle values.
-  ///
+  /// in case of missed value, the optional error is thrown (if available).
   T get requiredValue {
     final valueResult = asValue;
     if (valueResult == null) {
+      if (isError) {
+        throw requiredError;
+      }
       throw StateError('Result is not a value. Check isValue before calling requiredValue');
     }
     return valueResult.value;

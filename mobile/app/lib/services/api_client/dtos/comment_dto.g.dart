@@ -16,12 +16,3 @@ CommentDto _$CommentDtoFromJson(Map<String, dynamic> json) {
     username: json['username'] as String,
   );
 }
-
-Map<String, dynamic> _$CommentDtoToJson(CommentDto instance) =>
-    <String, dynamic>{
-      'id': CommentIdDto.toJson(instance.id),
-      'body': instance.body,
-      'postId': PostIdDto.toJson(instance.postId),
-      'userId': UserIdDto.toJson(instance.userId),
-      'username': instance.username,
-    };

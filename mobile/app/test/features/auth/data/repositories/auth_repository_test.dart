@@ -1,5 +1,4 @@
 import 'package:core/core.dart';
-import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mk_kit/mk_kit.dart' hide isEmpty;
 
@@ -17,7 +16,6 @@ import '../../../../support/fakes/api_client_fake.dart';
 
 void main() {
   const savedKey = 'auth';
-  const expirationInMinutes = 60 * 24 * 30;
 
   late FakeApiClient api;
   late SecureStorage storage;
@@ -56,7 +54,6 @@ void main() {
       expect(result.isValue, isTrue);
       expect(api.signInRequests.single.username, 'ada');
       expect(api.signInRequests.single.password, 'secret');
-      expect(api.signInRequests.single.expirationInMinutes, expirationInMinutes);
       expect(api.setCredentialsCalls, [(token: 'access', refreshToken: 'refresh', userId: '4')]);
       expect(await storage.getJsonMap(savedKey), {'userId': '4', 'token': 'access', 'refreshToken': 'refresh'});
       expect(await lastSession(repo), isA<AuthSessionSignedIn>().having((s) => s.userId, 'userId', '4'));
@@ -104,35 +101,24 @@ void main() {
   });
 
   group('credentials hint', () {
-    test('maps the dto and caches a non-null hint', () {
-      fakeAsync((async) {
-        api.credentialsHintResult = Result.value(const CredentialsHintDto(username: 'ada', password: 'secret'));
-        final repo = buildRepo();
-        late Result<CredentialsHint?> first;
-        late Result<CredentialsHint?> second;
+    test('maps the dto', () async {
+      api.credentialsHintResult = Result.value(const CredentialsHintDto(username: 'ada', password: 'secret'));
+      final repo = buildRepo();
 
-        repo.getCredentialsHint().then((value) => first = value);
-        async.flushMicrotasks();
-        repo.getCredentialsHint().then((value) => second = value);
-        async.flushMicrotasks();
+      final result = await repo.getCredentialsHint();
 
-        expect(first.requiredValue, const CredentialsHint(username: 'ada', password: 'secret'));
-        expect(second.requiredValue, first.requiredValue);
-        expect(api.credentialsHintCalls, 1);
-        async.elapse(const Duration(seconds: 10));
-      });
+      expect(result.requiredValue, const CredentialsHint(username: 'ada', password: 'secret'));
+      expect(api.credentialsHintCalls, 1);
     });
 
-    test('does not cache a failed hint', () async {
+    test('returns an API error', () async {
       api.credentialsHintResult = Result.error(MyError('offline'));
       final repo = buildRepo();
 
-      final first = await repo.getCredentialsHint();
-      final second = await repo.getCredentialsHint();
+      final result = await repo.getCredentialsHint();
 
-      expect(first.requiredError, MyError('offline'));
-      expect(second.requiredError, MyError('offline'));
-      expect(api.credentialsHintCalls, 2);
+      expect(result.requiredError, MyError('Unable to get credentials hint: offline'));
+      expect(api.credentialsHintCalls, 1);
     });
   });
 

@@ -16,7 +16,3 @@ PostsDto _$PostsDtoFromJson(Map<String, dynamic> json) {
         const [],
   );
 }
-
-Map<String, dynamic> _$PostsDtoToJson(PostsDto instance) => <String, dynamic>{
-  'posts': instance.posts,
-};

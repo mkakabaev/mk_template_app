@@ -24,8 +24,7 @@ class SignInResponseDto {
 
   @JsonKey(required: true, name: 'id')
   final String userId;
-
-  factory SignInResponseDto.fromJson(Map<String, dynamic> json) => _$SignInResponseDtoFromJson(json);
 }
 
-FutureOr<SignInResponseDto> deserializeSignInResponseDto(Map<String, dynamic> json) => SignInResponseDto.fromJson(json);
+FutureOr<SignInResponseDto> deserializeSignInResponseDto(Map<String, dynamic> json) =>
+    _$SignInResponseDtoFromJson(json);

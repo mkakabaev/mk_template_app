@@ -8,21 +8,24 @@ import 'auth_router_gate.dart';
 import 'my_go_router.dart';
 import 'my_route_presentation.dart';
 import 'my_transition_page.dart';
-import 'routes/bad_route_page_route.dart';
-import 'routes/home_route.dart';
-import 'routes/launch_route.dart';
-import 'routes/posts_route.dart';
-import 'routes/settings_route.dart';
-import 'routes/sign_in_route.dart';
-import 'routes/sign_up_route.dart';
-import 'routes/user_profile_route.dart';
+import 'routes/bad_route_page.dart';
+import 'routes/home.dart';
+import 'routes/launch.dart';
+import 'routes/posts+riverpod.dart';
+import 'routes/posts.dart';
+import 'routes/settings+riverpod.dart';
+import 'routes/settings.dart';
+import 'routes/sign_in+riverpod.dart';
+import 'routes/sign_in.dart';
+import 'routes/sign_up.dart';
+import 'routes/user_profile.dart';
 
 MyGoRouter createAppRouter() {
   final authGate = getIt<AuthRouterGate>();
+  final badRoute = getIt<BadRoutePageRoute>();
+
   final router = MyGoRouter.createApp(
-    onException: (_, state, router) {
-      getIt<BadRoutePageRoute>().go(uri: state.uri);
-    },
+    onException: ({required Uri uri}) => badRoute.go(uri: uri),
     debugLogDiagnostics: true,
     initialLocation: getIt<LaunchRoute>().path,
     refreshListenable: authGate,
@@ -30,10 +33,13 @@ MyGoRouter createAppRouter() {
     routes: [
       getIt<LaunchRoute>(),
       getIt<SignInRoute>(),
+      getIt<SignInRiverpodRoute>(),
       getIt<SignUpRoute>(),
       getIt<HomeRoute>(),
-      getIt<BadRoutePageRoute>(),
+      badRoute,
       getIt<SettingsRoute>(),
+      getIt<SettingsRiverpodRoute>(),
+      getIt<PostsRiverpodRoute>(),
       StatefulShellRoute.indexedStack(
         pageBuilder: (context, state, navigationShell) => MyTransitionPage(
           state,

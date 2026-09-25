@@ -58,6 +58,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get insert => 'Вставить';
 
   @override
+  String get reload => 'Обновить';
+
+  @override
+  String get loading => 'Загрузка...';
+
+  @override
   String get userProfile => 'Профиль пользователя';
 
   @override

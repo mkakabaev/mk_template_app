@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:core/core.dart';
 import 'package:mk_kit/mk_kit.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/features/auth/auth.dart';
 import 'package:app/services/api_client/api_client.dart';
 import 'package:app/services/local_store/local_store.dart';
+import 'package:core/core.dart';
 
 import '../../domain/entities/user.dart';
 import '../../domain/entities/user_id.dart';
@@ -17,23 +17,20 @@ class UsersRepositoryImpl implements UsersRepository {
   final _disposeBag = DisposeBag();
   final ApiClient _apiClient;
   final LocalStore _localStore;
+  final ValueStream<AuthSession> _sessions;
   late final ValueStateHost<User> _myUserHost;
-  String? _sessionUserId;
 
   @override
   ValueStream<ValueState<User>> get myUser => _myUserHost.valueStream;
 
-  UsersRepositoryImpl(this._apiClient, this._localStore, ObserveAuthSessionUseCase observeAuthSessionUseCase) {
-    _myUserHost = ValueStateHost(_loadMyUser);
+  UsersRepositoryImpl(this._apiClient, this._localStore, ObserveAuthSessionUseCase observeAuthSessionUseCase)
+    : _sessions = observeAuthSessionUseCase() {
+    _myUserHost = ValueStateHost(_loadMyUserFromNetwork, hydrate: _readCachedUser);
 
-    final sessions = observeAuthSessionUseCase();
-    _sessionUserId = sessions.value.userId;
-
-    // Track session user id for LocalStore hydrate; reset profile when the session ends.
+    // Reset profile when the session ends.
     // Disk rows are cleared via PostsRepository → LocalStore.clearUserData when userId drops.
     _disposeBag.subscriptions <<
-        sessions.listen((session) {
-          _sessionUserId = session.userId;
+        _sessions.listen((session) {
           if (!session.isSignedIn && !session.isEstablishing) {
             _myUserHost.reset();
           }
@@ -48,26 +45,20 @@ class UsersRepositoryImpl implements UsersRepository {
   }
 
   @override
-  Future<ValueState<User>> reloadMyUser() async {
-    await _hydrateFromLocalIfNeeded();
-    return _myUserHost.reload();
-  }
+  Future<ValueState<User>> reloadMyUser() => _myUserHost.reload();
 
-  Future<void> _hydrateFromLocalIfNeeded() async {
-    if (_myUserHost.valueStream.value.hasValue) {
-      return;
-    }
-    final userId = _sessionUserId;
+  Future<User?> _readCachedUser() async {
+    // Session listen callbacks run in a later microtask. Cold start hydrates in the
+    // same turn that publishes the establishing session, so read the current value.
+    final userId = _sessions.value.userId;
     if (userId == null) {
-      return;
+      return null;
     }
     final local = await _localStore.getUser(userId);
-    if (local != null) {
-      _myUserHost.updateLoaded(local.toUser());
-    }
+    return local?.toUser();
   }
 
-  FutureResult<User> _loadMyUser() async {
+  FutureResult<User> _loadMyUserFromNetwork() async {
     try {
       final result = await _apiClient.getMyUser();
       if (result.isError) {

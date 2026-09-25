@@ -4,7 +4,7 @@ import 'misc.dart';
 
 part 'comment_dto.g.dart';
 
-@JsonSerializable()
+@JsonSerializable(createToJson: false)
 class CommentDto {
   const CommentDto({
     required this.id,
@@ -28,5 +28,4 @@ class CommentDto {
   final String username;
 
   factory CommentDto.fromJson(Map<String, dynamic> json) => _$CommentDtoFromJson(json);
-  Map<String, dynamic> toJson() => _$CommentDtoToJson(this);
 }

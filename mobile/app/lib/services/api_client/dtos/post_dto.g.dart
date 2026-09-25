@@ -17,12 +17,3 @@ PostDto _$PostDtoFromJson(Map<String, dynamic> json) {
     commentsCount: (json['commentsCount'] as num?)?.toInt() ?? 0,
   );
 }
-
-Map<String, dynamic> _$PostDtoToJson(PostDto instance) => <String, dynamic>{
-  'id': PostIdDto.toJson(instance.id),
-  'title': instance.title,
-  'body': instance.body,
-  'userId': UserIdDto.toJson(instance.userId),
-  'tags': instance.tags,
-  'commentsCount': instance.commentsCount,
-};

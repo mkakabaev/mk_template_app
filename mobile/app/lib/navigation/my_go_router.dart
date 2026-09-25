@@ -7,14 +7,17 @@ class MyGoRouter extends GoRouter {
   static MyGoRouter? _instance;
   static MyGoRouter get instance => _instance!;
 
-  MyGoRouter._({
+  final void Function({required Uri uri}) onException;
+
+  MyGoRouter.createApp({
+    required this.onException,
     required List<RouteBase> routes,
-    super.initialLocation,
-    super.debugLogDiagnostics,
-    super.onException,
+    required super.initialLocation,
+    super.debugLogDiagnostics = false,
     super.refreshListenable,
     GoRouterRedirect? redirect,
   }) : super.routingConfig(
+         onException: (_, state, _) => onException(uri: state.uri),
          routingConfig: ValueNotifier(
            RoutingConfig(routes: routes, redirect: redirect ?? (_, _) => null, redirectLimit: 5),
          ),
@@ -23,25 +26,6 @@ class MyGoRouter extends GoRouter {
          overridePlatformDefaultLocation: true,
        ) {
     _instance = this;
-  }
-
-  /// Builds the app (or test) router and installs it as [instance].
-  factory MyGoRouter.createApp({
-    required List<RouteBase> routes,
-    required String initialLocation,
-    bool debugLogDiagnostics = false,
-    GoExceptionHandler? onException,
-    Listenable? refreshListenable,
-    GoRouterRedirect? redirect,
-  }) {
-    return MyGoRouter._(
-      routes: routes,
-      initialLocation: initialLocation,
-      debugLogDiagnostics: debugLogDiagnostics,
-      onException: onException,
-      refreshListenable: refreshListenable,
-      redirect: redirect,
-    );
   }
 
   /// Clears the installed router so tests can create a fresh instance.

@@ -46,7 +46,7 @@ import 'package:app/features/comments/domain/use_cases/reload_comments_for_post.
 import 'package:app/features/posts/data/repositories/posts_repository+impl.dart'
     as _i466;
 import 'package:app/features/posts/domain/repositories/posts_repository.dart'
-    as _i829;
+    as _i830;
 import 'package:app/features/posts/domain/use_cases/observe_my_posts.dart'
     as _i1045;
 import 'package:app/features/posts/domain/use_cases/reload_my_posts.dart'
@@ -66,22 +66,26 @@ import 'package:app/features/users/data/repositories/users_repository+impl.dart'
 import 'package:app/features/users/domain/repositories/users_repository.dart'
     as _i83;
 import 'package:app/features/users/domain/use_cases/observe_my_user.dart'
-    as _i517;
+    as _i518;
 import 'package:app/features/users/domain/use_cases/reload_my_user.dart'
     as _i910;
 import 'package:app/features/users/users.dart' as _i568;
 import 'package:app/navigation/auth_router_gate.dart' as _i416;
 import 'package:app/navigation/deep_link_source.dart' as _i824;
 import 'package:app/navigation/deep_links.dart' as _i637;
-import 'package:app/navigation/routes/bad_route_page_route.dart' as _i390;
-import 'package:app/navigation/routes/home_route.dart' as _i1020;
-import 'package:app/navigation/routes/launch_route.dart' as _i516;
-import 'package:app/navigation/routes/post_comments_route.dart' as _i626;
-import 'package:app/navigation/routes/posts_route.dart' as _i578;
-import 'package:app/navigation/routes/settings_route.dart' as _i46;
-import 'package:app/navigation/routes/sign_in_route.dart' as _i342;
-import 'package:app/navigation/routes/sign_up_route.dart' as _i321;
-import 'package:app/navigation/routes/user_profile_route.dart' as _i93;
+import 'package:app/navigation/routes/bad_route_page.dart' as _i328;
+import 'package:app/navigation/routes/home.dart' as _i344;
+import 'package:app/navigation/routes/launch.dart' as _i867;
+import 'package:app/navigation/routes/post_comments+riverpod.dart' as _i0;
+import 'package:app/navigation/routes/post_comments.dart' as _i945;
+import 'package:app/navigation/routes/posts+riverpod.dart' as _i1027;
+import 'package:app/navigation/routes/posts.dart' as _i828;
+import 'package:app/navigation/routes/settings+riverpod.dart' as _i500;
+import 'package:app/navigation/routes/settings.dart' as _i829;
+import 'package:app/navigation/routes/sign_in+riverpod.dart' as _i517;
+import 'package:app/navigation/routes/sign_in.dart' as _i95;
+import 'package:app/navigation/routes/sign_up.dart' as _i232;
+import 'package:app/navigation/routes/user_profile.dart' as _i528;
 import 'package:app/services/api_client/api_client.dart' as _i595;
 import 'package:app/services/local_store/local_store.dart' as _i978;
 import 'package:app/services/local_store/local_store_module.dart' as _i454;
@@ -102,20 +106,35 @@ extension GetItInjectableX on _i174.GetIt {
     final localStoreModule = _$LocalStoreModule();
     gh.lazySingleton<_i433.AppConfig>(() => appConfigModule.appConfig());
     gh.lazySingleton<_i133.AppRuntime>(() => _i133.AppRuntime());
-    gh.lazySingleton<_i390.BadRoutePageRoute>(() => _i390.BadRoutePageRoute());
-    gh.lazySingleton<_i1020.HomeRoute>(() => _i1020.HomeRoute());
-    gh.lazySingleton<_i516.LaunchRoute>(() => _i516.LaunchRoute());
-    gh.lazySingleton<_i626.PostCommentsRoute>(() => _i626.PostCommentsRoute());
-    gh.lazySingleton<_i46.SettingsRoute>(() => _i46.SettingsRoute());
-    gh.lazySingleton<_i342.SignInRoute>(() => _i342.SignInRoute());
-    gh.lazySingleton<_i321.SignUpRoute>(() => _i321.SignUpRoute());
-    gh.lazySingleton<_i93.UserProfileRoute>(() => _i93.UserProfileRoute());
+    gh.lazySingleton<_i328.BadRoutePageRoute>(() => _i328.BadRoutePageRoute());
+    gh.lazySingleton<_i344.HomeRoute>(() => _i344.HomeRoute());
+    gh.lazySingleton<_i867.LaunchRoute>(() => _i867.LaunchRoute());
+    gh.lazySingleton<_i0.PostCommentsRiverpodRoute>(
+      () => _i0.PostCommentsRiverpodRoute(),
+    );
+    gh.lazySingleton<_i945.PostCommentsRoute>(() => _i945.PostCommentsRoute());
+    gh.lazySingleton<_i500.SettingsRiverpodRoute>(
+      () => _i500.SettingsRiverpodRoute(),
+    );
+    gh.lazySingleton<_i829.SettingsRoute>(() => _i829.SettingsRoute());
+    gh.lazySingleton<_i517.SignInRiverpodRoute>(
+      () => _i517.SignInRiverpodRoute(),
+    );
+    gh.lazySingleton<_i95.SignInRoute>(() => _i95.SignInRoute());
+    gh.lazySingleton<_i232.SignUpRoute>(() => _i232.SignUpRoute());
+    gh.lazySingleton<_i528.UserProfileRoute>(() => _i528.UserProfileRoute());
     gh.lazySingleton<_i158.PreferencesStorage>(
       () => _i158.PreferencesStorage(),
     );
     gh.lazySingleton<_i339.SecureStorage>(() => _i339.SecureStorage());
     gh.lazySingleton<_i824.DeepLinkSource>(
       () => _i824.AppLinksDeepLinkSource(),
+    );
+    gh.lazySingleton<_i1027.PostsRiverpodRoute>(
+      () => _i1027.PostsRiverpodRoute(gh<_i0.PostCommentsRiverpodRoute>()),
+    );
+    gh.lazySingleton<_i828.PostsRoute>(
+      () => _i828.PostsRoute(gh<_i945.PostCommentsRoute>()),
     );
     gh.lazySingleton<_i437.SettingsRepository>(
       () => _i616.SettingsRepositoryImpl(gh<_i158.PreferencesStorage>()),
@@ -134,9 +153,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i433.AppConfig>(),
         gh<_i133.AppRuntime>(),
       ),
-    );
-    gh.lazySingleton<_i578.PostsRoute>(
-      () => _i578.PostsRoute(gh<_i626.PostCommentsRoute>()),
     );
     gh.lazySingleton<_i595.ApiClient>(
       () => _i595.ApiClient(gh<_i433.AppConfig>()),
@@ -172,8 +188,8 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i489.ObserveAuthSessionUseCase>(),
       ),
     );
-    gh.factory<_i517.ObserveMyUserUseCase>(
-      () => _i517.ObserveMyUserUseCase(gh<_i83.UsersRepository>()),
+    gh.factory<_i518.ObserveMyUserUseCase>(
+      () => _i518.ObserveMyUserUseCase(gh<_i83.UsersRepository>()),
     );
     gh.factory<_i910.ReloadMyUserUseCase>(
       () => _i910.ReloadMyUserUseCase(gh<_i83.UsersRepository>()),
@@ -185,18 +201,18 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i568.ObserveMyUserUseCase>(),
       ),
     );
-    gh.lazySingleton<_i637.DeepLinks>(
-      () => _i637.DeepLinks(
-        gh<_i489.ObserveAuthSessionUseCase>(),
-        gh<_i342.SignInRoute>(),
-        gh<_i321.SignUpRoute>(),
-        gh<_i824.DeepLinkSource>(),
-      ),
-    );
     gh.lazySingleton<_i816.AppBootstrapRepository>(
       () => _i519.AppBootstrapRepositoryImpl(
         gh<_i489.InitializeAuthSessionUseCase>(),
         gh<_i568.ReloadMyUserUseCase>(),
+      ),
+    );
+    gh.lazySingleton<_i637.DeepLinks>(
+      () => _i637.DeepLinks(
+        gh<_i489.ObserveAuthSessionUseCase>(),
+        gh<_i95.SignInRoute>(),
+        gh<_i232.SignUpRoute>(),
+        gh<_i824.DeepLinkSource>(),
       ),
     );
     gh.factory<_i62.StartAppBootstrapUseCase>(
@@ -212,7 +228,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i672.ReloadCommentsForPostUseCase>(
       () => _i672.ReloadCommentsForPostUseCase(gh<_i240.CommentsRepository>()),
     );
-    gh.lazySingleton<_i829.PostsRepository>(
+    gh.lazySingleton<_i830.PostsRepository>(
       () => _i466.PostsRepositoryImpl(
         gh<_i595.ApiClient>(),
         gh<_i978.LocalStore>(),
@@ -220,21 +236,22 @@ extension GetItInjectableX on _i174.GetIt {
       ),
     );
     gh.factory<_i1045.ObserveMyPostsUseCase>(
-      () => _i1045.ObserveMyPostsUseCase(gh<_i829.PostsRepository>()),
+      () => _i1045.ObserveMyPostsUseCase(gh<_i830.PostsRepository>()),
     );
     gh.factory<_i353.ReloadMyPostsUseCase>(
-      () => _i353.ReloadMyPostsUseCase(gh<_i829.PostsRepository>()),
+      () => _i353.ReloadMyPostsUseCase(gh<_i830.PostsRepository>()),
     );
     gh.lazySingleton<_i416.AuthRouterGate>(
       () => _i416.AuthRouterGate(
         gh<_i489.ObserveAuthSessionUseCase>(),
         gh<_i901.WaitForAppBootstrapUseCase>(),
         gh<_i637.DeepLinks>(),
-        gh<_i342.SignInRoute>(),
-        gh<_i321.SignUpRoute>(),
-        gh<_i516.LaunchRoute>(),
-        gh<_i578.PostsRoute>(),
-        gh<_i390.BadRoutePageRoute>(),
+        gh<_i95.SignInRoute>(),
+        gh<_i232.SignUpRoute>(),
+        gh<_i517.SignInRiverpodRoute>(),
+        gh<_i867.LaunchRoute>(),
+        gh<_i828.PostsRoute>(),
+        gh<_i328.BadRoutePageRoute>(),
       ),
     );
     return this;

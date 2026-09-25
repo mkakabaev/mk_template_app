@@ -1,11 +1,10 @@
-import 'dart:async';
-
-import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/l10n/l10n.dart';
+import 'package:app/navigation/routes/posts+riverpod.dart';
 import 'package:app/ui/ui.dart';
+import 'package:core/core.dart';
 
 import '../../../domain/entities/posts.dart';
 import '../../../domain/use_cases/observe_my_posts.dart';
@@ -29,7 +28,10 @@ class _PostsPageState extends PageState<PostsPage, PostsPageBloc, PostsPageBlocS
   Widget buildPage(BuildContext context) {
     final blocState = bloc.state;
     return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.posts)),
+      appBar: ComparisonAppBar.bloc(
+        title: Text(context.l10n.posts),
+        onOpenRiverpod: () => getIt<PostsRiverpodRoute>().push(),
+      ),
       body: _buildBody(context, blocState),
     );
   }
@@ -42,7 +44,7 @@ class _PostsPageState extends PageState<PostsPage, PostsPageBloc, PostsPageBlocS
     }
 
     if (error != null) {
-      return MyErrorWidget(error: error, onRetry: () => unawaited(bloc.reloadMyPosts()));
+      return MyErrorWidget(error: error, onRetry: bloc.reloadMyPosts);
     }
 
     return const MyLoadingWidget();

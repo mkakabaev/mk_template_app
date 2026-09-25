@@ -58,6 +58,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get insert => 'Insert';
 
   @override
+  String get reload => 'Reload';
+
+  @override
+  String get loading => 'Loading...';
+
+  @override
   String get userProfile => 'User Profile';
 
   @override

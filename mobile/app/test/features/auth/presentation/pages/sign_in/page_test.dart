@@ -4,6 +4,7 @@ import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:app/app_config.dart';
 import 'package:app/di/di.dart';
 import 'package:app/features/auth/auth_ui.dart';
 import 'package:app/features/auth/domain/entities/credentials_hint.dart';
@@ -13,20 +14,26 @@ import 'package:app/features/auth/domain/use_cases/sign_in.dart';
 
 import '../../../../../support/fakes/auth_fakes.dart';
 import '../../../../../support/pump_page.dart';
+import '../../../../../support/test_app_config.dart';
 import '../../../../../support/test_get_it.dart';
 
 void main() {
-  setUp(resetTestGetIt);
+  setUp(() async {
+    await resetTestGetIt();
+    getIt.registerSingleton<AppConfig>(testAppConfig);
+  });
   tearDown(resetTestGetIt);
 
   testWidgets('inserts the credentials hint and submits them', (tester) async {
     final signInResult = Completer<Result<void>>();
-    final hintResult = Completer<Result<CredentialsHint?>>();
+    final hintResult = Completer<Result<CredentialsHint>>();
     final hint = FakeGetCredentialsHintUseCase.future(hintResult.future);
     final signIn = FakeSignInUseCase.future(signInResult.future);
     getIt.registerSingleton<GetCredentialsHintUseCase>(hint);
     getIt.registerSingleton<SignInUseCase>(signIn);
     await pumpPage(tester, const SignInPage());
+    expect(find.text('Loading...'), findsOneWidget);
+
     hintResult.complete(Result.value(const CredentialsHint(username: 'ada', password: 'secret')));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
@@ -54,5 +61,37 @@ void main() {
     await tester.pump();
 
     expect(find.byType(CircularProgressIndicator), findsNothing);
+  });
+
+  testWidgets('shows a credentials hint failure in the widget', (tester) async {
+    getIt
+      ..registerSingleton<GetCredentialsHintUseCase>(FakeGetCredentialsHintUseCase(Result.error(MyError('offline'))))
+      ..registerSingleton<SignInUseCase>(FakeSignInUseCase());
+
+    await pumpPage(tester, const SignInPage());
+    await tester.pump();
+
+    expect(find.text('offline'), findsOneWidget);
+    expect(find.text('Reload'), findsOneWidget);
+  });
+
+  testWidgets('shows only loading while reloading a failed credentials hint', (tester) async {
+    final hint = FakeGetCredentialsHintUseCase(Result.error(MyError('offline')));
+    getIt
+      ..registerSingleton<GetCredentialsHintUseCase>(hint)
+      ..registerSingleton<SignInUseCase>(FakeSignInUseCase());
+
+    await pumpPage(tester, const SignInPage());
+    await tester.pump();
+
+    final pending = Completer<Result<CredentialsHint>>();
+    hint.result = pending.future;
+    await tester.ensureVisible(find.text('Reload'));
+    await tester.tap(find.text('Reload'));
+    await tester.pump();
+
+    expect(find.text('Loading...'), findsOneWidget);
+    expect(find.text('offline'), findsNothing);
+    expect(find.text('Reload'), findsNothing);
   });
 }

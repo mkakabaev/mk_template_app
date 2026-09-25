@@ -59,7 +59,7 @@ class _UserProfilePageState extends PageState<UserProfilePage, UserProfilePageBl
     }
 
     if (error != null) {
-      return MyErrorWidget(error: error, onRetry: () => unawaited(bloc.reloadUser()));
+      return MyErrorWidget(error: error, onRetry: bloc.reloadUser);
     }
 
     return const MyLoadingWidget();

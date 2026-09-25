@@ -1,8 +1,7 @@
 import 'package:equatable/equatable.dart';
-import 'package:mk_kit/mk_kit.dart';
 
 import 'package:app/di/di.dart';
-import 'package:app/navigation/routes/sign_up_route.dart';
+import 'package:app/navigation/routes/sign_up.dart';
 import 'package:app/ui/ui.dart';
 import 'package:core/core.dart';
 
@@ -17,7 +16,7 @@ class SignInBlocState extends Equatable {
   final String username;
   final String password;
   final bool isSubmitting;
-  final CredentialsHint? hint;
+  final ValueState<CredentialsHint> hint;
 
   const SignInBlocState({
     required this.username,
@@ -26,12 +25,17 @@ class SignInBlocState extends Equatable {
     required this.hint,
   });
 
-  SignInBlocState copyWith({String? username, String? password, bool? isSubmitting, CWValue<CredentialsHint>? hint}) {
+  SignInBlocState copyWith({
+    String? username,
+    String? password,
+    bool? isSubmitting,
+    ValueState<CredentialsHint>? hint,
+  }) {
     return SignInBlocState(
       username: username ?? this.username,
       password: password ?? this.password,
       isSubmitting: isSubmitting ?? this.isSubmitting,
-      hint: CWValue.resolve(hint, this.hint),
+      hint: hint ?? this.hint,
     );
   }
 
@@ -39,7 +43,10 @@ class SignInBlocState extends Equatable {
   List<Object?> get props => [username, password, isSubmitting, hint];
 
   bool get canSubmit => passwordValidation.isValid && usernameValidation.isValid && !isSubmitting;
-  bool get showHint => hint != null && (username != hint?.username || password != hint?.password);
+  bool get showHint {
+    final value = hint.value;
+    return value != null && (username != value.username || password != value.password);
+  }
 
   InputValidation get usernameValidation => const ValidateUsernameUseCase()(username);
   InputValidation get passwordValidation => const ValidatePasswordUseCase()(password, forSignUp: false);
@@ -54,7 +61,12 @@ class SignInBloc extends PageBloc<SignInBlocState> {
     required GetCredentialsHintUseCase getCredentialsHint,
     required SignInUseCase signIn,
   }) {
-    const initialState = SignInBlocState(username: '', password: '', isSubmitting: false, hint: null);
+    const initialState = SignInBlocState(
+      username: '',
+      password: '',
+      isSubmitting: false,
+      hint: ValueState.loading(null),
+    );
     return SignInBloc._(initialState, pageHost, getCredentialsHint, signIn);
   }
 
@@ -65,27 +77,26 @@ class SignInBloc extends PageBloc<SignInBlocState> {
   // At the very beginning we will ask for user credentials hint from the local API
   // (random seeded demo user). Handy for development; not a production use case.
   void _fetchCredentialsHint() async {
+    emit(state.copyWith(hint: state.hint.startLoading()));
     final result = await _getCredentialsHint();
     if (isClosed) {
       return;
     }
-    if (result.isError) {
-      pageHost.showError(MyError("Unable to get credentials hint: ${result.requiredError}"));
+    emit(state.copyWith(hint: state.hint.endLoading(result)));
+  }
+
+  void reloadCredentialsHint() {
+    if (state.hint.isLoading) {
       return;
     }
-    final hint = result.requiredValue;
-    if (hint == null) {
-      pageHost.showError(MyError("No credentials hint available"));
-      return;
-    }
-    emit(state.copyWith(hint: CWValue(hint)));
+    _fetchCredentialsHint();
   }
 
   void applyCredentialsHint() {
     pageHost.dropFocus(); // ? move to page ?
     pageHost.hideErrors();
 
-    final hint = state.hint;
+    final hint = state.hint.value;
     if (hint == null) {
       assert(false);
       return;

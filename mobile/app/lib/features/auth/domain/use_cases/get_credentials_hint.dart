@@ -10,5 +10,5 @@ class GetCredentialsHintUseCase {
 
   const GetCredentialsHintUseCase(this._repository);
 
-  FutureResult<CredentialsHint?> call() => _repository.getCredentialsHint();
+  FutureResult<CredentialsHint> call() => _repository.getCredentialsHint();
 }

@@ -188,6 +188,18 @@ abstract class AppLocalizations {
   /// **'Insert'**
   String get insert;
 
+  /// No description provided for @reload.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload'**
+  String get reload;
+
+  /// No description provided for @loading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading...'**
+  String get loading;
+
   /// No description provided for @userProfile.
   ///
   /// In en, this message translates to:

@@ -56,6 +56,9 @@
             ".github/**/*.yml",
             "**/*.g.dart"
         ],
+        "dart.flutterTestAdditionalArgs": [
+            "--dart-define=RIVERPOD_PAGES=true"
+        ],
         "dartimportsorter.sortOnSave": false,
         "dartimportsorter.leaveEmptyLinesBetweenGroups": true,
         "dartimportsorter.matchingRules": [
@@ -120,7 +123,9 @@
                 "type": "dart",
                 "args": [
                     "--flavor",
-                    "dev"
+                    "dev",
+                    "--dart-define",
+                    "RIVERPOD_PAGES=true",
                 ],
                 "cwd": "${workspaceFolder}/mobile/app",
             },
@@ -134,6 +139,8 @@
                     "dev",
                     "--dart-define",
                     "LOCAL_STORE=hive",
+                    "--dart-define",
+                    "RIVERPOD_PAGES=true",
                 ],
                 "cwd": "${workspaceFolder}/mobile/app",
             },
@@ -145,6 +152,8 @@
                 "args": [
                     "--flavor",
                     "dev",
+                    "--dart-define",
+                    "RIVERPOD_PAGES=true",
                     "--release",
                 ],
                 "cwd": "${workspaceFolder}/mobile/app",
@@ -157,6 +166,8 @@
                 "args": [
                     "--flavor",
                     "dev",
+                    "--dart-define",
+                    "RIVERPOD_PAGES=true",
                     "--profile",
                 ],
                 "cwd": "${workspaceFolder}/mobile/app",

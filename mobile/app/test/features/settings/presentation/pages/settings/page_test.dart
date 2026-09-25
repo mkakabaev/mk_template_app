@@ -2,11 +2,13 @@ import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:app/app_config.dart';
 import 'package:app/di/di.dart';
 import 'package:app/features/settings/presentation/pages/settings/page.dart';
 import 'package:app/features/settings/settings.dart';
 
 import '../../../../../support/fakes/settings_fakes.dart';
+import '../../../../../support/test_app_config.dart';
 import '../../../../../support/pump_page.dart';
 import '../../../../../support/test_get_it.dart';
 
@@ -19,6 +21,7 @@ void main() {
     settings = BehaviorSubject.seeded(const AppSettings(), sync: true);
     setThemeMode = FakeSetThemeModeUseCase((mode) async => settings.add(settings.value.copyWith(themeMode: mode)));
     getIt
+      ..registerSingleton<AppConfig>(testAppConfig)
       ..registerSingleton<ObserveSettingsUseCase>(FakeObserveSettingsUseCase(settings))
       ..registerSingleton<SetThemeModeUseCase>(setThemeMode);
   });
