@@ -143,9 +143,7 @@ class AuthRepositoryImpl with LoggerObject, DescriptionProvider implements AuthR
   FutureResult<void> signIn(SignInRequest request) async {
     assert(_initialized, 'initialize() must be called before signIn()');
 
-    final result = await _apiClient.signIn(
-      SignInRequestDto(username: request.username, password: request.password, expirationInMinutes: 60 * 24 * 30),
-    );
+    final result = await _apiClient.signIn(SignInRequestDto(username: request.username, password: request.password));
 
     if (result.isValue) {
       await _establishSession(result.requiredValue);
@@ -173,21 +171,14 @@ class AuthRepositoryImpl with LoggerObject, DescriptionProvider implements AuthR
     await _runGates(userId: dto.userId);
   }
 
-  // ------------------------------------------------------------------------------------------------
-  // Credentials hint (simple 10s cache, just as a demonstration)
-
-  final _credentialsHintCache = AsyncCache<Result<CredentialsHint?>>(const Duration(seconds: 10));
-
   @override
-  FutureResult<CredentialsHint?> getCredentialsHint() async {
-    final result = await _credentialsHintCache.fetch(() async {
-      final hint = await _apiClient.getCredentialsHint();
-      return hint.map((dto) => CredentialsHint(username: dto.username, password: dto.password));
-    });
-    if (result.asValue?.value == null) {
-      _credentialsHintCache.invalidate();
+  FutureResult<CredentialsHint> getCredentialsHint() async {
+    final result = await _apiClient.getCredentialsHint();
+    if (result.isError) {
+      return Result.error(MyError("Unable to get credentials hint: ${result.requiredError}"));
     }
-    return result;
+    final dto = result.requiredValue;
+    return Result.value(CredentialsHint(username: dto.username, password: dto.password));
   }
 }
 

@@ -15,16 +15,19 @@ class AppConfig {
   final String title;
   final String apiBaseUrl;
   final LocalStoreEngine localStoreEngine;
+  final bool riverpodPages;
 
   const AppConfig({
     required this.flavor,
     required this.title,
     required this.apiBaseUrl,
     required this.localStoreEngine,
+    required this.riverpodPages,
   });
 
   factory AppConfig.fromFlavor(Flavor flavor) {
     const localStoreRaw = String.fromEnvironment('LOCAL_STORE', defaultValue: 'drift');
+    const riverpodPages = bool.fromEnvironment('RIVERPOD_PAGES');
 
     return AppConfig(
       flavor: flavor,
@@ -37,6 +40,7 @@ class AppConfig {
         Flavor.dev || Flavor.stage || Flavor.prod => 'http://127.0.0.1:8000',
       },
       localStoreEngine: LocalStoreEngine.values.byName(localStoreRaw),
+      riverpodPages: riverpodPages,
     );
   }
 }

@@ -10,8 +10,8 @@ import 'package:app/features/auth/domain/use_cases/get_credentials_hint.dart';
 import 'package:app/features/auth/domain/use_cases/sign_in.dart';
 import 'package:app/features/auth/domain/use_cases/sign_out.dart';
 import 'package:app/features/auth/domain/use_cases/sign_up.dart';
-import 'package:app/navigation/routes/sign_in_route.dart';
-import 'package:app/navigation/routes/sign_up_route.dart';
+import 'package:app/navigation/routes/sign_in.dart';
+import 'package:app/navigation/routes/sign_up.dart';
 import 'package:core/core.dart';
 
 import '../recording_navigation.dart';
@@ -35,19 +35,19 @@ class FakeWaitForAppBootstrapUseCase implements WaitForAppBootstrapUseCase {
 }
 
 class FakeGetCredentialsHintUseCase implements GetCredentialsHintUseCase {
-  FakeGetCredentialsHintUseCase(Result<CredentialsHint?> result) : this.future(Future.value(result));
+  FakeGetCredentialsHintUseCase(Result<CredentialsHint> result) : this.future(Future.value(result));
 
   FakeGetCredentialsHintUseCase.future(this.result);
 
   /// Does not complete. Use when the hint must not arrive during the test.
-  factory FakeGetCredentialsHintUseCase.pending([Completer<Result<CredentialsHint?>>? pending]) =>
-      FakeGetCredentialsHintUseCase.future((pending ?? Completer<Result<CredentialsHint?>>()).future);
+  factory FakeGetCredentialsHintUseCase.pending([Completer<Result<CredentialsHint>>? pending]) =>
+      FakeGetCredentialsHintUseCase.future((pending ?? Completer<Result<CredentialsHint>>()).future);
 
   var calls = 0;
-  FutureResult<CredentialsHint?> result;
+  FutureResult<CredentialsHint> result;
 
   @override
-  FutureResult<CredentialsHint?> call() {
+  FutureResult<CredentialsHint> call() {
     calls += 1;
     return result;
   }

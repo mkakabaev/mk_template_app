@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/di/injectable.dart';
@@ -27,5 +28,5 @@ Future<void> main() async {
   unawaited(getIt<DeepLinks>().start());
   getIt<StartAppBootstrapUseCase>()();
 
-  runApp(MyApp());
+  runApp(ProviderScope(child: MyApp()));
 }

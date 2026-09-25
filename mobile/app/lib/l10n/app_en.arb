@@ -16,6 +16,8 @@
   "alreadyHaveAccount": "Already have an account?",
   "demoCredentialsDescription": "The local API seeds demo users on first start. You can try the following credentials:",
   "insert": "Insert",
+  "reload": "Reload",
+  "loading": "Loading...",
   "userProfile": "User Profile",
   "refreshing": "Refreshing...",
   "swipeToRefresh": "Swipe to refresh the data",

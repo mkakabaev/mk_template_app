@@ -1,7 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import 'package:app/di/di.dart';
-import 'package:app/navigation/routes/sign_in_route.dart';
+import 'package:app/navigation/routes/sign_in.dart';
 import 'package:app/ui/ui.dart';
 import 'package:core/core.dart';
 

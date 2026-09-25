@@ -144,6 +144,22 @@ void main() {
       host.dispose();
     });
 
+    test('hydrate runs while loading and failure keeps the seeded value', () async {
+      final finish = Completer<Result<int>>();
+      final host = ValueStateHost<int>(() => finish.future, hydrate: () async => 42);
+
+      final reload = host.reload();
+      expect(host.valueStream.value, const ValueState<int>.loading(null));
+
+      await pumpEventQueue();
+      expect(host.valueStream.value, const ValueState<int>.loading(42));
+
+      finish.complete(Result<int>.error(MyError('offline')));
+      expect(await reload, ValueState<int>.loadFailed(MyError('offline'), 42));
+
+      host.dispose();
+    });
+
     test('updateLoaded writes a loaded value without the loader', () {
       final host = ValueStateHost<int>(() async => Result.value(1));
       host.updateLoaded(9);

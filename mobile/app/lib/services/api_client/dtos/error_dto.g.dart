@@ -13,8 +13,3 @@ ErrorDto _$ErrorDtoFromJson(Map<String, dynamic> json) {
     message: json['message'] as String,
   );
 }
-
-Map<String, dynamic> _$ErrorDtoToJson(ErrorDto instance) => <String, dynamic>{
-  'code': instance.code,
-  'message': instance.message,
-};

@@ -16,5 +16,5 @@ abstract interface class AuthRepository {
   Future<void> signOut();
   FutureResult<void> signIn(SignInRequest request);
   FutureResult<void> signUp(SignUpRequest request);
-  FutureResult<CredentialsHint?> getCredentialsHint();
+  FutureResult<CredentialsHint> getCredentialsHint();
 }

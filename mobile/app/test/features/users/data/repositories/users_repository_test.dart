@@ -83,6 +83,35 @@ void main() {
     expect(state, ValueState<User>.loadFailed(MyError.offline('offline'), user()));
   });
 
+  test('hydrates cache when the host reloads on first listen', () async {
+    store.seedUser(localUser());
+    api.getMyUserResult = Result.error(MyError.offline('offline'));
+    final repo = buildRepo();
+
+    final sub = repo.myUser.listen((_) {});
+    await pumpEventQueue();
+
+    expect(repo.myUser.value, ValueState<User>.loadFailed(MyError.offline('offline'), user()));
+    expect(api.getMyUserCalls, 1);
+
+    await sub.cancel();
+  });
+
+  test('hydrates cache in the same turn the session user id is published', () async {
+    await session.close();
+    session = BehaviorSubject<AuthSession>.seeded(const AuthSession.initial());
+    final repo = buildRepo();
+    await pumpEventQueue();
+
+    store.seedUser(localUser());
+    api.getMyUserResult = Result.error(MyError.offline('Connection refused'));
+    session.add(const AuthSession.establishing([], '8'));
+
+    final state = await repo.reloadMyUser();
+
+    expect(state, ValueState<User>.loadFailed(MyError.offline('Connection refused'), user()));
+  });
+
   test('updateMyUser writes the entity and local store without calling the API', () async {
     final repo = buildRepo();
     final edited = user(imageUrl: null);

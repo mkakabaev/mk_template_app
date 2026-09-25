@@ -13,9 +13,7 @@ class CredentialsHintDto {
 
   @JsonKey(required: true)
   final String password;
-
-  factory CredentialsHintDto.fromJson(Map<String, dynamic> json) => _$CredentialsHintDtoFromJson(json);
 }
 
 FutureOr<CredentialsHintDto> deserializeCredentialsHintDto(Map<String, dynamic> json) =>
-    CredentialsHintDto.fromJson(json);
+    _$CredentialsHintDtoFromJson(json);

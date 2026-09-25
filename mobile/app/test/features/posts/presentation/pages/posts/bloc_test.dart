@@ -8,7 +8,7 @@ import 'package:app/features/posts/domain/entities/post_id.dart';
 import 'package:app/features/posts/domain/entities/posts.dart';
 import 'package:app/features/posts/presentation/pages/posts/bloc.dart';
 import 'package:app/features/users/users.dart';
-import 'package:app/navigation/routes/post_comments_route.dart';
+import 'package:app/navigation/routes/post_comments.dart';
 
 import '../../../../../support/fakes/posts_fakes.dart';
 import '../../../../../support/recording_page_host.dart';

@@ -16,11 +16,3 @@ UserDto _$UserDtoFromJson(Map<String, dynamic> json) {
     imageUrl: json['image'] as String?,
   );
 }
-
-Map<String, dynamic> _$UserDtoToJson(UserDto instance) => <String, dynamic>{
-  'username': instance.username,
-  'lastName': instance.lastName,
-  'firstName': instance.firstName,
-  'image': instance.imageUrl,
-  'id': UserIdDto.toJson(instance.id),
-};

@@ -3,7 +3,7 @@ import 'package:core/core.dart';
 import 'package:app/features/posts/domain/entities/posts.dart';
 import 'package:app/features/posts/domain/use_cases/observe_my_posts.dart';
 import 'package:app/features/posts/domain/use_cases/reload_my_posts.dart';
-import 'package:app/navigation/routes/post_comments_route.dart';
+import 'package:app/navigation/routes/post_comments.dart';
 
 import '../recording_navigation.dart';
 

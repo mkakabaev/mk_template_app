@@ -1,5 +1,6 @@
 import 'package:core/core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 abstract interface class PageHost {
   void showError(MyError error);
@@ -15,25 +16,27 @@ class DefaultPageHost implements PageHost {
 
   @override
   void showError(MyError error) {
-    if (!_context.mounted) {
-      return;
-    }
+    _invokeWhenReady(() {
+      // make optional?
+      if (!isTopmost) {
+        return;
+      }
 
-    final theme = Theme.of(_context);
-    final _ = ScaffoldMessenger.maybeOf(_context)?.showSnackBar(
-      SnackBar(
-        content: Text(error.message, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onError)),
-        backgroundColor: theme.colorScheme.error,
-      ),
-    );
+      final theme = Theme.of(_context);
+      final _ = ScaffoldMessenger.maybeOf(_context)?.showSnackBar(
+        SnackBar(
+          content: Text(error.message, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onError)),
+          backgroundColor: theme.colorScheme.error,
+        ),
+      );
+    });
   }
 
   @override
   void hideErrors() {
-    if (!_context.mounted) {
-      return;
-    }
-    ScaffoldMessenger.maybeOf(_context)?.hideCurrentSnackBar();
+    _invokeWhenReady(() {
+      ScaffoldMessenger.maybeOf(_context)?.hideCurrentSnackBar();
+    });
   }
 
   @override
@@ -48,4 +51,43 @@ class DefaultPageHost implements PageHost {
   void dropFocus() {
     FocusScope.of(_context).requestFocus(FocusNode());
   }
+
+  /// [ScaffoldMessenger], [Theme], and [ModalRoute] register an inherited dependency.
+  /// That is illegal until [State.initState] has finished, which is still in progress
+  /// while the frame is building. Defer those calls to the end of the frame.
+  void _invokeWhenReady(VoidCallback action) {
+    if (!_context.mounted) {
+      return;
+    }
+
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!_context.mounted) {
+          return;
+        }
+        action();
+      });
+      return;
+    }
+
+    action();
+  }
+}
+
+/// Exposes the current page's [PageHost] to descendant widgets.
+class PageHostScope extends InheritedWidget {
+  static PageHost of(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<PageHostScope>();
+    if (scope == null) {
+      throw FlutterError('PageHostScope.of() called with no PageHostScope ancestor.');
+    }
+    return scope.host;
+  }
+
+  final PageHost host;
+
+  const PageHostScope({super.key, required this.host, required super.child});
+
+  @override
+  bool updateShouldNotify(PageHostScope oldWidget) => host != oldWidget.host;
 }

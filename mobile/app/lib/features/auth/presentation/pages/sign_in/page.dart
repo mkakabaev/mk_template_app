@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/l10n/l10n.dart';
+import 'package:app/navigation/routes/sign_in+riverpod.dart';
 import 'package:app/ui/ui.dart';
 
-import '../../../domain/entities/credentials_hint.dart';
 import '../../../domain/use_cases/get_credentials_hint.dart';
 import '../../../domain/use_cases/sign_in.dart';
+import '../../shared/credentials_hint_view.dart';
 
 import 'bloc.dart';
 
@@ -66,8 +67,10 @@ class _SignInPageState extends PageState<SignInPage, SignInBloc, SignInBlocState
     return GestureDetector(
       onTap: host.dropFocus,
       child: Scaffold(
-        // backgroundColor: Colors.orange[100],
-        appBar: AppBar(title: Text(l10n.signIn)),
+        appBar: ComparisonAppBar.bloc(
+          title: Text(l10n.signIn),
+          onOpenRiverpod: () => getIt<SignInRiverpodRoute>().push(),
+        ),
         body: SingleChildScrollView(
           child: Padding(
             padding: const EdgeInsets.all(20),
@@ -80,7 +83,7 @@ class _SignInPageState extends PageState<SignInPage, SignInBloc, SignInBlocState
                   builder: (context, validation) {
                     return MyTextField(
                       controller: _usernameController,
-                      role: MyTextFieldRole.username,
+                      role: .username,
                       label: l10n.username,
                       isRequired: true,
                       // autofocus: true,
@@ -93,7 +96,7 @@ class _SignInPageState extends PageState<SignInPage, SignInBloc, SignInBlocState
                   builder: (context, validation) {
                     return MyTextField(
                       controller: _passwordController,
-                      role: MyTextFieldRole.password,
+                      role: .password,
                       label: l10n.password,
                       isRequired: true,
                       validation: validation,
@@ -119,31 +122,23 @@ class _SignInPageState extends PageState<SignInPage, SignInBloc, SignInBlocState
                     MyButton.secondary(title: l10n.signUp, onTap: bloc.signUp, margin: const EdgeInsets.only(left: 4)),
                   ],
                 ),
+                const Divider(height: 40, endIndent: 20, indent: 20),
                 blocSelector(
                   selector: (state) => (hint: state.hint, showHint: state.showHint, isSubmitting: state.isSubmitting),
-                  builder: (context, view) => _buildHint(context, view),
+                  builder: (context, view) {
+                    return CredentialsHintView(
+                      hint: view.hint,
+                      visible: view.showHint,
+                      isSubmitting: view.isSubmitting,
+                      onInsert: bloc.applyCredentialsHint,
+                      onReload: bloc.reloadCredentialsHint,
+                    );
+                  },
                 ),
               ],
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildHint(BuildContext context, ({CredentialsHint? hint, bool showHint, bool isSubmitting}) view) {
-    final l10n = context.l10n;
-    return AnimatedOpacity(
-      duration: const Duration(milliseconds: 300),
-      opacity: view.showHint ? 1 : 0,
-      child: Column(
-        children: [
-          const Divider(height: 40, endIndent: 20, indent: 20),
-          Text(l10n.demoCredentialsDescription, textAlign: TextAlign.center),
-          for (final r in [(l10n.username, view.hint?.username), (l10n.password, view.hint?.password)])
-            Text('${r.$1}: ${r.$2}', style: const TextStyle(fontWeight: FontWeight.w500)),
-          MyButton.secondary(title: l10n.insert, isEnabled: !view.isSubmitting, onTap: bloc.applyCredentialsHint),
-        ],
       ),
     );
   }

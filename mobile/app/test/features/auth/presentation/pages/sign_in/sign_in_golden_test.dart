@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:app/app_config.dart';
 import 'package:app/di/di.dart';
 import 'package:app/features/auth/auth_ui.dart';
 import 'package:app/features/auth/domain/entities/credentials_hint.dart';
@@ -13,6 +14,7 @@ import 'package:core/core.dart';
 
 import '../../../../../support/fakes/auth_fakes.dart';
 import '../../../../../support/load_fonts.dart';
+import '../../../../../support/test_app_config.dart';
 import '../../../../../support/test_get_it.dart';
 
 /// Committed PNG is produced on Linux (same as PR CI). On macOS/Windows the
@@ -21,7 +23,10 @@ bool get _shouldCompareGoldens => Platform.isLinux || autoUpdateGoldenFiles;
 
 void main() {
   setUpAll(loadTestFonts);
-  setUp(resetTestGetIt);
+  setUp(() async {
+    await resetTestGetIt();
+    getIt.registerSingleton<AppConfig>(testAppConfig);
+  });
   tearDown(resetTestGetIt);
 
   testWidgets('Sign In with credentials hint', (tester) async {

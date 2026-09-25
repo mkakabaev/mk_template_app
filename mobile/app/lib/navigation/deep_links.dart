@@ -7,8 +7,8 @@ import 'package:app/features/auth/auth.dart';
 
 import 'deep_link_source.dart';
 import 'my_go_router.dart';
-import 'routes/sign_in_route.dart';
-import 'routes/sign_up_route.dart';
+import 'routes/sign_in.dart';
+import 'routes/sign_up.dart';
 
 /// Custom URL scheme. Links look like `mk-app://posts/12/comments`.
 abstract final class AppDeepLink {

@@ -8,11 +8,12 @@ import 'package:app/features/app/app.dart';
 import 'package:app/features/auth/auth.dart';
 
 import 'deep_links.dart';
-import 'routes/bad_route_page_route.dart';
-import 'routes/launch_route.dart';
-import 'routes/posts_route.dart';
-import 'routes/sign_in_route.dart';
-import 'routes/sign_up_route.dart';
+import 'routes/bad_route_page.dart';
+import 'routes/launch.dart';
+import 'routes/posts.dart';
+import 'routes/sign_in+riverpod.dart';
+import 'routes/sign_in.dart';
+import 'routes/sign_up.dart';
 
 /// Single auth gate for GoRouter: top-level [redirect] + [ChangeNotifier] for [GoRouter.refreshListenable].
 @lazySingleton
@@ -22,6 +23,7 @@ class AuthRouterGate extends ChangeNotifier {
   final DeepLinks _deepLinks;
   final SignInRoute _signIn;
   final SignUpRoute _signUp;
+  final SignInRiverpodRoute _signInRiverpod;
   final LaunchRoute _launch;
   final PostsRoute _posts;
   final BadRoutePageRoute _badRoute;
@@ -37,6 +39,7 @@ class AuthRouterGate extends ChangeNotifier {
     this._deepLinks,
     this._signIn,
     this._signUp,
+    this._signInRiverpod,
     this._launch,
     this._posts,
     this._badRoute,
@@ -77,7 +80,7 @@ class AuthRouterGate extends ChangeNotifier {
   AuthSession get session => _session;
 
   String? redirect(BuildContext context, GoRouterState state) {
-    final publicPaths = {_signIn.path, _signUp.path};
+    final publicPaths = {_signIn.path, _signUp.path, _signInRiverpod.path};
     final pending = _deepLinks.pending;
 
     final decision = resolveRedirect(

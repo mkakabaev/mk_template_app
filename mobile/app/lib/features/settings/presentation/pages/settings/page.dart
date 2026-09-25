@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/l10n/l10n.dart';
+import 'package:app/navigation/routes/settings+riverpod.dart';
 import 'package:app/ui/ui.dart';
 
 import '../../../domain/entities/app_settings.dart';
@@ -33,7 +34,10 @@ class _SettingsPageState extends PageState<SettingsPage, SettingsPageBloc, AppSe
     final blocState = bloc.state;
     final l10n = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.settings)),
+      appBar: ComparisonAppBar.bloc(
+        title: Text(l10n.settings),
+        onOpenRiverpod: () => getIt<SettingsRiverpodRoute>().push(),
+      ),
       body: ListView(
         children: [
           Padding(

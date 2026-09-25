@@ -119,8 +119,8 @@
                 "request": "launch",
                 "type": "dart",
                 "args": [
-                    "--flavor",
-                    "dev"
+                    "--flavor", "dev",
+                    "--dart-define", "RIVERPOD_PAGES=true",
                 ],
                 "cwd": "${workspaceFolder}/mobile/app",
             },
@@ -130,10 +130,9 @@
                 "request": "launch",
                 "type": "dart",
                 "args": [
-                    "--flavor",
-                    "dev",
-                    "--dart-define",
-                    "LOCAL_STORE=hive",
+                    "--flavor", "dev",
+                    "--dart-define", "LOCAL_STORE=hive",
+                    "--dart-define", "RIVERPOD_PAGES=true",
                 ],
                 "cwd": "${workspaceFolder}/mobile/app",
             },
@@ -143,8 +142,8 @@
                 "request": "launch",
                 "type": "dart",
                 "args": [
-                    "--flavor",
-                    "dev",
+                    "--flavor", "dev",
+                    "--dart-define", "RIVERPOD_PAGES=true",
                     "--release",
                 ],
                 "cwd": "${workspaceFolder}/mobile/app",
@@ -155,8 +154,8 @@
                 "request": "launch",
                 "type": "dart",
                 "args": [
-                    "--flavor",
-                    "dev",
+                    "--flavor", "dev",
+                    "--dart-define", "RIVERPOD_PAGES=true",
                     "--profile",
                 ],
                 "cwd": "${workspaceFolder}/mobile/app",

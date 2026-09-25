@@ -2,7 +2,7 @@ import 'package:core/core.dart';
 import 'package:equatable/equatable.dart';
 
 import 'package:app/di/di.dart';
-import 'package:app/navigation/routes/post_comments_route.dart';
+import 'package:app/navigation/routes/post_comments.dart';
 import 'package:app/ui/ui.dart';
 
 import '../../../domain/entities/post.dart';

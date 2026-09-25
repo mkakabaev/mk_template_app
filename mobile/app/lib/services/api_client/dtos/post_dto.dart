@@ -4,7 +4,7 @@ import 'misc.dart';
 
 part 'post_dto.g.dart';
 
-@JsonSerializable()
+@JsonSerializable(createToJson: false)
 class PostDto {
   const PostDto({
     required this.id,
@@ -30,5 +30,4 @@ class PostDto {
   final int commentsCount;
 
   factory PostDto.fromJson(Map<String, dynamic> json) => _$PostDtoFromJson(json);
-  Map<String, dynamic> toJson() => _$PostDtoToJson(this);
 }

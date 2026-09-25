@@ -8,7 +8,7 @@ import 'package:app/features/auth/domain/entities/credentials_hint.dart';
 import 'package:app/features/auth/domain/entities/sign_in_request.dart';
 import 'package:app/features/auth/presentation/pages/sign_in/bloc.dart';
 import 'package:app/navigation/my_route.dart';
-import 'package:app/navigation/routes/sign_up_route.dart';
+import 'package:app/navigation/routes/sign_up.dart';
 
 import '../../../../../support/fakes/auth_fakes.dart';
 import '../../../../../support/recording_page_host.dart';
@@ -40,41 +40,54 @@ void main() {
 
   group('credentials hint', () {
     test('emits the hint from the use case', () async {
-      final bloc = buildBloc(FakeGetCredentialsHintUseCase(Result.value(hint)));
+      final pending = Completer<Result<CredentialsHint>>();
+      final bloc = buildBloc(FakeGetCredentialsHintUseCase.pending(pending));
 
+      expect(bloc.state.hint, const ValueState<CredentialsHint>.loading(null));
+
+      pending.complete(Result.value(hint));
       await settle();
 
-      expect(bloc.state.hint, hint);
+      expect(bloc.state.hint, ValueState.loaded(hint));
       expect(host.errors, isEmpty);
     });
 
-    test('shows an error when the hint request fails', () async {
+    test('keeps a hint failure on the state', () async {
       final bloc = buildBloc(FakeGetCredentialsHintUseCase(Result.error(MyError('offline'))));
 
       await settle();
 
-      expect(bloc.state.hint, isNull);
-      expect(host.errors.single.message, 'Unable to get credentials hint: offline');
+      expect(bloc.state.hint, ValueState<CredentialsHint>.loadFailed(MyError('offline'), null));
+      expect(host.errors, isEmpty);
     });
 
-    test('shows an error when no hint is available', () async {
-      final bloc = buildBloc(FakeGetCredentialsHintUseCase(Result.value(null)));
-
+    test('reloads a failed hint and shows only loading', () async {
+      final credentialsHint = FakeGetCredentialsHintUseCase(Result.error(MyError('offline')));
+      final bloc = buildBloc(credentialsHint);
       await settle();
 
-      expect(bloc.state.hint, isNull);
-      expect(host.errors.single.message, 'No credentials hint available');
+      final pending = Completer<Result<CredentialsHint>>();
+      credentialsHint.result = pending.future;
+      bloc.reloadCredentialsHint();
+
+      expect(bloc.state.hint, const ValueState<CredentialsHint>.loading(null));
+      expect(credentialsHint.calls, 2);
+
+      pending.complete(Result.value(hint));
+      await settle();
+
+      expect(bloc.state.hint, ValueState.loaded(hint));
     });
 
     test('does not emit after the bloc is closed', () async {
-      final pending = Completer<Result<CredentialsHint?>>();
+      final pending = Completer<Result<CredentialsHint>>();
       final bloc = buildBloc(FakeGetCredentialsHintUseCase.pending(pending));
       await bloc.close();
 
       pending.complete(Result.value(hint));
       await settle();
 
-      expect(bloc.state.hint, isNull);
+      expect(bloc.state.hint, const ValueState<CredentialsHint>.loading(null));
       expect(host.errors, isEmpty);
     });
   });

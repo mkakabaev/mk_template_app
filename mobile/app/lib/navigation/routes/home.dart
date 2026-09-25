@@ -2,7 +2,7 @@ import 'package:app/di/di.dart';
 
 import '../my_route.dart';
 
-import 'posts_route.dart';
+import 'posts.dart';
 
 @lazySingleton
 class HomeRoute extends MyRoute {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 
@@ -6,7 +8,7 @@ import 'package:app/l10n/l10n.dart';
 import 'buttons.dart';
 
 class MyErrorWidget extends StatelessWidget {
-  final VoidCallback onRetry;
+  final FutureOr<void> Function() onRetry;
   final MyError error;
 
   const MyErrorWidget({super.key, required this.onRetry, required this.error});
