@@ -11,6 +11,7 @@ import 'package:app/features/users/users.dart';
 import 'package:app/navigation/routes/post_comments.dart';
 
 import '../../../../../support/fakes/posts_fakes.dart';
+import '../../../../../support/fakes/users_fakes.dart';
 import '../../../../../support/recording_page_host.dart';
 import '../../../../../support/test_get_it.dart';
 
@@ -30,7 +31,19 @@ void main() {
   tearDown(resetTestGetIt);
 
   PostsPageBloc buildBloc() {
-    final bloc = PostsPageBloc(host, observeMyPosts: FakeObserveMyPostsUseCase(posts), reloadMyPosts: reload);
+    final myUser = BehaviorSubject<ValueState<User>>.seeded(const ValueState.empty(), sync: true);
+    final directory = BehaviorSubject<ValueState<Users>>.seeded(const ValueState.empty(), sync: true);
+    addTearDown(myUser.close);
+    addTearDown(directory.close);
+    final bloc = PostsPageBloc(
+      host,
+      observeMyPosts: FakeObserveMyPostsUseCase(posts),
+      reloadMyPosts: reload,
+      observePostsForUser: FakeObservePostsForUserUseCase(posts),
+      reloadPostsForUser: FakeReloadPostsForUserUseCase(Future.value(const ValueState.empty())),
+      observeMyUser: FakeObserveMyUserUseCase(myUser),
+      observeUsers: FakeObserveUsersUseCase(directory),
+    );
     addTearDown(() async {
       if (!bloc.isClosed) await bloc.close();
     });

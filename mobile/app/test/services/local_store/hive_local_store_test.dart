@@ -66,4 +66,16 @@ void main() {
     expect(await store.getPostsForUser('3'), isEmpty);
     expect(await store.getCommentsForPost('10'), isEmpty);
   });
+
+  test('replaceUsers replaces the directory and drops stale rows', () async {
+    await store.replaceUser(const LocalUserDto(id: 'old', username: 'old', firstName: 'Old', lastName: 'User'));
+    await store.replaceUsers(const [
+      LocalUserDto(id: '1', username: 'ada', firstName: 'Ada', lastName: 'Lovelace'),
+      LocalUserDto(id: '2', username: 'grace', firstName: 'Grace', lastName: 'Hopper'),
+    ]);
+
+    expect((await store.getUsers()).map((user) => user.id).toSet(), {'1', '2'});
+    expect(await store.getUser('old'), isNull);
+    expect((await store.getUser('1'))?.username, 'ada');
+  });
 }

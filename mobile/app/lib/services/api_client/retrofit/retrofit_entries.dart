@@ -26,6 +26,10 @@ abstract class RestClient {
   @GET('/auth/credentials-hint')
   Future<CredentialsHintDto> getCredentialsHint();
 
+  @GET('/users')
+  @Auth()
+  Future<UsersDto> getUsers();
+
   @GET('/user/me')
   @Auth()
   Future<UserDto> getMyUser();

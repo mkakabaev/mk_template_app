@@ -60,6 +60,8 @@ Optional env: `FLAVOR=dev` (default), `DEEP_LINK_URI=mk-app://…`.
 ```bash
 xcrun simctl openurl booted 'mk-app://posts'
 xcrun simctl openurl booted 'mk-app://posts/12/comments'
+xcrun simctl openurl booted 'mk-app://users'
+xcrun simctl openurl booted 'mk-app://users/1/posts'
 xcrun simctl openurl booted 'mk-app://user-profile'
 xcrun simctl openurl booted 'mk-app://sign-in'
 xcrun simctl openurl booted 'mk-app://sign-up'
@@ -70,6 +72,8 @@ xcrun simctl openurl booted 'mk-app://sign-up'
 ```bash
 adb shell am start -a android.intent.action.VIEW -d 'mk-app://posts'
 adb shell am start -a android.intent.action.VIEW -d 'mk-app://posts/12/comments'
+adb shell am start -a android.intent.action.VIEW -d 'mk-app://users'
+adb shell am start -a android.intent.action.VIEW -d 'mk-app://users/1/posts'
 adb shell am start -a android.intent.action.VIEW -d 'mk-app://user-profile'
 adb shell am start -a android.intent.action.VIEW -d 'mk-app://sign-in'
 adb shell am start -a android.intent.action.VIEW -d 'mk-app://sign-up'

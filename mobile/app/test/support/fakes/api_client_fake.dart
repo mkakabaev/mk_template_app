@@ -19,6 +19,9 @@ class FakeApiClient extends ApiClient {
   var credentialsHintCalls = 0;
   Result<CredentialsHintDto> credentialsHintResult = Result.error(MyError('hint not stubbed'));
 
+  var getUsersCalls = 0;
+  Result<UsersDto> getUsersResult = Result.error(MyError('getUsers not stubbed'));
+
   var getMyUserCalls = 0;
   Result<UserDto> getMyUserResult = Result.error(MyError('getMyUser not stubbed'));
 
@@ -70,6 +73,12 @@ class FakeApiClient extends ApiClient {
   FutureResult<CredentialsHintDto> getCredentialsHint() {
     credentialsHintCalls += 1;
     return Future.value(credentialsHintResult);
+  }
+
+  @override
+  FutureResult<UsersDto> getUsers() {
+    getUsersCalls += 1;
+    return Future.value(getUsersResult);
   }
 
   @override

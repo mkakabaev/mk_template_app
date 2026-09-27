@@ -14,14 +14,12 @@ router = APIRouter(tags=["comments"])
 @router.get("/posts/{post_id}/comments", response_model=CommentsOut)
 def get_post_comments(
     post_id: str,
-    user: User = Depends(get_current_user),
+    _user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> CommentsOut:
     post = db.scalar(select(Post).where(Post.id == post_id).options(selectinload(Post.comments).selectinload(Comment.author)))
     if post is None:
         raise ApiError("NOT_FOUND", "Post not found", 404)
-    if post.user_id != user.id:
-        raise ApiError("FORBIDDEN", "You can only list comments on your own posts", 403)
 
     return CommentsOut(
         comments=[

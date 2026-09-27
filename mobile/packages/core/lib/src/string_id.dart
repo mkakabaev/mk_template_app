@@ -16,6 +16,8 @@ extension type const StringIdentifier._(String _value) implements Object {
 
   String get logRepresentation => "<$_value>";
 
+  int compareTo(StringIdentifier other) => _value.compareTo(other._value);
+
   @pragma("vm:prefer-inline")
   void validate(String tag) {
     // An attempt to be a little bit more optimized: trim only when necessary

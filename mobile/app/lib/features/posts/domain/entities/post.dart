@@ -10,6 +10,7 @@ class Post extends Equatable {
   final String body;
   final List<String> tags;
   final int commentsCount;
+  final DateTime? createdAt;
 
   const Post({
     required this.id,
@@ -18,8 +19,9 @@ class Post extends Equatable {
     required this.body,
     required this.tags,
     required this.commentsCount,
+    this.createdAt,
   });
 
   @override
-  List<Object?> get props => [id, userId, title, body, tags, commentsCount];
+  List<Object?> get props => [id, userId, title, body, tags, commentsCount, createdAt];
 }

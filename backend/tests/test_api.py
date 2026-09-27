@@ -5,7 +5,7 @@ import jwt
 
 
 def _login(client, username: str, password: str, expires_in_seconds: int | None = None):
-    body = {"username": username, "password": password}
+    body: dict[str, str | int] = {"username": username, "password": password}
     if expires_in_seconds is not None:
         body["expiresInSeconds"] = expires_in_seconds
     return client.post("/auth/login", json=body)
@@ -52,11 +52,31 @@ def test_credentials_hint_then_login_me_posts(client):
     assert {"id", "title", "body", "userId", "tags", "commentsCount"} <= first.keys()
     assert 24 <= len(first["body"]) <= 3_072
     assert isinstance(first["commentsCount"], int)
+    assert "createdAt" in first
 
     comments = client.get(f"/posts/{first['id']}/comments", headers=_auth_header(data["accessToken"]))
     assert comments.status_code == 200
     assert "comments" in comments.json()
     assert first["commentsCount"] == len(comments.json()["comments"])
+
+
+def test_list_users_requires_auth_and_returns_seeded_directory(client):
+    anonymous = client.get("/users")
+    assert anonymous.status_code == 401
+
+    hint = client.get("/auth/credentials-hint")
+    login = _login(client, hint.json()["username"], hint.json()["password"])
+    assert login.status_code == 200
+
+    response = client.get("/users", headers=_auth_header(login.json()["accessToken"]))
+    assert response.status_code == 200
+    users = response.json()["users"]
+    assert len(users) == 3
+    assert [user["username"] for user in users] == sorted(user["username"] for user in users)
+    first = users[0]
+    assert {"id", "username", "firstName", "lastName"} <= first.keys()
+    assert "password" not in first
+    assert login.json()["id"] in {user["id"] for user in users}
 
 
 def test_register_creates_posts_and_is_not_in_hint_pool(client):
@@ -79,13 +99,31 @@ def test_register_creates_posts_and_is_not_in_hint_pool(client):
     assert "newbie_1" not in hints
 
 
-def test_cannot_list_another_users_posts(client):
+def test_can_list_another_users_posts(client):
     hint = client.get("/auth/credentials-hint").json()
     login = _login(client, hint["username"], hint["password"]).json()
 
     other = client.post("/auth/register", json={"username": "otheruser", "password": "secret1"}).json()
-    forbidden = client.get(f"/user/{other['id']}/posts", headers=_auth_header(login["accessToken"]))
-    assert forbidden.status_code == 403
+    response = client.get(f"/user/{other['id']}/posts", headers=_auth_header(login["accessToken"]))
+    assert response.status_code == 200
+    posts = response.json()["posts"]
+    assert len(posts) >= 1
+    assert {post["userId"] for post in posts} == {other["id"]}
+
+
+def test_can_list_comments_on_another_users_post(client):
+    hint = client.get("/auth/credentials-hint").json()
+    login = _login(client, hint["username"], hint["password"]).json()
+
+    other = client.post("/auth/register", json={"username": "commented", "password": "secret1"}).json()
+    posts = client.get(f"/user/{other['id']}/posts", headers=_auth_header(login["accessToken"])).json()["posts"]
+    post = next(item for item in posts if item["commentsCount"] > 0)
+
+    response = client.get(f"/posts/{post['id']}/comments", headers=_auth_header(login["accessToken"]))
+    assert response.status_code == 200
+    comments = response.json()["comments"]
+    assert len(comments) == post["commentsCount"]
+    assert {comment["postId"] for comment in comments} == {post["id"]}
 
 
 def test_login_invalid_credentials(client):

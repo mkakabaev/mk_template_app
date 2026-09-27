@@ -112,13 +112,19 @@ open_link() {
   esac
 }
 
-echo "Device:  $DEVICE ($PLATFORM)"
-echo "Flavor:  $FLAVOR"
-echo "URI:     $URI"
+DART_DEFINES=(
+  --dart-define=RIVERPOD_PAGES=true
+)
+
+echo "Device:        $DEVICE ($PLATFORM)"
+echo "Flavor:        $FLAVOR"
+echo "DART_DEFINES: ${DART_DEFINES[@]}"
+echo "URI:          $URI"
 echo "Waiting for marker: $MARKER"
 
+
 : >"$LOG"
-flutter test integration_test/deep_link_warm_test.dart \
+flutter test "${DART_DEFINES[@]}" integration_test/deep_link_warm_test.dart \
   -d "$DEVICE" \
   --flavor "$FLAVOR" \
   --dart-define=DEEP_LINK_FROM_HOST=true \

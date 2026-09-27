@@ -22,14 +22,14 @@ class _Tab {
 }
 
 class _HomePageState extends PageState<HomePage, HomePageBloc, HomePageBlocState> {
-  static const tabs = [_Tab(icon: Icons.edit_document), _Tab(icon: Icons.person)];
+  static const tabs = [_Tab(icon: Icons.edit_document), _Tab(icon: Icons.people), _Tab(icon: Icons.person)];
 
   @override
   HomePageBloc createBloc() => HomePageBloc(host);
 
   @override
   Widget buildPage(BuildContext context) {
-    final labels = [context.l10n.posts, context.l10n.userProfile];
+    final labels = [context.l10n.posts, context.l10n.users, context.l10n.userProfile];
     return Scaffold(
       body: widget.navigationShell,
       bottomNavigationBar: NavigationBar(

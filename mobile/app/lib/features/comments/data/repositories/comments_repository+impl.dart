@@ -153,5 +153,5 @@ extension on LocalCommentDto {
 }
 
 extension on Iterable<Comment> {
-  List<Comment> sortedById() => [...this]..sort((a, b) => a.id.stringValue.compareTo(b.id.stringValue));
+  List<Comment> sortedById() => [...this]..sort((a, b) => a.id.compareTo(b.id));
 }

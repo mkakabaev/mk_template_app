@@ -33,6 +33,16 @@ class FakeLocalStore implements LocalStore {
   }
 
   @override
+  Future<List<LocalUserDto>> getUsers() async => List.unmodifiable(_usersById.values);
+
+  @override
+  Future<void> replaceUsers(List<LocalUserDto> users) async {
+    _usersById
+      ..clear()
+      ..addEntries(users.map((user) => MapEntry(user.id, user)));
+  }
+
+  @override
   Stream<List<LocalPostDto>> watchPostsForUser(String userId) => _postsSubject(userId).stream;
 
   @override

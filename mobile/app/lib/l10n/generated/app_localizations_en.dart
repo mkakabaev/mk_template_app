@@ -76,6 +76,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get posts => 'Posts';
 
   @override
+  String get users => 'Users';
+
+  @override
   String get comments => 'Comments';
 
   @override

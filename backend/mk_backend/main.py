@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from mk_backend.config import Settings
-from mk_backend.database import create_engine_from_url, session_factory
+from mk_backend.database import create_engine_from_url, ensure_post_created_at, session_factory
 from mk_backend.middleware import AccessTokenTtlMiddleware, DelayQueryMiddleware, LogResponseBodyMiddleware
 from mk_backend.models import Base
 from mk_backend.routers import auth, comments, posts, users
@@ -23,6 +23,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         Base.metadata.create_all(bind=engine)
+        ensure_post_created_at(engine)
         db = factory()
         try:
             seed_if_empty(db, settings)

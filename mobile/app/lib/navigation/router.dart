@@ -19,6 +19,7 @@ import 'routes/sign_in+riverpod.dart';
 import 'routes/sign_in.dart';
 import 'routes/sign_up.dart';
 import 'routes/user_profile.dart';
+import 'routes/users.dart';
 
 MyGoRouter createAppRouter() {
   final authGate = getIt<AuthRouterGate>();
@@ -48,6 +49,7 @@ MyGoRouter createAppRouter() {
         ),
         branches: [
           StatefulShellBranch(routes: [getIt<PostsRoute>()]),
+          StatefulShellBranch(routes: [getIt<UsersRoute>()]),
           StatefulShellBranch(routes: [getIt<UserProfileRoute>()]),
         ],
       ),

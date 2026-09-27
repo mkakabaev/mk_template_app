@@ -6,6 +6,7 @@ import 'package:app/features/auth/domain/use_cases/observe_auth_session.dart';
 import 'package:app/features/users/data/repositories/users_repository+impl.dart';
 import 'package:app/features/users/domain/entities/user.dart';
 import 'package:app/features/users/domain/entities/user_id.dart';
+import 'package:app/features/users/domain/entities/users.dart';
 import 'package:app/services/api_client/api_client.dart';
 import 'package:app/services/local_store/local_store.dart';
 
@@ -133,6 +134,43 @@ void main() {
     await pumpEventQueue();
 
     expect(repo.myUser.value, isA<ValueStateEmpty<User>>());
+  });
+
+  test('maps the directory and sorts by username', () async {
+    api.getUsersResult = Result.value(
+      UsersDto(
+        users: [
+          UserDto(id: const UserIdDto('2'), username: 'grace', firstName: 'Grace', lastName: 'Hopper'),
+          userDto(),
+        ],
+      ),
+    );
+
+    final loaded = await buildRepo().reloadUsers();
+
+    expect(loaded.value?.items.map((user) => user.username).toList(), ['ada', 'grace']);
+    expect(api.getUsersCalls, 1);
+    expect((await store.getUsers()).map((user) => user.id).toSet(), {'8', '2'});
+  });
+
+  test('serves the cached directory when the API is offline', () async {
+    store.seedUser(localUser());
+    api.getUsersResult = Result.error(MyError.offline('offline'));
+
+    final state = await buildRepo().reloadUsers();
+
+    expect(state, ValueState<Users>.loadFailed(MyError.offline('offline'), Users(items: [user()])));
+  });
+
+  test('clears the directory when the session ends', () async {
+    final repo = buildRepo();
+    api.getUsersResult = Result.value(UsersDto(users: [userDto()]));
+    await repo.reloadUsers();
+
+    session.add(const AuthSession.signedOut());
+    await pumpEventQueue();
+
+    expect(repo.users.value, isA<ValueStateEmpty<Users>>());
   });
 }
 

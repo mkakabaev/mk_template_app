@@ -64,7 +64,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get loading => 'Загрузка...';
 
   @override
-  String get userProfile => 'Профиль пользователя';
+  String get userProfile => 'Профиль';
 
   @override
   String get refreshing => 'Обновление...';
@@ -74,6 +74,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get posts => 'Публикации';
+
+  @override
+  String get users => 'Пользователи';
 
   @override
   String get comments => 'Комментарии';

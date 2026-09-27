@@ -73,6 +73,26 @@ class HiveLocalStore with LoggerObject implements LocalStore {
   }
 
   @override
+  Future<List<LocalUserDto>> getUsers() async {
+    await _ensureOpen();
+    return _usersBox!.values.whereType<Map>().map(LocalUserDtoHive.fromHiveMap).toList();
+  }
+
+  @override
+  Future<void> replaceUsers(List<LocalUserDto> users) async {
+    await _ensureOpen();
+    final ids = users.map((user) => user.id).toSet();
+    final stale = _usersBox!.keys.where((key) => !ids.contains(key)).toList();
+    if (stale.isNotEmpty) {
+      await _usersBox!.deleteAll(stale);
+    }
+    if (users.isEmpty) {
+      return;
+    }
+    await _usersBox!.putAll({for (final user in users) user.id: user.toHiveMap()});
+  }
+
+  @override
   Stream<List<LocalPostDto>> watchPostsForUser(String userId) async* {
     await _ensureOpen();
     yield _readPosts(userId);

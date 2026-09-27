@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:collection/collection.dart';
 import 'package:mk_kit/mk_kit.dart';
 
 import 'package:app/di/di.dart';
@@ -10,6 +11,7 @@ import 'package:core/core.dart';
 
 import '../../domain/entities/user.dart';
 import '../../domain/entities/user_id.dart';
+import '../../domain/entities/users.dart';
 import '../../domain/repositories/users_repository.dart';
 
 @LazySingleton(as: UsersRepository)
@@ -19,20 +21,26 @@ class UsersRepositoryImpl implements UsersRepository {
   final LocalStore _localStore;
   final ValueStream<AuthSession> _sessions;
   late final ValueStateHost<User> _myUserHost;
+  late final ValueStateHost<Users> _usersHost;
 
   @override
   ValueStream<ValueState<User>> get myUser => _myUserHost.valueStream;
 
+  @override
+  ValueStream<ValueState<Users>> get users => _usersHost.valueStream;
+
   UsersRepositoryImpl(this._apiClient, this._localStore, ObserveAuthSessionUseCase observeAuthSessionUseCase)
     : _sessions = observeAuthSessionUseCase() {
     _myUserHost = ValueStateHost(_loadMyUserFromNetwork, hydrate: _readCachedUser);
+    _usersHost = ValueStateHost(_loadUsersFromNetwork, hydrate: _readCachedUsers);
 
-    // Reset profile when the session ends.
+    // Reset profile and directory when the session ends.
     // Disk rows are cleared via PostsRepository → LocalStore.clearUserData when userId drops.
     _disposeBag.subscriptions <<
         _sessions.listen((session) {
           if (!session.isSignedIn && !session.isEstablishing) {
             _myUserHost.reset();
+            _usersHost.reset();
           }
         });
   }
@@ -47,6 +55,9 @@ class UsersRepositoryImpl implements UsersRepository {
   @override
   Future<ValueState<User>> reloadMyUser() => _myUserHost.reload();
 
+  @override
+  Future<ValueState<Users>> reloadUsers() => _usersHost.reload();
+
   Future<User?> _readCachedUser() async {
     // Session listen callbacks run in a later microtask. Cold start hydrates in the
     // same turn that publishes the establishing session, so read the current value.
@@ -56,6 +67,36 @@ class UsersRepositoryImpl implements UsersRepository {
     }
     final local = await _localStore.getUser(userId);
     return local?.toUser();
+  }
+
+  Future<Users?> _readCachedUsers() async {
+    final session = _sessions.value;
+    if (!session.isSignedIn && !session.isEstablishing) {
+      return null;
+    }
+    final local = await _localStore.getUsers();
+    if (local.isEmpty) {
+      return null;
+    }
+    return Users(items: local.map((user) => user.toUser()).sortedForDirectory());
+  }
+
+  FutureResult<Users> _loadUsersFromNetwork() async {
+    final session = _sessions.value;
+    if (!session.isSignedIn && !session.isEstablishing) {
+      return Result.error(MyError.unauthorized('Not authenticated'));
+    }
+    try {
+      final result = await _apiClient.getUsers();
+      if (result.isError) {
+        return Result.error(result.requiredError);
+      }
+      final users = result.requiredValue.toUsers();
+      await _localStore.replaceUsers(users.items.map((user) => user.toLocalUserDto()).toList());
+      return Result.value(users);
+    } catch (e) {
+      return Result.error(MyError.from(e));
+    }
   }
 
   FutureResult<User> _loadMyUserFromNetwork() async {
@@ -81,6 +122,20 @@ extension on UserDto {
     imageUrl: imageUrl,
     id: UserId.fromWire(id.value),
   );
+}
+
+extension on UsersDto {
+  Users toUsers() => Users(items: users.map((user) => user.toUser()).sortedForDirectory());
+}
+
+extension on Iterable<User> {
+  List<User> sortedForDirectory() => sorted((a, b) {
+    final byUsername = a.username.compareTo(b.username);
+    if (byUsername != 0) {
+      return byUsername;
+    }
+    return a.id.compareTo(b.id);
+  });
 }
 
 extension on LocalUserDto {

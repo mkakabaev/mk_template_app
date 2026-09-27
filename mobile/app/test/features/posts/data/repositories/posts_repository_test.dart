@@ -119,6 +119,17 @@ void main() {
     expect(store.clearUserDataCalls, [userId.value]);
     expect(repo.myPosts.value, ValueState<Posts>.empty());
   });
+
+  test('loads posts for a chosen user', () async {
+    api.postsResult = Result.value(postsDto());
+    final repo = buildRepo();
+
+    final state = await repo.reloadPostsForUser(UserId.fromWire(userId.value));
+
+    expect(api.postsRequests, [userId]);
+    expect(state, ValueState<Posts>.loaded(Posts(items: [post()])));
+    expect(await store.getPostsForUser(userId.value), [localPost()]);
+  });
 }
 
 class _ScriptedObserveMyUserUseCase implements ObserveMyUserUseCase {

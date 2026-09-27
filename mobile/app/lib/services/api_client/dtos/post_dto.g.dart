@@ -15,5 +15,8 @@ PostDto _$PostDtoFromJson(Map<String, dynamic> json) {
     userId: UserIdDto.fromJson(json['userId'] as String),
     tags: (json['tags'] as List<dynamic>).map((e) => e as String).toList(),
     commentsCount: (json['commentsCount'] as num?)?.toInt() ?? 0,
+    createdAt: json['createdAt'] == null
+        ? null
+        : DateTime.parse(json['createdAt'] as String),
   );
 }

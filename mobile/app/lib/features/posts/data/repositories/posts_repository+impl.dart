@@ -20,6 +20,7 @@ class PostsRepositoryImpl with LoggerObject implements PostsRepository {
   final LocalStore _localStore;
 
   final _myPostsSubject = BehaviorSubject<ValueState<Posts>>.seeded(ValueState.empty());
+  final _userPostsSessions = <UserId, _UserPostsSession>{};
   var _userIdCompleter = Completer<UserId>();
   UserId? myUserId;
 
@@ -68,6 +69,12 @@ class PostsRepositoryImpl with LoggerObject implements PostsRepository {
 
   @override
   ValueStream<ValueState<Posts>> get myPosts => _myPostsSubject.stream;
+
+  @override
+  ValueStream<ValueState<Posts>> postsForUser(UserId userId) => _userPostsSession(userId).stream;
+
+  @override
+  Future<ValueState<Posts>> reloadPostsForUser(UserId userId) => _userPostsSession(userId).reload();
 
   @override
   Future<ValueState<Posts>> reloadMyPosts() async {
@@ -123,8 +130,20 @@ class PostsRepositoryImpl with LoggerObject implements PostsRepository {
     _isSyncing = false;
     _syncError = null;
     _myPostsSubject.value = ValueState.empty();
+    await _clearUserPostsSessions();
     if (clearUserId != null) {
       await _localStore.clearUserData(clearUserId.toWire);
+    }
+  }
+
+  _UserPostsSession _userPostsSession(UserId userId) =>
+      _userPostsSessions.putIfAbsent(userId, () => _UserPostsSession(userId, _apiClient, _localStore));
+
+  Future<void> _clearUserPostsSessions() async {
+    final sessions = _userPostsSessions.values.toList();
+    _userPostsSessions.clear();
+    for (final session in sessions) {
+      await session.dispose();
     }
   }
 
@@ -146,6 +165,88 @@ class PostsRepositoryImpl with LoggerObject implements PostsRepository {
   }
 }
 
+class _UserPostsSession {
+  final UserId userId;
+  final ApiClient _apiClient;
+  final LocalStore _localStore;
+  final _subject = BehaviorSubject<ValueState<Posts>>.seeded(ValueState.empty());
+  StreamSubscription<List<LocalPostDto>>? _watchSub;
+  Posts? _cachedPosts;
+  var _isSyncing = false;
+  MyError? _syncError;
+  Completer<ValueState<Posts>>? _reloadCompleter;
+
+  ValueStream<ValueState<Posts>> get stream => _subject.stream;
+
+  _UserPostsSession(this.userId, this._apiClient, this._localStore) {
+    _watchSub = _localStore.watchPostsForUser(userId.toWire).listen((rows) {
+      if (rows.isEmpty && _cachedPosts == null) {
+        return;
+      }
+      _cachedPosts = Posts(items: rows.map((post) => post.toPost()).sortedById());
+      _emit();
+    });
+  }
+
+  Future<void> dispose() async {
+    await _watchSub?.cancel();
+    _watchSub = null;
+    await _subject.close();
+  }
+
+  Future<ValueState<Posts>> reload() async {
+    final existing = _reloadCompleter;
+    if (existing != null) {
+      return existing.future;
+    }
+
+    final completer = _reloadCompleter = Completer<ValueState<Posts>>();
+    _isSyncing = true;
+    _syncError = null;
+    _emit();
+
+    try {
+      final posts = await _apiClient.getPostsForUser(userId: UserIdDto(userId.toWire));
+      if (posts.isError) {
+        _syncError = posts.requiredError;
+      } else {
+        final local = posts.requiredValue.posts.map((post) => post.toLocalPostDto()).toList();
+        await _localStore.replacePostsForUser(userId.toWire, local);
+        _cachedPosts = Posts(items: local.map((post) => post.toPost()).sortedById());
+      }
+    } catch (e) {
+      _syncError = MyError.from(e);
+    } finally {
+      _isSyncing = false;
+      _emit();
+      completer.complete(_subject.value);
+      _reloadCompleter = null;
+    }
+
+    return completer.future;
+  }
+
+  void _emit() {
+    if (_subject.isClosed) {
+      return;
+    }
+    final posts = _cachedPosts;
+    if (_isSyncing) {
+      _subject.value = ValueState.loading(posts);
+      return;
+    }
+    if (_syncError != null) {
+      _subject.value = ValueState.loadFailed(_syncError!, posts);
+      return;
+    }
+    if (posts != null) {
+      _subject.value = ValueState.loaded(posts);
+      return;
+    }
+    _subject.value = ValueState.empty();
+  }
+}
+
 extension on PostDto {
   LocalPostDto toLocalPostDto() => LocalPostDto(
     id: id.value,
@@ -154,6 +255,7 @@ extension on PostDto {
     body: body,
     tags: tags,
     commentsCount: commentsCount,
+    updatedAt: createdAt,
   );
 }
 
@@ -165,9 +267,10 @@ extension on LocalPostDto {
     userId: UserId.fromWire(userId),
     tags: tags,
     commentsCount: commentsCount,
+    createdAt: updatedAt,
   );
 }
 
 extension on Iterable<Post> {
-  List<Post> sortedById() => [...this]..sort((a, b) => a.id.stringValue.compareTo(b.id.stringValue));
+  List<Post> sortedById() => [...this]..sort((a, b) => a.id.compareTo(b.id));
 }

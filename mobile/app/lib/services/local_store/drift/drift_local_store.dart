@@ -33,18 +33,26 @@ class DriftLocalStore with LoggerObject implements LocalStore {
 
   @override
   Future<void> replaceUser(LocalUserDto user) {
-    return _db
-        .into(_db.userTable)
-        .insertOnConflictUpdate(
-          UserTableCompanion.insert(
-            id: user.id,
-            username: user.username,
-            firstName: user.firstName,
-            lastName: user.lastName,
-            imageUrl: Value(user.imageUrl),
-            updatedAt: Value(user.updatedAt),
-          ),
-        );
+    return _db.into(_db.userTable).insertOnConflictUpdate(_userCompanion(user));
+  }
+
+  @override
+  Future<List<LocalUserDto>> getUsers() async {
+    final rows = await _db.select(_db.userTable).get();
+    return rows.map(_userFromRow).toList();
+  }
+
+  @override
+  Future<void> replaceUsers(List<LocalUserDto> users) {
+    return _db.transaction(() async {
+      await _db.delete(_db.userTable).go();
+      if (users.isEmpty) {
+        return;
+      }
+      await _db.batch((batch) {
+        batch.insertAll(_db.userTable, users.map(_userCompanion));
+      });
+    });
   }
 
   @override
@@ -149,6 +157,15 @@ class DriftLocalStore with LoggerObject implements LocalStore {
     }
     log('Database path: ${p.join(runtime.documentsDirectoryPath, '${LocalStoreDatabase.fileName}.sqlite')}');
   }
+
+  UserTableCompanion _userCompanion(LocalUserDto user) => UserTableCompanion.insert(
+    id: user.id,
+    username: user.username,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    imageUrl: Value(user.imageUrl),
+    updatedAt: Value(user.updatedAt),
+  );
 
   LocalUserDto _userFromRow(UserRow row) => LocalUserDto(
     id: row.id,

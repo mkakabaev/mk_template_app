@@ -9,3 +9,7 @@ class UserMeResponse(BaseModel):
     first_name: str = Field(serialization_alias="firstName")
     last_name: str = Field(serialization_alias="lastName")
     image: str | None
+
+
+class UsersResponse(BaseModel):
+    users: list[UserMeResponse]

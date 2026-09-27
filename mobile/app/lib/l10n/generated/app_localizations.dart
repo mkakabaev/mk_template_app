@@ -224,6 +224,12 @@ abstract class AppLocalizations {
   /// **'Posts'**
   String get posts;
 
+  /// No description provided for @users.
+  ///
+  /// In en, this message translates to:
+  /// **'Users'**
+  String get users;
+
   /// No description provided for @comments.
   ///
   /// In en, this message translates to:

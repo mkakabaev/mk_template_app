@@ -17,6 +17,9 @@ abstract interface class LocalStore {
   Future<LocalUserDto?> getUser(String userId);
   Future<void> replaceUser(LocalUserDto user);
 
+  Future<List<LocalUserDto>> getUsers();
+  Future<void> replaceUsers(List<LocalUserDto> users);
+
   Stream<List<LocalPostDto>> watchPostsForUser(String userId);
   Future<List<LocalPostDto>> getPostsForUser(String userId);
   Future<void> replacePostsForUser(String userId, List<LocalPostDto> posts);

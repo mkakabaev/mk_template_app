@@ -20,7 +20,6 @@ TESTS=(
   test/features/auth/presentation/pages/sign_in/sign_in_golden_test.dart
 )
 
-# Passed to both update and verify so generated PNGs match compares.
 DART_DEFINES=(
   --dart-define=RIVERPOD_PAGES=true
 )

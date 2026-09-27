@@ -22,6 +22,7 @@
   "refreshing": "Refreshing...",
   "swipeToRefresh": "Swipe to refresh the data",
   "posts": "Posts",
+  "users": "Users",
   "comments": "Comments",
   "commentsCount": "{count, plural, one{{count} comment} other{{count} comments}}",
   "@commentsCount": {

@@ -49,8 +49,12 @@ import 'package:app/features/posts/domain/repositories/posts_repository.dart'
     as _i830;
 import 'package:app/features/posts/domain/use_cases/observe_my_posts.dart'
     as _i1045;
+import 'package:app/features/posts/domain/use_cases/observe_posts_for_user.dart'
+    as _i546;
 import 'package:app/features/posts/domain/use_cases/reload_my_posts.dart'
     as _i353;
+import 'package:app/features/posts/domain/use_cases/reload_posts_for_user.dart'
+    as _i1;
 import 'package:app/features/settings/data/repositories/settings_repository+impl.dart'
     as _i616;
 import 'package:app/features/settings/domain/repositories/settings_repository.dart'
@@ -67,8 +71,11 @@ import 'package:app/features/users/domain/repositories/users_repository.dart'
     as _i83;
 import 'package:app/features/users/domain/use_cases/observe_my_user.dart'
     as _i518;
+import 'package:app/features/users/domain/use_cases/observe_users.dart'
+    as _i727;
 import 'package:app/features/users/domain/use_cases/reload_my_user.dart'
     as _i910;
+import 'package:app/features/users/domain/use_cases/reload_users.dart' as _i332;
 import 'package:app/features/users/users.dart' as _i568;
 import 'package:app/navigation/auth_router_gate.dart' as _i416;
 import 'package:app/navigation/deep_link_source.dart' as _i824;
@@ -85,7 +92,9 @@ import 'package:app/navigation/routes/settings.dart' as _i829;
 import 'package:app/navigation/routes/sign_in+riverpod.dart' as _i517;
 import 'package:app/navigation/routes/sign_in.dart' as _i95;
 import 'package:app/navigation/routes/sign_up.dart' as _i232;
+import 'package:app/navigation/routes/user_posts.dart' as _i868;
 import 'package:app/navigation/routes/user_profile.dart' as _i528;
+import 'package:app/navigation/routes/users.dart' as _i691;
 import 'package:app/services/api_client/api_client.dart' as _i595;
 import 'package:app/services/local_store/local_store.dart' as _i978;
 import 'package:app/services/local_store/local_store_module.dart' as _i454;
@@ -122,6 +131,7 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i95.SignInRoute>(() => _i95.SignInRoute());
     gh.lazySingleton<_i232.SignUpRoute>(() => _i232.SignUpRoute());
+    gh.lazySingleton<_i868.UserPostsRoute>(() => _i868.UserPostsRoute());
     gh.lazySingleton<_i528.UserProfileRoute>(() => _i528.UserProfileRoute());
     gh.lazySingleton<_i158.PreferencesStorage>(
       () => _i158.PreferencesStorage(),
@@ -129,6 +139,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i339.SecureStorage>(() => _i339.SecureStorage());
     gh.lazySingleton<_i824.DeepLinkSource>(
       () => _i824.AppLinksDeepLinkSource(),
+    );
+    gh.lazySingleton<_i691.UsersRoute>(
+      () => _i691.UsersRoute(gh<_i868.UserPostsRoute>()),
     );
     gh.lazySingleton<_i1027.PostsRiverpodRoute>(
       () => _i1027.PostsRiverpodRoute(gh<_i0.PostCommentsRiverpodRoute>()),
@@ -191,8 +204,14 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i518.ObserveMyUserUseCase>(
       () => _i518.ObserveMyUserUseCase(gh<_i83.UsersRepository>()),
     );
+    gh.factory<_i727.ObserveUsersUseCase>(
+      () => _i727.ObserveUsersUseCase(gh<_i83.UsersRepository>()),
+    );
     gh.factory<_i910.ReloadMyUserUseCase>(
       () => _i910.ReloadMyUserUseCase(gh<_i83.UsersRepository>()),
+    );
+    gh.factory<_i332.ReloadUsersUseCase>(
+      () => _i332.ReloadUsersUseCase(gh<_i83.UsersRepository>()),
     );
     gh.lazySingleton<_i240.CommentsRepository>(
       () => _i1021.CommentsRepositoryImpl(
@@ -238,8 +257,14 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i1045.ObserveMyPostsUseCase>(
       () => _i1045.ObserveMyPostsUseCase(gh<_i830.PostsRepository>()),
     );
+    gh.factory<_i546.ObservePostsForUserUseCase>(
+      () => _i546.ObservePostsForUserUseCase(gh<_i830.PostsRepository>()),
+    );
     gh.factory<_i353.ReloadMyPostsUseCase>(
       () => _i353.ReloadMyPostsUseCase(gh<_i830.PostsRepository>()),
+    );
+    gh.factory<_i1.ReloadPostsForUserUseCase>(
+      () => _i1.ReloadPostsForUserUseCase(gh<_i830.PostsRepository>()),
     );
     gh.lazySingleton<_i416.AuthRouterGate>(
       () => _i416.AuthRouterGate(

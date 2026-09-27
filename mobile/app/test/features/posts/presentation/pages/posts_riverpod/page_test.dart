@@ -1,7 +1,9 @@
-import 'package:app/navigation/routes/post_comments+riverpod.dart';
-import 'package:core/core.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'package:app/navigation/routes/post_comments+riverpod.dart';
+import 'package:core/core.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/features/posts/domain/entities/post.dart';
@@ -61,7 +63,8 @@ void main() {
     await pumpPosts(tester);
 
     expect(find.text('Hello'), findsOneWidget);
-    expect(find.text('2 comments'), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
+    expect(find.byIcon(Icons.mode_comment_outlined), findsOneWidget);
     expect(reload.calls, 0);
     expect(host.errors, isEmpty);
   });

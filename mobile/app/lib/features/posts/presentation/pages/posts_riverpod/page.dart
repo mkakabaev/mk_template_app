@@ -11,6 +11,7 @@ import 'package:core/core.dart';
 
 import '../../../domain/entities/post.dart';
 import '../../../domain/entities/posts.dart';
+import '../../widgets/post_tile.dart';
 
 import 'provider.dart';
 
@@ -92,12 +93,7 @@ class _PostsPageRiverpodState extends RiverpodPageState<PostsPageRiverpod> {
             separatorBuilder: (BuildContext context, int index) => const Divider(),
             itemBuilder: (BuildContext context, int index) {
               final item = posts.items[index];
-              return ListTile(
-                title: Text(item.title),
-                subtitle: Text(item.body, maxLines: 2, overflow: TextOverflow.ellipsis),
-                trailing: Text(context.l10n.commentsCount(item.commentsCount)),
-                onTap: () => _openComments(item),
-              );
+              return PostTile(post: item, onTap: () => _openComments(item));
             },
           ),
         ],
