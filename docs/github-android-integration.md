@@ -44,6 +44,7 @@ test_runners/run.sh --list
 
 ## Troubleshooting
 
+- **Not enough space to create userdata partition** — the runner disk filled up before the emulator could allocate the AVD. The workflow deletes unused preinstalled toolchains and sets `disk-size: 2048M` (the Pixel 6 default is about 7.4GB with overhead). The Quickboot warning above that fatal line is unrelated.
 - **Unknown suite** — the validate step lists `suites.list` before the emulator boots. Fix the name and re-run.
 - **Emulator did not boot / GPU flag** — the workflow passes `-gpu swangle_indirect` because current emulator builds removed `swiftshader_indirect`. If a newer emulator rejects that flag, switch the option to `-gpu auto`.
 - **Ready marker timeout** — CI sets `INTEGRATION_READY_TIMEOUT=2400` (cold Gradle). Locally the default is 600 seconds.
