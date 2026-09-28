@@ -22,9 +22,18 @@
   "refreshing": "Refreshing...",
   "swipeToRefresh": "Swipe to refresh the data",
   "posts": "Posts",
+  "users": "Users",
   "comments": "Comments",
   "commentsCount": "{count, plural, one{{count} comment} other{{count} comments}}",
+  "likesCount": "{count, plural, one{{count} like} other{{count} likes}}",
   "@commentsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@likesCount": {
     "placeholders": {
       "count": {
         "type": "int"

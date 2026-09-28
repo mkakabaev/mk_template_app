@@ -43,14 +43,26 @@ import 'package:app/features/comments/domain/use_cases/observe_comments_for_post
     as _i417;
 import 'package:app/features/comments/domain/use_cases/reload_comments_for_post.dart'
     as _i672;
+import 'package:app/features/comments/domain/use_cases/subscribe_to_post_comment_likes.dart'
+    as _i794;
+import 'package:app/features/comments/domain/use_cases/toggle_comment_like.dart'
+    as _i389;
+import 'package:app/features/comments/domain/use_cases/unsubscribe_from_post_comment_likes.dart'
+    as _i707;
 import 'package:app/features/posts/data/repositories/posts_repository+impl.dart'
     as _i466;
 import 'package:app/features/posts/domain/repositories/posts_repository.dart'
     as _i830;
-import 'package:app/features/posts/domain/use_cases/observe_my_posts.dart'
-    as _i1045;
-import 'package:app/features/posts/domain/use_cases/reload_my_posts.dart'
-    as _i353;
+import 'package:app/features/posts/domain/use_cases/observe_posts_for_user.dart'
+    as _i546;
+import 'package:app/features/posts/domain/use_cases/reload_posts_for_user.dart'
+    as _i1;
+import 'package:app/features/posts/domain/use_cases/subscribe_to_user_post_likes.dart'
+    as _i68;
+import 'package:app/features/posts/domain/use_cases/toggle_post_like.dart'
+    as _i16;
+import 'package:app/features/posts/domain/use_cases/unsubscribe_from_user_post_likes.dart'
+    as _i818;
 import 'package:app/features/settings/data/repositories/settings_repository+impl.dart'
     as _i616;
 import 'package:app/features/settings/domain/repositories/settings_repository.dart'
@@ -65,10 +77,15 @@ import 'package:app/features/users/data/repositories/users_repository+impl.dart'
     as _i415;
 import 'package:app/features/users/domain/repositories/users_repository.dart'
     as _i83;
+import 'package:app/features/users/domain/use_cases/get_my_user.dart' as _i984;
 import 'package:app/features/users/domain/use_cases/observe_my_user.dart'
     as _i518;
+import 'package:app/features/users/domain/use_cases/observe_user.dart' as _i831;
+import 'package:app/features/users/domain/use_cases/observe_users.dart'
+    as _i727;
 import 'package:app/features/users/domain/use_cases/reload_my_user.dart'
     as _i910;
+import 'package:app/features/users/domain/use_cases/reload_users.dart' as _i332;
 import 'package:app/features/users/users.dart' as _i568;
 import 'package:app/navigation/auth_router_gate.dart' as _i416;
 import 'package:app/navigation/deep_link_source.dart' as _i824;
@@ -85,12 +102,15 @@ import 'package:app/navigation/routes/settings.dart' as _i829;
 import 'package:app/navigation/routes/sign_in+riverpod.dart' as _i517;
 import 'package:app/navigation/routes/sign_in.dart' as _i95;
 import 'package:app/navigation/routes/sign_up.dart' as _i232;
+import 'package:app/navigation/routes/user_posts.dart' as _i868;
 import 'package:app/navigation/routes/user_profile.dart' as _i528;
+import 'package:app/navigation/routes/users.dart' as _i691;
 import 'package:app/services/api_client/api_client.dart' as _i595;
 import 'package:app/services/local_store/local_store.dart' as _i978;
 import 'package:app/services/local_store/local_store_module.dart' as _i454;
 import 'package:app/services/preferences_storage/preferences_storage.dart'
     as _i158;
+import 'package:app/services/realtime/realtime_client.dart' as _i657;
 import 'package:app/services/secure_storage/secure_storage.dart' as _i339;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
@@ -122,6 +142,7 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i95.SignInRoute>(() => _i95.SignInRoute());
     gh.lazySingleton<_i232.SignUpRoute>(() => _i232.SignUpRoute());
+    gh.lazySingleton<_i868.UserPostsRoute>(() => _i868.UserPostsRoute());
     gh.lazySingleton<_i528.UserProfileRoute>(() => _i528.UserProfileRoute());
     gh.lazySingleton<_i158.PreferencesStorage>(
       () => _i158.PreferencesStorage(),
@@ -129,6 +150,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i339.SecureStorage>(() => _i339.SecureStorage());
     gh.lazySingleton<_i824.DeepLinkSource>(
       () => _i824.AppLinksDeepLinkSource(),
+    );
+    gh.lazySingleton<_i691.UsersRoute>(
+      () => _i691.UsersRoute(gh<_i868.UserPostsRoute>()),
     );
     gh.lazySingleton<_i1027.PostsRiverpodRoute>(
       () => _i1027.PostsRiverpodRoute(gh<_i0.PostCommentsRiverpodRoute>()),
@@ -156,6 +180,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i595.ApiClient>(
       () => _i595.ApiClient(gh<_i433.AppConfig>()),
+    );
+    gh.lazySingleton<_i657.RealtimeClient>(
+      () => _i657.RealtimeClient(gh<_i433.AppConfig>(), gh<_i595.ApiClient>()),
     );
     gh.lazySingleton<_i765.AuthRepository>(
       () => _i159.AuthRepositoryImpl(
@@ -188,18 +215,23 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i489.ObserveAuthSessionUseCase>(),
       ),
     );
+    gh.factory<_i984.GetMyUserUseCase>(
+      () => _i984.GetMyUserUseCase(gh<_i83.UsersRepository>()),
+    );
     gh.factory<_i518.ObserveMyUserUseCase>(
       () => _i518.ObserveMyUserUseCase(gh<_i83.UsersRepository>()),
+    );
+    gh.factory<_i831.ObserveUserUseCase>(
+      () => _i831.ObserveUserUseCase(gh<_i83.UsersRepository>()),
+    );
+    gh.factory<_i727.ObserveUsersUseCase>(
+      () => _i727.ObserveUsersUseCase(gh<_i83.UsersRepository>()),
     );
     gh.factory<_i910.ReloadMyUserUseCase>(
       () => _i910.ReloadMyUserUseCase(gh<_i83.UsersRepository>()),
     );
-    gh.lazySingleton<_i240.CommentsRepository>(
-      () => _i1021.CommentsRepositoryImpl(
-        gh<_i595.ApiClient>(),
-        gh<_i978.LocalStore>(),
-        gh<_i568.ObserveMyUserUseCase>(),
-      ),
+    gh.factory<_i332.ReloadUsersUseCase>(
+      () => _i332.ReloadUsersUseCase(gh<_i83.UsersRepository>()),
     );
     gh.lazySingleton<_i816.AppBootstrapRepository>(
       () => _i519.AppBootstrapRepositoryImpl(
@@ -222,24 +254,38 @@ extension GetItInjectableX on _i174.GetIt {
       () =>
           _i995.WaitForAppBootstrapUseCase(gh<_i816.AppBootstrapRepository>()),
     );
-    gh.factory<_i417.ObserveCommentsForPostUseCase>(
-      () => _i417.ObserveCommentsForPostUseCase(gh<_i240.CommentsRepository>()),
-    );
-    gh.factory<_i672.ReloadCommentsForPostUseCase>(
-      () => _i672.ReloadCommentsForPostUseCase(gh<_i240.CommentsRepository>()),
-    );
     gh.lazySingleton<_i830.PostsRepository>(
       () => _i466.PostsRepositoryImpl(
         gh<_i595.ApiClient>(),
         gh<_i978.LocalStore>(),
+        gh<_i657.RealtimeClient>(),
         gh<_i568.ObserveMyUserUseCase>(),
       ),
     );
-    gh.factory<_i1045.ObserveMyPostsUseCase>(
-      () => _i1045.ObserveMyPostsUseCase(gh<_i830.PostsRepository>()),
+    gh.lazySingleton<_i240.CommentsRepository>(
+      () => _i1021.CommentsRepositoryImpl(
+        gh<_i595.ApiClient>(),
+        gh<_i978.LocalStore>(),
+        gh<_i657.RealtimeClient>(),
+        gh<_i568.ObserveMyUserUseCase>(),
+      ),
     );
-    gh.factory<_i353.ReloadMyPostsUseCase>(
-      () => _i353.ReloadMyPostsUseCase(gh<_i830.PostsRepository>()),
+    gh.factory<_i546.ObservePostsForUserUseCase>(
+      () => _i546.ObservePostsForUserUseCase(gh<_i830.PostsRepository>()),
+    );
+    gh.factory<_i1.ReloadPostsForUserUseCase>(
+      () => _i1.ReloadPostsForUserUseCase(gh<_i830.PostsRepository>()),
+    );
+    gh.factory<_i68.SubscribeToUserPostLikesUseCase>(
+      () => _i68.SubscribeToUserPostLikesUseCase(gh<_i830.PostsRepository>()),
+    );
+    gh.factory<_i16.TogglePostLikeUseCase>(
+      () => _i16.TogglePostLikeUseCase(gh<_i830.PostsRepository>()),
+    );
+    gh.factory<_i818.UnsubscribeFromUserPostLikesUseCase>(
+      () => _i818.UnsubscribeFromUserPostLikesUseCase(
+        gh<_i830.PostsRepository>(),
+      ),
     );
     gh.lazySingleton<_i416.AuthRouterGate>(
       () => _i416.AuthRouterGate(
@@ -252,6 +298,25 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i867.LaunchRoute>(),
         gh<_i828.PostsRoute>(),
         gh<_i328.BadRoutePageRoute>(),
+      ),
+    );
+    gh.factory<_i417.ObserveCommentsForPostUseCase>(
+      () => _i417.ObserveCommentsForPostUseCase(gh<_i240.CommentsRepository>()),
+    );
+    gh.factory<_i672.ReloadCommentsForPostUseCase>(
+      () => _i672.ReloadCommentsForPostUseCase(gh<_i240.CommentsRepository>()),
+    );
+    gh.factory<_i794.SubscribeToPostCommentLikesUseCase>(
+      () => _i794.SubscribeToPostCommentLikesUseCase(
+        gh<_i240.CommentsRepository>(),
+      ),
+    );
+    gh.factory<_i389.ToggleCommentLikeUseCase>(
+      () => _i389.ToggleCommentLikeUseCase(gh<_i240.CommentsRepository>()),
+    );
+    gh.factory<_i707.UnsubscribeFromPostCommentLikesUseCase>(
+      () => _i707.UnsubscribeFromPostCommentLikesUseCase(
+        gh<_i240.CommentsRepository>(),
       ),
     );
     return this;

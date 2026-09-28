@@ -48,13 +48,13 @@ android {
         //     keyPassword = "android"
         // }
 
-        fun flavorRequestedInThisBuild(flavorName: String): Boolean {
-            // startParameter.taskNames is what was invoked (e.g. assembleStageRelease),
-            // not every configured variant. Empty during IDE sync — do not fail then.
+        fun flavorReleaseRequestedInThisBuild(flavorName: String): Boolean {
+            // Invoked tasks only (e.g. assembleStageRelease), not every variant.
+            // Empty during IDE sync. Debug and profile use the SDK debug keystore.
             val tasks = gradle.startParameter.taskNames.map { it.lowercase() }
             if (tasks.isEmpty()) return false
             val needle = flavorName.lowercase()
-            return tasks.any { it.contains(needle) }
+            return tasks.any { it.contains(needle) && it.contains("release") }
         }
 
         fun addSigningConfigForFlavor(flavorName: String) {
@@ -71,15 +71,15 @@ android {
                     storePassword = keystoreProps.getProperty("storePassword")
                     keyAlias = keystoreProps.getProperty("keyAlias")
                     keyPassword = keystoreProps.getProperty("keyPassword")
-                } else if (flavorRequestedInThisBuild(flavorName)) {
+                } else if (flavorReleaseRequestedInThisBuild(flavorName)) {
                     error(
                         "Keystore properties file not found for flavor '$flavorName' at $keystorePropsFile. " +
-                            "Please generate the keystore using the provided script before building this flavor."
+                            "Please generate the keystore using the provided script before building a release of this flavor."
                     )
                 } else {
-                    // Other flavors are still registered (productFlavors reference them) but not built.
+                    // Other flavors are still registered (productFlavors reference them).
                     logger.warn(
-                        "Skipping keystore for flavor '$flavorName' (not in this build): missing $keystorePropsFile"
+                        "No keystore for flavor '$flavorName' at $keystorePropsFile (not required for this task)."
                     )
                 }
             }

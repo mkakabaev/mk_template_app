@@ -64,7 +64,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get loading => 'Загрузка...';
 
   @override
-  String get userProfile => 'Профиль пользователя';
+  String get userProfile => 'Профиль';
 
   @override
   String get refreshing => 'Обновление...';
@@ -74,6 +74,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get posts => 'Публикации';
+
+  @override
+  String get users => 'Пользователи';
 
   @override
   String get comments => 'Комментарии';
@@ -87,6 +90,19 @@ class AppLocalizationsRu extends AppLocalizations {
       many: '$count комментариев',
       few: '$count комментария',
       one: '$count комментарий',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String likesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count лайка',
+      many: '$count лайков',
+      few: '$count лайка',
+      one: '$count лайк',
     );
     return '$_temp0';
   }

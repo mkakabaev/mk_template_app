@@ -26,6 +26,10 @@ abstract class RestClient {
   @GET('/auth/credentials-hint')
   Future<CredentialsHintDto> getCredentialsHint();
 
+  @GET('/users')
+  @Auth()
+  Future<UsersDto> getUsers();
+
   @GET('/user/me')
   @Auth()
   Future<UserDto> getMyUser();
@@ -37,4 +41,12 @@ abstract class RestClient {
   @GET('/posts/{postId}/comments')
   @Auth()
   Future<CommentsDto> getPostComments({@Path('postId') required String postId});
+
+  @POST('/posts/{postId}/like')
+  @Auth()
+  Future<LikeStateDto> togglePostLike({@Path('postId') required String postId});
+
+  @POST('/comments/{commentId}/like')
+  @Auth()
+  Future<LikeStateDto> toggleCommentLike({@Path('commentId') required String commentId});
 }

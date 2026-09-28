@@ -6,6 +6,7 @@ Human runbooks for GitHub Actions and day-to-day GitHub usage (not agent guidanc
 |---|---|---|
 | Pull requests → `main` (analyze/test gate for `core`, `image_processor`, `app`; branch protection) | [Pull requests](./github-pr.md) | [`.github/workflows/pr.yml`](../.github/workflows/pr.yml) |
 | Android → Firebase App Distribution (signed APKs) | [Distribute Android](./github-distribute-android.md) | [`.github/workflows/distribute-android.yml`](../.github/workflows/distribute-android.yml) |
+| Android emulator integration tests (manual) | [Android integration](./github-android-integration.md) | [`.github/workflows/android-integration.yml`](../.github/workflows/android-integration.yml) |
 
 Shared tooling: `gh` CLI (`brew install gh && gh auth login`), Flutter version from `mobile/app/.fvmrc`.
 

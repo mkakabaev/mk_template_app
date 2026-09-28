@@ -76,11 +76,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get posts => 'Posts';
 
   @override
+  String get users => 'Users';
+
+  @override
   String get comments => 'Comments';
 
   @override
   String commentsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count comments', one: '$count comment');
+    return '$_temp0';
+  }
+
+  @override
+  String likesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(count, locale: localeName, other: '$count likes', one: '$count like');
     return '$_temp0';
   }
 

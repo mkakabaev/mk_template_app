@@ -1,6 +1,6 @@
 import 'package:core/core.dart';
 
-extension type const PostId._(String _value) implements Object, StringIdentifier {
+extension type const PostId._(String _value) implements StringIdentifier {
   PostId(this._value) {
     validate('post id');
   }

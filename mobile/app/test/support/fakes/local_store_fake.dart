@@ -33,6 +33,16 @@ class FakeLocalStore implements LocalStore {
   }
 
   @override
+  Future<List<LocalUserDto>> getUsers() async => List.unmodifiable(_usersById.values);
+
+  @override
+  Future<void> replaceUsers(List<LocalUserDto> users) async {
+    _usersById
+      ..clear()
+      ..addEntries(users.map((user) => MapEntry(user.id, user)));
+  }
+
+  @override
   Stream<List<LocalPostDto>> watchPostsForUser(String userId) => _postsSubject(userId).stream;
 
   @override
@@ -46,6 +56,19 @@ class FakeLocalStore implements LocalStore {
   }
 
   @override
+  Future<void> patchPostLikes({required String postId, required int likesCount, required bool likedByMe}) async {
+    for (final entry in _postsByUser.entries.toList()) {
+      final index = entry.value.indexWhere((post) => post.id == postId);
+      if (index < 0) {
+        continue;
+      }
+      final next = [...entry.value];
+      next[index] = next[index].copyWith(likesCount: likesCount, likedByMe: likedByMe);
+      await replacePostsForUser(entry.key, next);
+    }
+  }
+
+  @override
   Stream<List<LocalCommentDto>> watchCommentsForPost(String postId) => _commentsSubject(postId).stream;
 
   @override
@@ -56,6 +79,19 @@ class FakeLocalStore implements LocalStore {
   Future<void> replaceCommentsForPost(String postId, List<LocalCommentDto> comments) async {
     _commentsByPost[postId] = List.of(comments);
     _commentsSubject(postId).add(List.unmodifiable(comments));
+  }
+
+  @override
+  Future<void> patchCommentLikes({required String commentId, required int likesCount, required bool likedByMe}) async {
+    for (final entry in _commentsByPost.entries.toList()) {
+      final index = entry.value.indexWhere((comment) => comment.id == commentId);
+      if (index < 0) {
+        continue;
+      }
+      final next = [...entry.value];
+      next[index] = next[index].copyWith(likesCount: likesCount, likedByMe: likedByMe);
+      await replaceCommentsForPost(entry.key, next);
+    }
   }
 
   @override

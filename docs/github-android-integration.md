@@ -1,0 +1,50 @@
+# Android integration tests
+
+Human runbook for on-device Flutter integration tests on an Android emulator.
+
+Index of all GitHub docs: [GitHub workflows](./github-workflow.md).
+
+Workflow: [`.github/workflows/android-integration.yml`](../.github/workflows/android-integration.yml)
+
+Manual only. The job boots an emulator, so it does not run on pull requests or pushes.
+
+## Run
+
+**Actions → Android integration → Run workflow**, or:
+
+```bash
+gh workflow run "Android integration" -f suite=all
+gh workflow run "Android integration" -f suite=deep_link_warm
+```
+
+`suite` is `all` or a name from [`mobile/app/test_runners/suites.list`](../mobile/app/test_runners/suites.list).
+
+The job uses `ubuntu-latest` (KVM) and an API 34 `google_apis` / `x86_64` emulator. Flavor is `dev`. No backend: the current smoke uses test fakes. Debug builds use the SDK debug keystore, so this workflow does not need Android signing secrets.
+
+## Suites
+
+| Kind | How to add it |
+|---|---|
+| Plain `integration_test` | One line in `suites.list`: `my_flow  integration_test/my_flow_test.dart` |
+| Host opens a link (or similar) after the app is ready | A short script that sources `test_runners/lib/common.sh`, plus a `suites.list` line pointing at that script. Copy `test_runners/deep_link_warm.sh`. |
+
+Shared helpers (device platform, `adb` / `simctl`, background `flutter test`, ready-marker wait) live in `test_runners/lib/common.sh`. Every suite gets `--dart-define=RIVERPOD_PAGES=true` and `--flavor` (`FLAVOR`, default `dev`).
+
+Locally, from `mobile/app`:
+
+```bash
+flutter devices
+test_runners/run.sh <device-id>              # all suites
+test_runners/run.sh <device-id> deep_link_warm
+test_runners/deep_link_warm.sh <device-id>   # same warm deep-link smoke
+test_runners/run.sh --list
+```
+
+`deep_link_warm` starts the on-device test, waits for `DEEP_LINK_WARM_TEST_READY`, then opens `mk-app://posts/12/comments`. See [Navigation](../mobile/app/docs/navigation.md).
+
+## Troubleshooting
+
+- **Unknown suite** — the validate step lists `suites.list` before the emulator boots. Fix the name and re-run.
+- **Emulator did not boot / GPU flag** — the workflow passes `-gpu swangle_indirect` because current emulator builds removed `swiftshader_indirect`. If a newer emulator rejects that flag, switch the option to `-gpu auto`.
+- **Ready marker timeout** — CI sets `INTEGRATION_READY_TIMEOUT=2400` (cold Gradle). Locally the default is 600 seconds.
+- **`mk_kit` clone fails** — same as the [PR workflow](./github-pr.md): private git dependency needs `GH_PAT` or a public URL.

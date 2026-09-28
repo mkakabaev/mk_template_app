@@ -1,67 +1,112 @@
-import 'package:core/core.dart';
 import 'package:equatable/equatable.dart';
+import 'package:mk_kit/mk_kit.dart';
 
 import 'package:app/di/di.dart';
+import 'package:app/features/users/users.dart';
 import 'package:app/navigation/routes/post_comments.dart';
 import 'package:app/ui/ui.dart';
+import 'package:core/core.dart';
 
 import '../../../domain/entities/post.dart';
 import '../../../domain/entities/posts.dart';
-import '../../../domain/use_cases/observe_my_posts.dart';
-import '../../../domain/use_cases/reload_my_posts.dart';
+import '../../../domain/use_cases/observe_posts_for_user.dart';
+import '../../../domain/use_cases/reload_posts_for_user.dart';
+import '../../../domain/use_cases/toggle_post_like.dart';
 
 class PostsPageBlocState extends Equatable {
-  final ValueState<Posts> myPosts;
-  const PostsPageBlocState({required this.myPosts});
+  final ValueState<Posts> posts;
+  final String? avatarUrl;
+  final UserId? userId;
 
-  PostsPageBlocState copyWith({ValueState<Posts>? myPosts}) {
-    return PostsPageBlocState(myPosts: myPosts ?? this.myPosts);
+  const PostsPageBlocState({required this.posts, required this.avatarUrl, required this.userId});
+
+  PostsPageBlocState copyWith({ValueState<Posts>? posts, CWValue<String>? avatarUrl}) {
+    return PostsPageBlocState(
+      posts: posts ?? this.posts,
+      avatarUrl: CWValue.resolve(avatarUrl, this.avatarUrl),
+      userId: userId,
+    );
   }
 
+  bool canLike(Post post) => userId != null && post.userId != userId;
+
   @override
-  List<Object> get props => [myPosts];
+  List<Object?> get props => [posts, avatarUrl, userId];
 }
 
 class PostsPageBloc extends PageBloc<PostsPageBlocState> {
-  final ObserveMyPostsUseCase _observeMyPosts;
-  final ReloadMyPostsUseCase _reloadMyPosts;
+  final ObservePostsForUserUseCase _observePostsForUser;
+  final ReloadPostsForUserUseCase _reloadPostsForUser;
+  final ObserveUserUseCase _observeUser;
 
   factory PostsPageBloc(
     PageHost pageHost, {
-    required ObserveMyPostsUseCase observeMyPosts,
-    required ReloadMyPostsUseCase reloadMyPosts,
+    required UserId? userId,
+    required ObservePostsForUserUseCase observePostsForUser,
+    required ReloadPostsForUserUseCase reloadPostsForUser,
+    required ObserveUserUseCase observeUser,
   }) {
-    final initialState = PostsPageBlocState(myPosts: ValueState.empty());
-    return PostsPageBloc._(initialState, pageHost, observeMyPosts, reloadMyPosts);
+    return PostsPageBloc._(
+      PostsPageBlocState(posts: const ValueState.empty(), avatarUrl: null, userId: userId),
+      pageHost,
+      observePostsForUser,
+      reloadPostsForUser,
+      observeUser,
+    );
   }
 
-  PostsPageBloc._(super.initialState, super.pageHost, this._observeMyPosts, this._reloadMyPosts) {
-    final myPostsStream = _observeMyPosts();
+  PostsPageBloc._(
+    super.initialState,
+    super.pageHost,
+    this._observePostsForUser,
+    this._reloadPostsForUser,
+    this._observeUser,
+  ) {
+    final userId = state.userId;
+    if (userId == null) {
+      return;
+    }
 
-    // Initiate data refreshing on page opening - if we have no data or broken data
-    final posts = myPostsStream.value;
+    final postsStream = _observePostsForUser(userId);
+    final posts = postsStream.value;
     if (posts.isEmpty || posts.error != null) {
-      Future(() => reloadMyPosts()); // We need to wait for the page to be fully opened (initState is called)
+      Future(() => reloadPosts());
     }
 
     disposeBag.subscriptions <<
-        myPostsStream.listen((value) {
-          // In case we receive an error AFTER successful value fetching then we still will show
-          // existing data but also will show an error popup.
+        postsStream.listen((value) {
           if (value case ValueStateLoadFailed(:final error, value: final postItems) when postItems != null) {
             pageHost.showError(error);
           }
 
-          emit(state.copyWith(myPosts: value));
+          emitSafe(state.copyWith(posts: value));
+        });
+
+    disposeBag.subscriptions <<
+        _observeUser(userId).listen((userState) {
+          emitSafe(state.copyWith(avatarUrl: CWValue(userState.value?.imageUrl)));
         });
   }
 
-  Future<void> reloadMyPosts() async {
+  Future<void> reloadPosts() async {
+    final userId = state.userId;
+    if (userId == null) {
+      assert(false, 'userId is null');
+      return;
+    }
+
     pageHost.hideErrors();
-    final _ = await _reloadMyPosts();
+    final _ = await _reloadPostsForUser(userId);
   }
 
   void openComments(Post post) {
     getIt<PostCommentsRoute>().push(postId: post.id);
+  }
+
+  Future<void> toggleLike(Post post) async {
+    final result = await getIt<TogglePostLikeUseCase>()(post.id);
+    if (result.isError) {
+      pageHost.showError(result.requiredError);
+    }
   }
 }

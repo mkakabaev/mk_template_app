@@ -16,13 +16,18 @@ import 'package:app/features/comments/domain/use_cases/reload_comments_for_post.
 import 'package:app/features/posts/domain/entities/post.dart';
 import 'package:app/features/posts/domain/entities/post_id.dart';
 import 'package:app/features/posts/domain/entities/posts.dart';
-import 'package:app/features/posts/domain/use_cases/observe_my_posts.dart';
-import 'package:app/features/posts/domain/use_cases/reload_my_posts.dart';
+import 'package:app/features/posts/domain/use_cases/observe_posts_for_user.dart';
+import 'package:app/features/posts/domain/use_cases/reload_posts_for_user.dart';
 import 'package:app/features/settings/settings.dart';
 import 'package:app/features/users/domain/entities/user.dart';
+import 'package:app/features/users/domain/entities/users.dart';
 import 'package:app/features/users/domain/entities/user_id.dart';
+import 'package:app/features/users/domain/use_cases/get_my_user.dart';
 import 'package:app/features/users/domain/use_cases/observe_my_user.dart';
+import 'package:app/features/users/domain/use_cases/observe_user.dart';
+import 'package:app/features/users/domain/use_cases/observe_users.dart';
 import 'package:app/features/users/domain/use_cases/reload_my_user.dart';
+import 'package:app/features/users/domain/use_cases/reload_users.dart';
 import 'package:app/navigation/auth_router_gate.dart';
 import 'package:app/navigation/deep_link_source.dart';
 import 'package:app/navigation/deep_links.dart';
@@ -40,6 +45,8 @@ import 'package:app/navigation/routes/sign_in+riverpod.dart';
 import 'package:app/navigation/routes/sign_in.dart';
 import 'package:app/navigation/routes/sign_up.dart';
 import 'package:app/navigation/routes/user_profile.dart';
+import 'package:app/navigation/routes/user_posts.dart';
+import 'package:app/navigation/routes/users.dart';
 import 'package:core/core.dart';
 
 import 'fakes/auth_fakes.dart';
@@ -111,6 +118,8 @@ Future<AppTestHarness> registerAppTestDependencies({
   final settingsState = BehaviorSubject<AppSettings>.seeded(AppSettings(themeMode: themeMode), sync: true);
   final postsState = BehaviorSubject<ValueState<Posts>>.seeded(loadedPosts, sync: true);
   final userState = BehaviorSubject<ValueState<User>>.seeded(loadedUser, sync: true);
+  final observedUser = BehaviorSubject<ValueState<User>>.seeded(const ValueState.empty(), sync: true);
+  final usersState = BehaviorSubject<ValueState<Users>>.seeded(const ValueState.loaded(Users(items: [])), sync: true);
 
   final signInRoute = SignInRoute();
   final signInRiverpodRoute = SignInRiverpodRoute();
@@ -123,6 +132,8 @@ Future<AppTestHarness> registerAppTestDependencies({
   final badRoute = BadRoutePageRoute();
   final homeRoute = HomeRoute();
   final userProfileRoute = UserProfileRoute();
+  final userPostsRoute = UserPostsRoute();
+  final usersRoute = UsersRoute(userPostsRoute);
   final settingsRoute = SettingsRoute();
   final settingsRiverpodRoute = SettingsRiverpodRoute();
 
@@ -159,6 +170,8 @@ Future<AppTestHarness> registerAppTestDependencies({
     ..registerSingleton<BadRoutePageRoute>(badRoute)
     ..registerSingleton<HomeRoute>(homeRoute)
     ..registerSingleton<UserProfileRoute>(userProfileRoute)
+    ..registerSingleton<UserPostsRoute>(userPostsRoute)
+    ..registerSingleton<UsersRoute>(usersRoute)
     ..registerSingleton<SettingsRoute>(settingsRoute)
     ..registerSingleton<SettingsRiverpodRoute>(settingsRiverpodRoute)
     ..registerSingleton<AuthRouterGate>(authGate, dispose: (gate) => gate.dispose())
@@ -172,10 +185,17 @@ Future<AppTestHarness> registerAppTestDependencies({
     ..registerSingleton<SignOutUseCase>(FakeSignOutUseCase())
     ..registerSingleton<ObserveCommentsForPostUseCase>(FakeObserveCommentsForPostUseCase())
     ..registerSingleton<ReloadCommentsForPostUseCase>(FakeReloadCommentsForPostUseCase())
-    ..registerSingleton<ObserveMyPostsUseCase>(FakeObserveMyPostsUseCase(postsState))
-    ..registerSingleton<ReloadMyPostsUseCase>(FakeReloadMyPostsUseCase(Future.value(loadedPosts)))
+    ..registerSingleton<ObservePostsForUserUseCase>(FakeObservePostsForUserUseCase(postsState));
+  registerIdlePostLikeUseCases();
+  registerIdleCommentLikeUseCases();
+  getIt
+    ..registerSingleton<ReloadPostsForUserUseCase>(FakeReloadPostsForUserUseCase(Future.value(loadedPosts)))
+    ..registerSingleton<GetMyUserUseCase>(FakeGetMyUserUseCase(user ?? sampleUser()))
     ..registerSingleton<ObserveMyUserUseCase>(FakeObserveMyUserUseCase(userState))
-    ..registerSingleton<ReloadMyUserUseCase>(FakeReloadMyUserUseCase(Future.value(loadedUser)));
+    ..registerSingleton<ObserveUserUseCase>(FakeObserveUserUseCase(observedUser))
+    ..registerSingleton<ReloadMyUserUseCase>(FakeReloadMyUserUseCase(Future.value(loadedUser)))
+    ..registerSingleton<ObserveUsersUseCase>(FakeObserveUsersUseCase(usersState))
+    ..registerSingleton<ReloadUsersUseCase>(FakeReloadUsersUseCase(Future.value(usersState.value)));
 
   addTearDown(() async {
     await resetTestGetIt();
@@ -183,6 +203,8 @@ Future<AppTestHarness> registerAppTestDependencies({
     await settingsState.close();
     await postsState.close();
     await userState.close();
+    await observedUser.close();
+    await usersState.close();
     if (source is FakeDeepLinkSource) {
       await source.dispose();
     }

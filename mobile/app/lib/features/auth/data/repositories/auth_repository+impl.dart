@@ -29,6 +29,9 @@ class AuthRepositoryImpl with LoggerObject, DescriptionProvider implements AuthR
   List<AuthSessionGate> _gates = const [];
   var _initialized = false;
 
+  /// Last credentials this repository published. A different value on [ApiClient.credentials] is a token refresh.
+  ApiClientCredentials? _publishedCredentials;
+
   AuthRepositoryImpl(this._apiClient, this._secureStorage) {
     // Auto sign-out on 401
     _disposeBag.subscriptions <<
@@ -38,13 +41,23 @@ class AuthRepositoryImpl with LoggerObject, DescriptionProvider implements AuthR
           }
         });
 
-    // Persist refreshed tokens
+    // Token refresh updates the session from inside the client. Sign-in, restore, and sign-out publish first, so they do not land here.
     _disposeBag.subscriptions <<
-        _apiClient.refreshedCredentials.listen(
-          (c) => unawaited(
-            saveCredentials(SavedCredentialsDto(userId: c.userId, token: c.token, refreshToken: c.refreshToken)),
-          ),
-        );
+        _apiClient.credentials.listen((credentials) {
+          if (credentials == null || credentials == _publishedCredentials) {
+            return;
+          }
+          _publishedCredentials = credentials;
+          unawaited(
+            saveCredentials(
+              SavedCredentialsDto(
+                userId: credentials.userId,
+                token: credentials.token,
+                refreshToken: credentials.refreshToken,
+              ),
+            ),
+          );
+        });
 
     // Session restore is deferred until initialize() — bootstrap provides establishing gates first, then calls it.
   }
@@ -69,11 +82,7 @@ class AuthRepositoryImpl with LoggerObject, DescriptionProvider implements AuthR
       return;
     }
 
-    _apiClient.setCredentials((
-      token: credentials.token,
-      refreshToken: credentials.refreshToken,
-      userId: credentials.userId,
-    ));
+    _publishCredentials((token: credentials.token, refreshToken: credentials.refreshToken, userId: credentials.userId));
     await _runGates(userId: credentials.userId);
   }
 
@@ -114,7 +123,7 @@ class AuthRepositoryImpl with LoggerObject, DescriptionProvider implements AuthR
     if (anyFailed) {
       log('Session establishing failed — signing out');
       await saveCredentials(null);
-      _apiClient.setCredentials(null);
+      _publishCredentials(null);
       _sessionSubject.add(const AuthSession.signedOut());
     } else {
       _sessionSubject.add(AuthSession.signedIn(userId));
@@ -135,7 +144,7 @@ class AuthRepositoryImpl with LoggerObject, DescriptionProvider implements AuthR
     }
 
     await saveCredentials(null);
-    _apiClient.setCredentials(null);
+    _publishCredentials(null);
     _sessionSubject.add(const AuthSession.signedOut());
   }
 
@@ -165,8 +174,13 @@ class AuthRepositoryImpl with LoggerObject, DescriptionProvider implements AuthR
     return result.asVoid;
   }
 
+  void _publishCredentials(ApiClientCredentials? credentials) {
+    _publishedCredentials = credentials;
+    _apiClient.setCredentials(credentials);
+  }
+
   Future<void> _establishSession(SignInResponseDto dto) async {
-    _apiClient.setCredentials((token: dto.token, refreshToken: dto.refreshToken, userId: dto.userId));
+    _publishCredentials((token: dto.token, refreshToken: dto.refreshToken, userId: dto.userId));
     await saveCredentials(SavedCredentialsDto(userId: dto.userId, token: dto.token, refreshToken: dto.refreshToken));
     await _runGates(userId: dto.userId);
   }

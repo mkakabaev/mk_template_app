@@ -107,15 +107,15 @@
     "launch": {
         "version": "0.2.0",
         "configurations": [
-            {
-                "name": "Python: Current File",
-                "type": "debugpy",
-                "request": "launch",
-                "program": "${file}",
-                "console": "integratedTerminal",
-                "cwd": "${workspaceFolder}/backend",
-                "python": "${workspaceFolder}/backend/.venv/bin/python"
-            },
+            // {
+            //     "name": "Python: Current File",
+            //     "type": "debugpy",
+            //     "request": "launch",
+            //     "program": "${file}",
+            //     "console": "integratedTerminal",
+            //     "cwd": "${workspaceFolder}/backend",
+            //     "python": "${workspaceFolder}/backend/.venv/bin/python"
+            // },
             {
                 "name": "Dev",
                 "program": "lib/main.dart",
@@ -230,6 +230,21 @@
                 ],
                 "cwd": "${workspaceFolder}/mobile/app",
             },
+            {
+                // Testing panel "Run Tests" launches integration_test/ before skip is
+                // evaluated. iOS needs a scheme or the file fails to load. Do not set
+                // DEEP_LINK_FROM_HOST here; test_runners/deep_link_warm.sh sets that.
+                // !!! Dart uses templateFor when the Testing panel runs that folder, 
+                "name": "Integration tests",
+                "type": "dart",
+                "request": "launch",
+                "templateFor": "mobile/app/integration_test",
+                "cwd": "${workspaceFolder}/mobile/app",
+                "toolArgs": [
+                    "--flavor",
+                    "dev"
+                ]
+            }
         ]
     },
     // see icons and labale here: https://code.visualstudio.com/api/references/icons-in-labels
@@ -299,7 +314,7 @@
                 },
                 "presentation": {
                     "panel": "dedicated",
-                    "showReuseMessage": false,
+                    "showReuseMessage": true,
                 }
             },
             {

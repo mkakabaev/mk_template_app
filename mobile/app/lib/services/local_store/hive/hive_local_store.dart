@@ -73,6 +73,26 @@ class HiveLocalStore with LoggerObject implements LocalStore {
   }
 
   @override
+  Future<List<LocalUserDto>> getUsers() async {
+    await _ensureOpen();
+    return _usersBox!.values.whereType<Map>().map(LocalUserDtoHive.fromHiveMap).toList();
+  }
+
+  @override
+  Future<void> replaceUsers(List<LocalUserDto> users) async {
+    await _ensureOpen();
+    final ids = users.map((user) => user.id).toSet();
+    final stale = _usersBox!.keys.where((key) => !ids.contains(key)).toList();
+    if (stale.isNotEmpty) {
+      await _usersBox!.deleteAll(stale);
+    }
+    if (users.isEmpty) {
+      return;
+    }
+    await _usersBox!.putAll({for (final user in users) user.id: user.toHiveMap()});
+  }
+
+  @override
   Stream<List<LocalPostDto>> watchPostsForUser(String userId) async* {
     await _ensureOpen();
     yield _readPosts(userId);
@@ -96,6 +116,22 @@ class HiveLocalStore with LoggerObject implements LocalStore {
   }
 
   @override
+  Future<void> patchPostLikes({required String postId, required int likesCount, required bool likedByMe}) async {
+    await _ensureOpen();
+    for (final key in _postsBox!.keys) {
+      final userId = key.toString();
+      final posts = _readPosts(userId);
+      final index = posts.indexWhere((post) => post.id == postId);
+      if (index < 0) {
+        continue;
+      }
+      final next = [...posts];
+      next[index] = next[index].copyWith(likesCount: likesCount, likedByMe: likedByMe);
+      await replacePostsForUser(userId, next);
+    }
+  }
+
+  @override
   Stream<List<LocalCommentDto>> watchCommentsForPost(String postId) async* {
     await _ensureOpen();
     yield _readComments(postId);
@@ -115,6 +151,22 @@ class HiveLocalStore with LoggerObject implements LocalStore {
       await _commentsBox!.delete(postId);
     } else {
       await _commentsBox!.put(postId, comments.map((c) => c.toHiveMap()).toList());
+    }
+  }
+
+  @override
+  Future<void> patchCommentLikes({required String commentId, required int likesCount, required bool likedByMe}) async {
+    await _ensureOpen();
+    for (final key in _commentsBox!.keys) {
+      final postId = key.toString();
+      final comments = _readComments(postId);
+      final index = comments.indexWhere((comment) => comment.id == commentId);
+      if (index < 0) {
+        continue;
+      }
+      final next = [...comments];
+      next[index] = next[index].copyWith(likesCount: likesCount, likedByMe: likedByMe);
+      await replaceCommentsForPost(postId, next);
     }
   }
 

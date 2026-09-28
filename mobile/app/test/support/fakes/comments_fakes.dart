@@ -1,8 +1,13 @@
 import 'package:core/core.dart';
 
+import 'package:app/di/di.dart';
+import 'package:app/features/comments/domain/entities/comment_id.dart';
 import 'package:app/features/comments/domain/entities/comments.dart';
 import 'package:app/features/comments/domain/use_cases/observe_comments_for_post.dart';
 import 'package:app/features/comments/domain/use_cases/reload_comments_for_post.dart';
+import 'package:app/features/comments/domain/use_cases/subscribe_to_post_comment_likes.dart';
+import 'package:app/features/comments/domain/use_cases/toggle_comment_like.dart';
+import 'package:app/features/comments/domain/use_cases/unsubscribe_from_post_comment_likes.dart';
 import 'package:app/features/posts/posts.dart';
 
 class FakeObserveCommentsForPostUseCase implements ObserveCommentsForPostUseCase {
@@ -36,4 +41,34 @@ class FakeReloadCommentsForPostUseCase implements ReloadCommentsForPostUseCase {
     postIds.add(postId);
     return result;
   }
+}
+
+class FakeSubscribeToPostCommentLikesUseCase implements SubscribeToPostCommentLikesUseCase {
+  var calls = <PostId>[];
+
+  @override
+  void call(PostId postId) {
+    calls.add(postId);
+  }
+}
+
+class FakeUnsubscribeFromPostCommentLikesUseCase implements UnsubscribeFromPostCommentLikesUseCase {
+  var calls = <PostId>[];
+
+  @override
+  void call(PostId postId) {
+    calls.add(postId);
+  }
+}
+
+class FakeToggleCommentLikeUseCase implements ToggleCommentLikeUseCase {
+  @override
+  FutureResult<void> call(CommentId commentId) async => Result.value(null);
+}
+
+void registerIdleCommentLikeUseCases() {
+  getIt
+    ..registerSingleton<SubscribeToPostCommentLikesUseCase>(FakeSubscribeToPostCommentLikesUseCase())
+    ..registerSingleton<UnsubscribeFromPostCommentLikesUseCase>(FakeUnsubscribeFromPostCommentLikesUseCase())
+    ..registerSingleton<ToggleCommentLikeUseCase>(FakeToggleCommentLikeUseCase());
 }

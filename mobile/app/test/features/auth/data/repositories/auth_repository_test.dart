@@ -25,7 +25,7 @@ void main() {
     storage = SecureStorage(provider: MemoryKeyValueStorageProvider());
   });
 
-  tearDown(() => api.close());
+  tearDown(() => api.dispose());
 
   AuthRepositoryImpl buildRepo() => AuthRepositoryImpl(api, storage);
 
@@ -187,7 +187,7 @@ void main() {
       final repo = buildRepo();
       await repo.initialize([gate()]);
 
-      api.emitRefreshed((token: 'next', refreshToken: 'next-r', userId: '4'));
+      api.setCredentials((token: 'next', refreshToken: 'next-r', userId: '4'));
       await pumpEventQueue();
 
       expect(await storage.getJsonMap(savedKey), {'userId': '4', 'token': 'next', 'refreshToken': 'next-r'});

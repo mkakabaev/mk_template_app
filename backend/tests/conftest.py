@@ -17,6 +17,7 @@ def client(tmp_path) -> Generator[TestClient, None, None]:
         credentials_hint_enabled=True,
         seed_user_count=3,
         cors_origins="*",
+        likes_notify_debounce_seconds=0.25,
     )
     app = create_app(settings)
     with TestClient(app) as test_client:

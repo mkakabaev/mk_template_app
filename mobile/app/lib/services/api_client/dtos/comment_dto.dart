@@ -12,6 +12,8 @@ class CommentDto {
     required this.postId,
     required this.userId,
     required this.username,
+    this.likesCount = 0,
+    this.likedByMe = false,
   });
 
   @JsonKey(fromJson: CommentIdDto.fromJson, toJson: CommentIdDto.toJson, required: true)
@@ -26,6 +28,12 @@ class CommentDto {
   final UserIdDto userId;
 
   final String username;
+
+  @JsonKey(name: "likesCount", defaultValue: 0)
+  final int likesCount;
+
+  @JsonKey(name: "likedByMe", defaultValue: false)
+  final bool likedByMe;
 
   factory CommentDto.fromJson(Map<String, dynamic> json) => _$CommentDtoFromJson(json);
 }

@@ -83,6 +83,8 @@ class _UserProfilePageState extends PageState<UserProfilePage, UserProfilePageBl
                   child: _UpsideDownAvatar(imageUrl: user.imageUrl),
                 ),
                 Text(user.fullName, style: theme.textTheme.headlineMedium),
+                const SizedBox(height: 4),
+                Text(user.username, style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.secondary)),
                 const Spacer(flex: 6),
                 Text(
                   isLoading ? l10n.refreshing : l10n.swipeToRefresh,

@@ -28,6 +28,8 @@ extension LocalPostDtoHive on LocalPostDto {
     'body': body,
     'tags': tags,
     'commentsCount': commentsCount,
+    'likesCount': likesCount,
+    'likedByMe': likedByMe,
     'updatedAt': updatedAt?.toIso8601String(),
   };
 
@@ -37,7 +39,9 @@ extension LocalPostDtoHive on LocalPostDto {
     title: map['title'] as String,
     body: map['body'] as String,
     tags: (map['tags'] as List<dynamic>? ?? const []).map((e) => e.toString()).toList(),
-    commentsCount: map['commentsCount'] as int,
+    commentsCount: map['commentsCount'] as int? ?? 0,
+    likesCount: map['likesCount'] as int? ?? 0,
+    likedByMe: map['likedByMe'] as bool? ?? false,
     updatedAt: _parseDate(map['updatedAt']),
   );
 }
@@ -49,6 +53,8 @@ extension LocalCommentDtoHive on LocalCommentDto {
     'userId': userId,
     'body': body,
     'username': username,
+    'likesCount': likesCount,
+    'likedByMe': likedByMe,
     'updatedAt': updatedAt?.toIso8601String(),
   };
 
@@ -58,6 +64,8 @@ extension LocalCommentDtoHive on LocalCommentDto {
     userId: map['userId'] as String,
     body: map['body'] as String,
     username: map['username'] as String,
+    likesCount: map['likesCount'] as int? ?? 0,
+    likedByMe: map['likedByMe'] as bool? ?? false,
     updatedAt: _parseDate(map['updatedAt']),
   );
 }

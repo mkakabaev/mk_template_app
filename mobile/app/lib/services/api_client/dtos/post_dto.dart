@@ -13,6 +13,9 @@ class PostDto {
     required this.userId,
     required this.tags,
     required this.commentsCount,
+    this.likesCount = 0,
+    this.likedByMe = false,
+    this.createdAt,
   });
 
   @JsonKey(fromJson: PostIdDto.fromJson, toJson: PostIdDto.toJson, required: true)
@@ -28,6 +31,14 @@ class PostDto {
 
   @JsonKey(name: "commentsCount", defaultValue: 0)
   final int commentsCount;
+
+  @JsonKey(name: "likesCount", defaultValue: 0)
+  final int likesCount;
+
+  @JsonKey(name: "likedByMe", defaultValue: false)
+  final bool likedByMe;
+
+  final DateTime? createdAt;
 
   factory PostDto.fromJson(Map<String, dynamic> json) => _$PostDtoFromJson(json);
 }

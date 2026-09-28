@@ -14,6 +14,7 @@ mixin RecordingNavigation on MyRoute {
   @override
   void performGo({
     Map<String, String> pathParameters = const <String, String>{},
+    Map<String, String> queryParameters = const <String, String>{},
     MyRouteTransition? transition,
     bool? fullscreenDialog,
     Object? data,
@@ -21,6 +22,7 @@ mixin RecordingNavigation on MyRoute {
     goes.add(
       RecordedNavigation(
         pathParameters: pathParameters,
+        queryParameters: queryParameters,
         transition: transition,
         fullscreenDialog: fullscreenDialog,
         data: data,
@@ -31,6 +33,7 @@ mixin RecordingNavigation on MyRoute {
   @override
   void performPush({
     Map<String, String> pathParameters = const <String, String>{},
+    Map<String, String> queryParameters = const <String, String>{},
     MyRouteTransition? transition,
     bool? fullscreenDialog,
     Object? data,
@@ -38,6 +41,7 @@ mixin RecordingNavigation on MyRoute {
     pushes.add(
       RecordedNavigation(
         pathParameters: pathParameters,
+        queryParameters: queryParameters,
         transition: transition,
         fullscreenDialog: fullscreenDialog,
         data: data,
@@ -48,12 +52,14 @@ mixin RecordingNavigation on MyRoute {
 
 class RecordedNavigation {
   final Map<String, String> pathParameters;
+  final Map<String, String> queryParameters;
   final MyRouteTransition? transition;
   final bool? fullscreenDialog;
   final Object? data;
 
   const RecordedNavigation({
     this.pathParameters = const <String, String>{},
+    this.queryParameters = const <String, String>{},
     this.transition,
     this.fullscreenDialog,
     this.data,
