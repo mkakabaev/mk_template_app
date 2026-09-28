@@ -26,6 +26,7 @@ INTEGRATION_APP="$(cd "$INTEGRATION_RUNNERS/.." && pwd)"
 
 INTEGRATION_TEST_PID=""
 INTEGRATION_TAIL_PID=""
+INTEGRATION_LOGCAT_PID=""
 INTEGRATION_LOG=""
 
 integration_cd_app() {
@@ -262,16 +263,41 @@ integration_start_flutter_test() {
   INTEGRATION_LOG="$(mktemp -t "${log_prefix}.XXXXXX")" || return 1
   : >"$INTEGRATION_LOG"
 
-  flutter test \
-    --dart-define=RIVERPOD_PAGES=true \
-    -d "$device" \
-    --flavor "$flavor" \
-    "$@" \
-    >"$INTEGRATION_LOG" 2>&1 &
+  # print() from the on-device test is not in `flutter test` stdout. On Android
+  # it shows up in logcat, which is what the ready-marker wait has to see.
+  integration_start_logcat "$device"
+
+  # GitHub Actions makes package:test use its github reporter, which then exits
+  # "No tests were found" after an integration test. The expanded reporter does not.
+  local reporter=()
+  if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
+    reporter=(-r expanded)
+  fi
+
+  local flutter_cmd=(flutter test "${reporter[@]}" --dart-define=RIVERPOD_PAGES=true -d "$device" --flavor "$flavor" "$@")
+  if command -v stdbuf >/dev/null 2>&1; then
+    flutter_cmd=(stdbuf -oL -eL "${flutter_cmd[@]}")
+  fi
+  # Append, same as logcat. A second `>` would truncate the logcat lines.
+  "${flutter_cmd[@]}" >>"$INTEGRATION_LOG" 2>&1 &
   INTEGRATION_TEST_PID=$!
 
   tail -n +1 -f "$INTEGRATION_LOG" &
   INTEGRATION_TAIL_PID=$!
+}
+
+# Append Android flutter logs to INTEGRATION_LOG. No-op on iOS.
+integration_start_logcat() {
+  local device="$1"
+  local platform adb_bin
+  platform="$(integration_detect_platform "$device")"
+  if [[ "$platform" != android ]]; then
+    return 0
+  fi
+  adb_bin="$(integration_resolve_adb)" || return 0
+  "$adb_bin" -s "$device" logcat -c >/dev/null 2>&1 || true
+  "$adb_bin" -s "$device" logcat -v brief 'flutter:I' '*:S' >>"$INTEGRATION_LOG" 2>&1 &
+  INTEGRATION_LOGCAT_PID=$!
 }
 
 # Blocks until marker appears in the flutter test log.
@@ -333,6 +359,10 @@ integration_cleanup() {
     kill "$INTEGRATION_TEST_PID" 2>/dev/null || true
     wait "$INTEGRATION_TEST_PID" 2>/dev/null || true
   fi
+  if [[ -n "${INTEGRATION_LOGCAT_PID:-}" ]] && kill -0 "$INTEGRATION_LOGCAT_PID" 2>/dev/null; then
+    kill "$INTEGRATION_LOGCAT_PID" 2>/dev/null || true
+    wait "$INTEGRATION_LOGCAT_PID" 2>/dev/null || true
+  fi
   if [[ -n "${INTEGRATION_TAIL_PID:-}" ]] && kill -0 "$INTEGRATION_TAIL_PID" 2>/dev/null; then
     kill "$INTEGRATION_TAIL_PID" 2>/dev/null || true
     wait "$INTEGRATION_TAIL_PID" 2>/dev/null || true
@@ -342,6 +372,7 @@ integration_cleanup() {
   fi
   INTEGRATION_TEST_PID=""
   INTEGRATION_TAIL_PID=""
+  INTEGRATION_LOGCAT_PID=""
   INTEGRATION_LOG=""
   exit "$status"
 }
