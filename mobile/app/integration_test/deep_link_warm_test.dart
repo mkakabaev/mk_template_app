@@ -26,10 +26,9 @@ void main() {
     );
     // ignore: avoid_print
     print('DEEP_LINK_WARM_TEST_PUMPING');
-    await pumpApp(tester).timeout(
-      const Duration(seconds: 45),
-      onTimeout: () => fail('No frame within 45s (renderer may be stuck).'),
-    );
+    await pumpApp(
+      tester,
+    ).timeout(const Duration(seconds: 45), onTimeout: () => fail('No frame within 45s (renderer may be stuck).'));
 
     expect(find.text('Sign In'), findsWidgets);
 
