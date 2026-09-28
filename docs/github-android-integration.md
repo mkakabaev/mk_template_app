@@ -23,6 +23,8 @@ The job uses `ubuntu-latest` (KVM) and an API 34 `google_apis` / `x86_64` emulat
 
 A self-hosted alternative runs the same `test_runners/run.sh` on this Mac, against the Android Studio emulator: [External Android runner](./github-external-runner.md).
 
+A self-hosted alternative runs the same `test_runners/run.sh` on this Mac, against the Android Studio emulator: [External Android runner](./github-external-runner.md).
+
 ## Suites
 
 | Kind | How to add it |
