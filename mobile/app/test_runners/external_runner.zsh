@@ -3,10 +3,12 @@
 #
 # Foreground GitHub Actions runner on this Mac. No Docker.
 # Boot an Android Studio emulator first (adb should show emulator-5554), then
-# from mobile/app, in a terminal where `flutter` and `adb` already work:
+# from mobile/app:
 #
 #   test_runners/external_runner.zsh
 #
+# Flutter comes from fvm, using mobile/app/.fvmrc.
+# adb is ~/Library/Android/sdk/platform-tools/adb.
 # Ctrl-C stops the listener and removes the GitHub registration.
 # The one-hour token is used only the first time config.sh runs.
 # See docs/github-external-runner.md.
@@ -18,6 +20,8 @@ typeset -r runner_version="2.337.0"
 typeset -r runner_dir="${0:A:h}/.github-runner"
 typeset -r script_name="${0:t}"
 typeset -r expected_device="emulator-5554"
+typeset -r android_sdk="${HOME}/Library/Android/sdk"
+typeset -r adb_bin="${android_sdk}/platform-tools/adb"
 
 print_usage() {
     print_bold "Usage: ${script_name} [run|remove] [--name=mk-android-mac] [--repo=owner/name]"
@@ -25,8 +29,8 @@ print_usage() {
     print_bold "  run      Download the runner if needed, register, and listen (default)."
     print_bold "  remove   Delete this machine's registration from GitHub."
     print_bold ""
-    print_bold "Start this from a terminal where flutter and adb are on PATH."
-    print_bold "The listener stays in the foreground. Jobs use that same PATH."
+    print_bold "Uses fvm (mobile/app/.fvmrc) and ~/Library/Android/sdk/platform-tools/adb."
+    print_bold "The listener stays in the foreground."
 }
 
 typeset -A OPTS
@@ -135,13 +139,41 @@ remove_registration() {
 
 warn_if_emulator_missing() {
     local online
-    online="$(adb devices | awk 'NR>1 && $2=="device" {print $1}')"
+    online="$("$adb_bin" devices | awk 'NR>1 && $2=="device" {print $1}')"
     if print -r -- "$online" | grep -qx "$expected_device"; then
         print_bold "Device ${expected_device} is online."
         return
     fi
     print_bold "No ${expected_device} yet. Boot an emulator in Android Studio before dispatching a job."
-    adb devices || true
+    "$adb_bin" devices || true
+}
+
+# Jobs call `flutter` and `adb`. Put the .fvmrc SDK and Android platform-tools
+# on PATH, and persist that in the runner .env so the job worker sees them.
+prepare_toolchain() {
+    require_cmd fvm
+    if [[ ! -x "$adb_bin" ]]; then
+        die "adb not found at ${adb_bin}"
+    fi
+    local flutter_sdk
+    print_header "Installing Flutter from mobile/app/.fvmrc"
+    (cd "$app_directory" && fvm install)
+    local flutter_bin
+    flutter_bin="$(cd "$app_directory" && fvm exec which flutter)"
+    flutter_sdk="${flutter_bin:h:h}"
+    if [[ ! -x "$flutter_bin" ]]; then
+        die "fvm did not provide Flutter at ${flutter_bin}"
+    fi
+    export ANDROID_HOME="$android_sdk"
+    export ANDROID_SDK_ROOT="$android_sdk"
+    export PATH="${flutter_sdk}/bin:${android_sdk}/platform-tools:${android_sdk}/emulator:${PATH}"
+    cat > "${runner_dir}/.env" <<EOF
+ANDROID_HOME=${ANDROID_HOME}
+ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT}
+PATH=${PATH}
+EOF
+    print_bold "flutter: ${flutter_sdk}/bin/flutter"
+    print_bold "adb:     ${adb_bin}"
 }
 
 run_listener() {
@@ -149,11 +181,9 @@ run_listener() {
         die "This listener is for macOS. system reports ${system_name}."
     fi
     require_cmd gh
-    require_cmd flutter
-    require_cmd adb
-    print_bold "flutter: $(command -v flutter)"
-    print_bold "adb:     $(command -v adb)"
+    require_cmd fvm
     ensure_runner_downloaded
+    prepare_toolchain
     configure_if_needed
     warn_if_emulator_missing
     print_header "Listening. Leave this terminal open, then from another terminal:"
