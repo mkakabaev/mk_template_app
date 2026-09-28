@@ -13,7 +13,7 @@ The GitHub-hosted workflow still boots an emulator on `ubuntu-latest`. This one 
 
 ## Run
 
-Boot an emulator in Android Studio. `adb devices` should list `emulator-5554`. From `mobile/app`, in a terminal where `flutter` and `adb` work:
+Boot an emulator in Android Studio. From `mobile/app`:
 
 ```bash
 test_runners/external_runner.zsh
@@ -35,6 +35,6 @@ Ctrl-C stops the listener and removes the registration. If removal fails, delete
 test_runners/external_runner.zsh remove
 ```
 
-Jobs inherit the `PATH` of the terminal that started the listener, so they use that `flutter` and `adb`. The workflow always targets `emulator-5554`.
+The script uses `fvm` and the Flutter version in `mobile/app/.fvmrc`, and `~/Library/Android/sdk/platform-tools/adb`. It puts both on the runner `PATH` (via the runner `.env`) so the job's `flutter` and `adb` commands hit those binaries. The workflow always targets `emulator-5554`.
 
 This workflow is `workflow_dispatch` only. Do not point `pull_request` from a public repo at this runner: a fork would execute code on this Mac.

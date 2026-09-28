@@ -98,16 +98,29 @@ jobs:
         #   git config --global url."https://x-access-token:${{ secrets.GH_PAT }}@github.com/".insteadOf "https://github.com/"
         run: flutter pub get
 
+      # NDK download + native compile saturate the runner. Doing that while the
+      # emulator is up makes QEMU report hanging CPU threads and the test dies.
+      - name: Compile debug app
+        run: |
+          flutter build apk --debug --flavor dev \
+            --dart-define=RIVERPOD_PAGES=true \
+            --dart-define=DEEP_LINK_FROM_HOST=true
+
       - name: Run integration tests
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          # Leftover Gradle work must not starve the emulator.
+          GRADLE_OPTS: -Dorg.gradle.workers.max=2
         with:
           api-level: 34
           target: google_apis
           arch: x86_64
-          profile: pixel_6
+          # pixel_6 is 1080x2400; software GLES on that skin stalls QEMU.
+          profile: Nexus 4
           cores: 2
-          ram-size: 3072M
-          # Profile default is 6G userdata (~7.4GB with emulator overhead).
+          ram-size: 2048M
+          heap-size: 256M
+          # Explicit size: some profiles default to ~7.4GB with overhead.
           disk-size: 2048M
           disable-animations: true
           disable-spellchecker: true
