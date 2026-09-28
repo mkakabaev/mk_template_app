@@ -116,10 +116,6 @@ jobs:
           emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
           emulator-port: 5554
           working-directory: ${{ github.workspace }}/mobile/app
+          # This action runs each line with /bin/sh, so this stays one bash -c line.
           script: |
-            set -euo pipefail
-            sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
-            if [[ -n "$sdk" ]]; then
-              flutter config --android-sdk "$sdk"
-            fi
-            test_runners/run.sh emulator-5554 "$SUITE"
+            bash -euo pipefail -c 'sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"; if [ -n "$sdk" ]; then flutter config --android-sdk "$sdk"; fi; exec test_runners/run.sh "emulator-${EMULATOR_PORT:-5554}" "${SUITE:-all}"'
