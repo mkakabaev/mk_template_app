@@ -31,6 +31,9 @@ jobs:
       FLAVOR: dev
       # Cold Gradle + NDK can outlast the local 10 minute marker wait.
       INTEGRATION_READY_TIMEOUT: "2400"
+      # Impeller OpenGLES on swangle never presents a frame, so pump() hangs
+      # and the VM service drops ("did not complete"). Skia is enough here.
+      INTEGRATION_DISABLE_IMPELLER: "true"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
