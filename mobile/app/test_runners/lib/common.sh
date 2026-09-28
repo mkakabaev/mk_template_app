@@ -211,6 +211,25 @@ integration_suite_target() {
   return 1
 }
 
+# GitHub Actions makes package:test use its github reporter, which then exits
+# "No tests were found" after an integration test. The expanded reporter does not.
+# INTEGRATION_DISABLE_IMPELLER=true passes --no-enable-impeller (hosted Android CI).
+# Call with the name of a non-empty array. bash 3.2 has no namerefs, and an
+# empty "${array[@]}" under set -u is an error, so flags are appended in place.
+integration_append_flutter_args() {
+  local _name="$1"
+  if [[ ! "$_name" =~ ^[A-Za-z_][A-Za-z0-9_]*$ ]]; then
+    echo "integration_append_flutter_args: bad array name: $_name" >&2
+    return 1
+  fi
+  if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
+    eval "${_name}+=(-r expanded)"
+  fi
+  if [[ "${INTEGRATION_DISABLE_IMPELLER:-}" == true ]]; then
+    eval "${_name}+=(--no-enable-impeller)"
+  fi
+}
+
 integration_check_suite() {
   local suite="$1"
   local target
@@ -238,11 +257,15 @@ integration_run_flutter_test() {
   echo "Device: $device ($platform)"
   echo "Flavor: $flavor"
   echo "Test:   $*"
-  flutter test \
-    --dart-define=RIVERPOD_PAGES=true \
-    -d "$device" \
-    --flavor "$flavor" \
-    "$@"
+  local flutter_cmd=(
+    flutter test
+    --dart-define=RIVERPOD_PAGES=true
+    -d "$device"
+    --flavor "$flavor"
+  )
+  integration_append_flutter_args flutter_cmd
+  flutter_cmd+=("$@")
+  "${flutter_cmd[@]}"
 }
 
 # Starts flutter test in the background. Log is tailed to stdout.
@@ -267,14 +290,9 @@ integration_start_flutter_test() {
   # it shows up in logcat, which is what the ready-marker wait has to see.
   integration_start_logcat "$device"
 
-  # GitHub Actions makes package:test use its github reporter, which then exits
-  # "No tests were found" after an integration test. The expanded reporter does not.
-  local reporter=()
-  if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
-    reporter=(-r expanded)
-  fi
-
-  local flutter_cmd=(flutter test "${reporter[@]}" --dart-define=RIVERPOD_PAGES=true -d "$device" --flavor "$flavor" "$@")
+  local flutter_cmd=(flutter test --dart-define=RIVERPOD_PAGES=true -d "$device" --flavor "$flavor")
+  integration_append_flutter_args flutter_cmd
+  flutter_cmd+=("$@")
   if command -v stdbuf >/dev/null 2>&1; then
     flutter_cmd=(stdbuf -oL -eL "${flutter_cmd[@]}")
   fi
@@ -296,7 +314,15 @@ integration_start_logcat() {
   fi
   adb_bin="$(integration_resolve_adb)" || return 0
   "$adb_bin" -s "$device" logcat -c >/dev/null 2>&1 || true
-  "$adb_bin" -s "$device" logcat -v brief 'flutter:I' '*:S' >>"$INTEGRATION_LOG" 2>&1 &
+  # flutter:I carries the ready marker. The other tags are process death and
+  # Java crashes; '*:S' would hide those and the next failure would look silent.
+  "$adb_bin" -s "$device" logcat -v brief \
+    'flutter:I' \
+    'AndroidRuntime:E' \
+    'ActivityManager:I' \
+    'DEBUG:F' \
+    '*:S' \
+    >>"$INTEGRATION_LOG" 2>&1 &
   INTEGRATION_LOGCAT_PID=$!
 }
 

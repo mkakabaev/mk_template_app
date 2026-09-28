@@ -23,8 +23,6 @@ The job uses `ubuntu-latest` (KVM) and an API 34 `google_apis` / `x86_64` emulat
 
 A self-hosted alternative runs the same `test_runners/run.sh` on this Mac, against the Android Studio emulator: [External Android runner](./github-external-runner.md).
 
-A self-hosted alternative runs the same `test_runners/run.sh` on this Mac, against the Android Studio emulator: [External Android runner](./github-external-runner.md).
-
 ## Suites
 
 | Kind | How to add it |
@@ -52,6 +50,6 @@ test_runners/run.sh --list
 - **detected a hanging thread QEMU2** — the emulator was up while Gradle unzipped the NDK and compiled native code, and the software GPU stopped getting CPU. The debug APK is compiled before the emulator boots, on a Nexus 4 (not Pixel 6) with 2 GB RAM.
 - **Unknown suite** — the validate step lists `suites.list` before the emulator boots. Fix the name and re-run.
 - **Emulator did not boot / GPU flag** — the workflow passes `-gpu swangle_indirect` because current emulator builds removed `swiftshader_indirect`. If a newer emulator rejects that flag, switch the option to `-gpu auto`.
-- **Flutter test exited before ready marker / 0 tests passed** — the on-device `print` is in logcat, not in `flutter test` stdout. The runner tails `adb logcat` for that line, then opens the link. The `adb emu kill` "connection refused" line after a failed script is the emulator already being gone.
+- **Flutter test exited before ready marker / did not complete** — the on-device `print` is in logcat, not in `flutter test` stdout. The runner tails `adb logcat` for `DEEP_LINK_WARM_TEST_READY`, then opens the link. `DEEP_LINK_WARM_TEST_PUMPING` with no ready marker means the first frame never arrived. Hosted CI sets `INTEGRATION_DISABLE_IMPELLER=true` because Impeller on `swangle_indirect` stalls that frame. The `adb emu kill` "connection refused" line after a failed script is the emulator already being gone.
 - **Ready marker timeout** — CI sets `INTEGRATION_READY_TIMEOUT=2400` (cold Gradle). Locally the default is 600 seconds.
 - **`mk_kit` clone fails** — same as the [PR workflow](./github-pr.md): private git dependency needs `GH_PAT` or a public URL.
