@@ -1,0 +1,40 @@
+# External Android runner
+
+Learning path for a self-hosted GitHub Actions runner on your Mac. Android Studio's emulator is already the device. The listener is a foreground terminal script. Jobs then check out the repo and run `test_runners/run.sh`.
+
+Index of all GitHub docs: [GitHub workflows](./github-workflow.md).
+
+| Piece | Where |
+|---|---|
+| Listener | [`mobile/app/test_runners/external_runner.zsh`](../mobile/app/test_runners/external_runner.zsh) |
+| Workflow | [`.github/workflows/android-integration-external.yml`](../.github/workflows/android-integration-external.yml) |
+
+The GitHub-hosted workflow still boots an emulator on `ubuntu-latest`. This one uses the emulator you already started locally.
+
+## Run
+
+Boot an emulator in Android Studio. `adb devices` should list `emulator-5554`. From `mobile/app`, in a terminal where `flutter` and `adb` work:
+
+```bash
+test_runners/external_runner.zsh
+```
+
+The first start downloads the macOS Actions runner into `test_runners/.github-runner/` (gitignored; it holds credentials) and registers this machine with the label `android`. That registration uses a token that expires after about an hour. The token is only for `config.sh`. The listener after that is `./run.sh`, and it stays in this terminal.
+
+From another terminal:
+
+```bash
+gh workflow run "Android integration (external)" -f suite=deep_link_warm
+```
+
+The workflow must be on `main` before GitHub shows it. `gh` needs permission to administer this repo's Actions runners (`gh auth status`).
+
+Ctrl-C stops the listener and removes the registration. If removal fails, delete the offline runner under **Settings → Actions → Runners**.
+
+```bash
+test_runners/external_runner.zsh remove
+```
+
+Jobs inherit the `PATH` of the terminal that started the listener, so they use that `flutter` and `adb`. The workflow always targets `emulator-5554`.
+
+This workflow is `workflow_dispatch` only. Do not point `pull_request` from a public repo at this runner: a fork would execute code on this Mac.
