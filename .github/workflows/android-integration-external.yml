@@ -1,0 +1,53 @@
+# Same integration suites as "Android integration", on a self-hosted Mac runner.
+# Start the listener with mobile/app/test_runners/external_runner.zsh and boot
+# an Android Studio emulator (emulator-5554) first. Manual only.
+# See docs/github-external-runner.md.
+name: Android integration (external)
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: Suite from mobile/app/test_runners/suites.list, or all
+        type: string
+        required: true
+        default: all
+
+concurrency:
+  group: android-integration-external
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: external runner
+    runs-on: [self-hosted, android]
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile/app
+    env:
+      SUITE: ${{ inputs.suite }}
+      FLAVOR: dev
+      # The first run on this machine still compiles the app.
+      INTEGRATION_READY_TIMEOUT: "2400"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Validate suite
+        run: test_runners/run.sh --check "$SUITE"
+
+      - name: Resolve dependencies
+        # pubspec.yaml uses git mk_kit (pubspec_overrides.yaml is gitignored).
+        # If mk_kit is private, add secret GH_PAT and:
+        #   git config --global url."https://x-access-token:${{ secrets.GH_PAT }}@github.com/".insteadOf "https://github.com/"
+        run: flutter pub get
+
+      - name: Run integration tests
+        # emulator-5554 is the Android Studio emulator already running on this Mac.
+        run: test_runners/run.sh emulator-5554 "$SUITE"

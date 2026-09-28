@@ -21,6 +21,8 @@ gh workflow run "Android integration" -f suite=deep_link_warm
 
 The job uses `ubuntu-latest` (KVM) and an API 34 `google_apis` / `x86_64` emulator. Flavor is `dev`. No backend: the current smoke uses test fakes. Debug builds use the SDK debug keystore, so this workflow does not need Android signing secrets.
 
+A self-hosted alternative runs the same `test_runners/run.sh` on this Mac, against the Android Studio emulator: [External Android runner](./github-external-runner.md).
+
 ## Suites
 
 | Kind | How to add it |
@@ -47,5 +49,6 @@ test_runners/run.sh --list
 - **Not enough space to create userdata partition** — the runner disk filled up before the emulator could allocate the AVD. The workflow deletes unused preinstalled toolchains and sets `disk-size: 2048M` (the Pixel 6 default is about 7.4GB with overhead). The Quickboot warning above that fatal line is unrelated.
 - **Unknown suite** — the validate step lists `suites.list` before the emulator boots. Fix the name and re-run.
 - **Emulator did not boot / GPU flag** — the workflow passes `-gpu swangle_indirect` because current emulator builds removed `swiftshader_indirect`. If a newer emulator rejects that flag, switch the option to `-gpu auto`.
+- **Flutter test exited before ready marker / 0 tests passed** — the on-device `print` is in logcat, not in `flutter test` stdout. The runner tails `adb logcat` for that line, then opens the link. The `adb emu kill` "connection refused" line after a failed script is the emulator already being gone.
 - **Ready marker timeout** — CI sets `INTEGRATION_READY_TIMEOUT=2400` (cold Gradle). Locally the default is 600 seconds.
 - **`mk_kit` clone fails** — same as the [PR workflow](./github-pr.md): private git dependency needs `GH_PAT` or a public URL.
