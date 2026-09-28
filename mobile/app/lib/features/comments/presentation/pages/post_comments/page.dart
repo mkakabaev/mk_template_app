@@ -1,15 +1,22 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/features/posts/posts.dart';
+import 'package:app/features/users/users.dart';
 import 'package:app/l10n/l10n.dart';
 import 'package:app/navigation/routes/post_comments+riverpod.dart';
 import 'package:app/ui/ui.dart';
 import 'package:core/core.dart';
 
+import '../../../domain/entities/comment_id.dart';
 import '../../../domain/entities/comments.dart';
 import '../../../domain/use_cases/observe_comments_for_post.dart';
 import '../../../domain/use_cases/reload_comments_for_post.dart';
+import '../../../domain/use_cases/toggle_comment_like.dart';
+import '../../shared/comment_tile.dart';
+import '../../shared/post_comment_likes_subscription.dart';
 
 import 'bloc.dart';
 
@@ -23,6 +30,28 @@ class PostCommentsPage extends StatefulWidget {
 }
 
 class _PostCommentsPageState extends PageState<PostCommentsPage, PostCommentsPageBloc, PostCommentsPageBlocState> {
+  UserId? _myUserId;
+
+  @override
+  void initState() {
+    super.initState();
+    disposeBag.subscriptions <<
+        getIt<ObserveMyUserUseCase>()().listen((state) {
+          final id = state.value?.id;
+          if (!mounted || id == _myUserId) {
+            return;
+          }
+          setState(() => _myUserId = id);
+        });
+  }
+
+  Future<void> _toggleLike(CommentId commentId) async {
+    final result = await getIt<ToggleCommentLikeUseCase>()(commentId);
+    if (result.isError) {
+      host.showError(result.requiredError);
+    }
+  }
+
   @override
   PostCommentsPageBloc createBloc() => PostCommentsPageBloc(
     host,
@@ -34,12 +63,15 @@ class _PostCommentsPageState extends PageState<PostCommentsPage, PostCommentsPag
   @override
   Widget buildPage(BuildContext context) {
     final blocState = bloc.state;
-    return Scaffold(
-      appBar: ComparisonAppBar.bloc(
-        title: Text(context.l10n.comments),
-        onOpenRiverpod: () => getIt<PostCommentsRiverpodRoute>().push(postId: widget.postId),
+    return PostCommentLikesSubscription(
+      postId: widget.postId,
+      child: Scaffold(
+        appBar: ComparisonAppBar.bloc(
+          title: Text(context.l10n.comments),
+          onOpenRiverpod: () => getIt<PostCommentsRiverpodRoute>().push(postId: widget.postId),
+        ),
+        body: _buildBody(context, blocState),
       ),
-      body: _buildBody(context, blocState),
     );
   }
 
@@ -72,7 +104,9 @@ class _PostCommentsPageState extends PageState<PostCommentsPage, PostCommentsPag
               separatorBuilder: (BuildContext context, int index) => const Divider(),
               itemBuilder: (BuildContext context, int index) {
                 final item = comments.items[index];
-                return ListTile(title: Text(item.username), subtitle: Text(item.body));
+                final mine = _myUserId;
+                final canLike = mine != null && item.userId != mine;
+                return CommentTile(comment: item, onLike: canLike ? () => unawaited(_toggleLike(item.id)) : null);
               },
             ),
         ],

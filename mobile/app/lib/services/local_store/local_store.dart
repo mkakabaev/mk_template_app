@@ -24,9 +24,15 @@ abstract interface class LocalStore {
   Future<List<LocalPostDto>> getPostsForUser(String userId);
   Future<void> replacePostsForUser(String userId, List<LocalPostDto> posts);
 
+  /// Updates like fields on a cached post. No-op when that post is not stored.
+  Future<void> patchPostLikes({required String postId, required int likesCount, required bool likedByMe});
+
   Stream<List<LocalCommentDto>> watchCommentsForPost(String postId);
   Future<List<LocalCommentDto>> getCommentsForPost(String postId);
   Future<void> replaceCommentsForPost(String postId, List<LocalCommentDto> comments);
+
+  /// Updates like fields on a cached comment. No-op when that comment is not stored.
+  Future<void> patchCommentLikes({required String commentId, required int likesCount, required bool likedByMe});
 
   /// Removes profile, posts, and related comments for [userId] — e.g. logout / user switch.
   Future<void> clearUserData(String userId);

@@ -44,6 +44,13 @@ class AppConfig {
     );
   }
 
+  /// WebSocket endpoint for the same host as [apiBaseUrl].
+  Uri get realtimeUrl {
+    final http = Uri.parse(apiBaseUrl);
+    final scheme = http.scheme == 'https' ? 'wss' : 'ws';
+    return http.replace(scheme: scheme, path: '/ws');
+  }
+
   AppConfig copyWith({
     Flavor? flavor,
     String? title,

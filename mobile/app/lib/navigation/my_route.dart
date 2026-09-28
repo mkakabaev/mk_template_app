@@ -33,6 +33,7 @@ class MyRoute extends GoRoute {
   @protected
   void performGo({
     Map<String, String> pathParameters = const <String, String>{},
+    Map<String, String> queryParameters = const <String, String>{},
     MyRouteTransition? transition,
     bool? fullscreenDialog,
     Object? data,
@@ -40,6 +41,7 @@ class MyRoute extends GoRoute {
     router.goNamed(
       name,
       pathParameters: pathParameters,
+      queryParameters: queryParameters,
       extra: _extra(transition: transition, fullscreenDialog: fullscreenDialog, data: data),
     );
   }
@@ -47,11 +49,12 @@ class MyRoute extends GoRoute {
   @protected
   void performPush({
     Map<String, String> pathParameters = const <String, String>{},
+    Map<String, String> queryParameters = const <String, String>{},
     MyRouteTransition? transition,
     bool? fullscreenDialog,
     Object? data,
   }) {
-    final location = router.namedLocation(name, pathParameters: pathParameters);
+    final location = router.namedLocation(name, pathParameters: pathParameters, queryParameters: queryParameters);
     final target = router.configuration.findMatch(Uri.parse(location));
     if (pushReentersShell(router.routerDelegate.currentConfiguration, target)) {
       // The shell is already under another pushed page. Pushing into it again
@@ -63,6 +66,7 @@ class MyRoute extends GoRoute {
     router.pushNamed(
       name,
       pathParameters: pathParameters,
+      queryParameters: queryParameters,
       extra: _extra(transition: transition, fullscreenDialog: fullscreenDialog, data: data),
     );
   }

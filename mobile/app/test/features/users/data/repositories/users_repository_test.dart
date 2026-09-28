@@ -26,7 +26,7 @@ void main() {
 
   tearDown(() async {
     await session.close();
-    await api.close();
+    await api.dispose();
     await store.close();
   });
 
@@ -160,6 +160,31 @@ void main() {
     final state = await buildRepo().reloadUsers();
 
     expect(state, ValueState<Users>.loadFailed(MyError.offline('offline'), Users(items: [user()])));
+  });
+
+  test('observes one user from the directory', () async {
+    api.getUsersResult = Result.value(
+      UsersDto(
+        users: [
+          userDto(),
+          UserDto(id: const UserIdDto('2'), username: 'grace', firstName: 'Grace', lastName: 'Hopper'),
+        ],
+      ),
+    );
+    final repo = buildRepo();
+    await repo.reloadUsers();
+
+    expect(repo.user(UserId.fromWire('8')).value, ValueState<User>.loaded(user()));
+    expect(repo.user(UserId.fromWire('3')).value, const ValueState<User>.empty());
+
+    final observed = repo.user(UserId.fromWire('8'));
+    final sub = observed.listen((_) {});
+    api.getUsersResult = Result.value(UsersDto(users: [userDto(imageUrl: null)]));
+    await repo.reloadUsers();
+    await pumpEventQueue();
+
+    expect(observed.value.value?.imageUrl, isNull);
+    await sub.cancel();
   });
 
   test('clears the directory when the session ends', () async {

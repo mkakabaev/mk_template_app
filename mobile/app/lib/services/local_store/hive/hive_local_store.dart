@@ -116,6 +116,22 @@ class HiveLocalStore with LoggerObject implements LocalStore {
   }
 
   @override
+  Future<void> patchPostLikes({required String postId, required int likesCount, required bool likedByMe}) async {
+    await _ensureOpen();
+    for (final key in _postsBox!.keys) {
+      final userId = key.toString();
+      final posts = _readPosts(userId);
+      final index = posts.indexWhere((post) => post.id == postId);
+      if (index < 0) {
+        continue;
+      }
+      final next = [...posts];
+      next[index] = next[index].copyWith(likesCount: likesCount, likedByMe: likedByMe);
+      await replacePostsForUser(userId, next);
+    }
+  }
+
+  @override
   Stream<List<LocalCommentDto>> watchCommentsForPost(String postId) async* {
     await _ensureOpen();
     yield _readComments(postId);
@@ -135,6 +151,22 @@ class HiveLocalStore with LoggerObject implements LocalStore {
       await _commentsBox!.delete(postId);
     } else {
       await _commentsBox!.put(postId, comments.map((c) => c.toHiveMap()).toList());
+    }
+  }
+
+  @override
+  Future<void> patchCommentLikes({required String commentId, required int likesCount, required bool likedByMe}) async {
+    await _ensureOpen();
+    for (final key in _commentsBox!.keys) {
+      final postId = key.toString();
+      final comments = _readComments(postId);
+      final index = comments.indexWhere((comment) => comment.id == commentId);
+      if (index < 0) {
+        continue;
+      }
+      final next = [...comments];
+      next[index] = next[index].copyWith(likesCount: likesCount, likedByMe: likedByMe);
+      await replaceCommentsForPost(postId, next);
     }
   }
 

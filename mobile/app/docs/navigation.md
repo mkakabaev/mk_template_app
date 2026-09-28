@@ -47,9 +47,12 @@ Warm integration smoke (Android device/emulator or **iOS Simulator**, **dev** fl
 ```bash
 flutter devices
 test_runners/deep_link_warm.sh <device-id>
+test_runners/run.sh <device-id> deep_link_warm   # same suite, via suites.list
 ```
 
 The script starts the integration test with `--dart-define=DEEP_LINK_FROM_HOST=true`, waits for the `DEEP_LINK_WARM_TEST_READY` log line, then opens `mk-app://posts/12/comments` via `adb` (Android) or `simctl openurl` (iOS Simulator). No MethodChannel / test hook in the app. No backend — auth/comments use test fakes.
+
+Host helpers (platform detection, `adb` / `simctl`, marker wait) live in `test_runners/lib/common.sh`. Another suite is a line in `test_runners/suites.list` (`integration_test/*.dart`, or a short `*.sh` that sources the lib). Manual GitHub run on an Android emulator: `docs/github-android-integration.md`.
 
 Optional env: `FLAVOR=dev` (default), `DEEP_LINK_URI=mk-app://…`.
 

@@ -9,6 +9,8 @@ class CommentOut(BaseModel):
     post_id: str = Field(serialization_alias="postId")
     user_id: str = Field(serialization_alias="userId")
     username: str
+    likes_count: int = Field(serialization_alias="likesCount")
+    liked_by_me: bool = Field(serialization_alias="likedByMe")
 
 
 class CommentsOut(BaseModel):

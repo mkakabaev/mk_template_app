@@ -20,4 +20,10 @@ abstract class PageBloc<BLOC_STATE> extends Cubit<BLOC_STATE> {
     disposeBag.dispose();
     return super.close();
   }
+
+  void emitSafe(BLOC_STATE state) {
+    if (!isClosed) {
+      emit(state);
+    }
+  }
 }

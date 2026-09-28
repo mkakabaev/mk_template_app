@@ -7,6 +7,7 @@ import 'package:app/features/posts/posts.dart';
 import 'package:app/features/users/users.dart';
 import 'package:app/services/api_client/api_client.dart';
 import 'package:app/services/local_store/local_store.dart';
+import 'package:app/services/realtime/realtime_client.dart';
 import 'package:core/core.dart';
 
 import '../../domain/entities/comment.dart';
@@ -18,11 +19,17 @@ import '../../domain/repositories/comments_repository.dart';
 class CommentsRepositoryImpl implements CommentsRepository {
   final ApiClient _apiClient;
   final LocalStore _localStore;
+  final RealtimeClient _realtimeClient;
   final _disposeBag = DisposeBag();
   final _sessions = <PostId, _CommentsSession>{};
   UserId? _activeUserId;
 
-  CommentsRepositoryImpl(this._apiClient, this._localStore, ObserveMyUserUseCase observeMyUserUseCase) {
+  CommentsRepositoryImpl(
+    this._apiClient,
+    this._localStore,
+    this._realtimeClient,
+    ObserveMyUserUseCase observeMyUserUseCase,
+  ) {
     _disposeBag.subscriptions <<
         observeMyUserUseCase().map((s) => s.value?.id).listen((userId) {
           if (_activeUserId == userId) {
@@ -33,6 +40,16 @@ class CommentsRepositoryImpl implements CommentsRepository {
           }
           _activeUserId = userId;
         });
+    _disposeBag.subscriptions <<
+        _realtimeClient.likeChanges.where((event) => event.targetType == .comment).listen((event) {
+          unawaited(
+            _localStore.patchCommentLikes(
+              commentId: event.targetId,
+              likesCount: event.likesCount,
+              likedByMe: event.likedByMe,
+            ),
+          );
+        });
   }
 
   @override
@@ -40,6 +57,27 @@ class CommentsRepositoryImpl implements CommentsRepository {
 
   @override
   Future<ValueState<Comments>> reloadCommentsForPost(PostId postId) => _session(postId).reload();
+
+  @override
+  FutureResult<void> toggleLike(CommentId commentId) async {
+    final result = await _apiClient.toggleCommentLike(commentId: CommentIdDto(commentId.toWire));
+    if (result.isError) {
+      return Result.error(result.requiredError);
+    }
+    final state = result.requiredValue;
+    await _localStore.patchCommentLikes(
+      commentId: commentId.toWire,
+      likesCount: state.likesCount,
+      likedByMe: state.likedByMe,
+    );
+    return Result.value(null);
+  }
+
+  @override
+  void subscribeToLikes(PostId postId) => _realtimeClient.subscribePostComments(postId.toWire);
+
+  @override
+  void unsubscribeFromLikes(PostId postId) => _realtimeClient.unsubscribePostComments(postId.toWire);
 
   _CommentsSession _session(PostId postId) =>
       _sessions.putIfAbsent(postId, () => _CommentsSession(postId, _apiClient, _localStore));
@@ -138,8 +176,15 @@ class _CommentsSession {
 }
 
 extension on CommentDto {
-  LocalCommentDto toLocalCommentDto() =>
-      LocalCommentDto(id: id.value, postId: postId.value, userId: userId.value, body: body, username: username);
+  LocalCommentDto toLocalCommentDto() => LocalCommentDto(
+    id: id.value,
+    postId: postId.value,
+    userId: userId.value,
+    body: body,
+    username: username,
+    likesCount: likesCount,
+    likedByMe: likedByMe,
+  );
 }
 
 extension on LocalCommentDto {
@@ -149,6 +194,8 @@ extension on LocalCommentDto {
     postId: PostId.fromWire(postId),
     userId: UserId.fromWire(userId),
     username: username,
+    likesCount: likesCount,
+    likedByMe: likedByMe,
   );
 }
 

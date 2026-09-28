@@ -15,6 +15,7 @@ import 'package:app/features/posts/posts.dart';
 import 'package:app/features/users/users.dart';
 
 import '../../../../../support/fakes/comments_fakes.dart';
+import '../../../../../support/fakes/users_fakes.dart';
 import '../../../../../support/pump_page.dart';
 import '../../../../../support/recording_page_host.dart';
 import '../../../../../support/test_get_it.dart';
@@ -29,9 +30,13 @@ void main() {
     host = RecordingPageHost();
     observe = FakeObserveCommentsForPostUseCase(const ValueState.empty());
     reload = FakeReloadCommentsForPostUseCase();
+    final me = BehaviorSubject<ValueState<User>>.seeded(const ValueState.empty(), sync: true);
     getIt
       ..registerSingleton<ObserveCommentsForPostUseCase>(observe)
-      ..registerSingleton<ReloadCommentsForPostUseCase>(reload);
+      ..registerSingleton<ReloadCommentsForPostUseCase>(reload)
+      ..registerSingleton<ObserveMyUserUseCase>(FakeObserveMyUserUseCase(me));
+    registerIdleCommentLikeUseCases();
+    addTearDown(me.close);
   });
 
   tearDown(resetTestGetIt);

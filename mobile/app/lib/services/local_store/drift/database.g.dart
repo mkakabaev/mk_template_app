@@ -65,6 +65,33 @@ class $PostTableTable extends PostTable
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _likesCountMeta = const VerificationMeta(
+    'likesCount',
+  );
+  @override
+  late final GeneratedColumn<int> likesCount = GeneratedColumn<int>(
+    'likes_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _likedByMeMeta = const VerificationMeta(
+    'likedByMe',
+  );
+  @override
+  late final GeneratedColumn<bool> likedByMe = GeneratedColumn<bool>(
+    'liked_by_me',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("liked_by_me" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -84,6 +111,8 @@ class $PostTableTable extends PostTable
     body,
     tags,
     commentsCount,
+    likesCount,
+    likedByMe,
     updatedAt,
   ];
   @override
@@ -138,6 +167,18 @@ class $PostTableTable extends PostTable
     } else if (isInserting) {
       context.missing(_commentsCountMeta);
     }
+    if (data.containsKey('likes_count')) {
+      context.handle(
+        _likesCountMeta,
+        likesCount.isAcceptableOrUnknown(data['likes_count']!, _likesCountMeta),
+      );
+    }
+    if (data.containsKey('liked_by_me')) {
+      context.handle(
+        _likedByMeMeta,
+        likedByMe.isAcceptableOrUnknown(data['liked_by_me']!, _likedByMeMeta),
+      );
+    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
@@ -179,6 +220,14 @@ class $PostTableTable extends PostTable
         DriftSqlType.int,
         data['${effectivePrefix}comments_count'],
       )!,
+      likesCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}likes_count'],
+      )!,
+      likedByMe: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}liked_by_me'],
+      )!,
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
@@ -202,6 +251,8 @@ class PostRow extends DataClass implements Insertable<PostRow> {
   final String body;
   final List<String> tags;
   final int commentsCount;
+  final int likesCount;
+  final bool likedByMe;
   final DateTime? updatedAt;
   const PostRow({
     required this.id,
@@ -210,6 +261,8 @@ class PostRow extends DataClass implements Insertable<PostRow> {
     required this.body,
     required this.tags,
     required this.commentsCount,
+    required this.likesCount,
+    required this.likedByMe,
     this.updatedAt,
   });
   @override
@@ -225,6 +278,8 @@ class PostRow extends DataClass implements Insertable<PostRow> {
       );
     }
     map['comments_count'] = Variable<int>(commentsCount);
+    map['likes_count'] = Variable<int>(likesCount);
+    map['liked_by_me'] = Variable<bool>(likedByMe);
     if (!nullToAbsent || updatedAt != null) {
       map['updated_at'] = Variable<DateTime>(updatedAt);
     }
@@ -239,6 +294,8 @@ class PostRow extends DataClass implements Insertable<PostRow> {
       body: Value(body),
       tags: Value(tags),
       commentsCount: Value(commentsCount),
+      likesCount: Value(likesCount),
+      likedByMe: Value(likedByMe),
       updatedAt: updatedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(updatedAt),
@@ -257,6 +314,8 @@ class PostRow extends DataClass implements Insertable<PostRow> {
       body: serializer.fromJson<String>(json['body']),
       tags: serializer.fromJson<List<String>>(json['tags']),
       commentsCount: serializer.fromJson<int>(json['commentsCount']),
+      likesCount: serializer.fromJson<int>(json['likesCount']),
+      likedByMe: serializer.fromJson<bool>(json['likedByMe']),
       updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
     );
   }
@@ -270,6 +329,8 @@ class PostRow extends DataClass implements Insertable<PostRow> {
       'body': serializer.toJson<String>(body),
       'tags': serializer.toJson<List<String>>(tags),
       'commentsCount': serializer.toJson<int>(commentsCount),
+      'likesCount': serializer.toJson<int>(likesCount),
+      'likedByMe': serializer.toJson<bool>(likedByMe),
       'updatedAt': serializer.toJson<DateTime?>(updatedAt),
     };
   }
@@ -281,6 +342,8 @@ class PostRow extends DataClass implements Insertable<PostRow> {
     String? body,
     List<String>? tags,
     int? commentsCount,
+    int? likesCount,
+    bool? likedByMe,
     Value<DateTime?> updatedAt = const Value.absent(),
   }) => PostRow(
     id: id ?? this.id,
@@ -289,6 +352,8 @@ class PostRow extends DataClass implements Insertable<PostRow> {
     body: body ?? this.body,
     tags: tags ?? this.tags,
     commentsCount: commentsCount ?? this.commentsCount,
+    likesCount: likesCount ?? this.likesCount,
+    likedByMe: likedByMe ?? this.likedByMe,
     updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
   );
   PostRow copyWithCompanion(PostTableCompanion data) {
@@ -301,6 +366,10 @@ class PostRow extends DataClass implements Insertable<PostRow> {
       commentsCount: data.commentsCount.present
           ? data.commentsCount.value
           : this.commentsCount,
+      likesCount: data.likesCount.present
+          ? data.likesCount.value
+          : this.likesCount,
+      likedByMe: data.likedByMe.present ? data.likedByMe.value : this.likedByMe,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -314,14 +383,25 @@ class PostRow extends DataClass implements Insertable<PostRow> {
           ..write('body: $body, ')
           ..write('tags: $tags, ')
           ..write('commentsCount: $commentsCount, ')
+          ..write('likesCount: $likesCount, ')
+          ..write('likedByMe: $likedByMe, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, userId, title, body, tags, commentsCount, updatedAt);
+  int get hashCode => Object.hash(
+    id,
+    userId,
+    title,
+    body,
+    tags,
+    commentsCount,
+    likesCount,
+    likedByMe,
+    updatedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -332,6 +412,8 @@ class PostRow extends DataClass implements Insertable<PostRow> {
           other.body == this.body &&
           other.tags == this.tags &&
           other.commentsCount == this.commentsCount &&
+          other.likesCount == this.likesCount &&
+          other.likedByMe == this.likedByMe &&
           other.updatedAt == this.updatedAt);
 }
 
@@ -342,6 +424,8 @@ class PostTableCompanion extends UpdateCompanion<PostRow> {
   final Value<String> body;
   final Value<List<String>> tags;
   final Value<int> commentsCount;
+  final Value<int> likesCount;
+  final Value<bool> likedByMe;
   final Value<DateTime?> updatedAt;
   final Value<int> rowid;
   const PostTableCompanion({
@@ -351,6 +435,8 @@ class PostTableCompanion extends UpdateCompanion<PostRow> {
     this.body = const Value.absent(),
     this.tags = const Value.absent(),
     this.commentsCount = const Value.absent(),
+    this.likesCount = const Value.absent(),
+    this.likedByMe = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -361,6 +447,8 @@ class PostTableCompanion extends UpdateCompanion<PostRow> {
     required String body,
     required List<String> tags,
     required int commentsCount,
+    this.likesCount = const Value.absent(),
+    this.likedByMe = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -376,6 +464,8 @@ class PostTableCompanion extends UpdateCompanion<PostRow> {
     Expression<String>? body,
     Expression<String>? tags,
     Expression<int>? commentsCount,
+    Expression<int>? likesCount,
+    Expression<bool>? likedByMe,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
   }) {
@@ -386,6 +476,8 @@ class PostTableCompanion extends UpdateCompanion<PostRow> {
       if (body != null) 'body': body,
       if (tags != null) 'tags': tags,
       if (commentsCount != null) 'comments_count': commentsCount,
+      if (likesCount != null) 'likes_count': likesCount,
+      if (likedByMe != null) 'liked_by_me': likedByMe,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -398,6 +490,8 @@ class PostTableCompanion extends UpdateCompanion<PostRow> {
     Value<String>? body,
     Value<List<String>>? tags,
     Value<int>? commentsCount,
+    Value<int>? likesCount,
+    Value<bool>? likedByMe,
     Value<DateTime?>? updatedAt,
     Value<int>? rowid,
   }) {
@@ -408,6 +502,8 @@ class PostTableCompanion extends UpdateCompanion<PostRow> {
       body: body ?? this.body,
       tags: tags ?? this.tags,
       commentsCount: commentsCount ?? this.commentsCount,
+      likesCount: likesCount ?? this.likesCount,
+      likedByMe: likedByMe ?? this.likedByMe,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
     );
@@ -436,6 +532,12 @@ class PostTableCompanion extends UpdateCompanion<PostRow> {
     if (commentsCount.present) {
       map['comments_count'] = Variable<int>(commentsCount.value);
     }
+    if (likesCount.present) {
+      map['likes_count'] = Variable<int>(likesCount.value);
+    }
+    if (likedByMe.present) {
+      map['liked_by_me'] = Variable<bool>(likedByMe.value);
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
@@ -454,6 +556,8 @@ class PostTableCompanion extends UpdateCompanion<PostRow> {
           ..write('body: $body, ')
           ..write('tags: $tags, ')
           ..write('commentsCount: $commentsCount, ')
+          ..write('likesCount: $likesCount, ')
+          ..write('likedByMe: $likedByMe, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -514,6 +618,33 @@ class $CommentTableTable extends CommentTable
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _likesCountMeta = const VerificationMeta(
+    'likesCount',
+  );
+  @override
+  late final GeneratedColumn<int> likesCount = GeneratedColumn<int>(
+    'likes_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _likedByMeMeta = const VerificationMeta(
+    'likedByMe',
+  );
+  @override
+  late final GeneratedColumn<bool> likedByMe = GeneratedColumn<bool>(
+    'liked_by_me',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("liked_by_me" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -532,6 +663,8 @@ class $CommentTableTable extends CommentTable
     userId,
     body,
     username,
+    likesCount,
+    likedByMe,
     updatedAt,
   ];
   @override
@@ -583,6 +716,18 @@ class $CommentTableTable extends CommentTable
     } else if (isInserting) {
       context.missing(_usernameMeta);
     }
+    if (data.containsKey('likes_count')) {
+      context.handle(
+        _likesCountMeta,
+        likesCount.isAcceptableOrUnknown(data['likes_count']!, _likesCountMeta),
+      );
+    }
+    if (data.containsKey('liked_by_me')) {
+      context.handle(
+        _likedByMeMeta,
+        likedByMe.isAcceptableOrUnknown(data['liked_by_me']!, _likedByMeMeta),
+      );
+    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
@@ -618,6 +763,14 @@ class $CommentTableTable extends CommentTable
         DriftSqlType.string,
         data['${effectivePrefix}username'],
       )!,
+      likesCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}likes_count'],
+      )!,
+      likedByMe: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}liked_by_me'],
+      )!,
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}updated_at'],
@@ -637,6 +790,8 @@ class CommentRow extends DataClass implements Insertable<CommentRow> {
   final String userId;
   final String body;
   final String username;
+  final int likesCount;
+  final bool likedByMe;
   final DateTime? updatedAt;
   const CommentRow({
     required this.id,
@@ -644,6 +799,8 @@ class CommentRow extends DataClass implements Insertable<CommentRow> {
     required this.userId,
     required this.body,
     required this.username,
+    required this.likesCount,
+    required this.likedByMe,
     this.updatedAt,
   });
   @override
@@ -654,6 +811,8 @@ class CommentRow extends DataClass implements Insertable<CommentRow> {
     map['user_id'] = Variable<String>(userId);
     map['body'] = Variable<String>(body);
     map['username'] = Variable<String>(username);
+    map['likes_count'] = Variable<int>(likesCount);
+    map['liked_by_me'] = Variable<bool>(likedByMe);
     if (!nullToAbsent || updatedAt != null) {
       map['updated_at'] = Variable<DateTime>(updatedAt);
     }
@@ -667,6 +826,8 @@ class CommentRow extends DataClass implements Insertable<CommentRow> {
       userId: Value(userId),
       body: Value(body),
       username: Value(username),
+      likesCount: Value(likesCount),
+      likedByMe: Value(likedByMe),
       updatedAt: updatedAt == null && nullToAbsent
           ? const Value.absent()
           : Value(updatedAt),
@@ -684,6 +845,8 @@ class CommentRow extends DataClass implements Insertable<CommentRow> {
       userId: serializer.fromJson<String>(json['userId']),
       body: serializer.fromJson<String>(json['body']),
       username: serializer.fromJson<String>(json['username']),
+      likesCount: serializer.fromJson<int>(json['likesCount']),
+      likedByMe: serializer.fromJson<bool>(json['likedByMe']),
       updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
     );
   }
@@ -696,6 +859,8 @@ class CommentRow extends DataClass implements Insertable<CommentRow> {
       'userId': serializer.toJson<String>(userId),
       'body': serializer.toJson<String>(body),
       'username': serializer.toJson<String>(username),
+      'likesCount': serializer.toJson<int>(likesCount),
+      'likedByMe': serializer.toJson<bool>(likedByMe),
       'updatedAt': serializer.toJson<DateTime?>(updatedAt),
     };
   }
@@ -706,6 +871,8 @@ class CommentRow extends DataClass implements Insertable<CommentRow> {
     String? userId,
     String? body,
     String? username,
+    int? likesCount,
+    bool? likedByMe,
     Value<DateTime?> updatedAt = const Value.absent(),
   }) => CommentRow(
     id: id ?? this.id,
@@ -713,6 +880,8 @@ class CommentRow extends DataClass implements Insertable<CommentRow> {
     userId: userId ?? this.userId,
     body: body ?? this.body,
     username: username ?? this.username,
+    likesCount: likesCount ?? this.likesCount,
+    likedByMe: likedByMe ?? this.likedByMe,
     updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
   );
   CommentRow copyWithCompanion(CommentTableCompanion data) {
@@ -722,6 +891,10 @@ class CommentRow extends DataClass implements Insertable<CommentRow> {
       userId: data.userId.present ? data.userId.value : this.userId,
       body: data.body.present ? data.body.value : this.body,
       username: data.username.present ? data.username.value : this.username,
+      likesCount: data.likesCount.present
+          ? data.likesCount.value
+          : this.likesCount,
+      likedByMe: data.likedByMe.present ? data.likedByMe.value : this.likedByMe,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
   }
@@ -734,14 +907,24 @@ class CommentRow extends DataClass implements Insertable<CommentRow> {
           ..write('userId: $userId, ')
           ..write('body: $body, ')
           ..write('username: $username, ')
+          ..write('likesCount: $likesCount, ')
+          ..write('likedByMe: $likedByMe, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, postId, userId, body, username, updatedAt);
+  int get hashCode => Object.hash(
+    id,
+    postId,
+    userId,
+    body,
+    username,
+    likesCount,
+    likedByMe,
+    updatedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -751,6 +934,8 @@ class CommentRow extends DataClass implements Insertable<CommentRow> {
           other.userId == this.userId &&
           other.body == this.body &&
           other.username == this.username &&
+          other.likesCount == this.likesCount &&
+          other.likedByMe == this.likedByMe &&
           other.updatedAt == this.updatedAt);
 }
 
@@ -760,6 +945,8 @@ class CommentTableCompanion extends UpdateCompanion<CommentRow> {
   final Value<String> userId;
   final Value<String> body;
   final Value<String> username;
+  final Value<int> likesCount;
+  final Value<bool> likedByMe;
   final Value<DateTime?> updatedAt;
   final Value<int> rowid;
   const CommentTableCompanion({
@@ -768,6 +955,8 @@ class CommentTableCompanion extends UpdateCompanion<CommentRow> {
     this.userId = const Value.absent(),
     this.body = const Value.absent(),
     this.username = const Value.absent(),
+    this.likesCount = const Value.absent(),
+    this.likedByMe = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -777,6 +966,8 @@ class CommentTableCompanion extends UpdateCompanion<CommentRow> {
     required String userId,
     required String body,
     required String username,
+    this.likesCount = const Value.absent(),
+    this.likedByMe = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -790,6 +981,8 @@ class CommentTableCompanion extends UpdateCompanion<CommentRow> {
     Expression<String>? userId,
     Expression<String>? body,
     Expression<String>? username,
+    Expression<int>? likesCount,
+    Expression<bool>? likedByMe,
     Expression<DateTime>? updatedAt,
     Expression<int>? rowid,
   }) {
@@ -799,6 +992,8 @@ class CommentTableCompanion extends UpdateCompanion<CommentRow> {
       if (userId != null) 'user_id': userId,
       if (body != null) 'body': body,
       if (username != null) 'username': username,
+      if (likesCount != null) 'likes_count': likesCount,
+      if (likedByMe != null) 'liked_by_me': likedByMe,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -810,6 +1005,8 @@ class CommentTableCompanion extends UpdateCompanion<CommentRow> {
     Value<String>? userId,
     Value<String>? body,
     Value<String>? username,
+    Value<int>? likesCount,
+    Value<bool>? likedByMe,
     Value<DateTime?>? updatedAt,
     Value<int>? rowid,
   }) {
@@ -819,6 +1016,8 @@ class CommentTableCompanion extends UpdateCompanion<CommentRow> {
       userId: userId ?? this.userId,
       body: body ?? this.body,
       username: username ?? this.username,
+      likesCount: likesCount ?? this.likesCount,
+      likedByMe: likedByMe ?? this.likedByMe,
       updatedAt: updatedAt ?? this.updatedAt,
       rowid: rowid ?? this.rowid,
     );
@@ -842,6 +1041,12 @@ class CommentTableCompanion extends UpdateCompanion<CommentRow> {
     if (username.present) {
       map['username'] = Variable<String>(username.value);
     }
+    if (likesCount.present) {
+      map['likes_count'] = Variable<int>(likesCount.value);
+    }
+    if (likedByMe.present) {
+      map['liked_by_me'] = Variable<bool>(likedByMe.value);
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<DateTime>(updatedAt.value);
     }
@@ -859,6 +1064,8 @@ class CommentTableCompanion extends UpdateCompanion<CommentRow> {
           ..write('userId: $userId, ')
           ..write('body: $body, ')
           ..write('username: $username, ')
+          ..write('likesCount: $likesCount, ')
+          ..write('likedByMe: $likedByMe, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -1303,6 +1510,8 @@ typedef $$PostTableTableCreateCompanionBuilder =
       required String body,
       required List<String> tags,
       required int commentsCount,
+      Value<int> likesCount,
+      Value<bool> likedByMe,
       Value<DateTime?> updatedAt,
       Value<int> rowid,
     });
@@ -1314,6 +1523,8 @@ typedef $$PostTableTableUpdateCompanionBuilder =
       Value<String> body,
       Value<List<String>> tags,
       Value<int> commentsCount,
+      Value<int> likesCount,
+      Value<bool> likedByMe,
       Value<DateTime?> updatedAt,
       Value<int> rowid,
     });
@@ -1355,6 +1566,16 @@ class $$PostTableTableFilterComposer
 
   ColumnFilters<int> get commentsCount => $composableBuilder(
     column: $table.commentsCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get likesCount => $composableBuilder(
+    column: $table.likesCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get likedByMe => $composableBuilder(
+    column: $table.likedByMe,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1403,6 +1624,16 @@ class $$PostTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get likesCount => $composableBuilder(
+    column: $table.likesCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get likedByMe => $composableBuilder(
+    column: $table.likedByMe,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -1437,6 +1668,14 @@ class $$PostTableTableAnnotationComposer
     column: $table.commentsCount,
     builder: (column) => column,
   );
+
+  GeneratedColumn<int> get likesCount => $composableBuilder(
+    column: $table.likesCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get likedByMe =>
+      $composableBuilder(column: $table.likedByMe, builder: (column) => column);
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
@@ -1479,6 +1718,8 @@ class $$PostTableTableTableManager
                 Value<String> body = const Value.absent(),
                 Value<List<String>> tags = const Value.absent(),
                 Value<int> commentsCount = const Value.absent(),
+                Value<int> likesCount = const Value.absent(),
+                Value<bool> likedByMe = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PostTableCompanion(
@@ -1488,6 +1729,8 @@ class $$PostTableTableTableManager
                 body: body,
                 tags: tags,
                 commentsCount: commentsCount,
+                likesCount: likesCount,
+                likedByMe: likedByMe,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),
@@ -1499,6 +1742,8 @@ class $$PostTableTableTableManager
                 required String body,
                 required List<String> tags,
                 required int commentsCount,
+                Value<int> likesCount = const Value.absent(),
+                Value<bool> likedByMe = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => PostTableCompanion.insert(
@@ -1508,6 +1753,8 @@ class $$PostTableTableTableManager
                 body: body,
                 tags: tags,
                 commentsCount: commentsCount,
+                likesCount: likesCount,
+                likedByMe: likedByMe,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),
@@ -1549,6 +1796,8 @@ typedef $$CommentTableTableCreateCompanionBuilder =
       required String userId,
       required String body,
       required String username,
+      Value<int> likesCount,
+      Value<bool> likedByMe,
       Value<DateTime?> updatedAt,
       Value<int> rowid,
     });
@@ -1559,6 +1808,8 @@ typedef $$CommentTableTableUpdateCompanionBuilder =
       Value<String> userId,
       Value<String> body,
       Value<String> username,
+      Value<int> likesCount,
+      Value<bool> likedByMe,
       Value<DateTime?> updatedAt,
       Value<int> rowid,
     });
@@ -1594,6 +1845,16 @@ class $$CommentTableTableFilterComposer
 
   ColumnFilters<String> get username => $composableBuilder(
     column: $table.username,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get likesCount => $composableBuilder(
+    column: $table.likesCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get likedByMe => $composableBuilder(
+    column: $table.likedByMe,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1637,6 +1898,16 @@ class $$CommentTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get likesCount => $composableBuilder(
+    column: $table.likesCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get likedByMe => $composableBuilder(
+    column: $table.likedByMe,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -1666,6 +1937,14 @@ class $$CommentTableTableAnnotationComposer
 
   GeneratedColumn<String> get username =>
       $composableBuilder(column: $table.username, builder: (column) => column);
+
+  GeneratedColumn<int> get likesCount => $composableBuilder(
+    column: $table.likesCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get likedByMe =>
+      $composableBuilder(column: $table.likedByMe, builder: (column) => column);
 
   GeneratedColumn<DateTime> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
@@ -1713,6 +1992,8 @@ class $$CommentTableTableTableManager
                 Value<String> userId = const Value.absent(),
                 Value<String> body = const Value.absent(),
                 Value<String> username = const Value.absent(),
+                Value<int> likesCount = const Value.absent(),
+                Value<bool> likedByMe = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CommentTableCompanion(
@@ -1721,6 +2002,8 @@ class $$CommentTableTableTableManager
                 userId: userId,
                 body: body,
                 username: username,
+                likesCount: likesCount,
+                likedByMe: likedByMe,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),
@@ -1731,6 +2014,8 @@ class $$CommentTableTableTableManager
                 required String userId,
                 required String body,
                 required String username,
+                Value<int> likesCount = const Value.absent(),
+                Value<bool> likedByMe = const Value.absent(),
                 Value<DateTime?> updatedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CommentTableCompanion.insert(
@@ -1739,6 +2024,8 @@ class $$CommentTableTableTableManager
                 userId: userId,
                 body: body,
                 username: username,
+                likesCount: likesCount,
+                likedByMe: likedByMe,
                 updatedAt: updatedAt,
                 rowid: rowid,
               ),

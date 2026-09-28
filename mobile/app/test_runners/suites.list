@@ -1,0 +1,7 @@
+# Integration suites for test_runners/run.sh and the Android integration workflow.
+# name  target
+#
+# target is either:
+#   integration_test/foo_test.dart   plain flutter test (shared defines)
+#   some_runner.sh                   host-assisted script under test_runners/
+deep_link_warm  deep_link_warm.sh

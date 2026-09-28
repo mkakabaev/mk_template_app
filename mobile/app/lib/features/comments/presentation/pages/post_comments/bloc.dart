@@ -10,6 +10,7 @@ import '../../../domain/use_cases/reload_comments_for_post.dart';
 
 class PostCommentsPageBlocState extends Equatable {
   final ValueState<Comments> comments;
+
   const PostCommentsPageBlocState({required this.comments});
 
   PostCommentsPageBlocState copyWith({ValueState<Comments>? comments}) {

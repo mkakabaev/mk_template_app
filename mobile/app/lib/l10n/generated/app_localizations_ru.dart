@@ -95,6 +95,19 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String likesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count лайка',
+      many: '$count лайков',
+      few: '$count лайка',
+      one: '$count лайк',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get noCommentsYet => 'Комментариев пока нет';
 
   @override

@@ -25,6 +25,7 @@
   "users": "Пользователи",
   "comments": "Комментарии",
   "commentsCount": "{count, plural, one{{count} комментарий} few{{count} комментария} many{{count} комментариев} other{{count} комментария}}",
+  "likesCount": "{count, plural, one{{count} лайк} few{{count} лайка} many{{count} лайков} other{{count} лайка}}",
   "noCommentsYet": "Комментариев пока нет",
   "somethingWentWrong": "Что-то пошло не так",
   "retry": "Повторить",

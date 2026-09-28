@@ -242,6 +242,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{{count} comment} other{{count} comments}}'**
   String commentsCount(int count);
 
+  /// No description provided for @likesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} like} other{{count} likes}}'**
+  String likesCount(int count);
+
   /// No description provided for @noCommentsYet.
   ///
   /// In en, this message translates to:

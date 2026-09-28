@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:collection/collection.dart';
 import 'package:mk_kit/mk_kit.dart';
+import 'package:rxdart/rxdart.dart' show ConnectableStreamExtensions;
 
 import 'package:app/di/di.dart';
 import 'package:app/features/auth/auth.dart';
@@ -57,6 +58,23 @@ class UsersRepositoryImpl implements UsersRepository {
 
   @override
   Future<ValueState<Users>> reloadUsers() => _usersHost.reload();
+
+  @override
+  ValueStream<ValueState<User>> user(UserId userId) {
+    final users = _usersHost.valueStream;
+    ValueState<User> select(ValueState<Users> state) {
+      final user = state.value?.items.where((item) => item.id == userId).firstOrNull;
+      return switch (state) {
+        ValueStateEmpty() => const ValueState.empty(),
+        ValueStateLoading() => ValueState.loading(user),
+        ValueStateLoaded() when user != null => ValueState.loaded(user),
+        ValueStateLoaded() => const ValueState.empty(),
+        ValueStateLoadFailed(:final error) => ValueState.loadFailed(error, user),
+      };
+    }
+
+    return users.map(select).distinct().shareValueSeeded(select(users.value));
+  }
 
   Future<User?> _readCachedUser() async {
     // Session listen callbacks run in a later microtask. Cold start hydrates in the

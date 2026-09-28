@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 import 'package:app/app_config.dart';
@@ -31,9 +32,8 @@ class ApiClient {
   late final RestClient _client;
   final _dio = Dio();
   final _errorSubject = PublishSubject<MyError>();
-  final _refreshedCredentialsSubject = PublishSubject<ApiClientCredentials>();
+  final _credentialsSubject = BehaviorSubject<ApiClientCredentials?>.seeded(null);
 
-  ApiClientCredentials? _credentials;
   FutureResult<void>? _refreshing;
 
   ApiClient(AppConfig config) {
@@ -52,7 +52,7 @@ class ApiClient {
           }
 
           if (options.authMode == AuthMode.bearer) {
-            final credentials = _credentials;
+            final credentials = _credentialsSubject.value;
             if (credentials == null) {
               // An @Auth() route without a session. Reject here rather than sending the request
               // anonymously and reporting the backend's 401 as the cause.
@@ -69,19 +69,37 @@ class ApiClient {
     _client = RestClient(_dio);
   }
 
+  @visibleForTesting
+  Future<void> dispose() async {
+    await _errorSubject.close();
+    await _credentialsSubject.close();
+  }
+
   // ------------------------------------------------------------------------------------------------
   // Session
 
-  /// Errors of every request, public and authorized alike. This is currently used to attach the Auth
-  /// feature to catch broken auth session; it filters for [MyErrorType.unauthorized], which only
-  /// [Auth] routes can produce.
   Stream<MyError> get errors => _errorSubject.stream;
 
-  /// This is currently used to attach the Auth feature to save broken auth session
-  Stream<ApiClientCredentials> get refreshedCredentials => _refreshedCredentialsSubject.stream;
+  @visibleForTesting
+  void emitError(MyError error) => _errorSubject.add(error);
 
-  void setCredentials(ApiClientCredentials? credentials) {
-    _credentials = credentials;
+  /// Latest session, including `null` after sign-out. Replays the current value to new listeners.
+  Stream<ApiClientCredentials?> get credentials => _credentialsSubject.stream;
+
+  ApiClientCredentials? get currentCredentials => _credentialsSubject.value;
+
+  void setCredentials(ApiClientCredentials? credentials) => _credentialsSubject.add(credentials);
+
+  /// Refreshes the access token and publishes the new credentials.
+  ///
+  /// A refused refresh is emitted on [errors] as [MyErrorType.unauthorized], which ends the session.
+  /// Offline, timeout, and other server failures leave the session in place.
+  FutureResult<void> refreshSession() async {
+    final result = await _refreshToken();
+    if (result.isError) {
+      return Result.error(_failedRefresh(result.requiredError));
+    }
+    return result;
   }
 
   // ------------------------------------------------------------------------------------------------
@@ -104,7 +122,13 @@ class ApiClient {
       _sendRequest((restClient) => restClient.getPostsForUser(userId: userId.value));
 
   FutureResult<CommentsDto> getPostComments({required PostIdDto postId}) =>
-      _sendRequest((restClient) => restClient.getPostComments(postId: postId.value), delayMilliseconds: 2000);
+      _sendRequest((restClient) => restClient.getPostComments(postId: postId.value));
+
+  FutureResult<LikeStateDto> togglePostLike({required PostIdDto postId}) =>
+      _sendRequest((restClient) => restClient.togglePostLike(postId: postId.value));
+
+  FutureResult<LikeStateDto> toggleCommentLike({required CommentIdDto commentId}) =>
+      _sendRequest((restClient) => restClient.toggleCommentLike(commentId: commentId.value));
 
   // ------------------------------------------------------------------------------------------------
   // Transport
@@ -121,18 +145,7 @@ class ApiClient {
     if (result.isError && result.requiredError.type == MyErrorType.tokenExpired) {
       final tokenRefreshingResult = await _refreshToken();
       if (tokenRefreshingResult.isError) {
-        final refreshError = tokenRefreshingResult.requiredError;
-        if (refreshError.type case MyErrorType.offline || MyErrorType.network || MyErrorType.other) {
-          // Offline, timeout, or a non-auth server failure (5xx): the refresh token may still be
-          // good, so fail only this request and leave the session alone. The next call retries it.
-          return Result<T>.error(refreshError);
-        }
-
-        // The server refused to refresh — the session cannot be recovered. Normalized to
-        // unauthorized so the Auth feature clears it and shows the sign-in page.
-        final error = MyError.unauthorized(refreshError.message);
-        _errorSubject.add(error);
-        return Result<T>.error(error);
+        return Result<T>.error(_failedRefresh(tokenRefreshingResult.requiredError));
       }
 
       // Retry the original request, now with the refreshed credentials
@@ -140,7 +153,7 @@ class ApiClient {
     }
 
     if (result.isError) {
-      _errorSubject.add(result.requiredError);
+      emitError(result.requiredError);
     }
     return result;
   }
@@ -161,6 +174,17 @@ class ApiClient {
     }
   }
 
+  /// Offline, timeout, or a non-auth server failure keeps the session. A refused refresh is
+  /// unauthorized so the Auth feature clears it and shows the sign-in page.
+  MyError _failedRefresh(MyError refreshError) {
+    if (refreshError.type case MyErrorType.offline || MyErrorType.network || MyErrorType.other) {
+      return refreshError;
+    }
+    final error = MyError.unauthorized(refreshError.message);
+    emitError(error);
+    return error;
+  }
+
   FutureResult<void> _refreshToken() {
     final inFlight = _refreshing;
     if (inFlight != null) {
@@ -177,7 +201,7 @@ class ApiClient {
   }
 
   FutureResult<void> _refreshTokenOnce() async {
-    final credentials = _credentials;
+    final credentials = _credentialsSubject.value;
     final refreshToken = credentials?.refreshToken ?? '';
     if (credentials == null || refreshToken.isEmpty) {
       return Result.error(MyError.unauthorized('Not authenticated'));
@@ -189,9 +213,7 @@ class ApiClient {
     }
 
     final dto = result.requiredValue;
-    final next = (token: dto.token, refreshToken: dto.refreshToken, userId: dto.userId);
-    setCredentials(next);
-    _refreshedCredentialsSubject.add(next);
+    setCredentials((token: dto.token, refreshToken: dto.refreshToken, userId: dto.userId));
     return Result.value(null);
   }
 

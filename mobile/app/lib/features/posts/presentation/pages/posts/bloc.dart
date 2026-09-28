@@ -1,104 +1,76 @@
-import 'package:core/core.dart';
 import 'package:equatable/equatable.dart';
+import 'package:mk_kit/mk_kit.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/features/users/users.dart';
 import 'package:app/navigation/routes/post_comments.dart';
 import 'package:app/ui/ui.dart';
+import 'package:core/core.dart';
 
 import '../../../domain/entities/post.dart';
 import '../../../domain/entities/posts.dart';
-import '../../../domain/use_cases/observe_my_posts.dart';
 import '../../../domain/use_cases/observe_posts_for_user.dart';
-import '../../../domain/use_cases/reload_my_posts.dart';
 import '../../../domain/use_cases/reload_posts_for_user.dart';
+import '../../../domain/use_cases/toggle_post_like.dart';
 
 class PostsPageBlocState extends Equatable {
-  final ValueState<Posts> myPosts;
+  final ValueState<Posts> posts;
   final String? avatarUrl;
+  final UserId? userId;
 
-  const PostsPageBlocState({required this.myPosts, this.avatarUrl});
+  const PostsPageBlocState({required this.posts, required this.avatarUrl, required this.userId});
 
-  PostsPageBlocState copyWith({ValueState<Posts>? myPosts}) {
-    return PostsPageBlocState(myPosts: myPosts ?? this.myPosts, avatarUrl: avatarUrl);
+  PostsPageBlocState copyWith({ValueState<Posts>? posts, CWValue<String>? avatarUrl}) {
+    return PostsPageBlocState(
+      posts: posts ?? this.posts,
+      avatarUrl: CWValue.resolve(avatarUrl, this.avatarUrl),
+      userId: userId,
+    );
   }
 
+  bool canLike(Post post) => userId != null && post.userId != userId;
+
   @override
-  List<Object?> get props => [myPosts, avatarUrl];
+  List<Object?> get props => [posts, avatarUrl, userId];
 }
 
 class PostsPageBloc extends PageBloc<PostsPageBlocState> {
-  final UserId? _userId;
-  final ObserveMyPostsUseCase _observeMyPosts;
-  final ReloadMyPostsUseCase _reloadMyPosts;
   final ObservePostsForUserUseCase _observePostsForUser;
   final ReloadPostsForUserUseCase _reloadPostsForUser;
-  final ObserveMyUserUseCase _observeMyUser;
-  final ObserveUsersUseCase _observeUsers;
+  final ObserveUserUseCase _observeUser;
 
   factory PostsPageBloc(
     PageHost pageHost, {
-    UserId? userId,
-    required ObserveMyPostsUseCase observeMyPosts,
-    required ReloadMyPostsUseCase reloadMyPosts,
+    required UserId? userId,
     required ObservePostsForUserUseCase observePostsForUser,
     required ReloadPostsForUserUseCase reloadPostsForUser,
-    required ObserveMyUserUseCase observeMyUser,
-    required ObserveUsersUseCase observeUsers,
+    required ObserveUserUseCase observeUser,
   }) {
-    final initialState = PostsPageBlocState(myPosts: ValueState.empty());
     return PostsPageBloc._(
-      initialState,
+      PostsPageBlocState(posts: const ValueState.empty(), avatarUrl: null, userId: userId),
       pageHost,
-      userId,
-      observeMyPosts,
-      reloadMyPosts,
       observePostsForUser,
       reloadPostsForUser,
-      observeMyUser,
-      observeUsers,
+      observeUser,
     );
   }
 
   PostsPageBloc._(
     super.initialState,
     super.pageHost,
-    this._userId,
-    this._observeMyPosts,
-    this._reloadMyPosts,
     this._observePostsForUser,
     this._reloadPostsForUser,
-    this._observeMyUser,
-    this._observeUsers,
+    this._observeUser,
   ) {
-    final userId = _userId;
+    final userId = state.userId;
     if (userId == null) {
-      _bindPosts(_observeMyPosts(), reloadMyPosts);
-      _bindAvatar(_observeMyUser().map((userState) => userState.value?.imageUrl));
-    } else {
-      _bindPosts(_observePostsForUser(userId), reloadMyPosts);
-      _bindAvatar(_observeUsers().map((usersState) => _imageUrlFor(usersState.value, userId)));
+      return;
     }
-  }
 
-  Future<void> reloadMyPosts() async {
-    pageHost.hideErrors();
-    final userId = _userId;
-    if (userId == null) {
-      final _ = await _reloadMyPosts();
-    } else {
-      final _ = await _reloadPostsForUser(userId);
-    }
-  }
-
-  void openComments(Post post) {
-    getIt<PostCommentsRoute>().push(postId: post.id);
-  }
-
-  void _bindPosts(ValueStream<ValueState<Posts>> postsStream, Future<void> Function() reload) {
+    final postsStream = _observePostsForUser(userId);
     final posts = postsStream.value;
     if (posts.isEmpty || posts.error != null) {
-      Future(() => reload());
+      Future(() => reloadPosts());
     }
 
     disposeBag.subscriptions <<
@@ -107,26 +79,34 @@ class PostsPageBloc extends PageBloc<PostsPageBlocState> {
             pageHost.showError(error);
           }
 
-          emit(state.copyWith(myPosts: value));
+          emitSafe(state.copyWith(posts: value));
         });
-  }
 
-  void _bindAvatar(Stream<String?> imageUrls) {
     disposeBag.subscriptions <<
-        imageUrls.listen((imageUrl) {
-          emit(PostsPageBlocState(myPosts: state.myPosts, avatarUrl: imageUrl));
+        _observeUser(userId).listen((userState) {
+          emitSafe(state.copyWith(avatarUrl: CWValue(userState.value?.imageUrl)));
         });
   }
 
-  String? _imageUrlFor(Users? users, UserId userId) {
-    if (users == null) {
-      return null;
+  Future<void> reloadPosts() async {
+    final userId = state.userId;
+    if (userId == null) {
+      assert(false, 'userId is null');
+      return;
     }
-    for (final user in users.items) {
-      if (user.id == userId) {
-        return user.imageUrl;
-      }
+
+    pageHost.hideErrors();
+    final _ = await _reloadPostsForUser(userId);
+  }
+
+  void openComments(Post post) {
+    getIt<PostCommentsRoute>().push(postId: post.id);
+  }
+
+  Future<void> toggleLike(Post post) async {
+    final result = await getIt<TogglePostLikeUseCase>()(post.id);
+    if (result.isError) {
+      pageHost.showError(result.requiredError);
     }
-    return null;
   }
 }

@@ -1,12 +1,9 @@
-import 'dart:async';
-
 import 'package:core/core.dart';
 
 import 'package:app/services/api_client/api_client.dart';
 
 import '../test_app_config.dart';
 
-/// In-memory [ApiClient]. Repositories see the same methods; nothing hits Dio.
 class FakeApiClient extends ApiClient {
   FakeApiClient() : super(testAppConfig);
 
@@ -31,25 +28,13 @@ class FakeApiClient extends ApiClient {
   final commentRequests = <PostIdDto>[];
   Result<CommentsDto> commentsResult = Result.error(MyError('comments not stubbed'));
 
+  final postLikeRequests = <PostIdDto>[];
+  Result<LikeStateDto> postLikeResult = Result.error(MyError('post like not stubbed'));
+
+  final commentLikeRequests = <CommentIdDto>[];
+  Result<LikeStateDto> commentLikeResult = Result.error(MyError('comment like not stubbed'));
+
   final setCredentialsCalls = <ApiClientCredentials?>[];
-
-  final _errors = StreamController<MyError>.broadcast();
-  final _refreshed = StreamController<ApiClientCredentials>.broadcast();
-
-  @override
-  Stream<MyError> get errors => _errors.stream;
-
-  @override
-  Stream<ApiClientCredentials> get refreshedCredentials => _refreshed.stream;
-
-  void emitError(MyError error) => _errors.add(error);
-
-  void emitRefreshed(ApiClientCredentials credentials) => _refreshed.add(credentials);
-
-  Future<void> close() async {
-    await _errors.close();
-    await _refreshed.close();
-  }
 
   @override
   void setCredentials(ApiClientCredentials? credentials) {
@@ -97,5 +82,17 @@ class FakeApiClient extends ApiClient {
   FutureResult<CommentsDto> getPostComments({required PostIdDto postId}) {
     commentRequests.add(postId);
     return Future.value(commentsResult);
+  }
+
+  @override
+  FutureResult<LikeStateDto> togglePostLike({required PostIdDto postId}) {
+    postLikeRequests.add(postId);
+    return Future.value(postLikeResult);
+  }
+
+  @override
+  FutureResult<LikeStateDto> toggleCommentLike({required CommentIdDto commentId}) {
+    commentLikeRequests.add(commentId);
+    return Future.value(commentLikeResult);
   }
 }

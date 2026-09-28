@@ -16,15 +16,15 @@ import 'package:app/features/comments/domain/use_cases/reload_comments_for_post.
 import 'package:app/features/posts/domain/entities/post.dart';
 import 'package:app/features/posts/domain/entities/post_id.dart';
 import 'package:app/features/posts/domain/entities/posts.dart';
-import 'package:app/features/posts/domain/use_cases/observe_my_posts.dart';
 import 'package:app/features/posts/domain/use_cases/observe_posts_for_user.dart';
-import 'package:app/features/posts/domain/use_cases/reload_my_posts.dart';
 import 'package:app/features/posts/domain/use_cases/reload_posts_for_user.dart';
 import 'package:app/features/settings/settings.dart';
 import 'package:app/features/users/domain/entities/user.dart';
 import 'package:app/features/users/domain/entities/users.dart';
 import 'package:app/features/users/domain/entities/user_id.dart';
+import 'package:app/features/users/domain/use_cases/get_my_user.dart';
 import 'package:app/features/users/domain/use_cases/observe_my_user.dart';
+import 'package:app/features/users/domain/use_cases/observe_user.dart';
 import 'package:app/features/users/domain/use_cases/observe_users.dart';
 import 'package:app/features/users/domain/use_cases/reload_my_user.dart';
 import 'package:app/features/users/domain/use_cases/reload_users.dart';
@@ -118,6 +118,7 @@ Future<AppTestHarness> registerAppTestDependencies({
   final settingsState = BehaviorSubject<AppSettings>.seeded(AppSettings(themeMode: themeMode), sync: true);
   final postsState = BehaviorSubject<ValueState<Posts>>.seeded(loadedPosts, sync: true);
   final userState = BehaviorSubject<ValueState<User>>.seeded(loadedUser, sync: true);
+  final observedUser = BehaviorSubject<ValueState<User>>.seeded(const ValueState.empty(), sync: true);
   final usersState = BehaviorSubject<ValueState<Users>>.seeded(const ValueState.loaded(Users(items: [])), sync: true);
 
   final signInRoute = SignInRoute();
@@ -184,11 +185,14 @@ Future<AppTestHarness> registerAppTestDependencies({
     ..registerSingleton<SignOutUseCase>(FakeSignOutUseCase())
     ..registerSingleton<ObserveCommentsForPostUseCase>(FakeObserveCommentsForPostUseCase())
     ..registerSingleton<ReloadCommentsForPostUseCase>(FakeReloadCommentsForPostUseCase())
-    ..registerSingleton<ObserveMyPostsUseCase>(FakeObserveMyPostsUseCase(postsState))
-    ..registerSingleton<ReloadMyPostsUseCase>(FakeReloadMyPostsUseCase(Future.value(loadedPosts)))
-    ..registerSingleton<ObservePostsForUserUseCase>(FakeObservePostsForUserUseCase(postsState))
+    ..registerSingleton<ObservePostsForUserUseCase>(FakeObservePostsForUserUseCase(postsState));
+  registerIdlePostLikeUseCases();
+  registerIdleCommentLikeUseCases();
+  getIt
     ..registerSingleton<ReloadPostsForUserUseCase>(FakeReloadPostsForUserUseCase(Future.value(loadedPosts)))
+    ..registerSingleton<GetMyUserUseCase>(FakeGetMyUserUseCase(user ?? sampleUser()))
     ..registerSingleton<ObserveMyUserUseCase>(FakeObserveMyUserUseCase(userState))
+    ..registerSingleton<ObserveUserUseCase>(FakeObserveUserUseCase(observedUser))
     ..registerSingleton<ReloadMyUserUseCase>(FakeReloadMyUserUseCase(Future.value(loadedUser)))
     ..registerSingleton<ObserveUsersUseCase>(FakeObserveUsersUseCase(usersState))
     ..registerSingleton<ReloadUsersUseCase>(FakeReloadUsersUseCase(Future.value(usersState.value)));
@@ -199,6 +203,7 @@ Future<AppTestHarness> registerAppTestDependencies({
     await settingsState.close();
     await postsState.close();
     await userState.close();
+    await observedUser.close();
     await usersState.close();
     if (source is FakeDeepLinkSource) {
       await source.dispose();

@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     seed_user_count: int = 10
     cors_origins: str = "*"
     log_response_body: bool = False
+    log_ws_registrations: bool = False
+    likes_notify_debounce_seconds: float = 0.3
 
     @model_validator(mode="after")
     def resolve_database_url(self) -> "Settings":

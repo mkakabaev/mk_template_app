@@ -29,6 +29,8 @@ class PostTable extends Table {
   TextColumn get body => text()();
   TextColumn get tags => text().map(const StringListConverter())();
   IntColumn get commentsCount => integer()();
+  IntColumn get likesCount => integer().withDefault(const Constant(0))();
+  BoolColumn get likedByMe => boolean().withDefault(const Constant(false))();
   DateTimeColumn get updatedAt => dateTime().nullable()();
 
   @override
@@ -45,6 +47,8 @@ class CommentTable extends Table {
   TextColumn get userId => text()();
   TextColumn get body => text()();
   TextColumn get username => text()();
+  IntColumn get likesCount => integer().withDefault(const Constant(0))();
+  BoolColumn get likedByMe => boolean().withDefault(const Constant(false))();
   DateTimeColumn get updatedAt => dateTime().nullable()();
 
   @override

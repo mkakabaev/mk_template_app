@@ -16,14 +16,22 @@ class LocalStoreDatabase extends _$LocalStoreDatabase {
   LocalStoreDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (Migrator m) async {
       await m.createAll();
     },
-    onUpgrade: (Migrator m, int from, int to) async {},
+    onUpgrade: (Migrator m, int from, int to) async {
+      if (from < 2) {
+        await m.addColumn(postTable, postTable.likesCount);
+        await m.addColumn(postTable, postTable.likedByMe);
+
+        await m.addColumn(commentTable, commentTable.likesCount);
+        await m.addColumn(commentTable, commentTable.likedByMe);
+      }
+    },
   );
 
   static QueryExecutor _openExecutor() {

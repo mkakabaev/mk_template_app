@@ -1,12 +1,13 @@
 import 'dart:async';
 
-import 'package:core/core.dart';
 import 'package:mk_kit/mk_kit.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/features/users/users.dart';
 import 'package:app/services/api_client/api_client.dart';
 import 'package:app/services/local_store/local_store.dart';
+import 'package:app/services/realtime/realtime_client.dart';
+import 'package:core/core.dart';
 
 import '../../domain/entities/post.dart';
 import '../../domain/entities/post_id.dart';
@@ -18,57 +19,42 @@ class PostsRepositoryImpl with LoggerObject implements PostsRepository {
   final _disposeBag = DisposeBag();
   final ApiClient _apiClient;
   final LocalStore _localStore;
+  final RealtimeClient _realtimeClient;
 
-  final _myPostsSubject = BehaviorSubject<ValueState<Posts>>.seeded(ValueState.empty());
   final _userPostsSessions = <UserId, _UserPostsSession>{};
-  var _userIdCompleter = Completer<UserId>();
-  UserId? myUserId;
-
-  StreamSubscription<List<LocalPostDto>>? _watchSub;
-  Posts? _cachedPosts;
-  var _isSyncing = false;
-  MyError? _syncError;
-  Completer<ValueState<Posts>>? _reloadCompleter;
+  UserId? _myUserId;
 
   @override
   String get logName => 'PostsRepositoryImpl';
 
-  PostsRepositoryImpl(this._apiClient, this._localStore, ObserveMyUserUseCase observeMyUserUseCase) {
-    // We actually need only valid user id as a signal that session is opened and we can load own posts.
-    // So here we subscribe to the user session and wait for the user id to be available. <null> means no session.
+  PostsRepositoryImpl(
+    this._apiClient,
+    this._localStore,
+    this._realtimeClient,
+    ObserveMyUserUseCase observeMyUserUseCase,
+  ) {
     _disposeBag.subscriptions <<
         observeMyUserUseCase().map((s) => s.value?.id).listen((userId) {
-          // multiple events can be fired, but we need only the difference
-          if (myUserId == userId) {
+          if (_myUserId == userId) {
             return;
           }
-          if (userId == null) {
-            // Some ID => null transformations, i.e. session was ended. Reset the data and start a new session
-            if (_userIdCompleter.isCompleted) {
-              final previous = myUserId;
-              unawaited(_tearDownSession(clearUserId: previous));
-              _userIdCompleter = Completer<UserId>();
-            } else {
-              assert(false, "UserId(null => null) transformation, should not be possible");
-            }
-          } else {
-            if (_userIdCompleter.isCompleted) {
-              // switching from one existing user id to another.
-              final previous = myUserId;
-              unawaited(_tearDownSession(clearUserId: previous));
-              _userIdCompleter = Completer<UserId>();
-              Future(() => reloadMyPosts());
-            }
-            _attachWatch(userId);
-            _userIdCompleter.complete(userId);
-            unawaited(reloadMyPosts());
+          if (_myUserId != null && userId == null) {
+            final previous = _myUserId!;
+            unawaited(_tearDownSession(clearUserId: previous));
           }
-          myUserId = userId;
+          _myUserId = userId;
+        });
+    _disposeBag.subscriptions <<
+        _realtimeClient.likeChanges.where((event) => event.targetType == .post).listen((event) {
+          unawaited(
+            _localStore.patchPostLikes(
+              postId: event.targetId,
+              likesCount: event.likesCount,
+              likedByMe: event.likedByMe,
+            ),
+          );
         });
   }
-
-  @override
-  ValueStream<ValueState<Posts>> get myPosts => _myPostsSubject.stream;
 
   @override
   ValueStream<ValueState<Posts>> postsForUser(UserId userId) => _userPostsSession(userId).stream;
@@ -77,63 +63,25 @@ class PostsRepositoryImpl with LoggerObject implements PostsRepository {
   Future<ValueState<Posts>> reloadPostsForUser(UserId userId) => _userPostsSession(userId).reload();
 
   @override
-  Future<ValueState<Posts>> reloadMyPosts() async {
-    final existing = _reloadCompleter;
-    if (existing != null) {
-      return existing.future;
+  FutureResult<void> toggleLike(PostId postId) async {
+    final result = await _apiClient.togglePostLike(postId: PostIdDto(postId.toWire));
+    if (result.isError) {
+      return Result.error(result.requiredError);
     }
-
-    final completer = _reloadCompleter = Completer<ValueState<Posts>>();
-    _isSyncing = true;
-    _syncError = null;
-    _emit();
-
-    try {
-      final userId = await _userIdCompleter.future;
-      final posts = await _apiClient.getPostsForUser(userId: UserIdDto(userId.toWire));
-      if (posts.isError) {
-        _syncError = posts.requiredError;
-      } else {
-        final local = posts.requiredValue.posts.map((e) => e.toLocalPostDto()).toList();
-        await _localStore.replacePostsForUser(userId.toWire, local);
-        // Watch may lag one event; apply network result immediately for callers awaiting reload.
-        _cachedPosts = Posts(items: local.map((e) => e.toPost()).sortedById());
-      }
-    } catch (e) {
-      _syncError = MyError.from(e);
-    } finally {
-      _isSyncing = false;
-      _emit();
-      completer.complete(_myPostsSubject.value);
-      _reloadCompleter = null;
-    }
-
-    return completer.future;
+    final state = result.requiredValue;
+    await _localStore.patchPostLikes(postId: postId.toWire, likesCount: state.likesCount, likedByMe: state.likedByMe);
+    return Result.value(null);
   }
 
-  void _attachWatch(UserId userId) {
-    unawaited(_watchSub?.cancel());
-    _watchSub = _localStore.watchPostsForUser(userId.toWire).listen((rows) {
-      // Ignore the initial empty emission until we have a snapshot (or a non-empty cache).
-      if (rows.isEmpty && _cachedPosts == null) {
-        return;
-      }
-      _cachedPosts = Posts(items: rows.map((e) => e.toPost()).sortedById());
-      _emit();
-    });
-  }
+  @override
+  void subscribeToLikes(UserId userId) => _realtimeClient.subscribeUserPosts(userId.toWire);
 
-  Future<void> _tearDownSession({UserId? clearUserId}) async {
-    await _watchSub?.cancel();
-    _watchSub = null;
-    _cachedPosts = null;
-    _isSyncing = false;
-    _syncError = null;
-    _myPostsSubject.value = ValueState.empty();
+  @override
+  void unsubscribeFromLikes(UserId userId) => _realtimeClient.unsubscribeUserPosts(userId.toWire);
+
+  Future<void> _tearDownSession({required UserId clearUserId}) async {
     await _clearUserPostsSessions();
-    if (clearUserId != null) {
-      await _localStore.clearUserData(clearUserId.toWire);
-    }
+    await _localStore.clearUserData(clearUserId.toWire);
   }
 
   _UserPostsSession _userPostsSession(UserId userId) =>
@@ -145,23 +93,6 @@ class PostsRepositoryImpl with LoggerObject implements PostsRepository {
     for (final session in sessions) {
       await session.dispose();
     }
-  }
-
-  void _emit() {
-    final posts = _cachedPosts;
-    if (_isSyncing) {
-      _myPostsSubject.value = ValueState.loading(posts);
-      return;
-    }
-    if (_syncError != null) {
-      _myPostsSubject.value = ValueState.loadFailed(_syncError!, posts);
-      return;
-    }
-    if (posts != null) {
-      _myPostsSubject.value = ValueState.loaded(posts);
-      return;
-    }
-    _myPostsSubject.value = ValueState.empty();
   }
 }
 
@@ -255,6 +186,8 @@ extension on PostDto {
     body: body,
     tags: tags,
     commentsCount: commentsCount,
+    likesCount: likesCount,
+    likedByMe: likedByMe,
     updatedAt: createdAt,
   );
 }
@@ -267,6 +200,8 @@ extension on LocalPostDto {
     userId: UserId.fromWire(userId),
     tags: tags,
     commentsCount: commentsCount,
+    likesCount: likesCount,
+    likedByMe: likedByMe,
     createdAt: updatedAt,
   );
 }

@@ -8,9 +8,10 @@ from fastapi.responses import JSONResponse
 
 from mk_backend.config import Settings
 from mk_backend.database import create_engine_from_url, ensure_post_created_at, session_factory
+from mk_backend.like_notify import LikeNotifier
 from mk_backend.middleware import AccessTokenTtlMiddleware, DelayQueryMiddleware, LogResponseBodyMiddleware
 from mk_backend.models import Base
-from mk_backend.routers import auth, comments, posts, users
+from mk_backend.routers import auth, comments, posts, realtime, users
 from mk_backend.seed import seed_if_empty
 from mk_backend.security import ApiError
 
@@ -39,6 +40,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="MK Template App API", lifespan=lifespan)
     app.state.settings = settings
     app.state.session_factory = factory
+    app.state.like_notifier = LikeNotifier(
+        factory,
+        settings.likes_notify_debounce_seconds,
+        log_registrations=settings.log_ws_registrations,
+    )
 
     app.add_middleware(
         CORSMiddleware,
@@ -73,6 +79,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(users.router)
     app.include_router(posts.router)
     app.include_router(comments.router)
+    app.include_router(realtime.router)
     return app
 
 

@@ -3,4 +3,4 @@
 //
 export 'presentation/pages/user_profile/page.dart';
 export 'presentation/pages/users/page.dart';
-export 'presentation/widgets/user_avatar.dart';
+export 'presentation/shared/user_avatar.dart';

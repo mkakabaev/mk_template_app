@@ -12,25 +12,30 @@ import 'package:app/services/local_store/local_store.dart';
 
 import '../../../../support/fakes/api_client_fake.dart';
 import '../../../../support/fakes/local_store_fake.dart';
+import '../../../../support/fakes/realtime_client_fake.dart';
 
 void main() {
   late FakeApiClient api;
   late FakeLocalStore store;
+  late FakeRealtimeClient realtime;
   late BehaviorSubject<ValueState<User>> users;
 
   setUp(() {
     api = FakeApiClient();
     store = FakeLocalStore();
+    realtime = FakeRealtimeClient(api);
     users = BehaviorSubject<ValueState<User>>();
   });
 
   tearDown(() async {
+    await realtime.dispose();
     await users.close();
-    await api.close();
+    await api.dispose();
     await store.close();
   });
 
-  CommentsRepositoryImpl buildRepo() => CommentsRepositoryImpl(api, store, _ScriptedObserveMyUserUseCase(users));
+  CommentsRepositoryImpl buildRepo() =>
+      CommentsRepositoryImpl(api, store, realtime, _ScriptedObserveMyUserUseCase(users));
 
   const postId = PostIdDto('12');
   final domainPostId = PostId.fromWire(postId.value);

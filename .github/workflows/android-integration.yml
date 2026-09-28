@@ -1,0 +1,105 @@
+# On-device Flutter integration tests on an Android emulator.
+# Manual only: booting an emulator is slow and billed for the whole job.
+name: Android integration
+
+on:
+  workflow_dispatch:
+    inputs:
+      suite:
+        description: Suite from mobile/app/test_runners/suites.list, or all
+        type: string
+        required: true
+        default: all
+
+concurrency:
+  group: android-integration-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android emulator
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        working-directory: mobile/app
+    env:
+      SUITE: ${{ inputs.suite }}
+      FLAVOR: dev
+      # Cold Gradle + NDK can outlast the local 10 minute marker wait.
+      INTEGRATION_READY_TIMEOUT: "2400"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # App builds image_processor, which requires the stb submodule.
+          submodules: recursive
+
+      - name: Validate suite
+        run: test_runners/run.sh --check "$SUITE"
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: mobile/app/.fvmrc
+          cache: true
+
+      - name: Restore Gradle cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-android-integration-${{ runner.os }}-${{ hashFiles('mobile/app/android/**/*.gradle*', 'mobile/app/android/**/gradle-wrapper.properties', 'mobile/app/pubspec.lock') }}
+          restore-keys: |
+            gradle-android-integration-${{ runner.os }}-
+
+      - name: Resolve dependencies
+        # pubspec.yaml uses git mk_kit (pubspec_overrides.yaml is gitignored).
+        # If mk_kit is private, add secret GH_PAT and:
+        #   git config --global url."https://x-access-token:${{ secrets.GH_PAT }}@github.com/".insteadOf "https://github.com/"
+        run: flutter pub get
+
+      - name: Run integration tests
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 2
+          ram-size: 3072M
+          disable-animations: true
+          disable-spellchecker: true
+          # Latest emulator builds dropped swiftshader_indirect; ANGLE is the software GPU.
+          # cSpell: ignore swangle
+          emulator-options: -no-window -gpu swangle_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
+          emulator-port: 5554
+          working-directory: ${{ github.workspace }}/mobile/app
+          script: |
+            set -euo pipefail
+            sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+            if [[ -n "$sdk" ]]; then
+              flutter config --android-sdk "$sdk"
+            fi
+            test_runners/run.sh emulator-5554 "$SUITE"

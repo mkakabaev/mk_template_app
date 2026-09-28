@@ -1,7 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'package:app/di/di.dart';
-import 'package:app/features/users/presentation/widgets/user_avatar.dart';
+import 'package:app/features/users/presentation/shared/user_avatar.dart';
 import 'package:app/features/users/users.dart';
 import 'package:app/l10n/l10n.dart';
 import 'package:app/navigation/routes/posts+riverpod.dart';
@@ -9,11 +11,10 @@ import 'package:app/ui/ui.dart';
 import 'package:core/core.dart';
 
 import '../../../domain/entities/posts.dart';
-import '../../../domain/use_cases/observe_my_posts.dart';
 import '../../../domain/use_cases/observe_posts_for_user.dart';
-import '../../../domain/use_cases/reload_my_posts.dart';
 import '../../../domain/use_cases/reload_posts_for_user.dart';
-import '../../widgets/post_tile.dart';
+import '../../shared/post_tile.dart';
+import '../../shared/user_post_likes_subscription.dart';
 
 import 'bloc.dart';
 
@@ -30,54 +31,65 @@ class _PostsPageState extends PageState<PostsPage, PostsPageBloc, PostsPageBlocS
   @override
   PostsPageBloc createBloc() => PostsPageBloc(
     host,
-    userId: widget.userId,
-    observeMyPosts: getIt<ObserveMyPostsUseCase>(),
-    reloadMyPosts: getIt<ReloadMyPostsUseCase>(),
+    userId: widget.userId ?? getIt<GetMyUserUseCase>()()?.id,
     observePostsForUser: getIt<ObservePostsForUserUseCase>(),
     reloadPostsForUser: getIt<ReloadPostsForUserUseCase>(),
-    observeMyUser: getIt<ObserveMyUserUseCase>(),
-    observeUsers: getIt<ObserveUsersUseCase>(),
+    observeUser: getIt<ObserveUserUseCase>(),
   );
 
   @override
   Widget buildPage(BuildContext context) {
     final blocState = bloc.state;
+
+    final userId = blocState.userId;
+    if (userId == null) {
+      return const SizedBox.shrink();
+    }
+
     final title = _PostsAppBarTitle(imageUrl: blocState.avatarUrl);
-    return Scaffold(
-      appBar: widget.userId == null
-          ? ComparisonAppBar.bloc(title: title, onOpenRiverpod: () => getIt<PostsRiverpodRoute>().push())
-          : AppBar(title: title),
-      body: _buildBody(context, blocState),
+    return UserPostLikesSubscription(
+      userId: userId,
+      child: Scaffold(
+        appBar: ComparisonAppBar.bloc(
+          title: title,
+          onOpenRiverpod: () => getIt<PostsRiverpodRoute>().push(userId: userId),
+        ),
+        body: _buildBody(context, blocState),
+      ),
     );
   }
 
   Widget _buildBody(BuildContext context, PostsPageBlocState blocState) {
-    final ValueState(value: posts, :error) = blocState.myPosts;
+    final ValueState(value: posts, :error) = blocState.posts;
 
     if (posts != null) {
-      return _buildPosts(context, posts);
+      return _buildPosts(context, blocState, posts);
     }
 
     if (error != null) {
-      return MyErrorWidget(error: error, onRetry: bloc.reloadMyPosts);
+      return MyErrorWidget(error: error, onRetry: bloc.reloadPosts);
     }
 
     return const MyLoadingWidget();
   }
 
-  Widget _buildPosts(BuildContext context, Posts posts) {
+  Widget _buildPosts(BuildContext context, PostsPageBlocState blocState, Posts posts) {
     return RefreshIndicator(
       strokeWidth: 4.0,
-      onRefresh: bloc.reloadMyPosts,
+      onRefresh: bloc.reloadPosts,
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
           SliverList.separated(
             itemCount: posts.items.length,
-            separatorBuilder: (BuildContext context, int index) => const Divider(),
-            itemBuilder: (BuildContext context, int index) {
+            separatorBuilder: (_, _) => const Divider(),
+            itemBuilder: (_, index) {
               final item = posts.items[index];
-              return PostTile(post: item, onTap: () => bloc.openComments(item));
+              return PostTile(
+                post: item,
+                onTap: () => bloc.openComments(item),
+                onLike: blocState.canLike(item) ? () => unawaited(bloc.toggleLike(item)) : null,
+              );
             },
           ),
         ],
@@ -94,7 +106,7 @@ class _PostsAppBarTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
-      mainAxisSize: MainAxisSize.min,
+      mainAxisSize: .min,
       children: [
         UserAvatar(imageUrl: imageUrl, radius: 16),
         const SizedBox(width: 12),

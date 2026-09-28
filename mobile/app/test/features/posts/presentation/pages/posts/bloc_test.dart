@@ -18,31 +18,29 @@ import '../../../../../support/test_get_it.dart';
 void main() {
   late RecordingPageHost host;
   late BehaviorSubject<ValueState<Posts>> posts;
-  late FakeReloadMyPostsUseCase reload;
+  late FakeReloadPostsForUserUseCase reload;
 
   setUp(() async {
     await resetTestGetIt();
     host = RecordingPageHost();
     posts = BehaviorSubject<ValueState<Posts>>.seeded(const ValueState.empty(), sync: true);
-    reload = FakeReloadMyPostsUseCase(Future.value(const ValueState.empty()));
+    reload = FakeReloadPostsForUserUseCase(Future.value(const ValueState.empty()));
     addTearDown(posts.close);
   });
 
   tearDown(resetTestGetIt);
 
-  PostsPageBloc buildBloc() {
-    final myUser = BehaviorSubject<ValueState<User>>.seeded(const ValueState.empty(), sync: true);
-    final directory = BehaviorSubject<ValueState<Users>>.seeded(const ValueState.empty(), sync: true);
-    addTearDown(myUser.close);
-    addTearDown(directory.close);
+  PostsPageBloc buildBloc([BehaviorSubject<ValueState<User>>? user]) {
+    final users = user ?? BehaviorSubject<ValueState<User>>.seeded(const ValueState.empty(), sync: true);
+    if (user == null) {
+      addTearDown(users.close);
+    }
     final bloc = PostsPageBloc(
       host,
-      observeMyPosts: FakeObserveMyPostsUseCase(posts),
-      reloadMyPosts: reload,
+      userId: UserId.fromWire('1'),
       observePostsForUser: FakeObservePostsForUserUseCase(posts),
-      reloadPostsForUser: FakeReloadPostsForUserUseCase(Future.value(const ValueState.empty())),
-      observeMyUser: FakeObserveMyUserUseCase(myUser),
-      observeUsers: FakeObserveUsersUseCase(directory),
+      reloadPostsForUser: reload,
+      observeUser: FakeObserveUserUseCase(users),
     );
     addTearDown(() async {
       if (!bloc.isClosed) await bloc.close();
@@ -84,7 +82,7 @@ void main() {
       });
 
       expect(reload.calls, 0);
-      expect(bloc.state.myPosts.value?.items.single.title, 'Hello');
+      expect(bloc.state.posts.value?.items.single.title, 'Hello');
       expect(host.errors, isEmpty);
     });
 
@@ -93,7 +91,7 @@ void main() {
       posts.add(ValueState.loaded(loadedPosts()));
       await pumpEventQueue();
 
-      expect(bloc.state.myPosts.value?.items.single.title, 'Hello');
+      expect(bloc.state.posts.value?.items.single.title, 'Hello');
     });
 
     test('shows an error popup when a failure keeps the previous posts', () async {
@@ -104,8 +102,8 @@ void main() {
       await pumpEventQueue();
 
       expect(host.errors.single.message, 'stale');
-      expect(bloc.state.myPosts.value?.items.single.title, 'Hello');
-      expect(bloc.state.myPosts.error?.message, 'stale');
+      expect(bloc.state.posts.value?.items.single.title, 'Hello');
+      expect(bloc.state.posts.error?.message, 'stale');
     });
 
     test('does not show a popup when the first load fails with no posts', () {
@@ -115,13 +113,13 @@ void main() {
         async.elapse(const Duration(milliseconds: 1));
 
         expect(host.errors, isEmpty);
-        expect(bloc.state.myPosts.error?.message, 'down');
+        expect(bloc.state.posts.error?.message, 'down');
         expect(reload.calls, 1);
       });
     });
   });
 
-  test('reloadMyPosts hides errors and asks the use case to reload', () async {
+  test('reloadPosts hides errors and asks the use case to reload', () async {
     late final PostsPageBloc bloc;
     fakeAsync((async) {
       bloc = buildBloc();
@@ -130,10 +128,31 @@ void main() {
     final hideErrorsBefore = host.hideErrorCount;
     reload.calls = 0;
 
-    await bloc.reloadMyPosts();
+    await bloc.reloadPosts();
 
     expect(host.hideErrorCount, hideErrorsBefore + 1);
     expect(reload.calls, 1);
+  });
+
+  test('takes the avatar from the observed user', () async {
+    final user = BehaviorSubject<ValueState<User>>.seeded(const ValueState.empty(), sync: true);
+    addTearDown(user.close);
+    final bloc = buildBloc(user);
+
+    user.add(
+      ValueState.loaded(
+        User(
+          id: UserId.fromWire('1'),
+          username: 'me',
+          firstName: 'Me',
+          lastName: 'User',
+          imageUrl: 'https://example.com/me.png',
+        ),
+      ),
+    );
+    await pumpEventQueue();
+
+    expect(bloc.state.avatarUrl, 'https://example.com/me.png');
   });
 
   test('openComments pushes the post id', () {

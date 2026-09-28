@@ -1,6 +1,7 @@
 import 'package:core/core.dart';
 
 import '../entities/user.dart';
+import '../entities/user_id.dart';
 import '../entities/users.dart';
 
 abstract interface class UsersRepository {
@@ -10,4 +11,5 @@ abstract interface class UsersRepository {
 
   Future<ValueState<Users>> reloadUsers();
   ValueStream<ValueState<Users>> get users;
+  ValueStream<ValueState<User>> user(UserId userId);
 }

@@ -9,7 +9,7 @@ import '../../../domain/entities/user.dart';
 import '../../../domain/entities/users.dart';
 import '../../../domain/use_cases/observe_users.dart';
 import '../../../domain/use_cases/reload_users.dart';
-import '../../widgets/user_avatar.dart';
+import '../../shared/user_avatar.dart';
 
 import 'bloc.dart';
 

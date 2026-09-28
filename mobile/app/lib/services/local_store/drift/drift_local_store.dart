@@ -86,12 +86,21 @@ class DriftLocalStore with LoggerObject implements LocalStore {
               body: p.body,
               tags: p.tags,
               commentsCount: p.commentsCount,
+              likesCount: Value(p.likesCount),
+              likedByMe: Value(p.likedByMe),
               updatedAt: Value(p.updatedAt),
             ),
           ),
         );
       });
     });
+  }
+
+  @override
+  Future<void> patchPostLikes({required String postId, required int likesCount, required bool likedByMe}) {
+    return (_db.update(_db.postTable)..where((row) => row.id.equals(postId))).write(
+      PostTableCompanion(likesCount: Value(likesCount), likedByMe: Value(likedByMe)),
+    );
   }
 
   @override
@@ -124,12 +133,21 @@ class DriftLocalStore with LoggerObject implements LocalStore {
               userId: c.userId,
               body: c.body,
               username: c.username,
+              likesCount: Value(c.likesCount),
+              likedByMe: Value(c.likedByMe),
               updatedAt: Value(c.updatedAt),
             ),
           ),
         );
       });
     });
+  }
+
+  @override
+  Future<void> patchCommentLikes({required String commentId, required int likesCount, required bool likedByMe}) {
+    return (_db.update(_db.commentTable)..where((row) => row.id.equals(commentId))).write(
+      CommentTableCompanion(likesCount: Value(likesCount), likedByMe: Value(likedByMe)),
+    );
   }
 
   @override
@@ -183,6 +201,8 @@ class DriftLocalStore with LoggerObject implements LocalStore {
     body: row.body,
     tags: row.tags,
     commentsCount: row.commentsCount,
+    likesCount: row.likesCount,
+    likedByMe: row.likedByMe,
     updatedAt: row.updatedAt,
   );
 
@@ -192,6 +212,8 @@ class DriftLocalStore with LoggerObject implements LocalStore {
     userId: row.userId,
     body: row.body,
     username: row.username,
+    likesCount: row.likesCount,
+    likedByMe: row.likedByMe,
     updatedAt: row.updatedAt,
   );
 }
