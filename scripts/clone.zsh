@@ -9,6 +9,7 @@ typeset -r old_app_name="MK Template App"
 typeset -r old_project_name="mk_template_app"
 typeset -r old_bundle_id="com.kakabaev.mk_template_app"
 typeset -r old_ios_team="SCLWX5B849"
+typeset -r old_deep_link_scheme="mk-app"
 typeset -r arrow=">>"
 
 _make_output_path() {
@@ -186,6 +187,7 @@ patch_files() {
     _patch_files "$old_app_name" "$app_name"
     _patch_files "$old_project_name" "$project_name"
     _patch_files "$old_ios_team" "$ios_team"
+    _patch_files "$old_deep_link_scheme" "$deep_link_scheme"
 }
 
 # ------------------------------------------------------------------------------------------------
@@ -222,37 +224,15 @@ _check_project_name() {
     fi
 }
 
+_check_deep_link_scheme() {
+    # RFC 3986 scheme, restricted to lowercase so Android and iOS stay in sync.
+    if [[ ! $deep_link_scheme =~ '^[a-z][a-z0-9+.-]*$' ]]; then
+        die "Deep link scheme must start with a lowercase letter and contain only lowercase letters, digits, '+', '-', or '.'"
+    fi
+}
+
 _parse_bundle_id() {
-    # typeset -g domain_parts=(${(s:.:)domain})
     typeset -g bundle_id_parts=(${(s:.:)bundle_id})
-    # local count="${#domain_parts[@]}"
-    # typeset -g domain_parts_count=count
-    # if [[ $count -lt 3 ]]; then
-    #     die "Domain must be in the format of c1.c2...cN"
-    # fi
-
-    # typeset -g reversed_domain_parts=("${(@Oa)domain_parts}")
-    # typeset -g reversed_domain3_parts_1="${rdp[1]}"
-    # typeset -g reversed_domain3_parts_2="${(j:/:)rdp[2,$((count-1))]}"
-    # typeset -g reversed_domain3_parts_3="${rdp[$count]}"
-
-    # print "reversed_domain3_parts | $reversed_domain3_parts_1.$reversed_domain3_parts_2.$reversed_domain3_parts_3"
-
-    # Get first and last component of the domain
-    # local first_component="${domain_parts[1]}"
-    # local last_component="${domain_parts[$domain_parts_count]}"
-    # print "first   | $first_component"
-    # print "last    | $last_component"
-    
-    # # Get the middle components (excluding first and last)
-    # # local middle_components=("${domain_parts[@]:1:domain_parts_count-2}")
-    # middle_components=("${domain_parts[2,$((domain_parts_count-1))]}")
-
-    # local joined_middle="${(j:.:)middle_components}"
-    # print "joined_middle | $joined_middle"
-
-    # print "direct   | $domain_parts"
-    # print "reversed | $reversed_domain_parts"
 }
 
 print_usage() {
@@ -266,6 +246,7 @@ print_usage() {
     print_bold "    --app_name: the name of the new app"
     print_bold "    --bundle_id: the base bundle id for the new app, like com.domain.app"
     print_bold "    --ios_team: the iOS team id for the new app"
+    print_bold "    --deep_link_scheme: the custom URL scheme for deep links, like my-app"
     print_bold "" 
 }
 
@@ -278,7 +259,9 @@ load_required_arg project_name
 load_required_arg app_name
 load_required_arg bundle_id
 load_required_arg ios_team
+load_required_arg deep_link_scheme
 _check_project_name
+_check_deep_link_scheme
 _parse_bundle_id
 
 # ------------------------------------------------------------------------------------------------
