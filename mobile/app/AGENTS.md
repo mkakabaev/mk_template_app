@@ -11,4 +11,5 @@ Docs:
 - Contract and review checklist: [Clean architecture](/mobile/app/docs/clean-architecture.md)
 - Navigation: [Navigation](/mobile/app/docs/navigation.md)
 - Startup: [Startup](/mobile/app/docs/startup.md)
+- Backend client: [Backend client](/mobile/app/docs/backend-client.md)
 - Repo CI: [GitHub workflows](/docs/github-workflow.md) — [PRs](/docs/github-pr.md), [Distribute Android](/docs/github-distribute-android.md)

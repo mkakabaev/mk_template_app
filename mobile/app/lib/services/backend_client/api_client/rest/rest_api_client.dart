@@ -8,24 +8,19 @@ import 'package:core/core.dart';
 import '../api_client.dart';
 import '../error_mapper.dart';
 
-import 'retrofit/auth_extras.dart';
+import 'retrofit/retrofit_auth_extras.dart';
 import 'retrofit/retrofit_entries.dart';
 import 'retrofit/retrofit_workers.dart';
 
 const _delayZoneKey = #apiClientDelayMilliseconds;
 
-/// REST transport for [ApiClient] (Dio + Retrofit).
 class RestApiClient extends ApiClient {
-  late final RestClient _client;
+  late final RestRetrofitClient _client;
   final _dio = Dio();
 
-  RestApiClient({required String endpoint}) {
+  RestApiClient({required String endpoint, required super.session}) {
     _dio.options.baseUrl = endpoint;
-    // TEMP: do not treat 4xx/5xx as DioException.badResponse.
-    // _dio.options.validateStatus = (_) => true;
     _dio.transformer = RetrofitWorkerBridgeTransformer();
-    // dio.interceptors.add(LogInterceptor(requestBody: true, responseBody: true));
-    // _dio.interceptors.add(PrettyDioLogger());
     _dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {
@@ -35,10 +30,8 @@ class RestApiClient extends ApiClient {
           }
 
           if (options.authMode == AuthMode.bearer) {
-            final credentials = currentCredentials;
+            final credentials = session.credentials.value;
             if (credentials == null) {
-              // An @Auth() route without a session. Reject here rather than sending the request
-              // anonymously and reporting the backend's 401 as the cause.
               handler.reject(DioException(requestOptions: options, error: MyError.unauthorized('Not authenticated')));
               return;
             }
@@ -49,7 +42,7 @@ class RestApiClient extends ApiClient {
         },
       ),
     );
-    _client = RestClient(_dio);
+    _client = RestRetrofitClient(_dio);
   }
 
   @override
@@ -59,19 +52,14 @@ class RestApiClient extends ApiClient {
   FutureResult<SignInResponseDto> signUp(SignUpRequestDto request) => _send((client) => client.register(request));
 
   @override
-  FutureResult<CredentialsHintDto> getCredentialsHint() {
-    const delayMilliseconds = 1000;
-    return _send((client) => client.getCredentialsHint(), delayMilliseconds: delayMilliseconds);
-  }
+  FutureResult<CredentialsHintDto> getCredentialsHint() =>
+      _send((client) => client.getCredentialsHint(), delayMilliseconds: 1000);
 
   @override
   FutureResult<UsersDto> getUsers() => _send((client) => client.getUsers());
 
   @override
-  FutureResult<UserDto> getMyUser() {
-    const delayMilliseconds = 1000;
-    return _send((client) => client.getMyUser(), delayMilliseconds: delayMilliseconds);
-  }
+  FutureResult<UserDto> getMyUser() => _send((client) => client.getMyUser(), delayMilliseconds: 1000);
 
   @override
   FutureResult<PostsDto> getPostsForUser({required UserIdDto userId}) =>
@@ -94,20 +82,13 @@ class RestApiClient extends ApiClient {
       _attempt((client) => client.refresh(RefreshTokenRequestDto(refreshToken: refreshToken)));
 
   @override
-  // ignore: avoid-dynamic
-  MyError parseError(dynamic e) {
+  MyError parseError(Object e) {
     if (e is DioException) {
-      // An interceptor rejected the request with a domain error of its own (missing credentials, for instance).
       final rejection = e.error;
       if (rejection is MyError) {
         return rejection;
       }
 
-      // Note: this code is valid only then Dio raises exception for http status code
-      // (configured in _dio.options.validateStatus, enabled bu default)
-      // The request was made and the server responded with a status code that falls out of the range of 2xx and is also not 304.
-      // We will try to parse is as the legal the error message from the server first
-      // For disabled validation we still parse error body in deserialization worker
       final response = e.response;
       if (response != null) {
         try {
@@ -119,7 +100,6 @@ class RestApiClient extends ApiClient {
         }
       }
 
-      // No response: classify the transport failure so callers (and refresh) can keep the session.
       final originalMessage = e.message;
       return switch (e.type) {
         DioExceptionType.connectionError => MyError.offline(originalMessage ?? 'No connection'),
@@ -133,10 +113,7 @@ class RestApiClient extends ApiClient {
     }
 
     return switch (e) {
-      // HTTP error body: the worker recognized ErrorDto before (or instead of) the success DTO.
-      // Optional-key success DTOs would otherwise parse `{code, message}` as empty data.
       ErrorDto(:final code, :final message) => errorFromApiCode(code, message),
-      // Success DTO missing required keys. API ErrorDto bodies are thrown as [ErrorDto] above.
       MissingRequiredKeysException() => MyError.from(e),
       _ => super.parseError(e),
     };
@@ -145,31 +122,26 @@ class RestApiClient extends ApiClient {
   /// Sends a Retrofit call. Pass [delayMilliseconds] to append `?delay=` so the backend sleeps before responding.
   ///
   /// Endpoints annotated with `@Auth()` get their header from the interceptor. An expired access
-  /// token is refreshed via public `POST /auth/refresh` and the call is repeated once. A refused
-  /// refresh ends the session; [MyErrorType.offline], [MyErrorType.network], or a non-auth server
-  /// failure fails only this request and keeps the session.
-  FutureResult<T> _send<T>(Future<T> Function(RestClient client) requestBody, {int? delayMilliseconds}) async {
+  /// token is refreshed via [BackendSession.refreshSession] and the call is repeated once.
+  FutureResult<T> _send<T>(Future<T> Function(RestRetrofitClient client) requestBody, {int? delayMilliseconds}) async {
     var result = await _attempt(requestBody, delayMilliseconds: delayMilliseconds);
 
     if (result.isError && result.requiredError.type == MyErrorType.tokenExpired) {
-      final tokenRefreshingResult = await refreshToken();
+      final tokenRefreshingResult = await session.refreshSession();
       if (tokenRefreshingResult.isError) {
-        return Result<T>.error(failedRefresh(tokenRefreshingResult.requiredError));
+        return Result<T>.error(tokenRefreshingResult.requiredError);
       }
 
-      // Retry the original request, now with the refreshed credentials
       result = await _attempt(requestBody, delayMilliseconds: delayMilliseconds);
     }
 
-    if (result.isError) {
-      emitError(result.requiredError);
-    }
     return result;
   }
 
-  /// One trip through Dio. Refresh uses this directly so an expired refresh token
-  /// cannot recurse into another refresh.
-  FutureResult<T> _attempt<T>(Future<T> Function(RestClient client) requestBody, {int? delayMilliseconds}) async {
+  FutureResult<T> _attempt<T>(
+    Future<T> Function(RestRetrofitClient client) requestBody, {
+    int? delayMilliseconds,
+  }) async {
     try {
       final Future<T> future;
       if (delayMilliseconds != null) {

@@ -1,18 +1,21 @@
 import 'package:app/app_config.dart';
 import 'package:app/di/di.dart';
-import 'package:app/services/backend_client/api_client/api_client.dart';
-import 'package:app/services/backend_client/api_client/graphql/graphql_api_client.dart';
-import 'package:app/services/backend_client/api_client/rest/rest_api_client.dart';
-import 'package:app/services/backend_client/backend_client_config.dart';
+
+import '../backend_client_config.dart';
+import '../backend_session.dart';
+
+import 'api_client.dart';
+import 'graphql/graphql_api_client.dart';
+import 'rest/rest_api_client.dart';
 
 @module
 abstract class ApiClientModule {
   @lazySingleton
-  ApiClient apiClient(AppConfig config) {
+  ApiClient apiClient(AppConfig config, BackendSession session) {
     final bcConfig = config.backendClient;
     return switch (bcConfig) {
-      RestAndWinSocketClientConfig() => RestApiClient(endpoint: bcConfig.urlString),
-      GraphqlClientConfig() => GraphqlApiClient(endpoint: bcConfig.urlString),
+      RestAndWinSocketClientConfig(:final baseUrl) => RestApiClient(endpoint: baseUrl, session: session),
+      GraphqlClientConfig(:final baseUrl) => GraphqlApiClient(endpoint: baseUrl, session: session),
     };
   }
 }

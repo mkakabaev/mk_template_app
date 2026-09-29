@@ -4,6 +4,7 @@ import 'package:mk_kit/mk_kit.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/services/backend_client/api_client/api_client.dart';
+import 'package:app/services/backend_client/backend_session.dart';
 import 'package:app/services/secure_storage/secure_storage.dart';
 import 'package:core/core.dart';
 
@@ -18,6 +19,7 @@ import '../dtos/saved_credentials_dto.dart';
 @LazySingleton(as: AuthRepository)
 class AuthRepositoryImpl with LoggerObject, DescriptionProvider implements AuthRepository {
   final ApiClient _apiClient;
+  final BackendSession _backendSession;
   final SecureStorage _secureStorage;
   final _disposeBag = DisposeBag();
   final _sessionSubject = BehaviorSubject<AuthSession>.seeded(const AuthSession.initial());
@@ -29,21 +31,21 @@ class AuthRepositoryImpl with LoggerObject, DescriptionProvider implements AuthR
   List<AuthSessionGate> _gates = const [];
   var _initialized = false;
 
-  /// Last credentials this repository published. A different value on [ApiClient.credentials] is a token refresh.
-  ApiClientCredentials? _publishedCredentials;
+  /// Last credentials this repository published. A different value on [BackendSession.credentials] is a token refresh.
+  BackendCredentials? _publishedCredentials;
 
-  AuthRepositoryImpl(this._apiClient, this._secureStorage) {
-    // Auto sign-out on 401
+  AuthRepositoryImpl(this._apiClient, this._backendSession, this._secureStorage) {
+    // Auto sign-out on session-ending unauthorized (refused refresh).
     _disposeBag.subscriptions <<
-        _apiClient.errors.listen((error) {
+        _backendSession.errors.listen((error) {
           if (error.type == MyErrorType.unauthorized) {
             unawaited(signOut());
           }
         });
 
-    // Token refresh updates the session from inside the client. Sign-in, restore, and sign-out publish first, so they do not land here.
+    // Token refresh updates credentials from inside BackendSession. Sign-in, restore, and sign-out publish first, so they do not land here.
     _disposeBag.subscriptions <<
-        _apiClient.credentials.listen((credentials) {
+        _backendSession.credentials.listen((credentials) {
           if (credentials == null || credentials == _publishedCredentials) {
             return;
           }
@@ -174,9 +176,9 @@ class AuthRepositoryImpl with LoggerObject, DescriptionProvider implements AuthR
     return result.asVoid;
   }
 
-  void _publishCredentials(ApiClientCredentials? credentials) {
+  void _publishCredentials(BackendCredentials? credentials) {
     _publishedCredentials = credentials;
-    _apiClient.setCredentials(credentials);
+    _backendSession.setCredentials(credentials);
   }
 
   Future<void> _establishSession(SignInResponseDto dto) async {

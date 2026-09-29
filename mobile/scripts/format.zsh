@@ -9,7 +9,7 @@ while IFS= read -r -d $'\0' file; do
   relative_path="${file#"$mobile_directory"/}"
 
   case "$relative_path" in
-    */generated/* | *.g.dart | *.gen.dart | *_generated.dart | *.freezed.dart | *.mocks.dart | */injectable.config.dart)
+    */generated/* | *.g.dart | *.gen.dart | *.graphql.dart | *_generated.dart | *.freezed.dart | *.mocks.dart | */injectable.config.dart)
       continue
       ;;
   esac

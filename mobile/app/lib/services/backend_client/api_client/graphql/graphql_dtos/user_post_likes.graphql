@@ -1,0 +1,8 @@
+subscription UserPostLikes($userId: String!) {
+  userPostLikes(userId: $userId) {
+    targetType
+    targetId
+    likesCount
+    likedByMe
+  }
+}

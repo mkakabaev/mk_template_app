@@ -5,34 +5,40 @@ import 'dart:io';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:app/services/backend_client/api_client/api_client.dart';
+import 'package:app/services/backend_client/api_client/dtos/dtos.dart';
 import 'package:app/services/backend_client/realtime/web_socket/websocket_realtime_client.dart';
 
 import '../../../support/fakes/api_client_fake.dart';
+import '../../../support/fakes/backend_session_fake.dart';
 
 void main() {
   test('auth rejection refreshes and replays subscriptions on the new token', () async {
     final server = await _SocketServer.start();
-    final api = _ScriptedApi();
-    final client = WebSocketRealtimeClient(realtimeUrlString: _wsUrl(server.port), apiClient: api);
-    api.refreshedCredentials = (token: 'new', refreshToken: 'r', userId: 'u');
+    final session = FakeBackendSession();
+    final api = FakeApiClient(session: session);
+    final client = WebSocketRealtimeClient(realtimeUrlString: _wsUrl(server.port), session: session);
+    api.refreshResult = Result.value(
+      const SignInResponseDto(username: 'u', token: 'new', refreshToken: 'r', userId: 'u'),
+    );
 
     client.subscribeUserPosts('user-1');
-    api.setCredentials((token: 'old', refreshToken: 'r', userId: 'u'));
+    session.setCredentials((token: 'old', refreshToken: 'r', userId: 'u'));
 
     final rejected = await server.nextConnection().timeout(
       const Duration(seconds: 5),
-      onTimeout: () =>
-          throw StateError('no first connection refresh=${api.refreshCalls} connections=${server.connectionCount}'),
+      onTimeout: () => throw StateError(
+        'no first connection refresh=${api.refreshTokens.length} connections=${server.connectionCount}',
+      ),
     );
     expect(rejected.token, 'old');
     await rejected.close(1008);
 
-    await _until(() => api.refreshCalls == 1);
+    await _until(() => api.refreshTokens.length == 1);
     final accepted = await server.nextConnection().timeout(
       const Duration(seconds: 5),
-      onTimeout: () =>
-          throw StateError('no second connection refresh=${api.refreshCalls} connections=${server.connectionCount}'),
+      onTimeout: () => throw StateError(
+        'no second connection refresh=${api.refreshTokens.length} connections=${server.connectionCount}',
+      ),
     );
     expect(accepted.token, 'new');
     final message =
@@ -42,19 +48,20 @@ void main() {
 
     await Future<void>.delayed(const Duration(milliseconds: 1200));
     expect(server.connectionCount, 2);
-    expect(api.refreshCalls, 1);
+    expect(api.refreshTokens, ['r']);
 
     await client.dispose();
-    await api.dispose();
+    await session.dispose();
     await server.close();
   });
 
   test('a dropped socket reconnects and replays subscriptions added while down', () async {
     final server = await _SocketServer.start();
-    final api = _ScriptedApi();
-    final client = WebSocketRealtimeClient(realtimeUrlString: _wsUrl(server.port), apiClient: api);
+    final session = FakeBackendSession();
+    final api = FakeApiClient(session: session);
+    final client = WebSocketRealtimeClient(realtimeUrlString: _wsUrl(server.port), session: session);
 
-    api.setCredentials((token: 'tok', refreshToken: 'r', userId: 'u'));
+    session.setCredentials((token: 'tok', refreshToken: 'r', userId: 'u'));
     final first = await server.nextConnection().timeout(const Duration(seconds: 5));
     client.subscribeUserPosts('user-1');
     final subscribed =
@@ -66,38 +73,40 @@ void main() {
 
     final second = await server.nextConnection().timeout(const Duration(seconds: 5));
     expect(second.token, 'tok');
-    expect(api.refreshCalls, 0);
+    expect(api.refreshTokens, isEmpty);
     final replay = jsonDecode(await second.nextMessage().timeout(const Duration(seconds: 5))) as Map<String, dynamic>;
     expect(replay['userIds'], ['user-1', 'user-2']);
 
     await client.dispose();
-    await api.dispose();
+    await session.dispose();
     await server.close();
   });
 
   test('a rejected socket retries refresh while the network is down', () async {
     final server = await _SocketServer.start();
-    final api = _ScriptedApi();
+    final session = FakeBackendSession();
+    final api = FakeApiClient(session: session);
     api.refreshResult = Result.error(MyError.network('offline'));
-    final client = WebSocketRealtimeClient(realtimeUrlString: _wsUrl(server.port), apiClient: api);
+    final client = WebSocketRealtimeClient(realtimeUrlString: _wsUrl(server.port), session: session);
 
     client.subscribeUserPosts('user-1');
-    api.setCredentials((token: 'old', refreshToken: 'r', userId: 'u'));
+    session.setCredentials((token: 'old', refreshToken: 'r', userId: 'u'));
     final rejected = await server.nextConnection().timeout(const Duration(seconds: 5));
     await rejected.close(1008);
 
-    await _until(() => api.refreshCalls == 1);
+    await _until(() => api.refreshTokens.length == 1);
     await Future<void>.delayed(const Duration(milliseconds: 200));
     expect(server.connectionCount, 1);
 
-    api.refreshResult = Result.value(null);
-    api.refreshedCredentials = (token: 'new', refreshToken: 'r', userId: 'u');
+    api.refreshResult = Result.value(
+      const SignInResponseDto(username: 'u', token: 'new', refreshToken: 'r', userId: 'u'),
+    );
     final accepted = await server.nextConnection().timeout(const Duration(seconds: 5));
     expect(accepted.token, 'new');
-    expect(api.refreshCalls, greaterThanOrEqualTo(2));
+    expect(api.refreshTokens.length, greaterThanOrEqualTo(2));
 
     await client.dispose();
-    await api.dispose();
+    await session.dispose();
     await server.close();
   });
 }
@@ -111,22 +120,6 @@ Future<void> _until(bool Function() done) async {
       fail('timed out');
     }
     await Future<void>.delayed(const Duration(milliseconds: 20));
-  }
-}
-
-class _ScriptedApi extends FakeApiClient {
-  Result<void> refreshResult = Result.value(null);
-  ApiClientCredentials? refreshedCredentials;
-  var refreshCalls = 0;
-
-  @override
-  FutureResult<void> refreshSession() async {
-    refreshCalls += 1;
-    final result = refreshResult;
-    if (result.isValue && refreshedCredentials != null) {
-      setCredentials(refreshedCredentials);
-    }
-    return result;
   }
 }
 

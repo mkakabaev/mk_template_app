@@ -109,6 +109,7 @@ import 'package:app/services/backend_client/api_client/api_client.dart'
     as _i1005;
 import 'package:app/services/backend_client/api_client/api_client_module.dart'
     as _i969;
+import 'package:app/services/backend_client/backend_session.dart' as _i812;
 import 'package:app/services/backend_client/realtime/realtime_client.dart'
     as _i215;
 import 'package:app/services/backend_client/realtime/realtime_client_module.dart'
@@ -152,6 +153,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i232.SignUpRoute>(() => _i232.SignUpRoute());
     gh.lazySingleton<_i868.UserPostsRoute>(() => _i868.UserPostsRoute());
     gh.lazySingleton<_i528.UserProfileRoute>(() => _i528.UserProfileRoute());
+    gh.lazySingleton<_i812.BackendSession>(() => _i812.BackendSession());
     gh.lazySingleton<_i158.PreferencesStorage>(
       () => _i158.PreferencesStorage(),
     );
@@ -187,18 +189,22 @@ extension GetItInjectableX on _i174.GetIt {
       ),
     );
     gh.lazySingleton<_i1005.ApiClient>(
-      () => apiClientModule.apiClient(gh<_i433.AppConfig>()),
-    );
-    gh.lazySingleton<_i765.AuthRepository>(
-      () => _i159.AuthRepositoryImpl(
-        gh<_i1005.ApiClient>(),
-        gh<_i339.SecureStorage>(),
+      () => apiClientModule.apiClient(
+        gh<_i433.AppConfig>(),
+        gh<_i812.BackendSession>(),
       ),
     );
     gh.lazySingleton<_i215.RealtimeClient>(
       () => realtimeClientModule.realtimeClient(
         gh<_i433.AppConfig>(),
+        gh<_i812.BackendSession>(),
+      ),
+    );
+    gh.lazySingleton<_i765.AuthRepository>(
+      () => _i159.AuthRepositoryImpl(
         gh<_i1005.ApiClient>(),
+        gh<_i812.BackendSession>(),
+        gh<_i339.SecureStorage>(),
       ),
     );
     gh.factory<_i989.GetCredentialsHintUseCase>(

@@ -20,6 +20,13 @@ type CredentialsHint {
 """Date with time (isoformat)"""
 scalar DateTime
 
+type LikeEvent {
+  targetType: String!
+  targetId: String!
+  likesCount: Int!
+  likedByMe: Boolean!
+}
+
 type LikeState {
   likesCount: Int!
   likedByMe: Boolean!
@@ -70,6 +77,11 @@ type User {
   firstName: String!
   lastName: String!
   image: String
+}
+
+type Subscription {
+  userPostLikes(userId: String!): LikeEvent!
+  postCommentLikes(postId: String!): LikeEvent!
 }
 
 type Users {

@@ -56,6 +56,7 @@ backend/data/*.db-wal
 backend/data/*.db-shm
 backend/.env
 mobile/app/build/
+mobile/app/test_runners/.github-runner/
 mobile/**/build/
 mobile/app/ios/Pods/
 mobile/app/ios/.symlinks/

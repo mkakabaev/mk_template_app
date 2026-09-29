@@ -13,7 +13,7 @@ import 'package:app/features/posts/domain/entities/posts.dart';
 import 'package:app/features/posts/domain/use_cases/observe_posts_for_user.dart';
 import 'package:app/features/posts/domain/use_cases/reload_posts_for_user.dart';
 import 'package:app/features/posts/presentation/pages/posts_riverpod/page.dart';
-import 'package:app/features/users/presentation/shared/user_avatar.dart';
+import 'package:app/features/users/users_ui.dart';
 import 'package:app/features/users/users.dart';
 import 'package:app/navigation/routes/post_comments+riverpod.dart';
 import 'package:app/ui/ui.dart';
