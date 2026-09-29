@@ -1,0 +1,8 @@
+mutation Refresh($refreshToken: String!, $expiresInSeconds: Int) {
+  refresh(refreshToken: $refreshToken, expiresInSeconds: $expiresInSeconds) {
+    id
+    username
+    accessToken
+    refreshToken
+  }
+}

@@ -1,0 +1,8 @@
+mutation Login($username: String!, $password: String!, $expiresInSeconds: Int) {
+  login(username: $username, password: $password, expiresInSeconds: $expiresInSeconds) {
+    id
+    username
+    accessToken
+    refreshToken
+  }
+}

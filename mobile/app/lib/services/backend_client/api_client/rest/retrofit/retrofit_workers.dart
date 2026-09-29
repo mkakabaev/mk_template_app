@@ -4,7 +4,7 @@ import 'package:core/core.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' as foundation;
 
-import '../dtos/error_dto.dart';
+import '../../dtos/error_dto.dart';
 
 //
 // The collection of utils to make Dio->Retrofit serialize/deserialize DTOs efficiently

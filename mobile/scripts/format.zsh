@@ -17,7 +17,7 @@ while IFS= read -r -d $'\0' file; do
   dart_files+=("$file")
 done < <(
   find "$mobile_directory" \
-    \( -type d \( -name .dart_tool -o -name build \) -prune \) -o \
+    \( -type d \( -name .dart_tool -o -name build -o -name .github-runner \) -prune \) -o \
     \( -type f -name '*.dart' -print0 \)
 )
 

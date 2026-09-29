@@ -105,12 +105,18 @@ import 'package:app/navigation/routes/sign_up.dart' as _i232;
 import 'package:app/navigation/routes/user_posts.dart' as _i868;
 import 'package:app/navigation/routes/user_profile.dart' as _i528;
 import 'package:app/navigation/routes/users.dart' as _i691;
-import 'package:app/services/api_client/api_client.dart' as _i595;
+import 'package:app/services/backend_client/api_client/api_client.dart'
+    as _i1005;
+import 'package:app/services/backend_client/api_client/api_client_module.dart'
+    as _i969;
+import 'package:app/services/backend_client/realtime/realtime_client.dart'
+    as _i215;
+import 'package:app/services/backend_client/realtime/realtime_client_module.dart'
+    as _i289;
 import 'package:app/services/local_store/local_store.dart' as _i978;
 import 'package:app/services/local_store/local_store_module.dart' as _i454;
 import 'package:app/services/preferences_storage/preferences_storage.dart'
     as _i158;
-import 'package:app/services/realtime/realtime_client.dart' as _i657;
 import 'package:app/services/secure_storage/secure_storage.dart' as _i339;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
@@ -124,6 +130,8 @@ extension GetItInjectableX on _i174.GetIt {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
     final appConfigModule = _$AppConfigModule();
     final localStoreModule = _$LocalStoreModule();
+    final apiClientModule = _$ApiClientModule();
+    final realtimeClientModule = _$RealtimeClientModule();
     gh.lazySingleton<_i433.AppConfig>(() => appConfigModule.appConfig());
     gh.lazySingleton<_i133.AppRuntime>(() => _i133.AppRuntime());
     gh.lazySingleton<_i328.BadRoutePageRoute>(() => _i328.BadRoutePageRoute());
@@ -178,16 +186,19 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i133.AppRuntime>(),
       ),
     );
-    gh.lazySingleton<_i595.ApiClient>(
-      () => _i595.ApiClient(gh<_i433.AppConfig>()),
-    );
-    gh.lazySingleton<_i657.RealtimeClient>(
-      () => _i657.RealtimeClient(gh<_i433.AppConfig>(), gh<_i595.ApiClient>()),
+    gh.lazySingleton<_i1005.ApiClient>(
+      () => apiClientModule.apiClient(gh<_i433.AppConfig>()),
     );
     gh.lazySingleton<_i765.AuthRepository>(
       () => _i159.AuthRepositoryImpl(
-        gh<_i595.ApiClient>(),
+        gh<_i1005.ApiClient>(),
         gh<_i339.SecureStorage>(),
+      ),
+    );
+    gh.lazySingleton<_i215.RealtimeClient>(
+      () => realtimeClientModule.realtimeClient(
+        gh<_i433.AppConfig>(),
+        gh<_i1005.ApiClient>(),
       ),
     );
     gh.factory<_i989.GetCredentialsHintUseCase>(
@@ -210,7 +221,7 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i83.UsersRepository>(
       () => _i415.UsersRepositoryImpl(
-        gh<_i595.ApiClient>(),
+        gh<_i1005.ApiClient>(),
         gh<_i978.LocalStore>(),
         gh<_i489.ObserveAuthSessionUseCase>(),
       ),
@@ -256,17 +267,17 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i830.PostsRepository>(
       () => _i466.PostsRepositoryImpl(
-        gh<_i595.ApiClient>(),
+        gh<_i1005.ApiClient>(),
         gh<_i978.LocalStore>(),
-        gh<_i657.RealtimeClient>(),
+        gh<_i215.RealtimeClient>(),
         gh<_i568.ObserveMyUserUseCase>(),
       ),
     );
     gh.lazySingleton<_i240.CommentsRepository>(
       () => _i1021.CommentsRepositoryImpl(
-        gh<_i595.ApiClient>(),
+        gh<_i1005.ApiClient>(),
         gh<_i978.LocalStore>(),
-        gh<_i657.RealtimeClient>(),
+        gh<_i215.RealtimeClient>(),
         gh<_i568.ObserveMyUserUseCase>(),
       ),
     );
@@ -326,3 +337,7 @@ extension GetItInjectableX on _i174.GetIt {
 class _$AppConfigModule extends _i433.AppConfigModule {}
 
 class _$LocalStoreModule extends _i454.LocalStoreModule {}
+
+class _$ApiClientModule extends _i969.ApiClientModule {}
+
+class _$RealtimeClientModule extends _i289.RealtimeClientModule {}

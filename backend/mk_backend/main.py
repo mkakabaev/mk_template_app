@@ -8,6 +8,7 @@ from fastapi.responses import JSONResponse
 
 from mk_backend.config import Settings
 from mk_backend.database import create_engine_from_url, ensure_post_created_at, session_factory
+from mk_backend.graphql.schema import graphql_router
 from mk_backend.like_notify import LikeNotifier
 from mk_backend.middleware import AccessTokenTtlMiddleware, DelayQueryMiddleware, LogResponseBodyMiddleware
 from mk_backend.models import Base
@@ -75,6 +76,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             message = f"{loc}: {message}"
         return JSONResponse(status_code=422, content={"code": "VALIDATION_ERROR", "message": message})
 
+    app.include_router(graphql_router, prefix="/graphql")
     app.include_router(auth.router)
     app.include_router(users.router)
     app.include_router(posts.router)

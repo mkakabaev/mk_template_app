@@ -1,0 +1,6 @@
+mutation TogglePostLike($postId: String!) {
+  togglePostLike(postId: $postId) {
+    likesCount
+    likedByMe
+  }
+}

@@ -9,7 +9,7 @@ import 'package:app/features/auth/domain/entities/auth_session_gate.dart';
 import 'package:app/features/auth/domain/entities/credentials_hint.dart';
 import 'package:app/features/auth/domain/entities/sign_in_request.dart';
 import 'package:app/features/auth/domain/entities/sign_up_request.dart';
-import 'package:app/services/api_client/api_client.dart';
+import 'package:app/services/backend_client/api_client/api_client.dart';
 import 'package:app/services/secure_storage/secure_storage.dart';
 
 import '../../../../support/fakes/api_client_fake.dart';

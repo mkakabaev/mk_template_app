@@ -1,0 +1,8 @@
+mutation Register($username: String!, $password: String!, $firstName: String, $lastName: String) {
+  register(username: $username, password: $password, firstName: $firstName, lastName: $lastName) {
+    id
+    username
+    accessToken
+    refreshToken
+  }
+}

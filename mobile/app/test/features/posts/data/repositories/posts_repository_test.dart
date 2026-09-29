@@ -6,9 +6,9 @@ import 'package:app/features/posts/domain/entities/post.dart';
 import 'package:app/features/posts/domain/entities/post_id.dart';
 import 'package:app/features/posts/domain/entities/posts.dart';
 import 'package:app/features/users/users.dart';
-import 'package:app/services/api_client/api_client.dart';
+import 'package:app/services/backend_client/api_client/api_client.dart';
 import 'package:app/services/local_store/local_store.dart';
-import 'package:app/services/realtime/dtos/like_updated_message_dto.dart';
+import 'package:app/services/backend_client/realtime/dtos/like_updated_message_dto.dart';
 
 import '../../../../support/fakes/api_client_fake.dart';
 import '../../../../support/fakes/local_store_fake.dart';
