@@ -23,14 +23,13 @@ void main() {
   setUp(() {
     api = FakeApiClient();
     store = FakeLocalStore();
-    realtime = FakeRealtimeClient(api);
+    realtime = FakeRealtimeClient();
     users = BehaviorSubject<ValueState<User>>();
   });
 
   tearDown(() async {
     await realtime.dispose();
     await users.close();
-    await api.dispose();
     await store.close();
   });
 

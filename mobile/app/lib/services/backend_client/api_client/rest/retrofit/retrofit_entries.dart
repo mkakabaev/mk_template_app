@@ -4,15 +4,16 @@ import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 
 import '../../dtos/dtos.dart';
-import 'auth_extras.dart';
-import 'retrofit_workers.dart'
-    show compute; // this imports overrides Flutter's compute() function. see retrofit_worker.dart for details
+
+import 'retrofit_auth_extras.dart';
+// this imports overrides Flutter's compute() function. see retrofit_worker.dart for details
+import 'retrofit_workers.dart' show compute;
 
 part 'retrofit_entries.g.dart';
 
 @RestApi(parser: Parser.FlutterCompute) // See explanations in retrofit_worker.dart
-abstract class RestClient {
-  factory RestClient(Dio dio, {String baseUrl}) = _RestClient;
+abstract class RestRetrofitClient {
+  factory RestRetrofitClient(Dio dio, {String baseUrl}) = _RestRetrofitClient;
 
   @POST('/auth/login')
   Future<SignInResponseDto> signIn(@Body() SignInRequestDto request);

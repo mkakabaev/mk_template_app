@@ -62,16 +62,15 @@ class Variables$Mutation$Register {
     return result$data;
   }
 
-  CopyWith$Variables$Mutation$Register<Variables$Mutation$Register>
-  get copyWith => CopyWith$Variables$Mutation$Register(this, (i) => i);
+  CopyWith$Variables$Mutation$Register<Variables$Mutation$Register> get copyWith =>
+      CopyWith$Variables$Mutation$Register(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Variables$Mutation$Register ||
-        runtimeType != other.runtimeType) {
+    if (other is! Variables$Mutation$Register || runtimeType != other.runtimeType) {
       return false;
     }
     final l$username = username;
@@ -86,8 +85,7 @@ class Variables$Mutation$Register {
     }
     final l$firstName = firstName;
     final lOther$firstName = other.firstName;
-    if (_$data.containsKey('firstName') !=
-        other._$data.containsKey('firstName')) {
+    if (_$data.containsKey('firstName') != other._$data.containsKey('firstName')) {
       return false;
     }
     if (l$firstName != lOther$firstName) {
@@ -95,8 +93,7 @@ class Variables$Mutation$Register {
     }
     final l$lastName = lastName;
     final lOther$lastName = other.lastName;
-    if (_$data.containsKey('lastName') !=
-        other._$data.containsKey('lastName')) {
+    if (_$data.containsKey('lastName') != other._$data.containsKey('lastName')) {
       return false;
     }
     if (l$lastName != lOther$lastName) {
@@ -126,19 +123,12 @@ abstract class CopyWith$Variables$Mutation$Register<TRes> {
     TRes Function(Variables$Mutation$Register) then,
   ) = _CopyWithImpl$Variables$Mutation$Register;
 
-  factory CopyWith$Variables$Mutation$Register.stub(TRes res) =
-      _CopyWithStubImpl$Variables$Mutation$Register;
+  factory CopyWith$Variables$Mutation$Register.stub(TRes res) = _CopyWithStubImpl$Variables$Mutation$Register;
 
-  TRes call({
-    String? username,
-    String? password,
-    String? firstName,
-    String? lastName,
-  });
+  TRes call({String? username, String? password, String? firstName, String? lastName});
 }
 
-class _CopyWithImpl$Variables$Mutation$Register<TRes>
-    implements CopyWith$Variables$Mutation$Register<TRes> {
+class _CopyWithImpl$Variables$Mutation$Register<TRes> implements CopyWith$Variables$Mutation$Register<TRes> {
   _CopyWithImpl$Variables$Mutation$Register(this._instance, this._then);
 
   final Variables$Mutation$Register _instance;
@@ -155,28 +145,20 @@ class _CopyWithImpl$Variables$Mutation$Register<TRes>
   }) => _then(
     Variables$Mutation$Register._({
       ..._instance._$data,
-      if (username != _undefined && username != null)
-        'username': (username as String),
-      if (password != _undefined && password != null)
-        'password': (password as String),
+      if (username != _undefined && username != null) 'username': (username as String),
+      if (password != _undefined && password != null) 'password': (password as String),
       if (firstName != _undefined) 'firstName': (firstName as String?),
       if (lastName != _undefined) 'lastName': (lastName as String?),
     }),
   );
 }
 
-class _CopyWithStubImpl$Variables$Mutation$Register<TRes>
-    implements CopyWith$Variables$Mutation$Register<TRes> {
+class _CopyWithStubImpl$Variables$Mutation$Register<TRes> implements CopyWith$Variables$Mutation$Register<TRes> {
   _CopyWithStubImpl$Variables$Mutation$Register(this._res);
 
   TRes _res;
 
-  call({
-    String? username,
-    String? password,
-    String? firstName,
-    String? lastName,
-  }) => _res;
+  call({String? username, String? password, String? firstName, String? lastName}) => _res;
 }
 
 class Mutation$Register {
@@ -186,9 +168,7 @@ class Mutation$Register {
     final l$register = json['register'];
     final l$$__typename = json['__typename'];
     return Mutation$Register(
-      register: Mutation$Register$register.fromJson(
-        (l$register as Map<String, dynamic>),
-      ),
+      register: Mutation$Register$register.fromJson((l$register as Map<String, dynamic>)),
       $__typename: (l$$__typename as String),
     );
   }
@@ -236,25 +216,20 @@ class Mutation$Register {
 }
 
 extension UtilityExtension$Mutation$Register on Mutation$Register {
-  CopyWith$Mutation$Register<Mutation$Register> get copyWith =>
-      CopyWith$Mutation$Register(this, (i) => i);
+  CopyWith$Mutation$Register<Mutation$Register> get copyWith => CopyWith$Mutation$Register(this, (i) => i);
 }
 
 abstract class CopyWith$Mutation$Register<TRes> {
-  factory CopyWith$Mutation$Register(
-    Mutation$Register instance,
-    TRes Function(Mutation$Register) then,
-  ) = _CopyWithImpl$Mutation$Register;
+  factory CopyWith$Mutation$Register(Mutation$Register instance, TRes Function(Mutation$Register) then) =
+      _CopyWithImpl$Mutation$Register;
 
-  factory CopyWith$Mutation$Register.stub(TRes res) =
-      _CopyWithStubImpl$Mutation$Register;
+  factory CopyWith$Mutation$Register.stub(TRes res) = _CopyWithStubImpl$Mutation$Register;
 
   TRes call({Mutation$Register$register? register, String? $__typename});
   CopyWith$Mutation$Register$register<TRes> get register;
 }
 
-class _CopyWithImpl$Mutation$Register<TRes>
-    implements CopyWith$Mutation$Register<TRes> {
+class _CopyWithImpl$Mutation$Register<TRes> implements CopyWith$Mutation$Register<TRes> {
   _CopyWithImpl$Mutation$Register(this._instance, this._then);
 
   final Mutation$Register _instance;
@@ -263,39 +238,29 @@ class _CopyWithImpl$Mutation$Register<TRes>
 
   static const _undefined = <dynamic, dynamic>{};
 
-  TRes call({
-    Object? register = _undefined,
-    Object? $__typename = _undefined,
-  }) => _then(
+  TRes call({Object? register = _undefined, Object? $__typename = _undefined}) => _then(
     Mutation$Register(
       register: register == _undefined || register == null
           ? _instance.register
           : (register as Mutation$Register$register),
-      $__typename: $__typename == _undefined || $__typename == null
-          ? _instance.$__typename
-          : ($__typename as String),
+      $__typename: $__typename == _undefined || $__typename == null ? _instance.$__typename : ($__typename as String),
     ),
   );
 
   CopyWith$Mutation$Register$register<TRes> get register {
     final local$register = _instance.register;
-    return CopyWith$Mutation$Register$register(
-      local$register,
-      (e) => call(register: e),
-    );
+    return CopyWith$Mutation$Register$register(local$register, (e) => call(register: e));
   }
 }
 
-class _CopyWithStubImpl$Mutation$Register<TRes>
-    implements CopyWith$Mutation$Register<TRes> {
+class _CopyWithStubImpl$Mutation$Register<TRes> implements CopyWith$Mutation$Register<TRes> {
   _CopyWithStubImpl$Mutation$Register(this._res);
 
   TRes _res;
 
   call({Mutation$Register$register? register, String? $__typename}) => _res;
 
-  CopyWith$Mutation$Register$register<TRes> get register =>
-      CopyWith$Mutation$Register$register.stub(_res);
+  CopyWith$Mutation$Register$register<TRes> get register => CopyWith$Mutation$Register$register.stub(_res);
 }
 
 const documentNodeMutationRegister = DocumentNode(
@@ -318,19 +283,13 @@ const documentNodeMutationRegister = DocumentNode(
         ),
         VariableDefinitionNode(
           variable: VariableNode(name: NameNode(value: 'firstName')),
-          type: NamedTypeNode(
-            name: NameNode(value: 'String'),
-            isNonNull: false,
-          ),
+          type: NamedTypeNode(name: NameNode(value: 'String'), isNonNull: false),
           defaultValue: DefaultValueNode(value: null),
           directives: [],
         ),
         VariableDefinitionNode(
           variable: VariableNode(name: NameNode(value: 'lastName')),
-          type: NamedTypeNode(
-            name: NameNode(value: 'String'),
-            isNonNull: false,
-          ),
+          type: NamedTypeNode(name: NameNode(value: 'String'), isNonNull: false),
           defaultValue: DefaultValueNode(value: null),
           directives: [],
         ),
@@ -412,15 +371,10 @@ const documentNodeMutationRegister = DocumentNode(
     ),
   ],
 );
-Mutation$Register _parserFn$Mutation$Register(Map<String, dynamic> data) =>
-    Mutation$Register.fromJson(data);
-typedef OnMutationCompleted$Mutation$Register = FutureOr<void> Function(
-  Map<String, dynamic>?,
-  Mutation$Register?,
-);
+Mutation$Register _parserFn$Mutation$Register(Map<String, dynamic> data) => Mutation$Register.fromJson(data);
+typedef OnMutationCompleted$Mutation$Register = FutureOr<void> Function(Map<String, dynamic>?, Mutation$Register?);
 
-class Options$Mutation$Register
-    extends graphql.MutationOptions<Mutation$Register> {
+class Options$Mutation$Register extends graphql.MutationOptions<Mutation$Register> {
   Options$Mutation$Register({
     String? operationName,
     required Variables$Mutation$Register variables,
@@ -444,10 +398,7 @@ class Options$Mutation$Register
          context: context,
          onCompleted: onCompleted == null
              ? null
-             : (data) => onCompleted(
-                 data,
-                 data == null ? null : _parserFn$Mutation$Register(data),
-               ),
+             : (data) => onCompleted(data, data == null ? null : _parserFn$Mutation$Register(data)),
          update: update,
          onError: onError,
          document: documentNodeMutationRegister,
@@ -458,15 +409,12 @@ class Options$Mutation$Register
 
   @override
   List<Object?> get properties => [
-    ...super.onCompleted == null
-        ? super.properties
-        : super.properties.where((property) => property != onCompleted),
+    ...super.onCompleted == null ? super.properties : super.properties.where((property) => property != onCompleted),
     onCompletedWithParsed,
   ];
 }
 
-class WatchOptions$Mutation$Register
-    extends graphql.WatchQueryOptions<Mutation$Register> {
+class WatchOptions$Mutation$Register extends graphql.WatchQueryOptions<Mutation$Register> {
   WatchOptions$Mutation$Register({
     String? operationName,
     required Variables$Mutation$Register variables,
@@ -498,13 +446,11 @@ class WatchOptions$Mutation$Register
 }
 
 extension ClientExtension$Mutation$Register on graphql.GraphQLClient {
-  Future<graphql.QueryResult<Mutation$Register>> mutate$Register(
-    Options$Mutation$Register options,
-  ) async => await this.mutate(options);
+  Future<graphql.QueryResult<Mutation$Register>> mutate$Register(Options$Mutation$Register options) async =>
+      await this.mutate(options);
 
-  graphql.ObservableQuery<Mutation$Register> watchMutation$Register(
-    WatchOptions$Mutation$Register options,
-  ) => this.watchMutation(options);
+  graphql.ObservableQuery<Mutation$Register> watchMutation$Register(WatchOptions$Mutation$Register options) =>
+      this.watchMutation(options);
 }
 
 class Mutation$Register$register {
@@ -563,13 +509,7 @@ class Mutation$Register$register {
     final l$accessToken = accessToken;
     final l$refreshToken = refreshToken;
     final l$$__typename = $__typename;
-    return Object.hashAll([
-      l$id,
-      l$username,
-      l$accessToken,
-      l$refreshToken,
-      l$$__typename,
-    ]);
+    return Object.hashAll([l$id, l$username, l$accessToken, l$refreshToken, l$$__typename]);
   }
 
   @override
@@ -577,8 +517,7 @@ class Mutation$Register$register {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Mutation$Register$register ||
-        runtimeType != other.runtimeType) {
+    if (other is! Mutation$Register$register || runtimeType != other.runtimeType) {
       return false;
     }
     final l$id = id;
@@ -610,10 +549,9 @@ class Mutation$Register$register {
   }
 }
 
-extension UtilityExtension$Mutation$Register$register
-    on Mutation$Register$register {
-  CopyWith$Mutation$Register$register<Mutation$Register$register>
-  get copyWith => CopyWith$Mutation$Register$register(this, (i) => i);
+extension UtilityExtension$Mutation$Register$register on Mutation$Register$register {
+  CopyWith$Mutation$Register$register<Mutation$Register$register> get copyWith =>
+      CopyWith$Mutation$Register$register(this, (i) => i);
 }
 
 abstract class CopyWith$Mutation$Register$register<TRes> {
@@ -622,20 +560,12 @@ abstract class CopyWith$Mutation$Register$register<TRes> {
     TRes Function(Mutation$Register$register) then,
   ) = _CopyWithImpl$Mutation$Register$register;
 
-  factory CopyWith$Mutation$Register$register.stub(TRes res) =
-      _CopyWithStubImpl$Mutation$Register$register;
+  factory CopyWith$Mutation$Register$register.stub(TRes res) = _CopyWithStubImpl$Mutation$Register$register;
 
-  TRes call({
-    String? id,
-    String? username,
-    String? accessToken,
-    String? refreshToken,
-    String? $__typename,
-  });
+  TRes call({String? id, String? username, String? accessToken, String? refreshToken, String? $__typename});
 }
 
-class _CopyWithImpl$Mutation$Register$register<TRes>
-    implements CopyWith$Mutation$Register$register<TRes> {
+class _CopyWithImpl$Mutation$Register$register<TRes> implements CopyWith$Mutation$Register$register<TRes> {
   _CopyWithImpl$Mutation$Register$register(this._instance, this._then);
 
   final Mutation$Register$register _instance;
@@ -653,33 +583,20 @@ class _CopyWithImpl$Mutation$Register$register<TRes>
   }) => _then(
     Mutation$Register$register(
       id: id == _undefined || id == null ? _instance.id : (id as String),
-      username: username == _undefined || username == null
-          ? _instance.username
-          : (username as String),
-      accessToken: accessToken == _undefined || accessToken == null
-          ? _instance.accessToken
-          : (accessToken as String),
+      username: username == _undefined || username == null ? _instance.username : (username as String),
+      accessToken: accessToken == _undefined || accessToken == null ? _instance.accessToken : (accessToken as String),
       refreshToken: refreshToken == _undefined || refreshToken == null
           ? _instance.refreshToken
           : (refreshToken as String),
-      $__typename: $__typename == _undefined || $__typename == null
-          ? _instance.$__typename
-          : ($__typename as String),
+      $__typename: $__typename == _undefined || $__typename == null ? _instance.$__typename : ($__typename as String),
     ),
   );
 }
 
-class _CopyWithStubImpl$Mutation$Register$register<TRes>
-    implements CopyWith$Mutation$Register$register<TRes> {
+class _CopyWithStubImpl$Mutation$Register$register<TRes> implements CopyWith$Mutation$Register$register<TRes> {
   _CopyWithStubImpl$Mutation$Register$register(this._res);
 
   TRes _res;
 
-  call({
-    String? id,
-    String? username,
-    String? accessToken,
-    String? refreshToken,
-    String? $__typename,
-  }) => _res;
+  call({String? id, String? username, String? accessToken, String? refreshToken, String? $__typename}) => _res;
 }

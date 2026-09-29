@@ -26,7 +26,6 @@ void main() {
 
   tearDown(() async {
     await session.close();
-    await api.dispose();
     await store.close();
   });
 

@@ -1,6 +1,9 @@
 import 'package:core/core.dart';
 
 import 'package:app/services/backend_client/api_client/api_client.dart';
+import 'package:app/services/backend_client/backend_session.dart';
+
+import 'backend_session_fake.dart';
 
 class FakeApiClient extends ApiClient {
   final signInRequests = <SignInRequestDto>[];
@@ -30,15 +33,10 @@ class FakeApiClient extends ApiClient {
   final commentLikeRequests = <CommentIdDto>[];
   Result<LikeStateDto> commentLikeResult = Result.error(MyError('comment like not stubbed'));
 
-  final setCredentialsCalls = <ApiClientCredentials?>[];
+  final refreshTokens = <String>[];
+  Result<SignInResponseDto> refreshResult = Result.error(MyError('refresh not stubbed'));
 
-  FakeApiClient();
-
-  @override
-  void setCredentials(ApiClientCredentials? credentials) {
-    setCredentialsCalls.add(credentials);
-    super.setCredentials(credentials);
-  }
+  FakeApiClient({BackendSession? session}) : super(session: session ?? FakeBackendSession());
 
   @override
   FutureResult<SignInResponseDto> signIn(SignInRequestDto request) {
@@ -96,6 +94,7 @@ class FakeApiClient extends ApiClient {
 
   @override
   FutureResult<SignInResponseDto> refreshCredentials(String refreshToken) {
-    return Future.value(Result.error(MyError('refresh not stubbed')));
+    refreshTokens.add(refreshToken);
+    return Future.value(refreshResult);
   }
 }

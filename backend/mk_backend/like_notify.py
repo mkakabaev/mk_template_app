@@ -1,7 +1,9 @@
 import asyncio
 import json
 import logging
+from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
+from typing import Any
 
 from fastapi import WebSocket
 from sqlalchemy import select
@@ -17,6 +19,7 @@ TARGET_COMMENT = "comment"
 
 Scope = tuple[str, str]
 Target = tuple[str, str]
+LikeEventPayload = dict[str, Any]
 
 logger = logging.getLogger("mk_backend.realtime")
 
@@ -39,6 +42,16 @@ class SocketRegistration:
     open: bool = True
 
 
+@dataclass
+class StreamRegistration:
+    user_id: str
+    scope: Scope
+    queue: asyncio.Queue[LikeEventPayload | None] = field(default_factory=asyncio.Queue)
+    dirty: dict[Target, Scope] = field(default_factory=dict)
+    timer: asyncio.TimerHandle | None = None
+    open: bool = True
+
+
 class LikeNotifier:
     def __init__(
         self,
@@ -51,6 +64,7 @@ class LikeNotifier:
         self._debounce_seconds = debounce_seconds
         self._log_registrations = log_registrations
         self._sockets: list[SocketRegistration] = []
+        self._streams: list[StreamRegistration] = []
 
     def connect(self, websocket: WebSocket, user_id: str) -> SocketRegistration:
         registration = SocketRegistration(websocket=websocket, user_id=user_id)
@@ -108,32 +122,48 @@ class LikeNotifier:
         )
         self._log_registration_table()
 
+    async def stream_likes(self, user_id: str, scope: str, scope_id: str) -> AsyncIterator[LikeEventPayload]:
+        registration = StreamRegistration(user_id=user_id, scope=(scope, scope_id))
+        self._streams.append(registration)
+        logger.info("graphql subscribe user=%s scope=%s id=%s streams=%s", user_id, scope, scope_id, len(self._streams))
+        try:
+            for item in self._snapshot_items(registration.user_id, scope, [scope_id]):
+                if not registration.open:
+                    return
+                yield item
+            while registration.open:
+                item = await registration.queue.get()
+                if item is None:
+                    break
+                yield item
+        finally:
+            self._disconnect_stream(registration)
+
+    def _disconnect_stream(self, registration: StreamRegistration) -> None:
+        registration.open = False
+        if registration.timer is not None:
+            registration.timer.cancel()
+            registration.timer = None
+        registration.dirty.clear()
+        if registration in self._streams:
+            self._streams.remove(registration)
+        try:
+            registration.queue.put_nowait(None)
+        except asyncio.QueueFull:
+            pass
+        logger.info(
+            "graphql unsubscribe user=%s scope=%s streams=%s",
+            registration.user_id,
+            registration.scope,
+            len(self._streams),
+        )
+
     async def _push_snapshot(self, registration: SocketRegistration, scope: str, scope_ids: list[str]) -> None:
         active = [scope_id for scope_id in scope_ids if (scope, scope_id) in registration.subscriptions]
         if not registration.open or not active:
             return
 
-        target_type = TARGET_POST if scope == SCOPE_USER_POSTS else TARGET_COMMENT
-        db = self._session_factory()
-        try:
-            rows = _snapshot_rows(db, scope, active)
-            stats = like_stats(db, target_type, [target_id for target_id, _owner in rows], registration.user_id)
-        finally:
-            db.close()
-
-        items: list[dict[str, object]] = []
-        for target_id, owner in rows:
-            if not registration.open or (scope, owner) not in registration.subscriptions:
-                continue
-            count, liked = stats.get(target_id, (0, False))
-            items.append(
-                {
-                    "targetType": target_type,
-                    "targetId": target_id,
-                    "likesCount": count,
-                    "likedByMe": liked,
-                }
-            )
+        items = self._snapshot_items(registration.user_id, scope, active)
         if not items or not registration.open:
             return
         try:
@@ -145,6 +175,32 @@ class LikeNotifier:
                 registration.user_id,
             )
             self.disconnect(registration)
+
+    def _snapshot_items(self, user_id: str, scope: str, scope_ids: list[str]) -> list[LikeEventPayload]:
+        target_type = TARGET_POST if scope == SCOPE_USER_POSTS else TARGET_COMMENT
+        db = self._session_factory()
+        try:
+            rows = _snapshot_rows(db, scope, scope_ids)
+            stats = like_stats(db, target_type, [target_id for target_id, _owner in rows], user_id)
+        finally:
+            db.close()
+
+        items: list[LikeEventPayload] = []
+        for target_id, owner in rows:
+            if scope == SCOPE_USER_POSTS and owner not in scope_ids:
+                continue
+            if scope == SCOPE_POST_COMMENTS and owner not in scope_ids:
+                continue
+            count, liked = stats.get(target_id, (0, False))
+            items.append(
+                {
+                    "targetType": target_type,
+                    "targetId": target_id,
+                    "likesCount": count,
+                    "likedByMe": liked,
+                }
+            )
+        return items
 
     def _log_registration_table(self) -> None:
         if not self._log_registrations:
@@ -166,51 +222,36 @@ class LikeNotifier:
             if not registration.open or owner not in registration.subscriptions:
                 continue
             registration.dirty[target] = owner
-            self._arm(registration, loop)
+            self._arm_socket(registration, loop)
+        for registration in self._streams:
+            if not registration.open or registration.scope != owner:
+                continue
+            registration.dirty[target] = owner
+            self._arm_stream(registration, loop)
 
-    def _arm(self, registration: SocketRegistration, loop: asyncio.AbstractEventLoop) -> None:
+    def _arm_socket(self, registration: SocketRegistration, loop: asyncio.AbstractEventLoop) -> None:
         if registration.timer is not None:
             registration.timer.cancel()
         registration.timer = loop.call_later(
             self._debounce_seconds,
-            lambda: loop.create_task(self._flush(registration)),
+            lambda: loop.create_task(self._flush_socket(registration)),
         )
 
-    async def _flush(self, registration: SocketRegistration) -> None:
+    def _arm_stream(self, registration: StreamRegistration, loop: asyncio.AbstractEventLoop) -> None:
+        if registration.timer is not None:
+            registration.timer.cancel()
+        registration.timer = loop.call_later(
+            self._debounce_seconds,
+            lambda: loop.create_task(self._flush_stream(registration)),
+        )
+
+    async def _flush_socket(self, registration: SocketRegistration) -> None:
         registration.timer = None
         if not registration.open or not registration.dirty:
             return
 
-        pending = dict(registration.dirty)
+        items = self._flush_items(registration.user_id, registration.subscriptions, registration.dirty)
         registration.dirty.clear()
-        items: list[dict[str, object]] = []
-        db = self._session_factory()
-        try:
-            by_type: dict[str, list[str]] = {}
-            for target_type, target_id in pending:
-                owner = pending[(target_type, target_id)]
-                if owner not in registration.subscriptions:
-                    continue
-                by_type.setdefault(target_type, []).append(target_id)
-            stats: dict[Target, tuple[int, bool]] = {}
-            for target_type, target_ids in by_type.items():
-                for target_id, values in like_stats(db, target_type, target_ids, registration.user_id).items():
-                    stats[(target_type, target_id)] = values
-        finally:
-            db.close()
-
-        for target_type, target_id in pending:
-            if pending[(target_type, target_id)] not in registration.subscriptions:
-                continue
-            count, liked = stats.get((target_type, target_id), (0, False))
-            items.append(
-                {
-                    "targetType": target_type,
-                    "targetId": target_id,
-                    "likesCount": count,
-                    "likedByMe": liked,
-                }
-            )
         if not items or not registration.open:
             return
         logger.info(
@@ -228,6 +269,56 @@ class LikeNotifier:
                 registration.user_id,
             )
             self.disconnect(registration)
+
+    async def _flush_stream(self, registration: StreamRegistration) -> None:
+        registration.timer = None
+        if not registration.open or not registration.dirty:
+            return
+
+        items = self._flush_items(registration.user_id, {registration.scope}, registration.dirty)
+        registration.dirty.clear()
+        if not items or not registration.open:
+            return
+        for item in items:
+            if not registration.open:
+                return
+            await registration.queue.put(item)
+
+    def _flush_items(
+        self,
+        user_id: str,
+        subscriptions: set[Scope],
+        pending: dict[Target, Scope],
+    ) -> list[LikeEventPayload]:
+        items: list[LikeEventPayload] = []
+        db = self._session_factory()
+        try:
+            by_type: dict[str, list[str]] = {}
+            for target_type, target_id in pending:
+                owner = pending[(target_type, target_id)]
+                if owner not in subscriptions:
+                    continue
+                by_type.setdefault(target_type, []).append(target_id)
+            stats: dict[Target, tuple[int, bool]] = {}
+            for target_type, target_ids in by_type.items():
+                for target_id, values in like_stats(db, target_type, target_ids, user_id).items():
+                    stats[(target_type, target_id)] = values
+        finally:
+            db.close()
+
+        for target_type, target_id in pending:
+            if pending[(target_type, target_id)] not in subscriptions:
+                continue
+            count, liked = stats.get((target_type, target_id), (0, False))
+            items.append(
+                {
+                    "targetType": target_type,
+                    "targetId": target_id,
+                    "likesCount": count,
+                    "likedByMe": liked,
+                }
+            )
+        return items
 
 
 def _snapshot_rows(db: Session, scope: str, scope_ids: list[str]) -> list[tuple[str, str]]:

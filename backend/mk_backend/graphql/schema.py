@@ -1,14 +1,16 @@
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Callable
 from datetime import datetime
 from typing import TypeVar
 
 import strawberry
 from graphql import GraphQLError
-from strawberry.exceptions import StrawberryGraphQLError
+from strawberry.exceptions import ConnectionRejectionError, StrawberryGraphQLError
 from strawberry.fastapi import GraphQLRouter
+from mk_backend.like_notify import SCOPE_POST_COMMENTS, SCOPE_USER_POSTS
 from strawberry.types import ExecutionContext
 from strawberry.utils.logging import StrawberryLogger
 
+from mk_backend.deps import user_from_access_token
 from mk_backend.graphql.context import GraphQLContext, get_graphql_context
 from mk_backend.schemas.auth import CredentialsHintOut, TokenResponse
 from mk_backend.schemas.comment import CommentOut, CommentsOut
@@ -115,6 +117,23 @@ class Comments:
 class LikeState:
     likes_count: int
     liked_by_me: bool
+
+
+@strawberry.type
+class LikeEvent:
+    target_type: str
+    target_id: str
+    likes_count: int
+    liked_by_me: bool
+
+
+def _like_event(item: dict[str, object]) -> LikeEvent:
+    return LikeEvent(
+        target_type=str(item["targetType"]),
+        target_id=str(item["targetId"]),
+        likes_count=int(item["likesCount"]),
+        liked_by_me=bool(item["likedByMe"]),
+    )
 
 
 def _hint(value: CredentialsHintOut) -> CredentialsHint:
@@ -288,5 +307,54 @@ class Mutation:
         return call(toggle)
 
 
-schema = Schema(query=Query, mutation=Mutation)
-graphql_router = GraphQLRouter(schema, context_getter=get_graphql_context)
+@strawberry.type
+class Subscription:
+    @strawberry.subscription
+    async def user_post_likes(
+        self,
+        info: strawberry.Info[GraphQLContext, None],
+        user_id: str,
+    ) -> AsyncIterator[LikeEvent]:
+        ctx = info.context
+        viewer = ctx.require_user()
+        notifier = ctx.notifier()
+        async for item in notifier.stream_likes(viewer.id, SCOPE_USER_POSTS, user_id):
+            yield _like_event(item)
+
+    @strawberry.subscription
+    async def post_comment_likes(
+        self,
+        info: strawberry.Info[GraphQLContext, None],
+        post_id: str,
+    ) -> AsyncIterator[LikeEvent]:
+        ctx = info.context
+        viewer = ctx.require_user()
+        notifier = ctx.notifier()
+        async for item in notifier.stream_likes(viewer.id, SCOPE_POST_COMMENTS, post_id):
+            yield _like_event(item)
+
+
+class MkGraphQLRouter(GraphQLRouter[GraphQLContext]):
+    async def on_ws_connect(self, context: GraphQLContext) -> object:
+        params = context.connection_params
+        if not isinstance(params, dict):
+            raise ConnectionRejectionError()
+        token = None
+        for key in ("Authorization", "authorization"):
+            value = params.get(key)
+            if isinstance(value, str):
+                scheme, _, bearer = value.partition(" ")
+                if scheme.lower() == "bearer" and bearer:
+                    token = bearer
+                    break
+        if token is None:
+            raise ConnectionRejectionError()
+        try:
+            user_from_access_token(context.db, context.settings, token)
+        except ApiError:
+            raise ConnectionRejectionError()
+        return await super().on_ws_connect(context)
+
+
+schema = Schema(query=Query, mutation=Mutation, subscription=Subscription)
+graphql_router = MkGraphQLRouter(schema, context_getter=get_graphql_context)

@@ -1,13 +1,12 @@
 import 'package:core/core.dart';
 
-import 'package:app/services/backend_client/api_client/api_client.dart';
 import 'package:app/services/backend_client/realtime/realtime_client.dart';
 
 /// [RealtimeClient] whose like stream is fed by tests. It does not open a socket.
 class FakeRealtimeClient extends RealtimeClient {
   final events = PublishSubject<LikeEventDto>();
 
-  FakeRealtimeClient(ApiClient _);
+  FakeRealtimeClient();
 
   @override
   Stream<LikeEventDto> get likeChanges => events.stream;

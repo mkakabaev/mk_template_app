@@ -5,8 +5,7 @@ import 'package:web_socket_channel/io.dart';
 
 import 'package:core/core.dart';
 
-import '../../api_client/api_client.dart';
-
+import '../../backend_session.dart';
 import '../dtos/like_subscription_message_dto.dart';
 import '../realtime_client.dart';
 
@@ -18,11 +17,11 @@ class WebSocketRealtimeClient extends RealtimeClient {
   static const _policyViolationCloseCode = 1008;
 
   final String _realtimeUrlString;
-  final ApiClient _apiClient;
+  final BackendSession _session;
   final _events = PublishSubject<LikeEventDto>();
   final _subscriptions = <_LikeScope>{};
 
-  StreamSubscription<ApiClientCredentials?>? _credentialsSub;
+  StreamSubscription<BackendCredentials?>? _credentialsSub;
   StreamSubscription<dynamic>? _messages;
   IOWebSocketChannel? _channel;
   Timer? _reconnectTimer;
@@ -34,11 +33,11 @@ class WebSocketRealtimeClient extends RealtimeClient {
   @override
   Stream<LikeEventDto> get likeChanges => _events.stream;
 
-  WebSocketRealtimeClient({required String realtimeUrlString, required ApiClient apiClient})
+  WebSocketRealtimeClient({required String realtimeUrlString, required BackendSession session})
     : _realtimeUrlString = realtimeUrlString,
-      _apiClient = apiClient {
-    _credentialsSub = _apiClient.credentials.listen((credentials) {
-      if (credentials != _apiClient.currentCredentials) {
+      _session = session {
+    _credentialsSub = _session.credentials.listen((credentials) {
+      if (credentials != _session.credentials.value) {
         return;
       }
       if (credentials == null) {
@@ -203,7 +202,7 @@ class WebSocketRealtimeClient extends RealtimeClient {
     if (generation != _generation || _token == null) {
       return;
     }
-    final result = await _apiClient.refreshSession();
+    final result = await _session.refreshSession();
     if (generation != _generation || _token == null || result.isValue) {
       return;
     }

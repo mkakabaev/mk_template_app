@@ -1,6 +1,6 @@
 from collections.abc import Generator
 
-from fastapi import Request
+from starlette.requests import HTTPConnection
 from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
@@ -37,8 +37,8 @@ def ensure_post_created_at(engine: Engine) -> None:
         connection.execute(text(backfill))
 
 
-def get_db(request: Request) -> Generator[Session, None, None]:
-    factory: sessionmaker[Session] = request.app.state.session_factory
+def get_db(connection: HTTPConnection) -> Generator[Session, None, None]:
+    factory: sessionmaker[Session] = connection.app.state.session_factory
     db = factory()
     try:
         yield db

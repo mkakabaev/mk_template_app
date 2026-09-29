@@ -1,24 +1,25 @@
 sealed class BackendClientConfig {
-  final String realtimeUrlString;
+  final String realtimeUrl;
+  final String baseUrl;
 
-  const BackendClientConfig({required this.realtimeUrlString});
+  const BackendClientConfig({required this.realtimeUrl, required this.baseUrl});
 }
 
 final class RestAndWinSocketClientConfig extends BackendClientConfig {
-  final String urlString;
-
-  const RestAndWinSocketClientConfig({required this.urlString, required super.realtimeUrlString});
+  RestAndWinSocketClientConfig({required super.realtimeUrl, required super.baseUrl});
 }
 
 final class GraphqlClientConfig extends BackendClientConfig {
-  final String urlString;
+  GraphqlClientConfig({required super.realtimeUrl, required super.baseUrl});
+}
 
-  const GraphqlClientConfig({required this.urlString, required super.realtimeUrlString});
+String buildRealtimeUrl(String url, {String? path}) {
+  final http = Uri.parse(url);
+  final scheme = http.scheme == 'https' ? 'wss' : 'ws';
+  return http.replace(scheme: scheme, path: path).toString();
+}
 
-  factory GraphqlClientConfig.fromApiBaseUrl(String apiBaseUrl, {required String realtimeUrlString}) {
-    return GraphqlClientConfig(
-      urlString: Uri.parse(apiBaseUrl).replace(path: '/graphql').toString(),
-      realtimeUrlString: realtimeUrlString,
-    );
-  }
+String buildBaseUrl(String url, {String? path}) {
+  final http = Uri.parse(url);
+  return http.replace(path: path).toString();
 }

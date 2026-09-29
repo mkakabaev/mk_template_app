@@ -4,8 +4,7 @@ import 'package:gql/ast.dart';
 import 'package:graphql/client.dart' as graphql;
 
 class Variables$Query$PostComments {
-  factory Variables$Query$PostComments({required String postId}) =>
-      Variables$Query$PostComments._({r'postId': postId});
+  factory Variables$Query$PostComments({required String postId}) => Variables$Query$PostComments._({r'postId': postId});
 
   Variables$Query$PostComments._(this._$data);
 
@@ -27,16 +26,15 @@ class Variables$Query$PostComments {
     return result$data;
   }
 
-  CopyWith$Variables$Query$PostComments<Variables$Query$PostComments>
-  get copyWith => CopyWith$Variables$Query$PostComments(this, (i) => i);
+  CopyWith$Variables$Query$PostComments<Variables$Query$PostComments> get copyWith =>
+      CopyWith$Variables$Query$PostComments(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Variables$Query$PostComments ||
-        runtimeType != other.runtimeType) {
+    if (other is! Variables$Query$PostComments || runtimeType != other.runtimeType) {
       return false;
     }
     final l$postId = postId;
@@ -60,14 +58,12 @@ abstract class CopyWith$Variables$Query$PostComments<TRes> {
     TRes Function(Variables$Query$PostComments) then,
   ) = _CopyWithImpl$Variables$Query$PostComments;
 
-  factory CopyWith$Variables$Query$PostComments.stub(TRes res) =
-      _CopyWithStubImpl$Variables$Query$PostComments;
+  factory CopyWith$Variables$Query$PostComments.stub(TRes res) = _CopyWithStubImpl$Variables$Query$PostComments;
 
   TRes call({String? postId});
 }
 
-class _CopyWithImpl$Variables$Query$PostComments<TRes>
-    implements CopyWith$Variables$Query$PostComments<TRes> {
+class _CopyWithImpl$Variables$Query$PostComments<TRes> implements CopyWith$Variables$Query$PostComments<TRes> {
   _CopyWithImpl$Variables$Query$PostComments(this._instance, this._then);
 
   final Variables$Query$PostComments _instance;
@@ -84,8 +80,7 @@ class _CopyWithImpl$Variables$Query$PostComments<TRes>
   );
 }
 
-class _CopyWithStubImpl$Variables$Query$PostComments<TRes>
-    implements CopyWith$Variables$Query$PostComments<TRes> {
+class _CopyWithStubImpl$Variables$Query$PostComments<TRes> implements CopyWith$Variables$Query$PostComments<TRes> {
   _CopyWithStubImpl$Variables$Query$PostComments(this._res);
 
   TRes _res;
@@ -100,9 +95,7 @@ class Query$PostComments {
     final l$postComments = json['postComments'];
     final l$$__typename = json['__typename'];
     return Query$PostComments(
-      postComments: Query$PostComments$postComments.fromJson(
-        (l$postComments as Map<String, dynamic>),
-      ),
+      postComments: Query$PostComments$postComments.fromJson((l$postComments as Map<String, dynamic>)),
       $__typename: (l$$__typename as String),
     );
   }
@@ -150,28 +143,20 @@ class Query$PostComments {
 }
 
 extension UtilityExtension$Query$PostComments on Query$PostComments {
-  CopyWith$Query$PostComments<Query$PostComments> get copyWith =>
-      CopyWith$Query$PostComments(this, (i) => i);
+  CopyWith$Query$PostComments<Query$PostComments> get copyWith => CopyWith$Query$PostComments(this, (i) => i);
 }
 
 abstract class CopyWith$Query$PostComments<TRes> {
-  factory CopyWith$Query$PostComments(
-    Query$PostComments instance,
-    TRes Function(Query$PostComments) then,
-  ) = _CopyWithImpl$Query$PostComments;
+  factory CopyWith$Query$PostComments(Query$PostComments instance, TRes Function(Query$PostComments) then) =
+      _CopyWithImpl$Query$PostComments;
 
-  factory CopyWith$Query$PostComments.stub(TRes res) =
-      _CopyWithStubImpl$Query$PostComments;
+  factory CopyWith$Query$PostComments.stub(TRes res) = _CopyWithStubImpl$Query$PostComments;
 
-  TRes call({
-    Query$PostComments$postComments? postComments,
-    String? $__typename,
-  });
+  TRes call({Query$PostComments$postComments? postComments, String? $__typename});
   CopyWith$Query$PostComments$postComments<TRes> get postComments;
 }
 
-class _CopyWithImpl$Query$PostComments<TRes>
-    implements CopyWith$Query$PostComments<TRes> {
+class _CopyWithImpl$Query$PostComments<TRes> implements CopyWith$Query$PostComments<TRes> {
   _CopyWithImpl$Query$PostComments(this._instance, this._then);
 
   final Query$PostComments _instance;
@@ -180,37 +165,27 @@ class _CopyWithImpl$Query$PostComments<TRes>
 
   static const _undefined = <dynamic, dynamic>{};
 
-  TRes call({
-    Object? postComments = _undefined,
-    Object? $__typename = _undefined,
-  }) => _then(
+  TRes call({Object? postComments = _undefined, Object? $__typename = _undefined}) => _then(
     Query$PostComments(
       postComments: postComments == _undefined || postComments == null
           ? _instance.postComments
           : (postComments as Query$PostComments$postComments),
-      $__typename: $__typename == _undefined || $__typename == null
-          ? _instance.$__typename
-          : ($__typename as String),
+      $__typename: $__typename == _undefined || $__typename == null ? _instance.$__typename : ($__typename as String),
     ),
   );
 
   CopyWith$Query$PostComments$postComments<TRes> get postComments {
     final local$postComments = _instance.postComments;
-    return CopyWith$Query$PostComments$postComments(
-      local$postComments,
-      (e) => call(postComments: e),
-    );
+    return CopyWith$Query$PostComments$postComments(local$postComments, (e) => call(postComments: e));
   }
 }
 
-class _CopyWithStubImpl$Query$PostComments<TRes>
-    implements CopyWith$Query$PostComments<TRes> {
+class _CopyWithStubImpl$Query$PostComments<TRes> implements CopyWith$Query$PostComments<TRes> {
   _CopyWithStubImpl$Query$PostComments(this._res);
 
   TRes _res;
 
-  call({Query$PostComments$postComments? postComments, String? $__typename}) =>
-      _res;
+  call({Query$PostComments$postComments? postComments, String? $__typename}) => _res;
 
   CopyWith$Query$PostComments$postComments<TRes> get postComments =>
       CopyWith$Query$PostComments$postComments.stub(_res);
@@ -332,15 +307,10 @@ const documentNodeQueryPostComments = DocumentNode(
     ),
   ],
 );
-Query$PostComments _parserFn$Query$PostComments(Map<String, dynamic> data) =>
-    Query$PostComments.fromJson(data);
-typedef OnQueryComplete$Query$PostComments = FutureOr<void> Function(
-  Map<String, dynamic>?,
-  Query$PostComments?,
-);
+Query$PostComments _parserFn$Query$PostComments(Map<String, dynamic> data) => Query$PostComments.fromJson(data);
+typedef OnQueryComplete$Query$PostComments = FutureOr<void> Function(Map<String, dynamic>?, Query$PostComments?);
 
-class Options$Query$PostComments
-    extends graphql.QueryOptions<Query$PostComments> {
+class Options$Query$PostComments extends graphql.QueryOptions<Query$PostComments> {
   Options$Query$PostComments({
     String? operationName,
     required Variables$Query$PostComments variables,
@@ -365,10 +335,7 @@ class Options$Query$PostComments
          context: context,
          onComplete: onComplete == null
              ? null
-             : (data) => onComplete(
-                 data,
-                 data == null ? null : _parserFn$Query$PostComments(data),
-               ),
+             : (data) => onComplete(data, data == null ? null : _parserFn$Query$PostComments(data)),
          onError: onError,
          document: documentNodeQueryPostComments,
          parserFn: _parserFn$Query$PostComments,
@@ -378,15 +345,12 @@ class Options$Query$PostComments
 
   @override
   List<Object?> get properties => [
-    ...super.onComplete == null
-        ? super.properties
-        : super.properties.where((property) => property != onComplete),
+    ...super.onComplete == null ? super.properties : super.properties.where((property) => property != onComplete),
     onCompleteWithParsed,
   ];
 }
 
-class WatchOptions$Query$PostComments
-    extends graphql.WatchQueryOptions<Query$PostComments> {
+class WatchOptions$Query$PostComments extends graphql.WatchQueryOptions<Query$PostComments> {
   WatchOptions$Query$PostComments({
     String? operationName,
     required Variables$Query$PostComments variables,
@@ -421,21 +385,15 @@ class FetchMoreOptions$Query$PostComments extends graphql.FetchMoreOptions {
   FetchMoreOptions$Query$PostComments({
     required graphql.UpdateQuery updateQuery,
     required Variables$Query$PostComments variables,
-  }) : super(
-         updateQuery: updateQuery,
-         variables: variables.toJson(),
-         document: documentNodeQueryPostComments,
-       );
+  }) : super(updateQuery: updateQuery, variables: variables.toJson(), document: documentNodeQueryPostComments);
 }
 
 extension ClientExtension$Query$PostComments on graphql.GraphQLClient {
-  Future<graphql.QueryResult<Query$PostComments>> query$PostComments(
-    Options$Query$PostComments options,
-  ) async => await this.query(options);
+  Future<graphql.QueryResult<Query$PostComments>> query$PostComments(Options$Query$PostComments options) async =>
+      await this.query(options);
 
-  graphql.ObservableQuery<Query$PostComments> watchQuery$PostComments(
-    WatchOptions$Query$PostComments options,
-  ) => this.watchQuery(options);
+  graphql.ObservableQuery<Query$PostComments> watchQuery$PostComments(WatchOptions$Query$PostComments options) =>
+      this.watchQuery(options);
 
   void writeQuery$PostComments({
     required Query$PostComments data,
@@ -466,21 +424,14 @@ extension ClientExtension$Query$PostComments on graphql.GraphQLClient {
 }
 
 class Query$PostComments$postComments {
-  Query$PostComments$postComments({
-    required this.comments,
-    this.$__typename = 'Comments',
-  });
+  Query$PostComments$postComments({required this.comments, this.$__typename = 'Comments'});
 
   factory Query$PostComments$postComments.fromJson(Map<String, dynamic> json) {
     final l$comments = json['comments'];
     final l$$__typename = json['__typename'];
     return Query$PostComments$postComments(
       comments: (l$comments as List<dynamic>)
-          .map(
-            (e) => Query$PostComments$postComments$comments.fromJson(
-              (e as Map<String, dynamic>),
-            ),
-          )
+          .map((e) => Query$PostComments$postComments$comments.fromJson((e as Map<String, dynamic>)))
           .toList(),
       $__typename: (l$$__typename as String),
     );
@@ -503,10 +454,7 @@ class Query$PostComments$postComments {
   int get hashCode {
     final l$comments = comments;
     final l$$__typename = $__typename;
-    return Object.hashAll([
-      Object.hashAll(l$comments.map((v) => v)),
-      l$$__typename,
-    ]);
+    return Object.hashAll([Object.hashAll(l$comments.map((v) => v)), l$$__typename]);
   }
 
   @override
@@ -514,8 +462,7 @@ class Query$PostComments$postComments {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Query$PostComments$postComments ||
-        runtimeType != other.runtimeType) {
+    if (other is! Query$PostComments$postComments || runtimeType != other.runtimeType) {
       return false;
     }
     final l$comments = comments;
@@ -539,10 +486,9 @@ class Query$PostComments$postComments {
   }
 }
 
-extension UtilityExtension$Query$PostComments$postComments
-    on Query$PostComments$postComments {
-  CopyWith$Query$PostComments$postComments<Query$PostComments$postComments>
-  get copyWith => CopyWith$Query$PostComments$postComments(this, (i) => i);
+extension UtilityExtension$Query$PostComments$postComments on Query$PostComments$postComments {
+  CopyWith$Query$PostComments$postComments<Query$PostComments$postComments> get copyWith =>
+      CopyWith$Query$PostComments$postComments(this, (i) => i);
 }
 
 abstract class CopyWith$Query$PostComments$postComments<TRes> {
@@ -551,27 +497,18 @@ abstract class CopyWith$Query$PostComments$postComments<TRes> {
     TRes Function(Query$PostComments$postComments) then,
   ) = _CopyWithImpl$Query$PostComments$postComments;
 
-  factory CopyWith$Query$PostComments$postComments.stub(TRes res) =
-      _CopyWithStubImpl$Query$PostComments$postComments;
+  factory CopyWith$Query$PostComments$postComments.stub(TRes res) = _CopyWithStubImpl$Query$PostComments$postComments;
 
-  TRes call({
-    List<Query$PostComments$postComments$comments>? comments,
-    String? $__typename,
-  });
+  TRes call({List<Query$PostComments$postComments$comments>? comments, String? $__typename});
   TRes comments(
     Iterable<Query$PostComments$postComments$comments> Function(
-      Iterable<
-        CopyWith$Query$PostComments$postComments$comments<
-          Query$PostComments$postComments$comments
-        >
-      >,
+      Iterable<CopyWith$Query$PostComments$postComments$comments<Query$PostComments$postComments$comments>>,
     )
     _fn,
   );
 }
 
-class _CopyWithImpl$Query$PostComments$postComments<TRes>
-    implements CopyWith$Query$PostComments$postComments<TRes> {
+class _CopyWithImpl$Query$PostComments$postComments<TRes> implements CopyWith$Query$PostComments$postComments<TRes> {
   _CopyWithImpl$Query$PostComments$postComments(this._instance, this._then);
 
   final Query$PostComments$postComments _instance;
@@ -580,34 +517,23 @@ class _CopyWithImpl$Query$PostComments$postComments<TRes>
 
   static const _undefined = <dynamic, dynamic>{};
 
-  TRes call({
-    Object? comments = _undefined,
-    Object? $__typename = _undefined,
-  }) => _then(
+  TRes call({Object? comments = _undefined, Object? $__typename = _undefined}) => _then(
     Query$PostComments$postComments(
       comments: comments == _undefined || comments == null
           ? _instance.comments
           : (comments as List<Query$PostComments$postComments$comments>),
-      $__typename: $__typename == _undefined || $__typename == null
-          ? _instance.$__typename
-          : ($__typename as String),
+      $__typename: $__typename == _undefined || $__typename == null ? _instance.$__typename : ($__typename as String),
     ),
   );
 
   TRes comments(
     Iterable<Query$PostComments$postComments$comments> Function(
-      Iterable<
-        CopyWith$Query$PostComments$postComments$comments<
-          Query$PostComments$postComments$comments
-        >
-      >,
+      Iterable<CopyWith$Query$PostComments$postComments$comments<Query$PostComments$postComments$comments>>,
     )
     _fn,
   ) => call(
     comments: _fn(
-      _instance.comments.map(
-        (e) => CopyWith$Query$PostComments$postComments$comments(e, (i) => i),
-      ),
+      _instance.comments.map((e) => CopyWith$Query$PostComments$postComments$comments(e, (i) => i)),
     ).toList(),
   );
 }
@@ -618,10 +544,7 @@ class _CopyWithStubImpl$Query$PostComments$postComments<TRes>
 
   TRes _res;
 
-  call({
-    List<Query$PostComments$postComments$comments>? comments,
-    String? $__typename,
-  }) => _res;
+  call({List<Query$PostComments$postComments$comments>? comments, String? $__typename}) => _res;
 
   comments(_fn) => _res;
 }
@@ -638,9 +561,7 @@ class Query$PostComments$postComments$comments {
     this.$__typename = 'Comment',
   });
 
-  factory Query$PostComments$postComments$comments.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory Query$PostComments$postComments$comments.fromJson(Map<String, dynamic> json) {
     final l$id = json['id'];
     final l$body = json['body'];
     final l$postId = json['postId'];
@@ -708,16 +629,7 @@ class Query$PostComments$postComments$comments {
     final l$likesCount = likesCount;
     final l$likedByMe = likedByMe;
     final l$$__typename = $__typename;
-    return Object.hashAll([
-      l$id,
-      l$body,
-      l$postId,
-      l$userId,
-      l$username,
-      l$likesCount,
-      l$likedByMe,
-      l$$__typename,
-    ]);
+    return Object.hashAll([l$id, l$body, l$postId, l$userId, l$username, l$likesCount, l$likedByMe, l$$__typename]);
   }
 
   @override
@@ -725,8 +637,7 @@ class Query$PostComments$postComments$comments {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Query$PostComments$postComments$comments ||
-        runtimeType != other.runtimeType) {
+    if (other is! Query$PostComments$postComments$comments || runtimeType != other.runtimeType) {
       return false;
     }
     final l$id = id;
@@ -773,12 +684,8 @@ class Query$PostComments$postComments$comments {
   }
 }
 
-extension UtilityExtension$Query$PostComments$postComments$comments
-    on Query$PostComments$postComments$comments {
-  CopyWith$Query$PostComments$postComments$comments<
-    Query$PostComments$postComments$comments
-  >
-  get copyWith =>
+extension UtilityExtension$Query$PostComments$postComments$comments on Query$PostComments$postComments$comments {
+  CopyWith$Query$PostComments$postComments$comments<Query$PostComments$postComments$comments> get copyWith =>
       CopyWith$Query$PostComments$postComments$comments(this, (i) => i);
 }
 
@@ -805,10 +712,7 @@ abstract class CopyWith$Query$PostComments$postComments$comments<TRes> {
 
 class _CopyWithImpl$Query$PostComments$postComments$comments<TRes>
     implements CopyWith$Query$PostComments$postComments$comments<TRes> {
-  _CopyWithImpl$Query$PostComments$postComments$comments(
-    this._instance,
-    this._then,
-  );
+  _CopyWithImpl$Query$PostComments$postComments$comments(this._instance, this._then);
 
   final Query$PostComments$postComments$comments _instance;
 
@@ -828,27 +732,13 @@ class _CopyWithImpl$Query$PostComments$postComments$comments<TRes>
   }) => _then(
     Query$PostComments$postComments$comments(
       id: id == _undefined || id == null ? _instance.id : (id as String),
-      body: body == _undefined || body == null
-          ? _instance.body
-          : (body as String),
-      postId: postId == _undefined || postId == null
-          ? _instance.postId
-          : (postId as String),
-      userId: userId == _undefined || userId == null
-          ? _instance.userId
-          : (userId as String),
-      username: username == _undefined || username == null
-          ? _instance.username
-          : (username as String),
-      likesCount: likesCount == _undefined || likesCount == null
-          ? _instance.likesCount
-          : (likesCount as int),
-      likedByMe: likedByMe == _undefined || likedByMe == null
-          ? _instance.likedByMe
-          : (likedByMe as bool),
-      $__typename: $__typename == _undefined || $__typename == null
-          ? _instance.$__typename
-          : ($__typename as String),
+      body: body == _undefined || body == null ? _instance.body : (body as String),
+      postId: postId == _undefined || postId == null ? _instance.postId : (postId as String),
+      userId: userId == _undefined || userId == null ? _instance.userId : (userId as String),
+      username: username == _undefined || username == null ? _instance.username : (username as String),
+      likesCount: likesCount == _undefined || likesCount == null ? _instance.likesCount : (likesCount as int),
+      likedByMe: likedByMe == _undefined || likedByMe == null ? _instance.likedByMe : (likedByMe as bool),
+      $__typename: $__typename == _undefined || $__typename == null ? _instance.$__typename : ($__typename as String),
     ),
   );
 }

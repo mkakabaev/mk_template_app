@@ -688,6 +688,130 @@ def test_graphql_expired_refresh_does_not_error_log(client, caplog):
     assert not [record for record in caplog.records if record.name == "strawberry.execution"]
 
 
+_USER_POST_LIKES_SUBSCRIPTION = """
+subscription UserPostLikes($userId: String!) {
+  userPostLikes(userId: $userId) {
+    targetType
+    targetId
+    likesCount
+    likedByMe
+  }
+}
+"""
+
+_POST_COMMENT_LIKES_SUBSCRIPTION = """
+subscription PostCommentLikes($postId: String!) {
+  postCommentLikes(postId: $postId) {
+    targetType
+    targetId
+    likesCount
+    likedByMe
+  }
+}
+"""
+
+
+def _graphql_ws_handshake(socket, token: str | None) -> None:
+    payload = {"Authorization": f"Bearer {token}"} if token else {}
+    socket.send_json({"type": "connection_init", "payload": payload})
+    message = socket.receive_json()
+    assert message["type"] == "connection_ack"
+
+
+def _graphql_ws_subscribe(socket, sub_id: str, query: str, variables: dict) -> None:
+    socket.send_json(
+        {
+            "type": "subscribe",
+            "id": sub_id,
+            "payload": {"query": query, "variables": variables},
+        }
+    )
+
+
+def _graphql_ws_next_event(socket, sub_id: str) -> dict:
+    while True:
+        message = socket.receive_json()
+        if message.get("type") == "next" and message.get("id") == sub_id:
+            return message["payload"]["data"]
+        if message.get("type") == "error":
+            raise AssertionError(message)
+
+
+def _graphql_ws_next_like(socket, sub_id: str, field: str, target_id: str) -> dict:
+    while True:
+        event = _graphql_ws_next_event(socket, sub_id)[field]
+        if event["targetId"] == target_id:
+            return event
+
+
+def test_graphql_subscription_rejects_missing_token(client):
+    with pytest.raises(WebSocketDisconnect):
+        with client.websocket_connect("/graphql", subprotocols=["graphql-transport-ws"]) as socket:
+            socket.send_json({"type": "connection_init", "payload": {}})
+            socket.receive_json()
+
+
+def test_graphql_user_post_likes_subscription_snapshot_and_update(client):
+    owner = _other_user(client, "gql_sub_owner")
+    liker = _other_user(client, "gql_sub_liker")
+    post = _first_post(client, liker["accessToken"], owner["id"])
+    client.post(f"/posts/{post['id']}/like", headers=_auth_header(liker["accessToken"]))
+
+    with client.websocket_connect("/graphql", subprotocols=["graphql-transport-ws"]) as socket:
+        _graphql_ws_handshake(socket, liker["accessToken"])
+        _graphql_ws_subscribe(socket, "1", _USER_POST_LIKES_SUBSCRIPTION, {"userId": owner["id"]})
+        caught_up = _graphql_ws_next_like(socket, "1", "userPostLikes", post["id"])
+        assert caught_up == {
+            "targetType": "post",
+            "targetId": post["id"],
+            "likesCount": 1,
+            "likedByMe": True,
+        }
+
+        client.post(f"/posts/{post['id']}/like", headers=_auth_header(liker["accessToken"]))
+        updated = _graphql_ws_next_like(socket, "1", "userPostLikes", post["id"])
+        assert updated == {
+            "targetType": "post",
+            "targetId": post["id"],
+            "likesCount": 0,
+            "likedByMe": False,
+        }
+
+
+def test_graphql_post_comment_likes_subscription(client):
+    liker = _other_user(client, "gql_comment_sub")
+    users = client.get("/users", headers=_auth_header(liker["accessToken"])).json()["users"]
+    comment = None
+    for user in users:
+        posts = client.get(f"/user/{user['id']}/posts", headers=_auth_header(liker["accessToken"])).json()["posts"]
+        for post in posts:
+            comments = client.get(f"/posts/{post['id']}/comments", headers=_auth_header(liker["accessToken"])).json()[
+                "comments"
+            ]
+            authored = next((item for item in comments if item["userId"] != liker["id"]), None)
+            if authored is not None:
+                comment = authored
+                break
+        if comment is not None:
+            break
+    assert comment is not None
+
+    client.post(f"/comments/{comment['id']}/like", headers=_auth_header(liker["accessToken"]))
+
+    with client.websocket_connect("/graphql", subprotocols=["graphql-transport-ws"]) as socket:
+        _graphql_ws_handshake(socket, liker["accessToken"])
+        _graphql_ws_subscribe(
+            socket,
+            "1",
+            _POST_COMMENT_LIKES_SUBSCRIPTION,
+            {"postId": comment["postId"]},
+        )
+        snapshot = _graphql_ws_next_event(socket, "1")["postCommentLikes"]
+        assert snapshot["targetId"] == comment["id"]
+        assert snapshot["likesCount"] == 1
+        assert snapshot["likedByMe"] is True
+
+
 def test_access_log_omits_ttl_without_bearer():
     import logging
 

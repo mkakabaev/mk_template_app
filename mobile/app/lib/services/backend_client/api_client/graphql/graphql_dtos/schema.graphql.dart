@@ -9,8 +9,7 @@ enum Enum$__TypeKind {
   NON_NULL,
   $unknown;
 
-  factory Enum$__TypeKind.fromJson(String value) =>
-      fromJson$Enum$__TypeKind(value);
+  factory Enum$__TypeKind.fromJson(String value) => fromJson$Enum$__TypeKind(value);
 
   String toJson() => toJson$Enum$__TypeKind(this);
 }
@@ -83,8 +82,7 @@ enum Enum$__DirectiveLocation {
   INPUT_FIELD_DEFINITION,
   $unknown;
 
-  factory Enum$__DirectiveLocation.fromJson(String value) =>
-      fromJson$Enum$__DirectiveLocation(value);
+  factory Enum$__DirectiveLocation.fromJson(String value) => fromJson$Enum$__DirectiveLocation(value);
 
   String toJson() => toJson$Enum$__DirectiveLocation(this);
 }

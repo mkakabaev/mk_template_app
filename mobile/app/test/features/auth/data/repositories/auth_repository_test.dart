@@ -13,21 +13,26 @@ import 'package:app/services/backend_client/api_client/api_client.dart';
 import 'package:app/services/secure_storage/secure_storage.dart';
 
 import '../../../../support/fakes/api_client_fake.dart';
+import '../../../../support/fakes/backend_session_fake.dart';
 
 void main() {
   const savedKey = 'auth';
 
   late FakeApiClient api;
+  late FakeBackendSession backendSession;
   late SecureStorage storage;
 
   setUp(() {
     api = FakeApiClient();
+    backendSession = FakeBackendSession();
     storage = SecureStorage(provider: MemoryKeyValueStorageProvider());
   });
 
-  tearDown(() => api.dispose());
+  tearDown(() async {
+    await backendSession.dispose();
+  });
 
-  AuthRepositoryImpl buildRepo() => AuthRepositoryImpl(api, storage);
+  AuthRepositoryImpl buildRepo() => AuthRepositoryImpl(api, backendSession, storage);
 
   AuthSessionGate gate({Future<void> Function()? work}) {
     return AuthSessionGate(key: 'user_info', label: 'Fetching user info', work: work ?? () async {});
@@ -54,7 +59,7 @@ void main() {
       expect(result.isValue, isTrue);
       expect(api.signInRequests.single.username, 'ada');
       expect(api.signInRequests.single.password, 'secret');
-      expect(api.setCredentialsCalls, [(token: 'access', refreshToken: 'refresh', userId: '4')]);
+      expect(backendSession.setCredentialsCalls, [(token: 'access', refreshToken: 'refresh', userId: '4')]);
       expect(await storage.getJsonMap(savedKey), {'userId': '4', 'token': 'access', 'refreshToken': 'refresh'});
       expect(await lastSession(repo), isA<AuthSessionSignedIn>().having((s) => s.userId, 'userId', '4'));
     });
@@ -67,7 +72,7 @@ void main() {
       final result = await repo.signIn(const SignInRequest(username: 'ada', password: 'wrong'));
 
       expect(result.requiredError, MyError.invalidCredentials('nope'));
-      expect(api.setCredentialsCalls, isEmpty);
+      expect(backendSession.setCredentialsCalls, isEmpty);
       expect(await storage.getJsonMap(savedKey), isNull);
       expect(await lastSession(repo), isA<AuthSessionSignedOut>());
     });
@@ -80,7 +85,7 @@ void main() {
       final result = await repo.signIn(const SignInRequest(username: 'ada', password: 'secret'));
 
       expect(result.isValue, isTrue);
-      expect(api.setCredentialsCalls, [(token: 'access', refreshToken: 'refresh', userId: '4'), null]);
+      expect(backendSession.setCredentialsCalls, [(token: 'access', refreshToken: 'refresh', userId: '4'), null]);
       expect(await storage.getJsonMap(savedKey), isNull);
       expect(await lastSession(repo), isA<AuthSessionSignedOut>());
     });
@@ -96,7 +101,7 @@ void main() {
     expect(result.isValue, isTrue);
     expect(api.signUpRequests.single.username, 'ada');
     expect(api.signUpRequests.single.password, 'secret');
-    expect(api.setCredentialsCalls.single?.userId, '4');
+    expect(backendSession.setCredentialsCalls.single?.userId, '4');
     expect(await lastSession(repo), isA<AuthSessionSignedIn>().having((s) => s.userId, 'userId', '4'));
   });
 
@@ -128,7 +133,7 @@ void main() {
 
       await repo.initialize([gate()]);
 
-      expect(api.setCredentialsCalls, isEmpty);
+      expect(backendSession.setCredentialsCalls, isEmpty);
       expect(await lastSession(repo), isA<AuthSessionSignedOut>());
     });
 
@@ -141,7 +146,7 @@ void main() {
 
       await repo.initialize([gate()]);
 
-      expect(api.setCredentialsCalls, [(token: 'saved', refreshToken: 'r', userId: '9')]);
+      expect(backendSession.setCredentialsCalls, [(token: 'saved', refreshToken: 'r', userId: '9')]);
       expect(await lastSession(repo), isA<AuthSessionSignedIn>().having((s) => s.userId, 'userId', '9'));
     });
 
@@ -151,7 +156,7 @@ void main() {
 
       await repo.initialize([gate()]);
 
-      expect(api.setCredentialsCalls, isEmpty);
+      expect(backendSession.setCredentialsCalls, isEmpty);
       expect(await lastSession(repo), isA<AuthSessionSignedOut>());
     });
 
@@ -161,7 +166,7 @@ void main() {
 
       await repo.initialize([gate()]);
 
-      expect(api.setCredentialsCalls, isEmpty);
+      expect(backendSession.setCredentialsCalls, isEmpty);
       expect(await lastSession(repo), isA<AuthSessionSignedOut>());
     });
   });
@@ -175,10 +180,10 @@ void main() {
       final repo = buildRepo();
       await repo.initialize([gate()]);
 
-      api.emitError(MyError.unauthorized('expired'));
+      backendSession.emitError(MyError.unauthorized('expired'));
       await pumpEventQueue();
 
-      expect(api.setCredentialsCalls.last, isNull);
+      expect(backendSession.setCredentialsCalls.last, isNull);
       expect(await storage.getJsonMap(savedKey), isNull);
       expect(await lastSession(repo), isA<AuthSessionSignedOut>());
     });
@@ -187,7 +192,7 @@ void main() {
       final repo = buildRepo();
       await repo.initialize([gate()]);
 
-      api.setCredentials((token: 'next', refreshToken: 'next-r', userId: '4'));
+      backendSession.setCredentials((token: 'next', refreshToken: 'next-r', userId: '4'));
       await pumpEventQueue();
 
       expect(await storage.getJsonMap(savedKey), {'userId': '4', 'token': 'next', 'refreshToken': 'next-r'});

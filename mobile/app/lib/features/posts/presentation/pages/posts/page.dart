@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'package:app/di/di.dart';
-import 'package:app/features/users/presentation/shared/user_avatar.dart';
 import 'package:app/features/users/users.dart';
+import 'package:app/features/users/users_ui.dart';
 import 'package:app/l10n/l10n.dart';
 import 'package:app/navigation/routes/posts+riverpod.dart';
 import 'package:app/ui/ui.dart';
