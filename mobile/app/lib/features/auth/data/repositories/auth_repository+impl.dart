@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:mk_kit/mk_kit.dart';
 
 import 'package:app/di/di.dart';
-import 'package:app/services/api_client/api_client.dart';
+import 'package:app/services/backend_client/api_client/api_client.dart';
 import 'package:app/services/secure_storage/secure_storage.dart';
 import 'package:core/core.dart';
 

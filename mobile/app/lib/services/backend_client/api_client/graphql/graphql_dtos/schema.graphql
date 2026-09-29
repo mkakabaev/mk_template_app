@@ -1,0 +1,77 @@
+type Comment {
+  id: String!
+  body: String!
+  postId: String!
+  userId: String!
+  username: String!
+  likesCount: Int!
+  likedByMe: Boolean!
+}
+
+type Comments {
+  comments: [Comment!]!
+}
+
+type CredentialsHint {
+  username: String!
+  password: String!
+}
+
+"""Date with time (isoformat)"""
+scalar DateTime
+
+type LikeState {
+  likesCount: Int!
+  likedByMe: Boolean!
+}
+
+type Mutation {
+  login(username: String!, password: String!, expiresInSeconds: Int = null): Token!
+  register(username: String!, password: String!, firstName: String = null, lastName: String = null): Token!
+  refresh(refreshToken: String!, expiresInSeconds: Int = null): Token!
+  togglePostLike(postId: String!): LikeState!
+  toggleCommentLike(commentId: String!): LikeState!
+}
+
+type Post {
+  id: String!
+  title: String!
+  body: String!
+  userId: String!
+  tags: [String!]!
+  commentsCount: Int!
+  likesCount: Int!
+  likedByMe: Boolean!
+  createdAt: DateTime!
+}
+
+type Posts {
+  posts: [Post!]!
+}
+
+type Query {
+  credentialsHint: CredentialsHint!
+  users: Users!
+  me: User!
+  userPosts(userId: String!, limit: Int = null): Posts!
+  postComments(postId: String!): Comments!
+}
+
+type Token {
+  id: String!
+  username: String!
+  accessToken: String!
+  refreshToken: String!
+}
+
+type User {
+  id: String!
+  username: String!
+  firstName: String!
+  lastName: String!
+  image: String
+}
+
+type Users {
+  users: [User!]!
+}

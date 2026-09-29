@@ -7,7 +7,7 @@ import 'package:app/features/users/data/repositories/users_repository+impl.dart'
 import 'package:app/features/users/domain/entities/user.dart';
 import 'package:app/features/users/domain/entities/user_id.dart';
 import 'package:app/features/users/domain/entities/users.dart';
-import 'package:app/services/api_client/api_client.dart';
+import 'package:app/services/backend_client/api_client/api_client.dart';
 import 'package:app/services/local_store/local_store.dart';
 
 import '../../../../support/fakes/api_client_fake.dart';

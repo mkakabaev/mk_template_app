@@ -31,10 +31,12 @@ linter:
 analyzer:
   exclude:
     - "**/*.g.dart"
+    - "**/*.graphql.dart"
     - "lib/di/injectable.config.dart"
     - build/**
     - android/**
     - ios/**
+    - test_runners/**
 
 formatter:
   page_width: 120

@@ -1,25 +1,23 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
 import 'package:web_socket_channel/io.dart';
 
-import 'package:app/app_config.dart';
-import 'package:app/di/di.dart';
-import 'package:app/services/api_client/api_client.dart';
 import 'package:core/core.dart';
 
-import 'dtos/like_subscription_message_dto.dart';
-import 'dtos/like_updated_message_dto.dart';
+import '../../api_client/api_client.dart';
+
+import '../dtos/like_subscription_message_dto.dart';
+import '../realtime_client.dart';
 
 typedef _LikeScope = ({LikeSocketScope scope, String id});
 
-@LazySingleton()
-class RealtimeClient {
+/// Custom `/ws` JSON protocol for like updates.
+class WebSocketRealtimeClient extends RealtimeClient {
   static const _reconnectDelay = Duration(seconds: 1);
   static const _policyViolationCloseCode = 1008;
 
-  final AppConfig _config;
+  final String _realtimeUrlString;
   final ApiClient _apiClient;
   final _events = PublishSubject<LikeEventDto>();
   final _subscriptions = <_LikeScope>{};
@@ -33,9 +31,12 @@ class RealtimeClient {
   var _ready = false;
   var _failureGeneration = -1;
 
+  @override
   Stream<LikeEventDto> get likeChanges => _events.stream;
 
-  RealtimeClient(this._config, this._apiClient) {
+  WebSocketRealtimeClient({required String realtimeUrlString, required ApiClient apiClient})
+    : _realtimeUrlString = realtimeUrlString,
+      _apiClient = apiClient {
     _credentialsSub = _apiClient.credentials.listen((credentials) {
       if (credentials != _apiClient.currentCredentials) {
         return;
@@ -58,15 +59,19 @@ class RealtimeClient {
     });
   }
 
+  @override
   void subscribeUserPosts(String userId) => _add((scope: .userPosts, id: userId));
 
+  @override
   void unsubscribeUserPosts(String userId) => _remove((scope: .userPosts, id: userId));
 
+  @override
   void subscribePostComments(String postId) => _add((scope: .postComments, id: postId));
 
+  @override
   void unsubscribePostComments(String postId) => _remove((scope: .postComments, id: postId));
 
-  @visibleForTesting
+  @override
   Future<void> dispose() async {
     _generation++;
     _token = null;
@@ -129,7 +134,7 @@ class RealtimeClient {
       return;
     }
 
-    final channel = IOWebSocketChannel.connect(_config.realtimeUrl, headers: {'Authorization': 'Bearer $token'});
+    final channel = IOWebSocketChannel.connect(_realtimeUrlString, headers: {'Authorization': 'Bearer $token'});
     _channel = channel;
     _messages = channel.stream.listen(
       _onData,

@@ -77,6 +77,8 @@ dependencies:
   path: ^1.9.1
   flutter_riverpod: ^3.4.3
   riverpod_annotation: ^4.0.7
+  graphql: ^5.2.4
+  http: ^1.6.0
 
 dev_dependencies:
   flutter_test:
@@ -102,6 +104,7 @@ dev_dependencies:
   json_serializable: ^6.11.1
   drift_dev: ^2.32.0
   riverpod_generator: ^4.0.9
+  graphql_codegen: ^3.0.2
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

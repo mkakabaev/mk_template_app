@@ -6,7 +6,7 @@ import 'package:rxdart/rxdart.dart' show ConnectableStreamExtensions;
 
 import 'package:app/di/di.dart';
 import 'package:app/features/auth/auth.dart';
-import 'package:app/services/api_client/api_client.dart';
+import 'package:app/services/backend_client/api_client/api_client.dart';
 import 'package:app/services/local_store/local_store.dart';
 import 'package:core/core.dart';
 

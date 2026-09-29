@@ -11,6 +11,7 @@ dependencies = [
     "pyjwt>=2.9",
     "bcrypt>=4.2",
     "faker>=33",
+    "strawberry-graphql[fastapi]>=0.270",
 ]
 
 [project.optional-dependencies]

@@ -5,9 +5,9 @@ import 'package:mk_kit/mk_kit.dart';
 import 'package:app/di/di.dart';
 import 'package:app/features/posts/posts.dart';
 import 'package:app/features/users/users.dart';
-import 'package:app/services/api_client/api_client.dart';
+import 'package:app/services/backend_client/api_client/api_client.dart';
 import 'package:app/services/local_store/local_store.dart';
-import 'package:app/services/realtime/realtime_client.dart';
+import 'package:app/services/backend_client/realtime/realtime_client.dart';
 import 'package:core/core.dart';
 
 import '../../domain/entities/comment.dart';

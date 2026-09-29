@@ -130,7 +130,7 @@
                 "cwd": "${workspaceFolder}/mobile/app",
             },
             {
-                "name": "Dev Hive",
+                "name": "Dev Hive+GraphQL",
                 "program": "lib/main.dart",
                 "request": "launch",
                 "type": "dart",
@@ -141,6 +141,8 @@
                     "LOCAL_STORE=hive",
                     "--dart-define",
                     "RIVERPOD_PAGES=true",
+                    "--dart-define",
+                    "API_TRANSPORT=graphql",
                 ],
                 "cwd": "${workspaceFolder}/mobile/app",
             },

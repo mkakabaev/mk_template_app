@@ -5,17 +5,16 @@ import 'dart:io';
 import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:app/services/api_client/api_client.dart';
-import 'package:app/services/realtime/realtime_client.dart';
+import 'package:app/services/backend_client/api_client/api_client.dart';
+import 'package:app/services/backend_client/realtime/web_socket/websocket_realtime_client.dart';
 
-import '../../support/test_app_config.dart';
+import '../../../support/fakes/api_client_fake.dart';
 
 void main() {
   test('auth rejection refreshes and replays subscriptions on the new token', () async {
     final server = await _SocketServer.start();
-    final config = testAppConfig.copyWith(apiBaseUrl: 'http://127.0.0.1:${server.port}');
-    final api = _ScriptedApi(config);
-    final client = RealtimeClient(config, api);
+    final api = _ScriptedApi();
+    final client = WebSocketRealtimeClient(realtimeUrlString: _wsUrl(server.port), apiClient: api);
     api.refreshedCredentials = (token: 'new', refreshToken: 'r', userId: 'u');
 
     client.subscribeUserPosts('user-1');
@@ -52,9 +51,8 @@ void main() {
 
   test('a dropped socket reconnects and replays subscriptions added while down', () async {
     final server = await _SocketServer.start();
-    final config = testAppConfig.copyWith(apiBaseUrl: 'http://127.0.0.1:${server.port}');
-    final api = _ScriptedApi(config);
-    final client = RealtimeClient(config, api);
+    final api = _ScriptedApi();
+    final client = WebSocketRealtimeClient(realtimeUrlString: _wsUrl(server.port), apiClient: api);
 
     api.setCredentials((token: 'tok', refreshToken: 'r', userId: 'u'));
     final first = await server.nextConnection().timeout(const Duration(seconds: 5));
@@ -79,10 +77,9 @@ void main() {
 
   test('a rejected socket retries refresh while the network is down', () async {
     final server = await _SocketServer.start();
-    final config = testAppConfig.copyWith(apiBaseUrl: 'http://127.0.0.1:${server.port}');
-    final api = _ScriptedApi(config);
+    final api = _ScriptedApi();
     api.refreshResult = Result.error(MyError.network('offline'));
-    final client = RealtimeClient(config, api);
+    final client = WebSocketRealtimeClient(realtimeUrlString: _wsUrl(server.port), apiClient: api);
 
     client.subscribeUserPosts('user-1');
     api.setCredentials((token: 'old', refreshToken: 'r', userId: 'u'));
@@ -105,6 +102,8 @@ void main() {
   });
 }
 
+String _wsUrl(int port) => 'ws://127.0.0.1:$port/ws';
+
 Future<void> _until(bool Function() done) async {
   final deadline = DateTime.now().add(const Duration(seconds: 5));
   while (!done()) {
@@ -115,12 +114,10 @@ Future<void> _until(bool Function() done) async {
   }
 }
 
-class _ScriptedApi extends ApiClient {
+class _ScriptedApi extends FakeApiClient {
   Result<void> refreshResult = Result.value(null);
   ApiClientCredentials? refreshedCredentials;
   var refreshCalls = 0;
-
-  _ScriptedApi(super.config);
 
   @override
   FutureResult<void> refreshSession() async {

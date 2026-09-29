@@ -2,6 +2,7 @@ from datetime import UTC, datetime, timedelta
 from time import perf_counter
 
 import pytest
+from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 import jwt
 
@@ -236,6 +237,47 @@ def test_unauthenticated_me(client):
     response = client.get("/user/me")
     assert response.status_code == 401
     assert response.json()["code"] == "NOT_AUTHENTICATED"
+
+
+def test_auth_disabled_me_uses_first_user(tmp_path):
+    from sqlalchemy import select
+
+    from mk_backend.config import Settings
+    from mk_backend.main import create_app
+    from mk_backend.models import User
+
+    settings = Settings(
+        database_url=f"sqlite:///{tmp_path / 'auth_disabled.db'}",
+        jwt_secret="test-secret-test-secret-test-secret",
+        access_token_expire_seconds=3600,
+        refresh_token_expire_seconds=7 * 24 * 60 * 60,
+        credentials_hint_enabled=True,
+        auth_disabled=True,
+        seed_user_count=3,
+        cors_origins="*",
+        likes_notify_debounce_seconds=0.25,
+    )
+    app = create_app(settings)
+    with TestClient(app) as test_client:
+        response = test_client.get("/user/me")
+        assert response.status_code == 200
+        me = response.json()
+
+        factory = app.state.session_factory
+        db = factory()
+        try:
+            first = db.scalars(select(User).order_by(User.id).limit(1)).first()
+        finally:
+            db.close()
+        assert first is not None
+        assert me["id"] == first.id
+        assert me["username"] == first.username
+
+        gql = test_client.post("/graphql", json={"query": _ME_QUERY})
+        assert gql.status_code == 200
+        body = gql.json()
+        assert body.get("errors") is None
+        assert body["data"]["me"]["id"] == first.id
 
 
 def test_delay_query_applies_to_any_route(client):
@@ -526,6 +568,124 @@ def test_like_socket_rejects_expired_token(client):
         with client.websocket_connect("/ws", headers=_auth_header(expired)) as socket:
             socket.receive_json()
     assert exc.value.code == 1008
+
+
+def _graphql(client, query: str, variables: dict | None = None, token: str | None = None):
+    headers = _auth_header(token) if token else {}
+    return client.post("/graphql", json={"query": query, "variables": variables or {}}, headers=headers)
+
+
+_ME_QUERY = """
+query Me {
+  me { id username firstName lastName }
+}
+"""
+
+_LOGIN_MUTATION = """
+mutation Login($username: String!, $password: String!) {
+  login(username: $username, password: $password) {
+    id
+    username
+    accessToken
+    refreshToken
+  }
+}
+"""
+
+
+def test_graphql_login_and_me(client):
+    hint = client.get("/auth/credentials-hint").json()
+    login = _graphql(
+        client,
+        _LOGIN_MUTATION,
+        {"username": hint["username"], "password": hint["password"]},
+    )
+    assert login.status_code == 200
+    body = login.json()
+    assert body.get("errors") is None
+    session = body["data"]["login"]
+    assert session["username"] == hint["username"]
+    assert session["accessToken"]
+    assert session["refreshToken"]
+
+    me = _graphql(client, _ME_QUERY, token=session["accessToken"])
+    assert me.status_code == 200
+    me_body = me.json()
+    assert me_body.get("errors") is None
+    assert me_body["data"]["me"]["id"] == session["id"]
+    assert me_body["data"]["me"]["username"] == hint["username"]
+
+
+def test_graphql_toggle_post_like(client):
+    hint = client.get("/auth/credentials-hint").json()
+    login = _graphql(
+        client,
+        _LOGIN_MUTATION,
+        {"username": hint["username"], "password": hint["password"]},
+    ).json()["data"]["login"]
+
+    other = client.post("/auth/register", json={"username": "gql_liked", "password": "secret1"}).json()
+    posts = client.get(f"/user/{other['id']}/posts", headers=_auth_header(login["accessToken"])).json()["posts"]
+    post_id = posts[0]["id"]
+
+    mutation = """
+    mutation TogglePostLike($postId: String!) {
+      togglePostLike(postId: $postId) { likesCount likedByMe }
+    }
+    """
+    liked = _graphql(client, mutation, {"postId": post_id}, token=login["accessToken"])
+    assert liked.status_code == 200
+    payload = liked.json()
+    assert payload.get("errors") is None
+    assert payload["data"]["togglePostLike"] == {"likesCount": 1, "likedByMe": True}
+
+
+def test_graphql_login_invalid_credentials(client):
+    response = _graphql(
+        client,
+        _LOGIN_MUTATION,
+        {"username": "no_such_user", "password": "wrong_password"},
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["data"] is None
+    error = body["errors"][0]
+    assert error["extensions"]["code"] == "INVALID_CREDENTIALS"
+    assert error["extensions"]["message"]
+
+
+def test_graphql_expired_refresh_does_not_error_log(client, caplog):
+    import logging
+
+    hint = client.get("/auth/credentials-hint").json()
+    login = _graphql(
+        client,
+        _LOGIN_MUTATION,
+        {"username": hint["username"], "password": hint["password"]},
+    ).json()["data"]["login"]
+    expired = jwt.encode(
+        {
+            "sub": str(login["id"]),
+            "exp": datetime.now(UTC) - timedelta(seconds=1),
+            "iat": datetime.now(UTC) - timedelta(hours=1),
+            "jti": "expired-gql-refresh",
+            "typ": "refresh",
+        },
+        _TEST_SECRET,
+        algorithm="HS256",
+    )
+    mutation = """
+    mutation Refresh($refreshToken: String!) {
+      refresh(refreshToken: $refreshToken) { id accessToken refreshToken }
+    }
+    """
+    with caplog.at_level(logging.ERROR, logger="strawberry.execution"):
+        response = _graphql(client, mutation, {"refreshToken": expired})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["data"] is None
+    assert body["errors"][0]["extensions"]["code"] == "TOKEN_EXPIRED"
+    assert not [record for record in caplog.records if record.name == "strawberry.execution"]
 
 
 def test_access_log_omits_ttl_without_bearer():

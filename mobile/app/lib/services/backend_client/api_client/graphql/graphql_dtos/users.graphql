@@ -1,0 +1,11 @@
+query Users {
+  users {
+    users {
+      id
+      username
+      firstName
+      lastName
+      image
+    }
+  }
+}

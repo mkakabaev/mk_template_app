@@ -1,0 +1,15 @@
+query UserPosts($userId: String!, $limit: Int) {
+  userPosts(userId: $userId, limit: $limit) {
+    posts {
+      id
+      title
+      body
+      userId
+      tags
+      commentsCount
+      likesCount
+      likedByMe
+      createdAt
+    }
+  }
+}

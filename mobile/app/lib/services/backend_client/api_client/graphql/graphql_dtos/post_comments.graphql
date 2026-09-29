@@ -1,0 +1,13 @@
+query PostComments($postId: String!) {
+  postComments(postId: $postId) {
+    comments {
+      id
+      body
+      postId
+      userId
+      username
+      likesCount
+      likedByMe
+    }
+  }
+}

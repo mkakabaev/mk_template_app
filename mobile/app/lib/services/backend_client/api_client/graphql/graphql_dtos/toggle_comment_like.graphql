@@ -1,0 +1,6 @@
+mutation ToggleCommentLike($commentId: String!) {
+  toggleCommentLike(commentId: $commentId) {
+    likesCount
+    likedByMe
+  }
+}

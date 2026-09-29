@@ -7,7 +7,7 @@ import 'package:app/features/comments/domain/entities/comment_id.dart';
 import 'package:app/features/comments/domain/entities/comments.dart';
 import 'package:app/features/posts/posts.dart';
 import 'package:app/features/users/users.dart';
-import 'package:app/services/api_client/api_client.dart';
+import 'package:app/services/backend_client/api_client/api_client.dart';
 import 'package:app/services/local_store/local_store.dart';
 
 import '../../../../support/fakes/api_client_fake.dart';

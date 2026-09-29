@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     access_token_expire_seconds: int = 60 * 60 * 24 * 30
     refresh_token_expire_seconds: int = 60 * 60 * 24 * 30
     credentials_hint_enabled: bool = True
+    auth_disabled: bool = False
     seed_user_count: int = 10
     cors_origins: str = "*"
     log_response_body: bool = False

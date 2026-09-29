@@ -74,7 +74,7 @@ The barrel is a convention. The real rule is pages don’t import pages.
 
 ## Mapping
 
-Map HTTP DTOs to entities in **feature data**, not in `lib/services/api_client`. `UserIdDto` stays an `int` wrapper with no import of `users.dart`.
+Map HTTP DTOs to entities in **feature data**, not in `lib/services/backend_client/api_client`. `UserIdDto` stays an `int` wrapper with no import of `users.dart`.
 
 ## Result
 

@@ -21,6 +21,14 @@ Target = tuple[str, str]
 logger = logging.getLogger("mk_backend.realtime")
 
 
+def websocket_client_addr(websocket: WebSocket) -> str:
+    """Same `host:port` shape uvicorn uses on WebSocket accept lines."""
+    client = websocket.client
+    if client is None:
+        return "unknown"
+    return f"{client.host}:{client.port}"
+
+
 @dataclass
 class SocketRegistration:
     websocket: WebSocket
@@ -47,7 +55,12 @@ class LikeNotifier:
     def connect(self, websocket: WebSocket, user_id: str) -> SocketRegistration:
         registration = SocketRegistration(websocket=websocket, user_id=user_id)
         self._sockets.append(registration)
-        logger.info("ws connect user=%s sockets=%s", user_id, len(self._sockets))
+        logger.info(
+            "%s - ws connect user=%s sockets=%s",
+            websocket_client_addr(websocket),
+            user_id,
+            len(self._sockets),
+        )
         return registration
 
     def disconnect(self, registration: SocketRegistration) -> None:
@@ -58,14 +71,25 @@ class LikeNotifier:
         registration.dirty.clear()
         if registration in self._sockets:
             self._sockets.remove(registration)
-        logger.info("ws disconnect user=%s sockets=%s", registration.user_id, len(self._sockets))
+        logger.info(
+            "%s - ws disconnect user=%s sockets=%s",
+            websocket_client_addr(registration.websocket),
+            registration.user_id,
+            len(self._sockets),
+        )
         self._log_registration_table()
 
     def subscribe(self, registration: SocketRegistration, scope: str, scope_ids: list[str]) -> None:
         if not scope_ids:
             return
         registration.subscriptions.update((scope, scope_id) for scope_id in scope_ids)
-        logger.info("ws subscribe user=%s scope=%s ids=%s", registration.user_id, scope, scope_ids)
+        logger.info(
+            "%s - ws subscribe user=%s scope=%s ids=%s",
+            websocket_client_addr(registration.websocket),
+            registration.user_id,
+            scope,
+            scope_ids,
+        )
         self._log_registration_table()
         asyncio.get_running_loop().create_task(self._push_snapshot(registration, scope, list(scope_ids)))
 
@@ -75,7 +99,13 @@ class LikeNotifier:
         dropped = {(scope, scope_id) for scope_id in scope_ids}
         registration.subscriptions.difference_update(dropped)
         registration.dirty = {target: owner for target, owner in registration.dirty.items() if owner not in dropped}
-        logger.info("ws unsubscribe user=%s scope=%s ids=%s", registration.user_id, scope, scope_ids)
+        logger.info(
+            "%s - ws unsubscribe user=%s scope=%s ids=%s",
+            websocket_client_addr(registration.websocket),
+            registration.user_id,
+            scope,
+            scope_ids,
+        )
         self._log_registration_table()
 
     async def _push_snapshot(self, registration: SocketRegistration, scope: str, scope_ids: list[str]) -> None:
@@ -109,7 +139,11 @@ class LikeNotifier:
         try:
             await registration.websocket.send_json({"type": "likes.updated", "items": items})
         except Exception:
-            logger.exception("ws snapshot failed user=%s", registration.user_id)
+            logger.exception(
+                "%s - ws snapshot failed user=%s",
+                websocket_client_addr(registration.websocket),
+                registration.user_id,
+            )
             self.disconnect(registration)
 
     def _log_registration_table(self) -> None:
@@ -179,11 +213,20 @@ class LikeNotifier:
             )
         if not items or not registration.open:
             return
-        logger.info("ws notify user=%s\n%s", registration.user_id, json.dumps(items, indent=2))
+        logger.info(
+            "%s - ws notify user=%s\n%s",
+            websocket_client_addr(registration.websocket),
+            registration.user_id,
+            json.dumps(items, indent=2),
+        )
         try:
             await registration.websocket.send_json({"type": "likes.updated", "items": items})
         except Exception:
-            logger.exception("ws notify failed user=%s", registration.user_id)
+            logger.exception(
+                "%s - ws notify failed user=%s",
+                websocket_client_addr(registration.websocket),
+                registration.user_id,
+            )
             self.disconnect(registration)
 
 
