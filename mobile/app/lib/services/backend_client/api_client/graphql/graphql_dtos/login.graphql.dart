@@ -4,12 +4,15 @@ import 'package:gql/ast.dart';
 import 'package:graphql/client.dart' as graphql;
 
 class Variables$Mutation$Login {
-  factory Variables$Mutation$Login({required String username, required String password, int? expiresInSeconds}) =>
-      Variables$Mutation$Login._({
-        r'username': username,
-        r'password': password,
-        if (expiresInSeconds != null) r'expiresInSeconds': expiresInSeconds,
-      });
+  factory Variables$Mutation$Login({
+    required String username,
+    required String password,
+    int? expiresInSeconds,
+  }) => Variables$Mutation$Login._({
+    r'username': username,
+    r'password': password,
+    if (expiresInSeconds != null) r'expiresInSeconds': expiresInSeconds,
+  });
 
   Variables$Mutation$Login._(this._$data);
 
@@ -55,7 +58,8 @@ class Variables$Mutation$Login {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Variables$Mutation$Login || runtimeType != other.runtimeType) {
+    if (other is! Variables$Mutation$Login ||
+        runtimeType != other.runtimeType) {
       return false;
     }
     final l$username = username;
@@ -70,7 +74,8 @@ class Variables$Mutation$Login {
     }
     final l$expiresInSeconds = expiresInSeconds;
     final lOther$expiresInSeconds = other.expiresInSeconds;
-    if (_$data.containsKey('expiresInSeconds') != other._$data.containsKey('expiresInSeconds')) {
+    if (_$data.containsKey('expiresInSeconds') !=
+        other._$data.containsKey('expiresInSeconds')) {
       return false;
     }
     if (l$expiresInSeconds != lOther$expiresInSeconds) {
@@ -98,12 +103,14 @@ abstract class CopyWith$Variables$Mutation$Login<TRes> {
     TRes Function(Variables$Mutation$Login) then,
   ) = _CopyWithImpl$Variables$Mutation$Login;
 
-  factory CopyWith$Variables$Mutation$Login.stub(TRes res) = _CopyWithStubImpl$Variables$Mutation$Login;
+  factory CopyWith$Variables$Mutation$Login.stub(TRes res) =
+      _CopyWithStubImpl$Variables$Mutation$Login;
 
   TRes call({String? username, String? password, int? expiresInSeconds});
 }
 
-class _CopyWithImpl$Variables$Mutation$Login<TRes> implements CopyWith$Variables$Mutation$Login<TRes> {
+class _CopyWithImpl$Variables$Mutation$Login<TRes>
+    implements CopyWith$Variables$Mutation$Login<TRes> {
   _CopyWithImpl$Variables$Mutation$Login(this._instance, this._then);
 
   final Variables$Mutation$Login _instance;
@@ -112,18 +119,25 @@ class _CopyWithImpl$Variables$Mutation$Login<TRes> implements CopyWith$Variables
 
   static const _undefined = <dynamic, dynamic>{};
 
-  TRes call({Object? username = _undefined, Object? password = _undefined, Object? expiresInSeconds = _undefined}) =>
-      _then(
-        Variables$Mutation$Login._({
-          ..._instance._$data,
-          if (username != _undefined && username != null) 'username': (username as String),
-          if (password != _undefined && password != null) 'password': (password as String),
-          if (expiresInSeconds != _undefined) 'expiresInSeconds': (expiresInSeconds as int?),
-        }),
-      );
+  TRes call({
+    Object? username = _undefined,
+    Object? password = _undefined,
+    Object? expiresInSeconds = _undefined,
+  }) => _then(
+    Variables$Mutation$Login._({
+      ..._instance._$data,
+      if (username != _undefined && username != null)
+        'username': (username as String),
+      if (password != _undefined && password != null)
+        'password': (password as String),
+      if (expiresInSeconds != _undefined)
+        'expiresInSeconds': (expiresInSeconds as int?),
+    }),
+  );
 }
 
-class _CopyWithStubImpl$Variables$Mutation$Login<TRes> implements CopyWith$Variables$Mutation$Login<TRes> {
+class _CopyWithStubImpl$Variables$Mutation$Login<TRes>
+    implements CopyWith$Variables$Mutation$Login<TRes> {
   _CopyWithStubImpl$Variables$Mutation$Login(this._res);
 
   TRes _res;
@@ -186,20 +200,25 @@ class Mutation$Login {
 }
 
 extension UtilityExtension$Mutation$Login on Mutation$Login {
-  CopyWith$Mutation$Login<Mutation$Login> get copyWith => CopyWith$Mutation$Login(this, (i) => i);
+  CopyWith$Mutation$Login<Mutation$Login> get copyWith =>
+      CopyWith$Mutation$Login(this, (i) => i);
 }
 
 abstract class CopyWith$Mutation$Login<TRes> {
-  factory CopyWith$Mutation$Login(Mutation$Login instance, TRes Function(Mutation$Login) then) =
-      _CopyWithImpl$Mutation$Login;
+  factory CopyWith$Mutation$Login(
+    Mutation$Login instance,
+    TRes Function(Mutation$Login) then,
+  ) = _CopyWithImpl$Mutation$Login;
 
-  factory CopyWith$Mutation$Login.stub(TRes res) = _CopyWithStubImpl$Mutation$Login;
+  factory CopyWith$Mutation$Login.stub(TRes res) =
+      _CopyWithStubImpl$Mutation$Login;
 
   TRes call({Mutation$Login$login? login, String? $__typename});
   CopyWith$Mutation$Login$login<TRes> get login;
 }
 
-class _CopyWithImpl$Mutation$Login<TRes> implements CopyWith$Mutation$Login<TRes> {
+class _CopyWithImpl$Mutation$Login<TRes>
+    implements CopyWith$Mutation$Login<TRes> {
   _CopyWithImpl$Mutation$Login(this._instance, this._then);
 
   final Mutation$Login _instance;
@@ -208,12 +227,17 @@ class _CopyWithImpl$Mutation$Login<TRes> implements CopyWith$Mutation$Login<TRes
 
   static const _undefined = <dynamic, dynamic>{};
 
-  TRes call({Object? login = _undefined, Object? $__typename = _undefined}) => _then(
-    Mutation$Login(
-      login: login == _undefined || login == null ? _instance.login : (login as Mutation$Login$login),
-      $__typename: $__typename == _undefined || $__typename == null ? _instance.$__typename : ($__typename as String),
-    ),
-  );
+  TRes call({Object? login = _undefined, Object? $__typename = _undefined}) =>
+      _then(
+        Mutation$Login(
+          login: login == _undefined || login == null
+              ? _instance.login
+              : (login as Mutation$Login$login),
+          $__typename: $__typename == _undefined || $__typename == null
+              ? _instance.$__typename
+              : ($__typename as String),
+        ),
+      );
 
   CopyWith$Mutation$Login$login<TRes> get login {
     final local$login = _instance.login;
@@ -221,14 +245,16 @@ class _CopyWithImpl$Mutation$Login<TRes> implements CopyWith$Mutation$Login<TRes
   }
 }
 
-class _CopyWithStubImpl$Mutation$Login<TRes> implements CopyWith$Mutation$Login<TRes> {
+class _CopyWithStubImpl$Mutation$Login<TRes>
+    implements CopyWith$Mutation$Login<TRes> {
   _CopyWithStubImpl$Mutation$Login(this._res);
 
   TRes _res;
 
   call({Mutation$Login$login? login, String? $__typename}) => _res;
 
-  CopyWith$Mutation$Login$login<TRes> get login => CopyWith$Mutation$Login$login.stub(_res);
+  CopyWith$Mutation$Login$login<TRes> get login =>
+      CopyWith$Mutation$Login$login.stub(_res);
 }
 
 const documentNodeMutationLogin = DocumentNode(
@@ -329,8 +355,12 @@ const documentNodeMutationLogin = DocumentNode(
     ),
   ],
 );
-Mutation$Login _parserFn$Mutation$Login(Map<String, dynamic> data) => Mutation$Login.fromJson(data);
-typedef OnMutationCompleted$Mutation$Login = FutureOr<void> Function(Map<String, dynamic>?, Mutation$Login?);
+Mutation$Login _parserFn$Mutation$Login(Map<String, dynamic> data) =>
+    Mutation$Login.fromJson(data);
+typedef OnMutationCompleted$Mutation$Login = FutureOr<void> Function(
+  Map<String, dynamic>?,
+  Mutation$Login?,
+);
 
 class Options$Mutation$Login extends graphql.MutationOptions<Mutation$Login> {
   Options$Mutation$Login({
@@ -356,7 +386,10 @@ class Options$Mutation$Login extends graphql.MutationOptions<Mutation$Login> {
          context: context,
          onCompleted: onCompleted == null
              ? null
-             : (data) => onCompleted(data, data == null ? null : _parserFn$Mutation$Login(data)),
+             : (data) => onCompleted(
+                 data,
+                 data == null ? null : _parserFn$Mutation$Login(data),
+               ),
          update: update,
          onError: onError,
          document: documentNodeMutationLogin,
@@ -367,12 +400,15 @@ class Options$Mutation$Login extends graphql.MutationOptions<Mutation$Login> {
 
   @override
   List<Object?> get properties => [
-    ...super.onCompleted == null ? super.properties : super.properties.where((property) => property != onCompleted),
+    ...super.onCompleted == null
+        ? super.properties
+        : super.properties.where((property) => property != onCompleted),
     onCompletedWithParsed,
   ];
 }
 
-class WatchOptions$Mutation$Login extends graphql.WatchQueryOptions<Mutation$Login> {
+class WatchOptions$Mutation$Login
+    extends graphql.WatchQueryOptions<Mutation$Login> {
   WatchOptions$Mutation$Login({
     String? operationName,
     required Variables$Mutation$Login variables,
@@ -404,11 +440,13 @@ class WatchOptions$Mutation$Login extends graphql.WatchQueryOptions<Mutation$Log
 }
 
 extension ClientExtension$Mutation$Login on graphql.GraphQLClient {
-  Future<graphql.QueryResult<Mutation$Login>> mutate$Login(Options$Mutation$Login options) async =>
-      await this.mutate(options);
+  Future<graphql.QueryResult<Mutation$Login>> mutate$Login(
+    Options$Mutation$Login options,
+  ) async => await this.mutate(options);
 
-  graphql.ObservableQuery<Mutation$Login> watchMutation$Login(WatchOptions$Mutation$Login options) =>
-      this.watchMutation(options);
+  graphql.ObservableQuery<Mutation$Login> watchMutation$Login(
+    WatchOptions$Mutation$Login options,
+  ) => this.watchMutation(options);
 }
 
 class Mutation$Login$login {
@@ -467,7 +505,13 @@ class Mutation$Login$login {
     final l$accessToken = accessToken;
     final l$refreshToken = refreshToken;
     final l$$__typename = $__typename;
-    return Object.hashAll([l$id, l$username, l$accessToken, l$refreshToken, l$$__typename]);
+    return Object.hashAll([
+      l$id,
+      l$username,
+      l$accessToken,
+      l$refreshToken,
+      l$$__typename,
+    ]);
   }
 
   @override
@@ -508,19 +552,30 @@ class Mutation$Login$login {
 }
 
 extension UtilityExtension$Mutation$Login$login on Mutation$Login$login {
-  CopyWith$Mutation$Login$login<Mutation$Login$login> get copyWith => CopyWith$Mutation$Login$login(this, (i) => i);
+  CopyWith$Mutation$Login$login<Mutation$Login$login> get copyWith =>
+      CopyWith$Mutation$Login$login(this, (i) => i);
 }
 
 abstract class CopyWith$Mutation$Login$login<TRes> {
-  factory CopyWith$Mutation$Login$login(Mutation$Login$login instance, TRes Function(Mutation$Login$login) then) =
-      _CopyWithImpl$Mutation$Login$login;
+  factory CopyWith$Mutation$Login$login(
+    Mutation$Login$login instance,
+    TRes Function(Mutation$Login$login) then,
+  ) = _CopyWithImpl$Mutation$Login$login;
 
-  factory CopyWith$Mutation$Login$login.stub(TRes res) = _CopyWithStubImpl$Mutation$Login$login;
+  factory CopyWith$Mutation$Login$login.stub(TRes res) =
+      _CopyWithStubImpl$Mutation$Login$login;
 
-  TRes call({String? id, String? username, String? accessToken, String? refreshToken, String? $__typename});
+  TRes call({
+    String? id,
+    String? username,
+    String? accessToken,
+    String? refreshToken,
+    String? $__typename,
+  });
 }
 
-class _CopyWithImpl$Mutation$Login$login<TRes> implements CopyWith$Mutation$Login$login<TRes> {
+class _CopyWithImpl$Mutation$Login$login<TRes>
+    implements CopyWith$Mutation$Login$login<TRes> {
   _CopyWithImpl$Mutation$Login$login(this._instance, this._then);
 
   final Mutation$Login$login _instance;
@@ -538,20 +593,33 @@ class _CopyWithImpl$Mutation$Login$login<TRes> implements CopyWith$Mutation$Logi
   }) => _then(
     Mutation$Login$login(
       id: id == _undefined || id == null ? _instance.id : (id as String),
-      username: username == _undefined || username == null ? _instance.username : (username as String),
-      accessToken: accessToken == _undefined || accessToken == null ? _instance.accessToken : (accessToken as String),
+      username: username == _undefined || username == null
+          ? _instance.username
+          : (username as String),
+      accessToken: accessToken == _undefined || accessToken == null
+          ? _instance.accessToken
+          : (accessToken as String),
       refreshToken: refreshToken == _undefined || refreshToken == null
           ? _instance.refreshToken
           : (refreshToken as String),
-      $__typename: $__typename == _undefined || $__typename == null ? _instance.$__typename : ($__typename as String),
+      $__typename: $__typename == _undefined || $__typename == null
+          ? _instance.$__typename
+          : ($__typename as String),
     ),
   );
 }
 
-class _CopyWithStubImpl$Mutation$Login$login<TRes> implements CopyWith$Mutation$Login$login<TRes> {
+class _CopyWithStubImpl$Mutation$Login$login<TRes>
+    implements CopyWith$Mutation$Login$login<TRes> {
   _CopyWithStubImpl$Mutation$Login$login(this._res);
 
   TRes _res;
 
-  call({String? id, String? username, String? accessToken, String? refreshToken, String? $__typename}) => _res;
+  call({
+    String? id,
+    String? username,
+    String? accessToken,
+    String? refreshToken,
+    String? $__typename,
+  }) => _res;
 }

@@ -9,7 +9,10 @@ class Query$Me {
   factory Query$Me.fromJson(Map<String, dynamic> json) {
     final l$me = json['me'];
     final l$$__typename = json['__typename'];
-    return Query$Me(me: Query$Me$me.fromJson((l$me as Map<String, dynamic>)), $__typename: (l$$__typename as String));
+    return Query$Me(
+      me: Query$Me$me.fromJson((l$me as Map<String, dynamic>)),
+      $__typename: (l$$__typename as String),
+    );
   }
 
   final Query$Me$me me;
@@ -59,7 +62,8 @@ extension UtilityExtension$Query$Me on Query$Me {
 }
 
 abstract class CopyWith$Query$Me<TRes> {
-  factory CopyWith$Query$Me(Query$Me instance, TRes Function(Query$Me) then) = _CopyWithImpl$Query$Me;
+  factory CopyWith$Query$Me(Query$Me instance, TRes Function(Query$Me) then) =
+      _CopyWithImpl$Query$Me;
 
   factory CopyWith$Query$Me.stub(TRes res) = _CopyWithStubImpl$Query$Me;
 
@@ -76,12 +80,17 @@ class _CopyWithImpl$Query$Me<TRes> implements CopyWith$Query$Me<TRes> {
 
   static const _undefined = <dynamic, dynamic>{};
 
-  TRes call({Object? me = _undefined, Object? $__typename = _undefined}) => _then(
-    Query$Me(
-      me: me == _undefined || me == null ? _instance.me : (me as Query$Me$me),
-      $__typename: $__typename == _undefined || $__typename == null ? _instance.$__typename : ($__typename as String),
-    ),
-  );
+  TRes call({Object? me = _undefined, Object? $__typename = _undefined}) =>
+      _then(
+        Query$Me(
+          me: me == _undefined || me == null
+              ? _instance.me
+              : (me as Query$Me$me),
+          $__typename: $__typename == _undefined || $__typename == null
+              ? _instance.$__typename
+              : ($__typename as String),
+        ),
+      );
 
   CopyWith$Query$Me$me<TRes> get me {
     final local$me = _instance.me;
@@ -172,8 +181,12 @@ const documentNodeQueryMe = DocumentNode(
     ),
   ],
 );
-Query$Me _parserFn$Query$Me(Map<String, dynamic> data) => Query$Me.fromJson(data);
-typedef OnQueryComplete$Query$Me = FutureOr<void> Function(Map<String, dynamic>?, Query$Me?);
+Query$Me _parserFn$Query$Me(Map<String, dynamic> data) =>
+    Query$Me.fromJson(data);
+typedef OnQueryComplete$Query$Me = FutureOr<void> Function(
+  Map<String, dynamic>?,
+  Query$Me?,
+);
 
 class Options$Query$Me extends graphql.QueryOptions<Query$Me> {
   Options$Query$Me({
@@ -198,7 +211,10 @@ class Options$Query$Me extends graphql.QueryOptions<Query$Me> {
          context: context,
          onComplete: onComplete == null
              ? null
-             : (data) => onComplete(data, data == null ? null : _parserFn$Query$Me(data)),
+             : (data) => onComplete(
+                 data,
+                 data == null ? null : _parserFn$Query$Me(data),
+               ),
          onError: onError,
          document: documentNodeQueryMe,
          parserFn: _parserFn$Query$Me,
@@ -208,7 +224,9 @@ class Options$Query$Me extends graphql.QueryOptions<Query$Me> {
 
   @override
   List<Object?> get properties => [
-    ...super.onComplete == null ? super.properties : super.properties.where((property) => property != onComplete),
+    ...super.onComplete == null
+        ? super.properties
+        : super.properties.where((property) => property != onComplete),
     onCompleteWithParsed,
   ];
 }
@@ -248,21 +266,28 @@ class FetchMoreOptions$Query$Me extends graphql.FetchMoreOptions {
 }
 
 extension ClientExtension$Query$Me on graphql.GraphQLClient {
-  Future<graphql.QueryResult<Query$Me>> query$Me([Options$Query$Me? options]) async =>
-      await this.query(options ?? Options$Query$Me());
+  Future<graphql.QueryResult<Query$Me>> query$Me([
+    Options$Query$Me? options,
+  ]) async => await this.query(options ?? Options$Query$Me());
 
-  graphql.ObservableQuery<Query$Me> watchQuery$Me([WatchOptions$Query$Me? options]) =>
-      this.watchQuery(options ?? WatchOptions$Query$Me());
+  graphql.ObservableQuery<Query$Me> watchQuery$Me([
+    WatchOptions$Query$Me? options,
+  ]) => this.watchQuery(options ?? WatchOptions$Query$Me());
 
-  void writeQuery$Me({required Query$Me data, bool broadcast = true}) => this.writeQuery(
-    graphql.Request(operation: graphql.Operation(document: documentNodeQueryMe)),
-    data: data.toJson(),
-    broadcast: broadcast,
-  );
+  void writeQuery$Me({required Query$Me data, bool broadcast = true}) =>
+      this.writeQuery(
+        graphql.Request(
+          operation: graphql.Operation(document: documentNodeQueryMe),
+        ),
+        data: data.toJson(),
+        broadcast: broadcast,
+      );
 
   Query$Me? readQuery$Me({bool optimistic = true}) {
     final result = this.readQuery(
-      graphql.Request(operation: graphql.Operation(document: documentNodeQueryMe)),
+      graphql.Request(
+        operation: graphql.Operation(document: documentNodeQueryMe),
+      ),
       optimistic: optimistic,
     );
     return result == null ? null : Query$Me.fromJson(result);
@@ -333,7 +358,14 @@ class Query$Me$me {
     final l$lastName = lastName;
     final l$image = image;
     final l$$__typename = $__typename;
-    return Object.hashAll([l$id, l$username, l$firstName, l$lastName, l$image, l$$__typename]);
+    return Object.hashAll([
+      l$id,
+      l$username,
+      l$firstName,
+      l$lastName,
+      l$image,
+      l$$__typename,
+    ]);
   }
 
   @override
@@ -379,15 +411,26 @@ class Query$Me$me {
 }
 
 extension UtilityExtension$Query$Me$me on Query$Me$me {
-  CopyWith$Query$Me$me<Query$Me$me> get copyWith => CopyWith$Query$Me$me(this, (i) => i);
+  CopyWith$Query$Me$me<Query$Me$me> get copyWith =>
+      CopyWith$Query$Me$me(this, (i) => i);
 }
 
 abstract class CopyWith$Query$Me$me<TRes> {
-  factory CopyWith$Query$Me$me(Query$Me$me instance, TRes Function(Query$Me$me) then) = _CopyWithImpl$Query$Me$me;
+  factory CopyWith$Query$Me$me(
+    Query$Me$me instance,
+    TRes Function(Query$Me$me) then,
+  ) = _CopyWithImpl$Query$Me$me;
 
   factory CopyWith$Query$Me$me.stub(TRes res) = _CopyWithStubImpl$Query$Me$me;
 
-  TRes call({String? id, String? username, String? firstName, String? lastName, String? image, String? $__typename});
+  TRes call({
+    String? id,
+    String? username,
+    String? firstName,
+    String? lastName,
+    String? image,
+    String? $__typename,
+  });
 }
 
 class _CopyWithImpl$Query$Me$me<TRes> implements CopyWith$Query$Me$me<TRes> {
@@ -409,19 +452,35 @@ class _CopyWithImpl$Query$Me$me<TRes> implements CopyWith$Query$Me$me<TRes> {
   }) => _then(
     Query$Me$me(
       id: id == _undefined || id == null ? _instance.id : (id as String),
-      username: username == _undefined || username == null ? _instance.username : (username as String),
-      firstName: firstName == _undefined || firstName == null ? _instance.firstName : (firstName as String),
-      lastName: lastName == _undefined || lastName == null ? _instance.lastName : (lastName as String),
+      username: username == _undefined || username == null
+          ? _instance.username
+          : (username as String),
+      firstName: firstName == _undefined || firstName == null
+          ? _instance.firstName
+          : (firstName as String),
+      lastName: lastName == _undefined || lastName == null
+          ? _instance.lastName
+          : (lastName as String),
       image: image == _undefined ? _instance.image : (image as String?),
-      $__typename: $__typename == _undefined || $__typename == null ? _instance.$__typename : ($__typename as String),
+      $__typename: $__typename == _undefined || $__typename == null
+          ? _instance.$__typename
+          : ($__typename as String),
     ),
   );
 }
 
-class _CopyWithStubImpl$Query$Me$me<TRes> implements CopyWith$Query$Me$me<TRes> {
+class _CopyWithStubImpl$Query$Me$me<TRes>
+    implements CopyWith$Query$Me$me<TRes> {
   _CopyWithStubImpl$Query$Me$me(this._res);
 
   TRes _res;
 
-  call({String? id, String? username, String? firstName, String? lastName, String? image, String? $__typename}) => _res;
+  call({
+    String? id,
+    String? username,
+    String? firstName,
+    String? lastName,
+    String? image,
+    String? $__typename,
+  }) => _res;
 }

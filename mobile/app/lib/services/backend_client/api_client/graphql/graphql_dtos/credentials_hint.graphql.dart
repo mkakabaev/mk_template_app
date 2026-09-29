@@ -4,13 +4,18 @@ import 'package:gql/ast.dart';
 import 'package:graphql/client.dart' as graphql;
 
 class Query$CredentialsHint {
-  Query$CredentialsHint({required this.credentialsHint, this.$__typename = 'Query'});
+  Query$CredentialsHint({
+    required this.credentialsHint,
+    this.$__typename = 'Query',
+  });
 
   factory Query$CredentialsHint.fromJson(Map<String, dynamic> json) {
     final l$credentialsHint = json['credentialsHint'];
     final l$$__typename = json['__typename'];
     return Query$CredentialsHint(
-      credentialsHint: Query$CredentialsHint$credentialsHint.fromJson((l$credentialsHint as Map<String, dynamic>)),
+      credentialsHint: Query$CredentialsHint$credentialsHint.fromJson(
+        (l$credentialsHint as Map<String, dynamic>),
+      ),
       $__typename: (l$$__typename as String),
     );
   }
@@ -58,20 +63,28 @@ class Query$CredentialsHint {
 }
 
 extension UtilityExtension$Query$CredentialsHint on Query$CredentialsHint {
-  CopyWith$Query$CredentialsHint<Query$CredentialsHint> get copyWith => CopyWith$Query$CredentialsHint(this, (i) => i);
+  CopyWith$Query$CredentialsHint<Query$CredentialsHint> get copyWith =>
+      CopyWith$Query$CredentialsHint(this, (i) => i);
 }
 
 abstract class CopyWith$Query$CredentialsHint<TRes> {
-  factory CopyWith$Query$CredentialsHint(Query$CredentialsHint instance, TRes Function(Query$CredentialsHint) then) =
-      _CopyWithImpl$Query$CredentialsHint;
+  factory CopyWith$Query$CredentialsHint(
+    Query$CredentialsHint instance,
+    TRes Function(Query$CredentialsHint) then,
+  ) = _CopyWithImpl$Query$CredentialsHint;
 
-  factory CopyWith$Query$CredentialsHint.stub(TRes res) = _CopyWithStubImpl$Query$CredentialsHint;
+  factory CopyWith$Query$CredentialsHint.stub(TRes res) =
+      _CopyWithStubImpl$Query$CredentialsHint;
 
-  TRes call({Query$CredentialsHint$credentialsHint? credentialsHint, String? $__typename});
+  TRes call({
+    Query$CredentialsHint$credentialsHint? credentialsHint,
+    String? $__typename,
+  });
   CopyWith$Query$CredentialsHint$credentialsHint<TRes> get credentialsHint;
 }
 
-class _CopyWithImpl$Query$CredentialsHint<TRes> implements CopyWith$Query$CredentialsHint<TRes> {
+class _CopyWithImpl$Query$CredentialsHint<TRes>
+    implements CopyWith$Query$CredentialsHint<TRes> {
   _CopyWithImpl$Query$CredentialsHint(this._instance, this._then);
 
   final Query$CredentialsHint _instance;
@@ -80,27 +93,39 @@ class _CopyWithImpl$Query$CredentialsHint<TRes> implements CopyWith$Query$Creden
 
   static const _undefined = <dynamic, dynamic>{};
 
-  TRes call({Object? credentialsHint = _undefined, Object? $__typename = _undefined}) => _then(
+  TRes call({
+    Object? credentialsHint = _undefined,
+    Object? $__typename = _undefined,
+  }) => _then(
     Query$CredentialsHint(
       credentialsHint: credentialsHint == _undefined || credentialsHint == null
           ? _instance.credentialsHint
           : (credentialsHint as Query$CredentialsHint$credentialsHint),
-      $__typename: $__typename == _undefined || $__typename == null ? _instance.$__typename : ($__typename as String),
+      $__typename: $__typename == _undefined || $__typename == null
+          ? _instance.$__typename
+          : ($__typename as String),
     ),
   );
 
   CopyWith$Query$CredentialsHint$credentialsHint<TRes> get credentialsHint {
     final local$credentialsHint = _instance.credentialsHint;
-    return CopyWith$Query$CredentialsHint$credentialsHint(local$credentialsHint, (e) => call(credentialsHint: e));
+    return CopyWith$Query$CredentialsHint$credentialsHint(
+      local$credentialsHint,
+      (e) => call(credentialsHint: e),
+    );
   }
 }
 
-class _CopyWithStubImpl$Query$CredentialsHint<TRes> implements CopyWith$Query$CredentialsHint<TRes> {
+class _CopyWithStubImpl$Query$CredentialsHint<TRes>
+    implements CopyWith$Query$CredentialsHint<TRes> {
   _CopyWithStubImpl$Query$CredentialsHint(this._res);
 
   TRes _res;
 
-  call({Query$CredentialsHint$credentialsHint? credentialsHint, String? $__typename}) => _res;
+  call({
+    Query$CredentialsHint$credentialsHint? credentialsHint,
+    String? $__typename,
+  }) => _res;
 
   CopyWith$Query$CredentialsHint$credentialsHint<TRes> get credentialsHint =>
       CopyWith$Query$CredentialsHint$credentialsHint.stub(_res);
@@ -158,11 +183,16 @@ const documentNodeQueryCredentialsHint = DocumentNode(
     ),
   ],
 );
-Query$CredentialsHint _parserFn$Query$CredentialsHint(Map<String, dynamic> data) =>
-    Query$CredentialsHint.fromJson(data);
-typedef OnQueryComplete$Query$CredentialsHint = FutureOr<void> Function(Map<String, dynamic>?, Query$CredentialsHint?);
+Query$CredentialsHint _parserFn$Query$CredentialsHint(
+  Map<String, dynamic> data,
+) => Query$CredentialsHint.fromJson(data);
+typedef OnQueryComplete$Query$CredentialsHint = FutureOr<void> Function(
+  Map<String, dynamic>?,
+  Query$CredentialsHint?,
+);
 
-class Options$Query$CredentialsHint extends graphql.QueryOptions<Query$CredentialsHint> {
+class Options$Query$CredentialsHint
+    extends graphql.QueryOptions<Query$CredentialsHint> {
   Options$Query$CredentialsHint({
     String? operationName,
     graphql.FetchPolicy? fetchPolicy,
@@ -185,7 +215,10 @@ class Options$Query$CredentialsHint extends graphql.QueryOptions<Query$Credentia
          context: context,
          onComplete: onComplete == null
              ? null
-             : (data) => onComplete(data, data == null ? null : _parserFn$Query$CredentialsHint(data)),
+             : (data) => onComplete(
+                 data,
+                 data == null ? null : _parserFn$Query$CredentialsHint(data),
+               ),
          onError: onError,
          document: documentNodeQueryCredentialsHint,
          parserFn: _parserFn$Query$CredentialsHint,
@@ -195,12 +228,15 @@ class Options$Query$CredentialsHint extends graphql.QueryOptions<Query$Credentia
 
   @override
   List<Object?> get properties => [
-    ...super.onComplete == null ? super.properties : super.properties.where((property) => property != onComplete),
+    ...super.onComplete == null
+        ? super.properties
+        : super.properties.where((property) => property != onComplete),
     onCompleteWithParsed,
   ];
 }
 
-class WatchOptions$Query$CredentialsHint extends graphql.WatchQueryOptions<Query$CredentialsHint> {
+class WatchOptions$Query$CredentialsHint
+    extends graphql.WatchQueryOptions<Query$CredentialsHint> {
   WatchOptions$Query$CredentialsHint({
     String? operationName,
     graphql.FetchPolicy? fetchPolicy,
@@ -230,8 +266,12 @@ class WatchOptions$Query$CredentialsHint extends graphql.WatchQueryOptions<Query
 }
 
 class FetchMoreOptions$Query$CredentialsHint extends graphql.FetchMoreOptions {
-  FetchMoreOptions$Query$CredentialsHint({required graphql.UpdateQuery updateQuery})
-    : super(updateQuery: updateQuery, document: documentNodeQueryCredentialsHint);
+  FetchMoreOptions$Query$CredentialsHint({
+    required graphql.UpdateQuery updateQuery,
+  }) : super(
+         updateQuery: updateQuery,
+         document: documentNodeQueryCredentialsHint,
+       );
 }
 
 extension ClientExtension$Query$CredentialsHint on graphql.GraphQLClient {
@@ -243,15 +283,24 @@ extension ClientExtension$Query$CredentialsHint on graphql.GraphQLClient {
     WatchOptions$Query$CredentialsHint? options,
   ]) => this.watchQuery(options ?? WatchOptions$Query$CredentialsHint());
 
-  void writeQuery$CredentialsHint({required Query$CredentialsHint data, bool broadcast = true}) => this.writeQuery(
-    graphql.Request(operation: graphql.Operation(document: documentNodeQueryCredentialsHint)),
+  void writeQuery$CredentialsHint({
+    required Query$CredentialsHint data,
+    bool broadcast = true,
+  }) => this.writeQuery(
+    graphql.Request(
+      operation: graphql.Operation(document: documentNodeQueryCredentialsHint),
+    ),
     data: data.toJson(),
     broadcast: broadcast,
   );
 
   Query$CredentialsHint? readQuery$CredentialsHint({bool optimistic = true}) {
     final result = this.readQuery(
-      graphql.Request(operation: graphql.Operation(document: documentNodeQueryCredentialsHint)),
+      graphql.Request(
+        operation: graphql.Operation(
+          document: documentNodeQueryCredentialsHint,
+        ),
+      ),
       optimistic: optimistic,
     );
     return result == null ? null : Query$CredentialsHint.fromJson(result);
@@ -265,7 +314,9 @@ class Query$CredentialsHint$credentialsHint {
     this.$__typename = 'CredentialsHint',
   });
 
-  factory Query$CredentialsHint$credentialsHint.fromJson(Map<String, dynamic> json) {
+  factory Query$CredentialsHint$credentialsHint.fromJson(
+    Map<String, dynamic> json,
+  ) {
     final l$username = json['username'];
     final l$password = json['password'];
     final l$$__typename = json['__typename'];
@@ -306,7 +357,8 @@ class Query$CredentialsHint$credentialsHint {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Query$CredentialsHint$credentialsHint || runtimeType != other.runtimeType) {
+    if (other is! Query$CredentialsHint$credentialsHint ||
+        runtimeType != other.runtimeType) {
       return false;
     }
     final l$username = username;
@@ -328,8 +380,12 @@ class Query$CredentialsHint$credentialsHint {
   }
 }
 
-extension UtilityExtension$Query$CredentialsHint$credentialsHint on Query$CredentialsHint$credentialsHint {
-  CopyWith$Query$CredentialsHint$credentialsHint<Query$CredentialsHint$credentialsHint> get copyWith =>
+extension UtilityExtension$Query$CredentialsHint$credentialsHint
+    on Query$CredentialsHint$credentialsHint {
+  CopyWith$Query$CredentialsHint$credentialsHint<
+    Query$CredentialsHint$credentialsHint
+  >
+  get copyWith =>
       CopyWith$Query$CredentialsHint$credentialsHint(this, (i) => i);
 }
 
@@ -347,7 +403,10 @@ abstract class CopyWith$Query$CredentialsHint$credentialsHint<TRes> {
 
 class _CopyWithImpl$Query$CredentialsHint$credentialsHint<TRes>
     implements CopyWith$Query$CredentialsHint$credentialsHint<TRes> {
-  _CopyWithImpl$Query$CredentialsHint$credentialsHint(this._instance, this._then);
+  _CopyWithImpl$Query$CredentialsHint$credentialsHint(
+    this._instance,
+    this._then,
+  );
 
   final Query$CredentialsHint$credentialsHint _instance;
 
@@ -355,11 +414,21 @@ class _CopyWithImpl$Query$CredentialsHint$credentialsHint<TRes>
 
   static const _undefined = <dynamic, dynamic>{};
 
-  TRes call({Object? username = _undefined, Object? password = _undefined, Object? $__typename = _undefined}) => _then(
+  TRes call({
+    Object? username = _undefined,
+    Object? password = _undefined,
+    Object? $__typename = _undefined,
+  }) => _then(
     Query$CredentialsHint$credentialsHint(
-      username: username == _undefined || username == null ? _instance.username : (username as String),
-      password: password == _undefined || password == null ? _instance.password : (password as String),
-      $__typename: $__typename == _undefined || $__typename == null ? _instance.$__typename : ($__typename as String),
+      username: username == _undefined || username == null
+          ? _instance.username
+          : (username as String),
+      password: password == _undefined || password == null
+          ? _instance.password
+          : (password as String),
+      $__typename: $__typename == _undefined || $__typename == null
+          ? _instance.$__typename
+          : ($__typename as String),
     ),
   );
 }

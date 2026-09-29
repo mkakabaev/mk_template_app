@@ -58,11 +58,15 @@ class Query$Users {
 }
 
 extension UtilityExtension$Query$Users on Query$Users {
-  CopyWith$Query$Users<Query$Users> get copyWith => CopyWith$Query$Users(this, (i) => i);
+  CopyWith$Query$Users<Query$Users> get copyWith =>
+      CopyWith$Query$Users(this, (i) => i);
 }
 
 abstract class CopyWith$Query$Users<TRes> {
-  factory CopyWith$Query$Users(Query$Users instance, TRes Function(Query$Users) then) = _CopyWithImpl$Query$Users;
+  factory CopyWith$Query$Users(
+    Query$Users instance,
+    TRes Function(Query$Users) then,
+  ) = _CopyWithImpl$Query$Users;
 
   factory CopyWith$Query$Users.stub(TRes res) = _CopyWithStubImpl$Query$Users;
 
@@ -79,12 +83,17 @@ class _CopyWithImpl$Query$Users<TRes> implements CopyWith$Query$Users<TRes> {
 
   static const _undefined = <dynamic, dynamic>{};
 
-  TRes call({Object? users = _undefined, Object? $__typename = _undefined}) => _then(
-    Query$Users(
-      users: users == _undefined || users == null ? _instance.users : (users as Query$Users$users),
-      $__typename: $__typename == _undefined || $__typename == null ? _instance.$__typename : ($__typename as String),
-    ),
-  );
+  TRes call({Object? users = _undefined, Object? $__typename = _undefined}) =>
+      _then(
+        Query$Users(
+          users: users == _undefined || users == null
+              ? _instance.users
+              : (users as Query$Users$users),
+          $__typename: $__typename == _undefined || $__typename == null
+              ? _instance.$__typename
+              : ($__typename as String),
+        ),
+      );
 
   CopyWith$Query$Users$users<TRes> get users {
     final local$users = _instance.users;
@@ -92,14 +101,16 @@ class _CopyWithImpl$Query$Users<TRes> implements CopyWith$Query$Users<TRes> {
   }
 }
 
-class _CopyWithStubImpl$Query$Users<TRes> implements CopyWith$Query$Users<TRes> {
+class _CopyWithStubImpl$Query$Users<TRes>
+    implements CopyWith$Query$Users<TRes> {
   _CopyWithStubImpl$Query$Users(this._res);
 
   TRes _res;
 
   call({Query$Users$users? users, String? $__typename}) => _res;
 
-  CopyWith$Query$Users$users<TRes> get users => CopyWith$Query$Users$users.stub(_res);
+  CopyWith$Query$Users$users<TRes> get users =>
+      CopyWith$Query$Users$users.stub(_res);
 }
 
 const documentNodeQueryUsers = DocumentNode(
@@ -192,8 +203,12 @@ const documentNodeQueryUsers = DocumentNode(
     ),
   ],
 );
-Query$Users _parserFn$Query$Users(Map<String, dynamic> data) => Query$Users.fromJson(data);
-typedef OnQueryComplete$Query$Users = FutureOr<void> Function(Map<String, dynamic>?, Query$Users?);
+Query$Users _parserFn$Query$Users(Map<String, dynamic> data) =>
+    Query$Users.fromJson(data);
+typedef OnQueryComplete$Query$Users = FutureOr<void> Function(
+  Map<String, dynamic>?,
+  Query$Users?,
+);
 
 class Options$Query$Users extends graphql.QueryOptions<Query$Users> {
   Options$Query$Users({
@@ -218,7 +233,10 @@ class Options$Query$Users extends graphql.QueryOptions<Query$Users> {
          context: context,
          onComplete: onComplete == null
              ? null
-             : (data) => onComplete(data, data == null ? null : _parserFn$Query$Users(data)),
+             : (data) => onComplete(
+                 data,
+                 data == null ? null : _parserFn$Query$Users(data),
+               ),
          onError: onError,
          document: documentNodeQueryUsers,
          parserFn: _parserFn$Query$Users,
@@ -228,7 +246,9 @@ class Options$Query$Users extends graphql.QueryOptions<Query$Users> {
 
   @override
   List<Object?> get properties => [
-    ...super.onComplete == null ? super.properties : super.properties.where((property) => property != onComplete),
+    ...super.onComplete == null
+        ? super.properties
+        : super.properties.where((property) => property != onComplete),
     onCompleteWithParsed,
   ];
 }
@@ -268,21 +288,28 @@ class FetchMoreOptions$Query$Users extends graphql.FetchMoreOptions {
 }
 
 extension ClientExtension$Query$Users on graphql.GraphQLClient {
-  Future<graphql.QueryResult<Query$Users>> query$Users([Options$Query$Users? options]) async =>
-      await this.query(options ?? Options$Query$Users());
+  Future<graphql.QueryResult<Query$Users>> query$Users([
+    Options$Query$Users? options,
+  ]) async => await this.query(options ?? Options$Query$Users());
 
-  graphql.ObservableQuery<Query$Users> watchQuery$Users([WatchOptions$Query$Users? options]) =>
-      this.watchQuery(options ?? WatchOptions$Query$Users());
+  graphql.ObservableQuery<Query$Users> watchQuery$Users([
+    WatchOptions$Query$Users? options,
+  ]) => this.watchQuery(options ?? WatchOptions$Query$Users());
 
-  void writeQuery$Users({required Query$Users data, bool broadcast = true}) => this.writeQuery(
-    graphql.Request(operation: graphql.Operation(document: documentNodeQueryUsers)),
-    data: data.toJson(),
-    broadcast: broadcast,
-  );
+  void writeQuery$Users({required Query$Users data, bool broadcast = true}) =>
+      this.writeQuery(
+        graphql.Request(
+          operation: graphql.Operation(document: documentNodeQueryUsers),
+        ),
+        data: data.toJson(),
+        broadcast: broadcast,
+      );
 
   Query$Users? readQuery$Users({bool optimistic = true}) {
     final result = this.readQuery(
-      graphql.Request(operation: graphql.Operation(document: documentNodeQueryUsers)),
+      graphql.Request(
+        operation: graphql.Operation(document: documentNodeQueryUsers),
+      ),
       optimistic: optimistic,
     );
     return result == null ? null : Query$Users.fromJson(result);
@@ -297,7 +324,10 @@ class Query$Users$users {
     final l$$__typename = json['__typename'];
     return Query$Users$users(
       users: (l$users as List<dynamic>)
-          .map((e) => Query$Users$users$users.fromJson((e as Map<String, dynamic>)))
+          .map(
+            (e) =>
+                Query$Users$users$users.fromJson((e as Map<String, dynamic>)),
+          )
           .toList(),
       $__typename: (l$$__typename as String),
     );
@@ -320,7 +350,10 @@ class Query$Users$users {
   int get hashCode {
     final l$users = users;
     final l$$__typename = $__typename;
-    return Object.hashAll([Object.hashAll(l$users.map((v) => v)), l$$__typename]);
+    return Object.hashAll([
+      Object.hashAll(l$users.map((v) => v)),
+      l$$__typename,
+    ]);
   }
 
   @override
@@ -353,22 +386,30 @@ class Query$Users$users {
 }
 
 extension UtilityExtension$Query$Users$users on Query$Users$users {
-  CopyWith$Query$Users$users<Query$Users$users> get copyWith => CopyWith$Query$Users$users(this, (i) => i);
+  CopyWith$Query$Users$users<Query$Users$users> get copyWith =>
+      CopyWith$Query$Users$users(this, (i) => i);
 }
 
 abstract class CopyWith$Query$Users$users<TRes> {
-  factory CopyWith$Query$Users$users(Query$Users$users instance, TRes Function(Query$Users$users) then) =
-      _CopyWithImpl$Query$Users$users;
+  factory CopyWith$Query$Users$users(
+    Query$Users$users instance,
+    TRes Function(Query$Users$users) then,
+  ) = _CopyWithImpl$Query$Users$users;
 
-  factory CopyWith$Query$Users$users.stub(TRes res) = _CopyWithStubImpl$Query$Users$users;
+  factory CopyWith$Query$Users$users.stub(TRes res) =
+      _CopyWithStubImpl$Query$Users$users;
 
   TRes call({List<Query$Users$users$users>? users, String? $__typename});
   TRes users(
-    Iterable<Query$Users$users$users> Function(Iterable<CopyWith$Query$Users$users$users<Query$Users$users$users>>) _fn,
+    Iterable<Query$Users$users$users> Function(
+      Iterable<CopyWith$Query$Users$users$users<Query$Users$users$users>>,
+    )
+    _fn,
   );
 }
 
-class _CopyWithImpl$Query$Users$users<TRes> implements CopyWith$Query$Users$users<TRes> {
+class _CopyWithImpl$Query$Users$users<TRes>
+    implements CopyWith$Query$Users$users<TRes> {
   _CopyWithImpl$Query$Users$users(this._instance, this._then);
 
   final Query$Users$users _instance;
@@ -377,19 +418,32 @@ class _CopyWithImpl$Query$Users$users<TRes> implements CopyWith$Query$Users$user
 
   static const _undefined = <dynamic, dynamic>{};
 
-  TRes call({Object? users = _undefined, Object? $__typename = _undefined}) => _then(
-    Query$Users$users(
-      users: users == _undefined || users == null ? _instance.users : (users as List<Query$Users$users$users>),
-      $__typename: $__typename == _undefined || $__typename == null ? _instance.$__typename : ($__typename as String),
-    ),
-  );
+  TRes call({Object? users = _undefined, Object? $__typename = _undefined}) =>
+      _then(
+        Query$Users$users(
+          users: users == _undefined || users == null
+              ? _instance.users
+              : (users as List<Query$Users$users$users>),
+          $__typename: $__typename == _undefined || $__typename == null
+              ? _instance.$__typename
+              : ($__typename as String),
+        ),
+      );
 
   TRes users(
-    Iterable<Query$Users$users$users> Function(Iterable<CopyWith$Query$Users$users$users<Query$Users$users$users>>) _fn,
-  ) => call(users: _fn(_instance.users.map((e) => CopyWith$Query$Users$users$users(e, (i) => i))).toList());
+    Iterable<Query$Users$users$users> Function(
+      Iterable<CopyWith$Query$Users$users$users<Query$Users$users$users>>,
+    )
+    _fn,
+  ) => call(
+    users: _fn(
+      _instance.users.map((e) => CopyWith$Query$Users$users$users(e, (i) => i)),
+    ).toList(),
+  );
 }
 
-class _CopyWithStubImpl$Query$Users$users<TRes> implements CopyWith$Query$Users$users<TRes> {
+class _CopyWithStubImpl$Query$Users$users<TRes>
+    implements CopyWith$Query$Users$users<TRes> {
   _CopyWithStubImpl$Query$Users$users(this._res);
 
   TRes _res;
@@ -463,7 +517,14 @@ class Query$Users$users$users {
     final l$lastName = lastName;
     final l$image = image;
     final l$$__typename = $__typename;
-    return Object.hashAll([l$id, l$username, l$firstName, l$lastName, l$image, l$$__typename]);
+    return Object.hashAll([
+      l$id,
+      l$username,
+      l$firstName,
+      l$lastName,
+      l$image,
+      l$$__typename,
+    ]);
   }
 
   @override
@@ -519,12 +580,21 @@ abstract class CopyWith$Query$Users$users$users<TRes> {
     TRes Function(Query$Users$users$users) then,
   ) = _CopyWithImpl$Query$Users$users$users;
 
-  factory CopyWith$Query$Users$users$users.stub(TRes res) = _CopyWithStubImpl$Query$Users$users$users;
+  factory CopyWith$Query$Users$users$users.stub(TRes res) =
+      _CopyWithStubImpl$Query$Users$users$users;
 
-  TRes call({String? id, String? username, String? firstName, String? lastName, String? image, String? $__typename});
+  TRes call({
+    String? id,
+    String? username,
+    String? firstName,
+    String? lastName,
+    String? image,
+    String? $__typename,
+  });
 }
 
-class _CopyWithImpl$Query$Users$users$users<TRes> implements CopyWith$Query$Users$users$users<TRes> {
+class _CopyWithImpl$Query$Users$users$users<TRes>
+    implements CopyWith$Query$Users$users$users<TRes> {
   _CopyWithImpl$Query$Users$users$users(this._instance, this._then);
 
   final Query$Users$users$users _instance;
@@ -543,19 +613,35 @@ class _CopyWithImpl$Query$Users$users$users<TRes> implements CopyWith$Query$User
   }) => _then(
     Query$Users$users$users(
       id: id == _undefined || id == null ? _instance.id : (id as String),
-      username: username == _undefined || username == null ? _instance.username : (username as String),
-      firstName: firstName == _undefined || firstName == null ? _instance.firstName : (firstName as String),
-      lastName: lastName == _undefined || lastName == null ? _instance.lastName : (lastName as String),
+      username: username == _undefined || username == null
+          ? _instance.username
+          : (username as String),
+      firstName: firstName == _undefined || firstName == null
+          ? _instance.firstName
+          : (firstName as String),
+      lastName: lastName == _undefined || lastName == null
+          ? _instance.lastName
+          : (lastName as String),
       image: image == _undefined ? _instance.image : (image as String?),
-      $__typename: $__typename == _undefined || $__typename == null ? _instance.$__typename : ($__typename as String),
+      $__typename: $__typename == _undefined || $__typename == null
+          ? _instance.$__typename
+          : ($__typename as String),
     ),
   );
 }
 
-class _CopyWithStubImpl$Query$Users$users$users<TRes> implements CopyWith$Query$Users$users$users<TRes> {
+class _CopyWithStubImpl$Query$Users$users$users<TRes>
+    implements CopyWith$Query$Users$users$users<TRes> {
   _CopyWithStubImpl$Query$Users$users$users(this._res);
 
   TRes _res;
 
-  call({String? id, String? username, String? firstName, String? lastName, String? image, String? $__typename}) => _res;
+  call({
+    String? id,
+    String? username,
+    String? firstName,
+    String? lastName,
+    String? image,
+    String? $__typename,
+  }) => _res;
 }

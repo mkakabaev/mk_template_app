@@ -4,11 +4,13 @@ import 'package:gql/ast.dart';
 import 'package:graphql/client.dart' as graphql;
 
 class Variables$Mutation$Refresh {
-  factory Variables$Mutation$Refresh({required String refreshToken, int? expiresInSeconds}) =>
-      Variables$Mutation$Refresh._({
-        r'refreshToken': refreshToken,
-        if (expiresInSeconds != null) r'expiresInSeconds': expiresInSeconds,
-      });
+  factory Variables$Mutation$Refresh({
+    required String refreshToken,
+    int? expiresInSeconds,
+  }) => Variables$Mutation$Refresh._({
+    r'refreshToken': refreshToken,
+    if (expiresInSeconds != null) r'expiresInSeconds': expiresInSeconds,
+  });
 
   Variables$Mutation$Refresh._(this._$data);
 
@@ -40,15 +42,16 @@ class Variables$Mutation$Refresh {
     return result$data;
   }
 
-  CopyWith$Variables$Mutation$Refresh<Variables$Mutation$Refresh> get copyWith =>
-      CopyWith$Variables$Mutation$Refresh(this, (i) => i);
+  CopyWith$Variables$Mutation$Refresh<Variables$Mutation$Refresh>
+  get copyWith => CopyWith$Variables$Mutation$Refresh(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Variables$Mutation$Refresh || runtimeType != other.runtimeType) {
+    if (other is! Variables$Mutation$Refresh ||
+        runtimeType != other.runtimeType) {
       return false;
     }
     final l$refreshToken = refreshToken;
@@ -58,7 +61,8 @@ class Variables$Mutation$Refresh {
     }
     final l$expiresInSeconds = expiresInSeconds;
     final lOther$expiresInSeconds = other.expiresInSeconds;
-    if (_$data.containsKey('expiresInSeconds') != other._$data.containsKey('expiresInSeconds')) {
+    if (_$data.containsKey('expiresInSeconds') !=
+        other._$data.containsKey('expiresInSeconds')) {
       return false;
     }
     if (l$expiresInSeconds != lOther$expiresInSeconds) {
@@ -71,7 +75,10 @@ class Variables$Mutation$Refresh {
   int get hashCode {
     final l$refreshToken = refreshToken;
     final l$expiresInSeconds = expiresInSeconds;
-    return Object.hashAll([l$refreshToken, _$data.containsKey('expiresInSeconds') ? l$expiresInSeconds : const {}]);
+    return Object.hashAll([
+      l$refreshToken,
+      _$data.containsKey('expiresInSeconds') ? l$expiresInSeconds : const {},
+    ]);
   }
 }
 
@@ -81,12 +88,14 @@ abstract class CopyWith$Variables$Mutation$Refresh<TRes> {
     TRes Function(Variables$Mutation$Refresh) then,
   ) = _CopyWithImpl$Variables$Mutation$Refresh;
 
-  factory CopyWith$Variables$Mutation$Refresh.stub(TRes res) = _CopyWithStubImpl$Variables$Mutation$Refresh;
+  factory CopyWith$Variables$Mutation$Refresh.stub(TRes res) =
+      _CopyWithStubImpl$Variables$Mutation$Refresh;
 
   TRes call({String? refreshToken, int? expiresInSeconds});
 }
 
-class _CopyWithImpl$Variables$Mutation$Refresh<TRes> implements CopyWith$Variables$Mutation$Refresh<TRes> {
+class _CopyWithImpl$Variables$Mutation$Refresh<TRes>
+    implements CopyWith$Variables$Mutation$Refresh<TRes> {
   _CopyWithImpl$Variables$Mutation$Refresh(this._instance, this._then);
 
   final Variables$Mutation$Refresh _instance;
@@ -95,16 +104,22 @@ class _CopyWithImpl$Variables$Mutation$Refresh<TRes> implements CopyWith$Variabl
 
   static const _undefined = <dynamic, dynamic>{};
 
-  TRes call({Object? refreshToken = _undefined, Object? expiresInSeconds = _undefined}) => _then(
+  TRes call({
+    Object? refreshToken = _undefined,
+    Object? expiresInSeconds = _undefined,
+  }) => _then(
     Variables$Mutation$Refresh._({
       ..._instance._$data,
-      if (refreshToken != _undefined && refreshToken != null) 'refreshToken': (refreshToken as String),
-      if (expiresInSeconds != _undefined) 'expiresInSeconds': (expiresInSeconds as int?),
+      if (refreshToken != _undefined && refreshToken != null)
+        'refreshToken': (refreshToken as String),
+      if (expiresInSeconds != _undefined)
+        'expiresInSeconds': (expiresInSeconds as int?),
     }),
   );
 }
 
-class _CopyWithStubImpl$Variables$Mutation$Refresh<TRes> implements CopyWith$Variables$Mutation$Refresh<TRes> {
+class _CopyWithStubImpl$Variables$Mutation$Refresh<TRes>
+    implements CopyWith$Variables$Mutation$Refresh<TRes> {
   _CopyWithStubImpl$Variables$Mutation$Refresh(this._res);
 
   TRes _res;
@@ -119,7 +134,9 @@ class Mutation$Refresh {
     final l$refresh = json['refresh'];
     final l$$__typename = json['__typename'];
     return Mutation$Refresh(
-      refresh: Mutation$Refresh$refresh.fromJson((l$refresh as Map<String, dynamic>)),
+      refresh: Mutation$Refresh$refresh.fromJson(
+        (l$refresh as Map<String, dynamic>),
+      ),
       $__typename: (l$$__typename as String),
     );
   }
@@ -167,20 +184,25 @@ class Mutation$Refresh {
 }
 
 extension UtilityExtension$Mutation$Refresh on Mutation$Refresh {
-  CopyWith$Mutation$Refresh<Mutation$Refresh> get copyWith => CopyWith$Mutation$Refresh(this, (i) => i);
+  CopyWith$Mutation$Refresh<Mutation$Refresh> get copyWith =>
+      CopyWith$Mutation$Refresh(this, (i) => i);
 }
 
 abstract class CopyWith$Mutation$Refresh<TRes> {
-  factory CopyWith$Mutation$Refresh(Mutation$Refresh instance, TRes Function(Mutation$Refresh) then) =
-      _CopyWithImpl$Mutation$Refresh;
+  factory CopyWith$Mutation$Refresh(
+    Mutation$Refresh instance,
+    TRes Function(Mutation$Refresh) then,
+  ) = _CopyWithImpl$Mutation$Refresh;
 
-  factory CopyWith$Mutation$Refresh.stub(TRes res) = _CopyWithStubImpl$Mutation$Refresh;
+  factory CopyWith$Mutation$Refresh.stub(TRes res) =
+      _CopyWithStubImpl$Mutation$Refresh;
 
   TRes call({Mutation$Refresh$refresh? refresh, String? $__typename});
   CopyWith$Mutation$Refresh$refresh<TRes> get refresh;
 }
 
-class _CopyWithImpl$Mutation$Refresh<TRes> implements CopyWith$Mutation$Refresh<TRes> {
+class _CopyWithImpl$Mutation$Refresh<TRes>
+    implements CopyWith$Mutation$Refresh<TRes> {
   _CopyWithImpl$Mutation$Refresh(this._instance, this._then);
 
   final Mutation$Refresh _instance;
@@ -189,27 +211,37 @@ class _CopyWithImpl$Mutation$Refresh<TRes> implements CopyWith$Mutation$Refresh<
 
   static const _undefined = <dynamic, dynamic>{};
 
-  TRes call({Object? refresh = _undefined, Object? $__typename = _undefined}) => _then(
-    Mutation$Refresh(
-      refresh: refresh == _undefined || refresh == null ? _instance.refresh : (refresh as Mutation$Refresh$refresh),
-      $__typename: $__typename == _undefined || $__typename == null ? _instance.$__typename : ($__typename as String),
-    ),
-  );
+  TRes call({Object? refresh = _undefined, Object? $__typename = _undefined}) =>
+      _then(
+        Mutation$Refresh(
+          refresh: refresh == _undefined || refresh == null
+              ? _instance.refresh
+              : (refresh as Mutation$Refresh$refresh),
+          $__typename: $__typename == _undefined || $__typename == null
+              ? _instance.$__typename
+              : ($__typename as String),
+        ),
+      );
 
   CopyWith$Mutation$Refresh$refresh<TRes> get refresh {
     final local$refresh = _instance.refresh;
-    return CopyWith$Mutation$Refresh$refresh(local$refresh, (e) => call(refresh: e));
+    return CopyWith$Mutation$Refresh$refresh(
+      local$refresh,
+      (e) => call(refresh: e),
+    );
   }
 }
 
-class _CopyWithStubImpl$Mutation$Refresh<TRes> implements CopyWith$Mutation$Refresh<TRes> {
+class _CopyWithStubImpl$Mutation$Refresh<TRes>
+    implements CopyWith$Mutation$Refresh<TRes> {
   _CopyWithStubImpl$Mutation$Refresh(this._res);
 
   TRes _res;
 
   call({Mutation$Refresh$refresh? refresh, String? $__typename}) => _res;
 
-  CopyWith$Mutation$Refresh$refresh<TRes> get refresh => CopyWith$Mutation$Refresh$refresh.stub(_res);
+  CopyWith$Mutation$Refresh$refresh<TRes> get refresh =>
+      CopyWith$Mutation$Refresh$refresh.stub(_res);
 }
 
 const documentNodeMutationRefresh = DocumentNode(
@@ -300,10 +332,15 @@ const documentNodeMutationRefresh = DocumentNode(
     ),
   ],
 );
-Mutation$Refresh _parserFn$Mutation$Refresh(Map<String, dynamic> data) => Mutation$Refresh.fromJson(data);
-typedef OnMutationCompleted$Mutation$Refresh = FutureOr<void> Function(Map<String, dynamic>?, Mutation$Refresh?);
+Mutation$Refresh _parserFn$Mutation$Refresh(Map<String, dynamic> data) =>
+    Mutation$Refresh.fromJson(data);
+typedef OnMutationCompleted$Mutation$Refresh = FutureOr<void> Function(
+  Map<String, dynamic>?,
+  Mutation$Refresh?,
+);
 
-class Options$Mutation$Refresh extends graphql.MutationOptions<Mutation$Refresh> {
+class Options$Mutation$Refresh
+    extends graphql.MutationOptions<Mutation$Refresh> {
   Options$Mutation$Refresh({
     String? operationName,
     required Variables$Mutation$Refresh variables,
@@ -327,7 +364,10 @@ class Options$Mutation$Refresh extends graphql.MutationOptions<Mutation$Refresh>
          context: context,
          onCompleted: onCompleted == null
              ? null
-             : (data) => onCompleted(data, data == null ? null : _parserFn$Mutation$Refresh(data)),
+             : (data) => onCompleted(
+                 data,
+                 data == null ? null : _parserFn$Mutation$Refresh(data),
+               ),
          update: update,
          onError: onError,
          document: documentNodeMutationRefresh,
@@ -338,12 +378,15 @@ class Options$Mutation$Refresh extends graphql.MutationOptions<Mutation$Refresh>
 
   @override
   List<Object?> get properties => [
-    ...super.onCompleted == null ? super.properties : super.properties.where((property) => property != onCompleted),
+    ...super.onCompleted == null
+        ? super.properties
+        : super.properties.where((property) => property != onCompleted),
     onCompletedWithParsed,
   ];
 }
 
-class WatchOptions$Mutation$Refresh extends graphql.WatchQueryOptions<Mutation$Refresh> {
+class WatchOptions$Mutation$Refresh
+    extends graphql.WatchQueryOptions<Mutation$Refresh> {
   WatchOptions$Mutation$Refresh({
     String? operationName,
     required Variables$Mutation$Refresh variables,
@@ -375,11 +418,13 @@ class WatchOptions$Mutation$Refresh extends graphql.WatchQueryOptions<Mutation$R
 }
 
 extension ClientExtension$Mutation$Refresh on graphql.GraphQLClient {
-  Future<graphql.QueryResult<Mutation$Refresh>> mutate$Refresh(Options$Mutation$Refresh options) async =>
-      await this.mutate(options);
+  Future<graphql.QueryResult<Mutation$Refresh>> mutate$Refresh(
+    Options$Mutation$Refresh options,
+  ) async => await this.mutate(options);
 
-  graphql.ObservableQuery<Mutation$Refresh> watchMutation$Refresh(WatchOptions$Mutation$Refresh options) =>
-      this.watchMutation(options);
+  graphql.ObservableQuery<Mutation$Refresh> watchMutation$Refresh(
+    WatchOptions$Mutation$Refresh options,
+  ) => this.watchMutation(options);
 }
 
 class Mutation$Refresh$refresh {
@@ -438,7 +483,13 @@ class Mutation$Refresh$refresh {
     final l$accessToken = accessToken;
     final l$refreshToken = refreshToken;
     final l$$__typename = $__typename;
-    return Object.hashAll([l$id, l$username, l$accessToken, l$refreshToken, l$$__typename]);
+    return Object.hashAll([
+      l$id,
+      l$username,
+      l$accessToken,
+      l$refreshToken,
+      l$$__typename,
+    ]);
   }
 
   @override
@@ -446,7 +497,8 @@ class Mutation$Refresh$refresh {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Mutation$Refresh$refresh || runtimeType != other.runtimeType) {
+    if (other is! Mutation$Refresh$refresh ||
+        runtimeType != other.runtimeType) {
       return false;
     }
     final l$id = id;
@@ -478,7 +530,8 @@ class Mutation$Refresh$refresh {
   }
 }
 
-extension UtilityExtension$Mutation$Refresh$refresh on Mutation$Refresh$refresh {
+extension UtilityExtension$Mutation$Refresh$refresh
+    on Mutation$Refresh$refresh {
   CopyWith$Mutation$Refresh$refresh<Mutation$Refresh$refresh> get copyWith =>
       CopyWith$Mutation$Refresh$refresh(this, (i) => i);
 }
@@ -489,12 +542,20 @@ abstract class CopyWith$Mutation$Refresh$refresh<TRes> {
     TRes Function(Mutation$Refresh$refresh) then,
   ) = _CopyWithImpl$Mutation$Refresh$refresh;
 
-  factory CopyWith$Mutation$Refresh$refresh.stub(TRes res) = _CopyWithStubImpl$Mutation$Refresh$refresh;
+  factory CopyWith$Mutation$Refresh$refresh.stub(TRes res) =
+      _CopyWithStubImpl$Mutation$Refresh$refresh;
 
-  TRes call({String? id, String? username, String? accessToken, String? refreshToken, String? $__typename});
+  TRes call({
+    String? id,
+    String? username,
+    String? accessToken,
+    String? refreshToken,
+    String? $__typename,
+  });
 }
 
-class _CopyWithImpl$Mutation$Refresh$refresh<TRes> implements CopyWith$Mutation$Refresh$refresh<TRes> {
+class _CopyWithImpl$Mutation$Refresh$refresh<TRes>
+    implements CopyWith$Mutation$Refresh$refresh<TRes> {
   _CopyWithImpl$Mutation$Refresh$refresh(this._instance, this._then);
 
   final Mutation$Refresh$refresh _instance;
@@ -512,20 +573,33 @@ class _CopyWithImpl$Mutation$Refresh$refresh<TRes> implements CopyWith$Mutation$
   }) => _then(
     Mutation$Refresh$refresh(
       id: id == _undefined || id == null ? _instance.id : (id as String),
-      username: username == _undefined || username == null ? _instance.username : (username as String),
-      accessToken: accessToken == _undefined || accessToken == null ? _instance.accessToken : (accessToken as String),
+      username: username == _undefined || username == null
+          ? _instance.username
+          : (username as String),
+      accessToken: accessToken == _undefined || accessToken == null
+          ? _instance.accessToken
+          : (accessToken as String),
       refreshToken: refreshToken == _undefined || refreshToken == null
           ? _instance.refreshToken
           : (refreshToken as String),
-      $__typename: $__typename == _undefined || $__typename == null ? _instance.$__typename : ($__typename as String),
+      $__typename: $__typename == _undefined || $__typename == null
+          ? _instance.$__typename
+          : ($__typename as String),
     ),
   );
 }
 
-class _CopyWithStubImpl$Mutation$Refresh$refresh<TRes> implements CopyWith$Mutation$Refresh$refresh<TRes> {
+class _CopyWithStubImpl$Mutation$Refresh$refresh<TRes>
+    implements CopyWith$Mutation$Refresh$refresh<TRes> {
   _CopyWithStubImpl$Mutation$Refresh$refresh(this._res);
 
   TRes _res;
 
-  call({String? id, String? username, String? accessToken, String? refreshToken, String? $__typename}) => _res;
+  call({
+    String? id,
+    String? username,
+    String? accessToken,
+    String? refreshToken,
+    String? $__typename,
+  }) => _res;
 }

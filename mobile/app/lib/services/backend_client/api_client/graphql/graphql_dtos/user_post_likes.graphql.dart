@@ -9,7 +9,9 @@ class Variables$Subscription$UserPostLikes {
 
   Variables$Subscription$UserPostLikes._(this._$data);
 
-  factory Variables$Subscription$UserPostLikes.fromJson(Map<String, dynamic> data) {
+  factory Variables$Subscription$UserPostLikes.fromJson(
+    Map<String, dynamic> data,
+  ) {
     final result$data = <String, dynamic>{};
     final l$userId = data['userId'];
     result$data['userId'] = (l$userId as String);
@@ -27,15 +29,18 @@ class Variables$Subscription$UserPostLikes {
     return result$data;
   }
 
-  CopyWith$Variables$Subscription$UserPostLikes<Variables$Subscription$UserPostLikes> get copyWith =>
-      CopyWith$Variables$Subscription$UserPostLikes(this, (i) => i);
+  CopyWith$Variables$Subscription$UserPostLikes<
+    Variables$Subscription$UserPostLikes
+  >
+  get copyWith => CopyWith$Variables$Subscription$UserPostLikes(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Variables$Subscription$UserPostLikes || runtimeType != other.runtimeType) {
+    if (other is! Variables$Subscription$UserPostLikes ||
+        runtimeType != other.runtimeType) {
       return false;
     }
     final l$userId = userId;
@@ -67,7 +72,10 @@ abstract class CopyWith$Variables$Subscription$UserPostLikes<TRes> {
 
 class _CopyWithImpl$Variables$Subscription$UserPostLikes<TRes>
     implements CopyWith$Variables$Subscription$UserPostLikes<TRes> {
-  _CopyWithImpl$Variables$Subscription$UserPostLikes(this._instance, this._then);
+  _CopyWithImpl$Variables$Subscription$UserPostLikes(
+    this._instance,
+    this._then,
+  );
 
   final Variables$Subscription$UserPostLikes _instance;
 
@@ -98,7 +106,9 @@ class Subscription$UserPostLikes {
   factory Subscription$UserPostLikes.fromJson(Map<String, dynamic> json) {
     final l$userPostLikes = json['userPostLikes'];
     return Subscription$UserPostLikes(
-      userPostLikes: Subscription$UserPostLikes$userPostLikes.fromJson((l$userPostLikes as Map<String, dynamic>)),
+      userPostLikes: Subscription$UserPostLikes$userPostLikes.fromJson(
+        (l$userPostLikes as Map<String, dynamic>),
+      ),
     );
   }
 
@@ -122,7 +132,8 @@ class Subscription$UserPostLikes {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Subscription$UserPostLikes || runtimeType != other.runtimeType) {
+    if (other is! Subscription$UserPostLikes ||
+        runtimeType != other.runtimeType) {
       return false;
     }
     final l$userPostLikes = userPostLikes;
@@ -134,9 +145,10 @@ class Subscription$UserPostLikes {
   }
 }
 
-extension UtilityExtension$Subscription$UserPostLikes on Subscription$UserPostLikes {
-  CopyWith$Subscription$UserPostLikes<Subscription$UserPostLikes> get copyWith =>
-      CopyWith$Subscription$UserPostLikes(this, (i) => i);
+extension UtilityExtension$Subscription$UserPostLikes
+    on Subscription$UserPostLikes {
+  CopyWith$Subscription$UserPostLikes<Subscription$UserPostLikes>
+  get copyWith => CopyWith$Subscription$UserPostLikes(this, (i) => i);
 }
 
 abstract class CopyWith$Subscription$UserPostLikes<TRes> {
@@ -145,13 +157,15 @@ abstract class CopyWith$Subscription$UserPostLikes<TRes> {
     TRes Function(Subscription$UserPostLikes) then,
   ) = _CopyWithImpl$Subscription$UserPostLikes;
 
-  factory CopyWith$Subscription$UserPostLikes.stub(TRes res) = _CopyWithStubImpl$Subscription$UserPostLikes;
+  factory CopyWith$Subscription$UserPostLikes.stub(TRes res) =
+      _CopyWithStubImpl$Subscription$UserPostLikes;
 
   TRes call({Subscription$UserPostLikes$userPostLikes? userPostLikes});
   CopyWith$Subscription$UserPostLikes$userPostLikes<TRes> get userPostLikes;
 }
 
-class _CopyWithImpl$Subscription$UserPostLikes<TRes> implements CopyWith$Subscription$UserPostLikes<TRes> {
+class _CopyWithImpl$Subscription$UserPostLikes<TRes>
+    implements CopyWith$Subscription$UserPostLikes<TRes> {
   _CopyWithImpl$Subscription$UserPostLikes(this._instance, this._then);
 
   final Subscription$UserPostLikes _instance;
@@ -170,11 +184,15 @@ class _CopyWithImpl$Subscription$UserPostLikes<TRes> implements CopyWith$Subscri
 
   CopyWith$Subscription$UserPostLikes$userPostLikes<TRes> get userPostLikes {
     final local$userPostLikes = _instance.userPostLikes;
-    return CopyWith$Subscription$UserPostLikes$userPostLikes(local$userPostLikes, (e) => call(userPostLikes: e));
+    return CopyWith$Subscription$UserPostLikes$userPostLikes(
+      local$userPostLikes,
+      (e) => call(userPostLikes: e),
+    );
   }
 }
 
-class _CopyWithStubImpl$Subscription$UserPostLikes<TRes> implements CopyWith$Subscription$UserPostLikes<TRes> {
+class _CopyWithStubImpl$Subscription$UserPostLikes<TRes>
+    implements CopyWith$Subscription$UserPostLikes<TRes> {
   _CopyWithStubImpl$Subscription$UserPostLikes(this._res);
 
   TRes _res;
@@ -256,10 +274,12 @@ const documentNodeSubscriptionUserPostLikes = DocumentNode(
     ),
   ],
 );
-Subscription$UserPostLikes _parserFn$Subscription$UserPostLikes(Map<String, dynamic> data) =>
-    Subscription$UserPostLikes.fromJson(data);
+Subscription$UserPostLikes _parserFn$Subscription$UserPostLikes(
+  Map<String, dynamic> data,
+) => Subscription$UserPostLikes.fromJson(data);
 
-class Options$Subscription$UserPostLikes extends graphql.SubscriptionOptions<Subscription$UserPostLikes> {
+class Options$Subscription$UserPostLikes
+    extends graphql.SubscriptionOptions<Subscription$UserPostLikes> {
   Options$Subscription$UserPostLikes({
     String? operationName,
     required Variables$Subscription$UserPostLikes variables,
@@ -282,7 +302,8 @@ class Options$Subscription$UserPostLikes extends graphql.SubscriptionOptions<Sub
        );
 }
 
-class WatchOptions$Subscription$UserPostLikes extends graphql.WatchQueryOptions<Subscription$UserPostLikes> {
+class WatchOptions$Subscription$UserPostLikes
+    extends graphql.WatchQueryOptions<Subscription$UserPostLikes> {
   WatchOptions$Subscription$UserPostLikes({
     String? operationName,
     required Variables$Subscription$UserPostLikes variables,
@@ -313,19 +334,25 @@ class WatchOptions$Subscription$UserPostLikes extends graphql.WatchQueryOptions<
        );
 }
 
-class FetchMoreOptions$Subscription$UserPostLikes extends graphql.FetchMoreOptions {
+class FetchMoreOptions$Subscription$UserPostLikes
+    extends graphql.FetchMoreOptions {
   FetchMoreOptions$Subscription$UserPostLikes({
     required graphql.UpdateQuery updateQuery,
     required Variables$Subscription$UserPostLikes variables,
-  }) : super(updateQuery: updateQuery, variables: variables.toJson(), document: documentNodeSubscriptionUserPostLikes);
+  }) : super(
+         updateQuery: updateQuery,
+         variables: variables.toJson(),
+         document: documentNodeSubscriptionUserPostLikes,
+       );
 }
 
 extension ClientExtension$Subscription$UserPostLikes on graphql.GraphQLClient {
-  Stream<graphql.QueryResult<Subscription$UserPostLikes>> subscribe$UserPostLikes(
-    Options$Subscription$UserPostLikes options,
-  ) => this.subscribe(options);
+  Stream<graphql.QueryResult<Subscription$UserPostLikes>>
+  subscribe$UserPostLikes(Options$Subscription$UserPostLikes options) =>
+      this.subscribe(options);
 
-  graphql.ObservableQuery<Subscription$UserPostLikes> watchSubscription$UserPostLikes(
+  graphql.ObservableQuery<Subscription$UserPostLikes>
+  watchSubscription$UserPostLikes(
     WatchOptions$Subscription$UserPostLikes options,
   ) => this.watchQuery(options);
 }
@@ -339,7 +366,9 @@ class Subscription$UserPostLikes$userPostLikes {
     this.$__typename = 'LikeEvent',
   });
 
-  factory Subscription$UserPostLikes$userPostLikes.fromJson(Map<String, dynamic> json) {
+  factory Subscription$UserPostLikes$userPostLikes.fromJson(
+    Map<String, dynamic> json,
+  ) {
     final l$targetType = json['targetType'];
     final l$targetId = json['targetId'];
     final l$likesCount = json['likesCount'];
@@ -386,7 +415,13 @@ class Subscription$UserPostLikes$userPostLikes {
     final l$likesCount = likesCount;
     final l$likedByMe = likedByMe;
     final l$$__typename = $__typename;
-    return Object.hashAll([l$targetType, l$targetId, l$likesCount, l$likedByMe, l$$__typename]);
+    return Object.hashAll([
+      l$targetType,
+      l$targetId,
+      l$likesCount,
+      l$likedByMe,
+      l$$__typename,
+    ]);
   }
 
   @override
@@ -394,7 +429,8 @@ class Subscription$UserPostLikes$userPostLikes {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Subscription$UserPostLikes$userPostLikes || runtimeType != other.runtimeType) {
+    if (other is! Subscription$UserPostLikes$userPostLikes ||
+        runtimeType != other.runtimeType) {
       return false;
     }
     final l$targetType = targetType;
@@ -426,8 +462,12 @@ class Subscription$UserPostLikes$userPostLikes {
   }
 }
 
-extension UtilityExtension$Subscription$UserPostLikes$userPostLikes on Subscription$UserPostLikes$userPostLikes {
-  CopyWith$Subscription$UserPostLikes$userPostLikes<Subscription$UserPostLikes$userPostLikes> get copyWith =>
+extension UtilityExtension$Subscription$UserPostLikes$userPostLikes
+    on Subscription$UserPostLikes$userPostLikes {
+  CopyWith$Subscription$UserPostLikes$userPostLikes<
+    Subscription$UserPostLikes$userPostLikes
+  >
+  get copyWith =>
       CopyWith$Subscription$UserPostLikes$userPostLikes(this, (i) => i);
 }
 
@@ -440,12 +480,21 @@ abstract class CopyWith$Subscription$UserPostLikes$userPostLikes<TRes> {
   factory CopyWith$Subscription$UserPostLikes$userPostLikes.stub(TRes res) =
       _CopyWithStubImpl$Subscription$UserPostLikes$userPostLikes;
 
-  TRes call({String? targetType, String? targetId, int? likesCount, bool? likedByMe, String? $__typename});
+  TRes call({
+    String? targetType,
+    String? targetId,
+    int? likesCount,
+    bool? likedByMe,
+    String? $__typename,
+  });
 }
 
 class _CopyWithImpl$Subscription$UserPostLikes$userPostLikes<TRes>
     implements CopyWith$Subscription$UserPostLikes$userPostLikes<TRes> {
-  _CopyWithImpl$Subscription$UserPostLikes$userPostLikes(this._instance, this._then);
+  _CopyWithImpl$Subscription$UserPostLikes$userPostLikes(
+    this._instance,
+    this._then,
+  );
 
   final Subscription$UserPostLikes$userPostLikes _instance;
 
@@ -461,11 +510,21 @@ class _CopyWithImpl$Subscription$UserPostLikes$userPostLikes<TRes>
     Object? $__typename = _undefined,
   }) => _then(
     Subscription$UserPostLikes$userPostLikes(
-      targetType: targetType == _undefined || targetType == null ? _instance.targetType : (targetType as String),
-      targetId: targetId == _undefined || targetId == null ? _instance.targetId : (targetId as String),
-      likesCount: likesCount == _undefined || likesCount == null ? _instance.likesCount : (likesCount as int),
-      likedByMe: likedByMe == _undefined || likedByMe == null ? _instance.likedByMe : (likedByMe as bool),
-      $__typename: $__typename == _undefined || $__typename == null ? _instance.$__typename : ($__typename as String),
+      targetType: targetType == _undefined || targetType == null
+          ? _instance.targetType
+          : (targetType as String),
+      targetId: targetId == _undefined || targetId == null
+          ? _instance.targetId
+          : (targetId as String),
+      likesCount: likesCount == _undefined || likesCount == null
+          ? _instance.likesCount
+          : (likesCount as int),
+      likedByMe: likedByMe == _undefined || likedByMe == null
+          ? _instance.likedByMe
+          : (likedByMe as bool),
+      $__typename: $__typename == _undefined || $__typename == null
+          ? _instance.$__typename
+          : ($__typename as String),
     ),
   );
 }
@@ -476,5 +535,11 @@ class _CopyWithStubImpl$Subscription$UserPostLikes$userPostLikes<TRes>
 
   TRes _res;
 
-  call({String? targetType, String? targetId, int? likesCount, bool? likedByMe, String? $__typename}) => _res;
+  call({
+    String? targetType,
+    String? targetId,
+    int? likesCount,
+    bool? likedByMe,
+    String? $__typename,
+  }) => _res;
 }
