@@ -27,6 +27,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get themeSystem => 'System';
 
   @override
+  String get deviceTag => 'Device tag';
+
+  @override
+  String get deviceTagHelper => 'Shown in server logs so this device is easy to tell apart.';
+
+  @override
   String get signIn => 'Sign In';
 
   @override

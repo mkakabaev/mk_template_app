@@ -15,15 +15,18 @@ import '../../../../../support/test_get_it.dart';
 void main() {
   late BehaviorSubject<AppSettings> settings;
   late FakeSetThemeModeUseCase setThemeMode;
+  late FakeSetDeviceTagUseCase setDeviceTag;
 
   setUp(() async {
     await resetTestGetIt();
     settings = BehaviorSubject.seeded(const AppSettings(), sync: true);
     setThemeMode = FakeSetThemeModeUseCase((mode) async => settings.add(settings.value.copyWith(themeMode: mode)));
+    setDeviceTag = FakeSetDeviceTagUseCase((tag) async => settings.add(settings.value.copyWith(deviceTag: tag)));
     getIt
       ..registerSingleton<AppConfig>(testAppConfig)
       ..registerSingleton<ObserveSettingsUseCase>(FakeObserveSettingsUseCase(settings))
-      ..registerSingleton<SetThemeModeUseCase>(setThemeMode);
+      ..registerSingleton<SetThemeModeUseCase>(setThemeMode)
+      ..registerSingleton<SetDeviceTagUseCase>(setDeviceTag);
   });
 
   tearDown(() async {
@@ -35,6 +38,7 @@ void main() {
     await pumpPage(tester, const SettingsPage());
 
     expect(find.text('Appearance'), findsOneWidget);
+    expect(find.text('Device tag'), findsOneWidget);
     expect(find.text('Light'), findsOneWidget);
     expect(find.text('Dark'), findsOneWidget);
     expect(find.text('System'), findsOneWidget);
@@ -44,6 +48,7 @@ void main() {
     await pumpPage(tester, const SettingsPage(), locale: const Locale('ru'));
 
     expect(find.text('Оформление'), findsOneWidget);
+    expect(find.text('Метка устройства'), findsOneWidget);
     expect(find.text('Светлая'), findsOneWidget);
     expect(find.text('Тёмная'), findsOneWidget);
     expect(find.text('Системная'), findsOneWidget);
@@ -57,5 +62,16 @@ void main() {
 
     expect(setThemeMode.calls, [AppThemeMode.dark]);
     expect(settings.value.themeMode, AppThemeMode.dark);
+  });
+
+  testWidgets('saves the device tag when editing finishes', (tester) async {
+    await pumpPage(tester, const SettingsPage());
+
+    await tester.enterText(find.byType(TextField), 'kitchen');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+
+    expect(setDeviceTag.calls, ['kitchen']);
+    expect(settings.value.deviceTag, 'kitchen');
   });
 }

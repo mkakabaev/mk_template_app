@@ -25,7 +25,7 @@ class BackendSession {
   RefreshCredentials? _refreshCredentials;
   FutureResult<void>? _refreshing;
 
-  /// Fatal errors surface to Auth.
+  /// Fatal errors surface to Auth - immediate sign-out.
   Stream<MyError> get errors => _errorSubject.stream;
 
   ValueStream<BackendCredentials?> get credentials => _credentialsSubject;
@@ -45,21 +45,21 @@ class BackendSession {
     await _credentialsSubject.close();
   }
 
-  FutureResult<void> refreshSession() => _refreshToken();
-
-  FutureResult<void> _refreshToken() {
+  FutureResult<void> refreshSession() async {
     final inFlight = _refreshing;
     if (inFlight != null) {
-      return inFlight;
+      return await inFlight;
     }
 
     final future = _refreshTokenOnce();
     _refreshing = future;
-    return future.whenComplete(() {
+    try {
+      return await future;
+    } finally {
       if (identical(_refreshing, future)) {
         _refreshing = null;
       }
-    });
+    }
   }
 
   FutureResult<void> _refreshTokenOnce() async {

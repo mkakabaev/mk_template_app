@@ -27,6 +27,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get themeSystem => 'Системная';
 
   @override
+  String get deviceTag => 'Метка устройства';
+
+  @override
+  String get deviceTagHelper => 'Показывается в логах сервера, чтобы отличать это устройство.';
+
+  @override
   String get signIn => 'Войти';
 
   @override

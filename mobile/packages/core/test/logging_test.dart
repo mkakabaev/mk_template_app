@@ -24,7 +24,33 @@ void main() {
       expect(output.messages, hasLength(1));
       expect(output.messages.single.$1, matches(r'^\[\d{2}:\d{2}:\d{2}\.\d{3}\] Subject: hello$'));
       expect(output.messages.single.$2, same(error));
+      expect(output.messages.single.$3, isNull);
     }
+  });
+
+  test('forwards the stack trace', () {
+    final output = _RecordingOutput();
+    LoggerObject.outputs = [output];
+
+    final error = StateError('boom');
+    final stack = StackTrace.current;
+    _Subject().log('failed', error: error, stackTrace: stack);
+
+    expect(output.messages.single.$2, same(error));
+    expect(output.messages.single.$3, same(stack));
+  });
+
+  test('AppLog.error writes the error and stack through attached outputs', () {
+    final output = _RecordingOutput();
+    LoggerObject.outputs = [output];
+
+    final error = StateError('boom');
+    final stack = StackTrace.current;
+    AppLog.error(error, stack, message: 'Failed');
+
+    expect(output.messages.single.$1, contains('App: Failed'));
+    expect(output.messages.single.$2, same(error));
+    expect(output.messages.single.$3, same(stack));
   });
 
   test('LogLevel.errors skips messages without an error', () {
@@ -52,11 +78,11 @@ void main() {
 }
 
 final class _RecordingOutput implements LogOutput {
-  final messages = <(String, Object?)>[];
+  final messages = <(String, Object?, StackTrace?)>[];
 
   @override
-  void write(String message, {Object? error, String? name}) {
-    messages.add((message, error));
+  void write(String message, {Object? error, StackTrace? stackTrace}) {
+    messages.add((message, error, stackTrace));
   }
 }
 

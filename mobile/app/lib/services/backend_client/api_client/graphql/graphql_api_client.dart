@@ -1,5 +1,6 @@
 import 'package:core/core.dart';
 
+import '../../client_device_tag.dart';
 import '../api_client.dart';
 
 import 'graphql_api.dart';
@@ -7,11 +8,12 @@ import 'graphql_api.dart';
 class GraphqlApiClient extends ApiClient {
   late final GraphqlApi _graphql;
 
-  GraphqlApiClient({required String endpoint, required super.session}) {
+  GraphqlApiClient({required String endpoint, required super.session, ClientDeviceTag? deviceTag}) {
     _graphql = GraphqlApi(
       endpoint: endpoint,
       readAccessToken: () => session.credentials.value?.token,
       refreshSession: _refreshAfterExpiry,
+      deviceTag: deviceTag,
     );
   }
 
@@ -48,23 +50,14 @@ class GraphqlApiClient extends ApiClient {
       _send(() => _graphql.toggleCommentLike(commentId: commentId.value));
 
   @override
-  FutureResult<SignInResponseDto> refreshCredentials(String refreshToken) async {
-    try {
-      return Result.value(await _graphql.refresh(refreshToken: refreshToken));
-    } on GraphqlSessionError catch (error, stackTrace) {
-      return Result.error(error.error, stackTrace);
-    } catch (error, stackTrace) {
-      return Result.error(parseError(error), stackTrace);
-    }
-  }
+  FutureResult<SignInResponseDto> refreshCredentials(String refreshToken) =>
+      _send(() => _graphql.refresh(refreshToken: refreshToken));
 
   FutureResult<T> _send<T>(Future<T> Function() body) async {
     try {
       return Result.value(await body());
-    } on GraphqlSessionError catch (error, stackTrace) {
-      return Result.error(error.error, stackTrace);
     } catch (error, stackTrace) {
-      return Result.error(parseError(error), stackTrace);
+      return Result.error(_parseError(error), stackTrace);
     }
   }
 
@@ -74,5 +67,13 @@ class GraphqlApiClient extends ApiClient {
       return result.requiredError;
     }
     return null;
+  }
+
+  MyError _parseError(Object e) {
+    if (e is MyError) {
+      return e;
+    }
+    assert(false, 'Unexpected API error: $e');
+    return MyError.from(e);
   }
 }

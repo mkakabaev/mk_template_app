@@ -11,6 +11,19 @@ class FakeObserveSettingsUseCase implements ObserveSettingsUseCase {
   ValueStream<AppSettings> call() => settings;
 }
 
+class FakeSetDeviceTagUseCase implements SetDeviceTagUseCase {
+  FakeSetDeviceTagUseCase(this.onSet);
+
+  final Future<void> Function(String tag) onSet;
+  final calls = <String>[];
+
+  @override
+  Future<void> call(String tag) {
+    calls.add(tag);
+    return onSet(tag);
+  }
+}
+
 class FakeSetThemeModeUseCase implements SetThemeModeUseCase {
   FakeSetThemeModeUseCase(this.onSet);
 

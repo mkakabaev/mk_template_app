@@ -10,9 +10,32 @@ from uvicorn.logging import DefaultFormatter as UvicornDefaultFormatter
 # after the ASGI app returns (uvicorn logs then). Overwritten at the start of each HTTP request.
 _access_token_exp: ContextVar[int | None] = ContextVar("access_token_exp", default=None)
 
+# Device tag from `X-Device-Tag`, same lifetime as the token TTL above.
+_access_device_tag: ContextVar[str] = ContextVar("access_device_tag", default="")
+
+_DEVICE_TAG_MAX_LEN = 64
+
 
 def set_access_token_exp(exp: int | None) -> None:
     _access_token_exp.set(exp)
+
+
+def set_access_device_tag(tag: str) -> None:
+    _access_device_tag.set(tag)
+
+
+def sanitize_device_tag(raw: str | None) -> str:
+    """Trim, drop control characters, and cap length. Empty stays empty."""
+    if not raw:
+        return ""
+    cleaned = "".join(ch for ch in raw if ord(ch) >= 32 and ord(ch) != 127).strip()
+    return cleaned[:_DEVICE_TAG_MAX_LEN]
+
+
+def labeled_client_addr(addr: str, tag: str) -> str:
+    if not tag:
+        return addr
+    return f"{addr} [{tag}]"
 
 
 def remaining_access_ttl_seconds() -> int | None:
@@ -77,7 +100,17 @@ class AccessFormatter(_TimestampMixin, UvicornAccessFormatter):
     }
 
     def formatMessage(self, record: LogRecord) -> str:
-        message = super().formatMessage(record)
+        tag = _access_device_tag.get()
+        args = record.args
+        previous = None
+        if tag and isinstance(args, tuple) and args:
+            previous = args
+            record.args = (labeled_client_addr(str(args[0]), tag), *args[1:])
+        try:
+            message = super().formatMessage(record)
+        finally:
+            if previous is not None:
+                record.args = previous
         suffix = access_ttl_log_suffix()
         if suffix is not None:
             return f"{message}  {suffix}"

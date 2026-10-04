@@ -65,12 +65,11 @@ class _MyTransitionPageRoute<T> extends PageRoute<T> with MaterialRouteTransitio
   bool canTransitionTo(TransitionRoute<dynamic> nextRoute) {
     if (nextRoute is _MyTransitionPageRoute) {
       switch (nextRoute._transition) {
-        case MyRouteTransition.flip:
-        case MyRouteTransition.fade:
+        case .flip || .fade:
           _effectiveBackTransition = nextRoute._transition;
           return true;
 
-        case MyRouteTransition.defaultTransition:
+        case .defaultTransition:
           break;
       }
       return !nextRoute.fullscreenDialog;
@@ -145,8 +144,7 @@ class _MyTransitionPageRoute<T> extends PageRoute<T> with MaterialRouteTransitio
       case .fade:
         return _buildFadeTransition(secondaryAnimation, child, true);
 
-      case null:
-      case .defaultTransition:
+      case null || .defaultTransition:
         break;
     }
 

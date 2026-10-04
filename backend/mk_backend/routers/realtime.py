@@ -11,7 +11,7 @@ router = APIRouter(tags=["realtime"])
 logger = logging.getLogger("mk_backend.realtime")
 
 
-def _user_id_from_header(websocket: WebSocket, db: Session) -> str | None:
+def _user_id_from_header(websocket: WebSocket, db: Session) -> str:
     header = websocket.headers.get("authorization")
     token = None
     if header is not None:
@@ -19,26 +19,25 @@ def _user_id_from_header(websocket: WebSocket, db: Session) -> str | None:
         if scheme.lower() == "bearer" and value:
             token = value
     settings = websocket.app.state.settings
-    try:
-        return user_from_access_token(db, settings, token).id
-    except ApiError:
-        return None
+    return user_from_access_token(db, settings, token).id
 
 
 @router.websocket("/ws")
 async def likes_socket(websocket: WebSocket) -> None:
+    addr = websocket_client_addr(websocket)
+    logger.info("%s - ws connecting", addr)
     factory = websocket.app.state.session_factory
     db = factory()
     try:
         user_id = _user_id_from_header(websocket, db)
-    finally:
-        db.close()
-    if user_id is None:
-        logger.info("%s - ws reject handshake", websocket_client_addr(websocket))
+    except ApiError as error:
+        logger.info("%s - ws reject handshake code=%s", addr, error.code)
         # Accept before close so the client receives 1008. Closing first is only a failed HTTP upgrade.
         await websocket.accept()
-        await websocket.close(code=1008)
+        await websocket.close(code=1008, reason=error.code)
         return
+    finally:
+        db.close()
 
     await websocket.accept()
     notifier: LikeNotifier = websocket.app.state.like_notifier
@@ -47,7 +46,10 @@ async def likes_socket(websocket: WebSocket) -> None:
         while True:
             message = await websocket.receive_json()
             _apply_registration(notifier, registration, message)
-    except WebSocketDisconnect:
+    except WebSocketDisconnect as exc:
+        notifier.disconnect(registration, code=exc.code, reason=exc.reason)
+    except Exception:
+        logger.exception("%s - ws closed on error user=%s", addr, user_id)
         notifier.disconnect(registration)
 
 

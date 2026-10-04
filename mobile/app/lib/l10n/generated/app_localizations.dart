@@ -128,6 +128,18 @@ abstract class AppLocalizations {
   /// **'System'**
   String get themeSystem;
 
+  /// No description provided for @deviceTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Device tag'**
+  String get deviceTag;
+
+  /// No description provided for @deviceTagHelper.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown in server logs so this device is easy to tell apart.'**
+  String get deviceTagHelper;
+
   /// No description provided for @signIn.
   ///
   /// In en, this message translates to:

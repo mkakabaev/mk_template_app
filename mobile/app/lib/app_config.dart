@@ -39,13 +39,11 @@ class AppConfig {
             baseUrl: buildBaseUrl(baseUrl),
             realtimeUrl: buildRealtimeUrl(baseUrl, path: '/ws'),
           );
-          break;
         case 'graphql':
           backendConfig = GraphqlClientConfig(
             baseUrl: buildBaseUrl(baseUrl, path: '/graphql'),
             realtimeUrl: buildRealtimeUrl(baseUrl, path: '/graphql'),
           );
-          break;
         default:
           throw ArgumentError.value(backendClientRaw, backendClientKey, 'Expected rest or graphql');
       }

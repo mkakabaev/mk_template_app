@@ -10,7 +10,9 @@ import 'package:app/ui/ui.dart';
 import '../../../domain/entities/app_settings.dart';
 import '../../../domain/entities/app_theme_mode.dart';
 import '../../../domain/use_cases/observe_settings.dart';
+import '../../../domain/use_cases/set_device_tag.dart';
 import '../../../domain/use_cases/set_theme_mode.dart';
+import '../../shared/device_tag_field.dart';
 
 import 'bloc.dart';
 
@@ -27,6 +29,7 @@ class _SettingsPageState extends PageState<SettingsPage, SettingsPageBloc, AppSe
     host,
     observeSettings: getIt<ObserveSettingsUseCase>(),
     setThemeMode: getIt<SetThemeModeUseCase>(),
+    setDeviceTag: getIt<SetDeviceTagUseCase>(),
   );
 
   @override
@@ -57,6 +60,15 @@ class _SettingsPageState extends PageState<SettingsPage, SettingsPageBloc, AppSe
                 RadioListTile(value: AppThemeMode.dark, title: Text(l10n.themeDark)),
                 RadioListTile(value: AppThemeMode.system, title: Text(l10n.themeSystem)),
               ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            child: DeviceTagField(
+              value: blocState.deviceTag,
+              label: l10n.deviceTag,
+              helper: l10n.deviceTagHelper,
+              onSubmitted: (tag) => unawaited(bloc.setDeviceTag(tag)),
             ),
           ),
         ],

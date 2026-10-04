@@ -8,7 +8,9 @@ import 'package:app/l10n/l10n.dart';
 import 'package:app/ui/ui.dart';
 
 import '../../../domain/entities/app_theme_mode.dart';
+import '../../../domain/use_cases/set_device_tag.dart';
 import '../../../domain/use_cases/set_theme_mode.dart';
+import '../../shared/device_tag_field.dart';
 
 import 'provider.dart';
 
@@ -41,6 +43,15 @@ class SettingsPageRiverpod extends ConsumerWidget {
                   RadioListTile(value: AppThemeMode.dark, title: Text(l10n.themeDark)),
                   RadioListTile(value: AppThemeMode.system, title: Text(l10n.themeSystem)),
                 ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: DeviceTagField(
+                value: value.deviceTag,
+                label: l10n.deviceTag,
+                helper: l10n.deviceTagHelper,
+                onSubmitted: (tag) => unawaited(getIt<SetDeviceTagUseCase>()(tag)),
               ),
             ),
           ],

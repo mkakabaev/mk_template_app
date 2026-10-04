@@ -6,6 +6,8 @@
   "themeLight": "Light",
   "themeDark": "Dark",
   "themeSystem": "System",
+  "deviceTag": "Device tag",
+  "deviceTagHelper": "Shown in server logs so this device is easy to tell apart.",
   "signIn": "Sign In",
   "signUp": "Sign Up",
   "signOut": "Sign Out",

@@ -18,6 +18,9 @@ abstract class ApiClient {
     session.attachRefreshCredentials(refreshCredentials);
   }
 
+  @protected
+  FutureResult<SignInResponseDto> refreshCredentials(String refreshToken);
+
   FutureResult<SignInResponseDto> signIn(SignInRequestDto request);
 
   FutureResult<SignInResponseDto> signUp(SignUpRequestDto request);
@@ -35,17 +38,4 @@ abstract class ApiClient {
   FutureResult<LikeStateDto> togglePostLike({required PostIdDto postId});
 
   FutureResult<LikeStateDto> toggleCommentLike({required CommentIdDto commentId});
-
-  @protected
-  FutureResult<SignInResponseDto> refreshCredentials(String refreshToken);
-
-  @protected
-  @mustCallSuper
-  MyError parseError(Object e) {
-    if (e is MyError) {
-      return e;
-    }
-    assert(false, 'Unexpected API error: $e');
-    return MyError.from(e);
-  }
 }

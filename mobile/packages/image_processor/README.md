@@ -7,13 +7,9 @@ Dart calls a small C ABI built around [nothings/stb](https://github.com/nothings
 
 ## Modern packaging: `package_ffi` + build hooks (this package)
 
-As of Flutter 3.38+, the **recommended** way to ship FFI native code is:
+As of Flutter 3.38+, the recommended template for this is `package_ffi`.
 
-```bash
-flutter create --template=package_ffi …
-```
-
-That uses a Dart **build hook** (`hook/build.dart` + `package:native_toolchain_c`) to compile C into a code asset. Dart binds with `@Native` (via `ffigen` `ffi-native:`). Flutter/Dart resolve the library at runtime — **no** per-OS packaging for the C lib:
+The build hook is `hook/build.dart`. Dart runs that file by convention when the package depends on `package:hooks`; `pubspec.yaml` does not name the script. The hook uses `package:native_toolchain_c` to compile `src/image_processor.c`, with `third_party/stb` on the include path, into a code asset. Dart binds with `@Native` (via `ffigen` `ffi-native:`). Flutter/Dart resolve the library at runtime — **no** per-OS packaging for the C lib:
 
 | Concern | This package (`package_ffi`) | Legacy `plugin_ffi` |
 |---|---|---|
@@ -98,18 +94,17 @@ Both calls execute on the same isolate queue, so operations submitted to one
 
 ## stb submodule
 
-stb lives at `third_party/stb` as a **git submodule**:
+[nothings/stb](https://github.com/nothings/stb) is a git submodule at `third_party/stb` (registered in the repo `.gitmodules`). It is not gitignored. This repo stores only the pinned commit — a gitlink — and the stb sources are checked out into that directory.
+
+CI checks it out with `submodules: recursive`. `./scripts/pr_checks.sh` initializes the same path before analyze and test. `git submodule update` restores that recorded commit; it does not follow `master`. To move the pin, check out another commit in the submodule and stage the path from the repo root:
 
 ```bash
-git submodule update --init --recursive
-
-# update stb to latest upstream master
-cd mobile/packages/image_processor/third_party/stb
-git fetch origin
-git checkout origin/master
-cd ../../../../..
+git -C mobile/packages/image_processor/third_party/stb fetch origin
+git -C mobile/packages/image_processor/third_party/stb checkout <commit-or-origin/master>
 git add mobile/packages/image_processor/third_party/stb
 ```
+
+The new SHA is the pin once that change is committed and pushed. Until then, `git submodule update` puts stb back on the previous commit.
 
 Wrapper sources: `src/image_processor.c` / `.h`.
 
@@ -126,14 +121,9 @@ The build hook’s `assetName` must stay aligned with that file path (under `lib
 
 ## CI / local PR checks
 
-PR Actions job `packages/image_processor` runs `dart analyze` + `dart test` (with stb submodule + build hooks). Locally:
+The `packages/image_processor` Actions job checks out the stb submodule, regenerates the ffigen bindings, and fails if `lib/src/bindings/image_processor_bindings_generated.dart` differs. It then runs `dart analyze --fatal-infos` and `dart test`. Those tests compile the C library on the Linux host through the build hook. The job does not build the Android or iOS example.
 
-```bash
-./scripts/pr_checks.sh
-# or only this package:
-git submodule update --init --recursive -- mobile/packages/image_processor/third_party/stb
-cd mobile/packages/image_processor && dart pub get && dart analyze --fatal-infos && dart test
-```
+Locally, `./scripts/pr_checks.sh` initializes the submodule and runs analyze and test for this package along with the other mobile checks. That script does not repeat the ffigen drift check.
 
 ## Run the example
 
@@ -150,7 +140,7 @@ a 90-degree rotation, and displays all three images.
 
 ```text
 image_processor/
-  hook/build.dart      compiles C via native_toolchain_c
+  hook/build.dart      build hook (convention; compiles C via native_toolchain_c)
   src/                 shared C sources
   third_party/stb/     git submodule
   lib/src/             Dart API, isolate queue, @Native bindings

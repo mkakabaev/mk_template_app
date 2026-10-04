@@ -6,18 +6,19 @@ import 'package:web_socket_channel/io.dart';
 import 'package:core/core.dart';
 
 import '../../backend_session.dart';
+import '../../client_device_tag.dart';
 import '../dtos/like_subscription_message_dto.dart';
 import '../realtime_client.dart';
 
 typedef _LikeScope = ({LikeSocketScope scope, String id});
 
-/// Custom `/ws` JSON protocol for like updates.
 class WebSocketRealtimeClient extends RealtimeClient {
   static const _reconnectDelay = Duration(seconds: 1);
-  static const _policyViolationCloseCode = 1008;
+  static const _policyViolationCloseCode = 1008; // RFC 6455
 
   final String _realtimeUrlString;
   final BackendSession _session;
+  final ClientDeviceTag? _deviceTag;
   final _events = PublishSubject<LikeEventDto>();
   final _subscriptions = <_LikeScope>{};
 
@@ -33,9 +34,13 @@ class WebSocketRealtimeClient extends RealtimeClient {
   @override
   Stream<LikeEventDto> get likeChanges => _events.stream;
 
-  WebSocketRealtimeClient({required String realtimeUrlString, required BackendSession session})
-    : _realtimeUrlString = realtimeUrlString,
-      _session = session {
+  WebSocketRealtimeClient({
+    required String realtimeUrlString,
+    required BackendSession session,
+    ClientDeviceTag? deviceTag,
+  }) : _realtimeUrlString = realtimeUrlString,
+       _session = session,
+       _deviceTag = deviceTag {
     _credentialsSub = _session.credentials.listen((credentials) {
       if (credentials != _session.credentials.value) {
         return;
@@ -85,14 +90,14 @@ class WebSocketRealtimeClient extends RealtimeClient {
     if (!_subscriptions.add(scope) || !_ready) {
       return;
     }
-    _send(LikeSocketMessageType.subscribe, scope.scope, [scope.id]);
+    _send(.subscribe, scope.scope, [scope.id]);
   }
 
   void _remove(_LikeScope scope) {
     if (!_subscriptions.remove(scope) || !_ready) {
       return;
     }
-    _send(LikeSocketMessageType.unsubscribe, scope.scope, [scope.id]);
+    _send(.unsubscribe, scope.scope, [scope.id]);
   }
 
   void _replay() {
@@ -101,7 +106,7 @@ class WebSocketRealtimeClient extends RealtimeClient {
       (idsByScope[scope.scope] ??= []).add(scope.id);
     }
     for (final entry in idsByScope.entries) {
-      _send(LikeSocketMessageType.subscribe, entry.key, entry.value);
+      _send(.subscribe, entry.key, entry.value);
     }
   }
 
@@ -133,7 +138,10 @@ class WebSocketRealtimeClient extends RealtimeClient {
       return;
     }
 
-    final channel = IOWebSocketChannel.connect(_realtimeUrlString, headers: {'Authorization': 'Bearer $token'});
+    final headers = <String, dynamic>{'Authorization': 'Bearer $token'};
+    _deviceTag?.applyTag(headers);
+    
+    final channel = IOWebSocketChannel.connect(_realtimeUrlString, headers: headers);
     _channel = channel;
     _messages = channel.stream.listen(
       _onData,
@@ -216,7 +224,7 @@ class WebSocketRealtimeClient extends RealtimeClient {
       return;
     }
     final message = _decodeUpdated(data);
-    if (message == null || message.type != LikeSocketMessageType.updated) {
+    if (message == null || message.type != .updated) {
       return;
     }
     for (final item in message.items) {

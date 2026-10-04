@@ -9,6 +9,7 @@ from fastapi import WebSocket
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
+from mk_backend.access_log import labeled_client_addr, sanitize_device_tag
 from mk_backend.likes import like_stats
 from mk_backend.models import Comment, Post
 
@@ -25,11 +26,13 @@ logger = logging.getLogger("mk_backend.realtime")
 
 
 def websocket_client_addr(websocket: WebSocket) -> str:
-    """Same `host:port` shape uvicorn uses on WebSocket accept lines."""
+    """`host:port`, plus ` [tag]` when the socket sent `X-Device-Tag`."""
     client = websocket.client
     if client is None:
-        return "unknown"
-    return f"{client.host}:{client.port}"
+        addr = "unknown"
+    else:
+        addr = f"{client.host}:{client.port}"
+    return labeled_client_addr(addr, sanitize_device_tag(websocket.headers.get("x-device-tag")))
 
 
 @dataclass
@@ -77,7 +80,7 @@ class LikeNotifier:
         )
         return registration
 
-    def disconnect(self, registration: SocketRegistration) -> None:
+    def disconnect(self, registration: SocketRegistration, *, code: int | None = None, reason: str | None = None) -> None:
         registration.open = False
         if registration.timer is not None:
             registration.timer.cancel()
@@ -86,9 +89,11 @@ class LikeNotifier:
         if registration in self._sockets:
             self._sockets.remove(registration)
         logger.info(
-            "%s - ws disconnect user=%s sockets=%s",
+            "%s - ws disconnect user=%s code=%s reason=%s sockets=%s",
             websocket_client_addr(registration.websocket),
             registration.user_id,
+            "-" if code is None else code,
+            reason or "-",
             len(self._sockets),
         )
         self._log_registration_table()
@@ -207,6 +212,7 @@ class LikeNotifier:
             return
         rows = [
             {
+                "clientAddr": websocket_client_addr(registration.websocket),
                 "userId": registration.user_id,
                 "subscriptions": sorted(f"{scope}:{scope_id}" for scope, scope_id in registration.subscriptions),
             }

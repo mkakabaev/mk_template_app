@@ -28,28 +28,20 @@
         "markdown.validate.fragmentLinks.enabled": "warning",
         "terminal.integrated.cwd": "${workspaceFolder}/mobile/app",
         "search.exclude": {
-            // "ios/Runner": true,
             ".venv/lib": true,
             "**/backend/.venv": true,
             "**/mobile/app/build": true,
             "**/.dart_tool": true,
             "**/.github-runner": true,
+            "**/image_processor/third_party": true,
         },
         "files.exclude": {
-            // "**/.dart_tool": true,
-            // "**/.github": true,
             "**/.idea": true,
-            // "**/.flutter-plugins-dependencies": true,
-            // "**/.fvm": true,
-            // "**/.svn": true,
-            // "**/.hg": true,
-            // "**/CVS": true,
-            // "**/.DS_Store": true,
-            // "**/Thumbs.db": true
         },
         "cSpell.words": [
             "parameterless",
             "paramless",
+            "codegen",
         ],
         "cSpell.ignorePaths": [
             "*apple-app-site-association*",

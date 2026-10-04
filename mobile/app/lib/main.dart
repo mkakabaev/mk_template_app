@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_processor/image_processor.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/di/injectable.dart';
@@ -19,6 +21,10 @@ Future<void> main() async {
   configureDependencies();
 
   LoggerObject.outputs = [const DeveloperLogOutput()];
+  _installUncaughtErrorLogging();
+  IsolateImageProcessor.onUnexpectedError = (error, stackTrace) {
+    AppLog.error(error, stackTrace, message: 'image_processor');
+  };
   Analytics.providers = [const LoggingAnalyticsProvider()];
 
   await getIt<InitializeSettingsUseCase>()();
@@ -29,4 +35,28 @@ Future<void> main() async {
   getIt<StartAppBootstrapUseCase>()();
 
   runApp(ProviderScope(child: MyApp()));
+}
+
+void _installUncaughtErrorLogging() {
+  final previousFlutterOnError = FlutterError.onError;
+  FlutterError.onError = (details) {
+    AppLog.error(details.exception, details.stack ?? StackTrace.current, message: 'Flutter framework error');
+    if (previousFlutterOnError != null) {
+      previousFlutterOnError(details);
+    } else {
+      FlutterError.presentError(details);
+    }
+  };
+
+  // The binding reports platform errors through [FlutterError.onError], which logs them.
+  // When that hook is missing, record the error here. Returning true marks it handled.
+  final previousPlatformOnError = PlatformDispatcher.instance.onError;
+  PlatformDispatcher.instance.onError = (error, stack) {
+    if (previousPlatformOnError != null) {
+      previousPlatformOnError(error, stack);
+      return true;
+    }
+    AppLog.error(error, stack);
+    return true;
+  };
 }

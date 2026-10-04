@@ -179,6 +179,9 @@ Future<AppTestHarness> registerAppTestDependencies({
     ..registerSingleton<SetThemeModeUseCase>(
       FakeSetThemeModeUseCase((mode) async => settingsState.add(settingsState.value.copyWith(themeMode: mode))),
     )
+    ..registerSingleton<SetDeviceTagUseCase>(
+      FakeSetDeviceTagUseCase((tag) async => settingsState.add(settingsState.value.copyWith(deviceTag: tag))),
+    )
     ..registerSingleton<GetCredentialsHintUseCase>(FakeGetCredentialsHintUseCase.pending())
     ..registerSingleton<SignInUseCase>(FakeSignInUseCase(null, authSession))
     ..registerSingleton<SignUpUseCase>(FakeSignUpUseCase())
