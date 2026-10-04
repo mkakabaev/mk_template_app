@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 
 import 'package:core/core.dart';
 
+import '../../client_device_tag.dart';
 import '../dtos/dtos.dart';
 import '../error_mapper.dart';
 
@@ -16,13 +17,6 @@ import 'graphql_dtos/register.graphql.dart';
 import 'graphql_dtos/toggle_comment_like.graphql.dart';
 import 'graphql_dtos/toggle_post_like.graphql.dart';
 import 'graphql_dtos/users.graphql.dart';
-
-/// Refresh failed and [GraphqlApiClient] already reported it. Callers must not emit it again.
-class GraphqlSessionError implements Exception {
-  final MyError error;
-
-  GraphqlSessionError(this.error);
-}
 
 const _delayZoneKey = #graphqlDelayMilliseconds;
 
@@ -37,6 +31,7 @@ class GraphqlApi {
     required String endpoint,
     required String? Function() readAccessToken,
     required Future<MyError?> Function() refreshSession,
+    required ClientDeviceTag? deviceTag,
   }) : _client = GraphQLClient(
          cache: GraphQLCache(store: InMemoryStore()),
          link: Link.from([
@@ -50,7 +45,7 @@ class GraphqlApi {
                return 'Bearer $token';
              },
            ),
-           HttpLink(endpoint, httpClient: _DelayQueryClient(http.Client())),
+           HttpLink(endpoint, httpClient: _DelayQueryClient(http.Client(), deviceTag)),
          ]),
        );
 
@@ -299,7 +294,7 @@ class GraphqlApi {
   void _check<T>(QueryResult<T> result) {
     final failure = result.context.entry<_RefreshFailureEntry>();
     if (failure != null) {
-      throw GraphqlSessionError(failure.error);
+      throw failure.error;
     }
     if (result.hasException) {
       _throwOperation(result.exception!);
@@ -410,11 +405,14 @@ String? _errorCode(Response response) {
 
 class _DelayQueryClient extends http.BaseClient {
   final http.Client _inner;
+  final ClientDeviceTag? _deviceTag;
 
-  _DelayQueryClient(this._inner);
+  _DelayQueryClient(this._inner, this._deviceTag);
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) {
+    _deviceTag?.applyTag(request.headers.cast<String, dynamic>());
+
     final delay = Zone.current[_delayZoneKey];
     if (delay is! int || delay <= 0 || request is! http.Request) {
       return _inner.send(request);

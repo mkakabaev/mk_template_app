@@ -12,7 +12,7 @@ final class SecureStorage extends KeyValueStorage with LoggerObject {
   SecureStorage({@ignoreParam KeyValueStorageProvider? provider})
     : super(provider: provider ?? SecureStorageProvider()) {
     onError = (error, stacktrace) {
-      log('SecureStorage error', error: error);
+      log('SecureStorage error', error: error, stackTrace: stacktrace);
     };
   }
 }

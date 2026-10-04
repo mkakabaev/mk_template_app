@@ -71,6 +71,8 @@ import 'package:app/features/settings/domain/use_cases/initialize_settings.dart'
     as _i748;
 import 'package:app/features/settings/domain/use_cases/observe_settings.dart'
     as _i983;
+import 'package:app/features/settings/domain/use_cases/set_device_tag.dart'
+    as _i1069;
 import 'package:app/features/settings/domain/use_cases/set_theme_mode.dart'
     as _i673;
 import 'package:app/features/users/data/repositories/users_repository+impl.dart'
@@ -110,6 +112,7 @@ import 'package:app/services/backend_client/api_client/api_client.dart'
 import 'package:app/services/backend_client/api_client/api_client_module.dart'
     as _i969;
 import 'package:app/services/backend_client/backend_session.dart' as _i812;
+import 'package:app/services/backend_client/client_device_tag.dart' as _i115;
 import 'package:app/services/backend_client/realtime/realtime_client.dart'
     as _i215;
 import 'package:app/services/backend_client/realtime/realtime_client_module.dart'
@@ -154,6 +157,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i868.UserPostsRoute>(() => _i868.UserPostsRoute());
     gh.lazySingleton<_i528.UserProfileRoute>(() => _i528.UserProfileRoute());
     gh.lazySingleton<_i812.BackendSession>(() => _i812.BackendSession());
+    gh.lazySingleton<_i115.ClientDeviceTag>(() => _i115.ClientDeviceTag());
     gh.lazySingleton<_i158.PreferencesStorage>(
       () => _i158.PreferencesStorage(),
     );
@@ -170,34 +174,30 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i828.PostsRoute>(
       () => _i828.PostsRoute(gh<_i945.PostCommentsRoute>()),
     );
-    gh.lazySingleton<_i437.SettingsRepository>(
-      () => _i616.SettingsRepositoryImpl(gh<_i158.PreferencesStorage>()),
-    );
-    gh.factory<_i748.InitializeSettingsUseCase>(
-      () => _i748.InitializeSettingsUseCase(gh<_i437.SettingsRepository>()),
-    );
-    gh.factory<_i983.ObserveSettingsUseCase>(
-      () => _i983.ObserveSettingsUseCase(gh<_i437.SettingsRepository>()),
-    );
-    gh.factory<_i673.SetThemeModeUseCase>(
-      () => _i673.SetThemeModeUseCase(gh<_i437.SettingsRepository>()),
-    );
     gh.lazySingleton<_i978.LocalStore>(
       () => localStoreModule.localStore(
         gh<_i433.AppConfig>(),
         gh<_i133.AppRuntime>(),
       ),
     );
+    gh.lazySingleton<_i437.SettingsRepository>(
+      () => _i616.SettingsRepositoryImpl(
+        gh<_i158.PreferencesStorage>(),
+        gh<_i115.ClientDeviceTag>(),
+      ),
+    );
     gh.lazySingleton<_i1005.ApiClient>(
       () => apiClientModule.apiClient(
         gh<_i433.AppConfig>(),
         gh<_i812.BackendSession>(),
+        gh<_i115.ClientDeviceTag>(),
       ),
     );
     gh.lazySingleton<_i215.RealtimeClient>(
       () => realtimeClientModule.realtimeClient(
         gh<_i433.AppConfig>(),
         gh<_i812.BackendSession>(),
+        gh<_i115.ClientDeviceTag>(),
       ),
     );
     gh.lazySingleton<_i765.AuthRepository>(
@@ -231,6 +231,18 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i978.LocalStore>(),
         gh<_i489.ObserveAuthSessionUseCase>(),
       ),
+    );
+    gh.factory<_i748.InitializeSettingsUseCase>(
+      () => _i748.InitializeSettingsUseCase(gh<_i437.SettingsRepository>()),
+    );
+    gh.factory<_i983.ObserveSettingsUseCase>(
+      () => _i983.ObserveSettingsUseCase(gh<_i437.SettingsRepository>()),
+    );
+    gh.factory<_i1069.SetDeviceTagUseCase>(
+      () => _i1069.SetDeviceTagUseCase(gh<_i437.SettingsRepository>()),
+    );
+    gh.factory<_i673.SetThemeModeUseCase>(
+      () => _i673.SetThemeModeUseCase(gh<_i437.SettingsRepository>()),
     );
     gh.factory<_i984.GetMyUserUseCase>(
       () => _i984.GetMyUserUseCase(gh<_i83.UsersRepository>()),

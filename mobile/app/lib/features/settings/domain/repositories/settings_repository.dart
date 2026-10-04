@@ -9,4 +9,6 @@ abstract interface class SettingsRepository {
   Future<void> initialize();
 
   Future<void> setThemeMode(AppThemeMode mode);
+
+  Future<void> setDeviceTag(String tag);
 }

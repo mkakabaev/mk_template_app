@@ -543,14 +543,51 @@ def test_like_socket_subscribe_accepts_many_ids(client):
         ]
 
 
-def test_like_socket_rejects_missing_token(client):
+def test_like_socket_rejects_missing_token(client, caplog):
+    import logging
+
+    caplog.set_level(logging.INFO, logger="mk_backend.realtime")
     with pytest.raises(WebSocketDisconnect) as exc:
         with client.websocket_connect("/ws") as socket:
             socket.receive_json()
     assert exc.value.code == 1008
+    assert exc.value.reason == "NOT_AUTHENTICATED"
+    assert "ws connecting" in caplog.text
+    assert "ws reject handshake code=NOT_AUTHENTICATED" in caplog.text
+    assert "ws connect user=" not in caplog.text
 
 
-def test_like_socket_rejects_expired_token(client):
+def test_like_socket_logs_device_tag(client, caplog):
+    import logging
+
+    caplog.set_level(logging.INFO, logger="mk_backend.realtime")
+    hint = client.get("/auth/credentials-hint").json()
+    login = _login(client, hint["username"], hint["password"]).json()
+    headers = _auth_header(login["accessToken"])
+    headers["X-Device-Tag"] = "kitchen"
+    with client.websocket_connect("/ws", headers=headers):
+        pass
+    assert " [kitchen] - ws connecting" in caplog.text
+    assert f" [kitchen] - ws connect user={login['id']}" in caplog.text
+
+
+def test_like_socket_logs_connect_and_close(client, caplog):
+    import logging
+
+    caplog.set_level(logging.INFO, logger="mk_backend.realtime")
+    hint = client.get("/auth/credentials-hint").json()
+    login = _login(client, hint["username"], hint["password"]).json()
+    with client.websocket_connect("/ws", headers=_auth_header(login["accessToken"])):
+        pass
+    assert "ws connecting" in caplog.text
+    assert f"ws connect user={login['id']}" in caplog.text
+    assert f"ws disconnect user={login['id']} code=" in caplog.text
+
+
+def test_like_socket_rejects_expired_token(client, caplog):
+    import logging
+
+    caplog.set_level(logging.INFO, logger="mk_backend.realtime")
     hint = client.get("/auth/credentials-hint").json()
     login = _login(client, hint["username"], hint["password"]).json()
     expired = jwt.encode(
@@ -568,6 +605,8 @@ def test_like_socket_rejects_expired_token(client):
         with client.websocket_connect("/ws", headers=_auth_header(expired)) as socket:
             socket.receive_json()
     assert exc.value.code == 1008
+    assert exc.value.reason == "TOKEN_EXPIRED"
+    assert "ws reject handshake code=TOKEN_EXPIRED" in caplog.text
 
 
 def _graphql(client, query: str, variables: dict | None = None, token: str | None = None):
@@ -810,6 +849,57 @@ def test_graphql_post_comment_likes_subscription(client):
         assert snapshot["targetId"] == comment["id"]
         assert snapshot["likesCount"] == 1
         assert snapshot["likedByMe"] is True
+
+
+def test_access_log_appends_device_tag_when_set():
+    import logging
+    from time import time
+
+    from mk_backend.access_log import AccessFormatter, set_access_device_tag, set_access_token_exp
+
+    set_access_device_tag("kitchen")
+    set_access_token_exp(int(time()) + 15)
+    formatter = AccessFormatter(fmt='%(client_addr)s - "%(request_line)s" %(status_code)s', use_colors=False)
+    record = logging.LogRecord("uvicorn.access", logging.INFO, "", 0, "", (), None)
+    record.args = ("127.0.0.1:1", "GET", "/user/me", "1.1", 200)
+    formatted = formatter.formatMessage(record)
+    set_access_device_tag("")
+    set_access_token_exp(None)
+
+    assert formatted.startswith("127.0.0.1:1 [kitchen] - ")
+    assert "ttl=" in formatted
+
+
+def test_access_log_omits_device_tag_when_empty():
+    import logging
+
+    from mk_backend.access_log import AccessFormatter, set_access_device_tag, set_access_token_exp
+
+    set_access_device_tag("")
+    set_access_token_exp(None)
+    formatter = AccessFormatter(fmt='%(client_addr)s - "%(request_line)s" %(status_code)s', use_colors=False)
+    record = logging.LogRecord("uvicorn.access", logging.INFO, "", 0, "", (), None)
+    record.args = ("127.0.0.1:1", "GET", "/user/me", "1.1", 200)
+    formatted = formatter.formatMessage(record)
+
+    assert "127.0.0.1:1 - " in formatted
+    assert "[" not in formatted
+
+
+def test_sanitize_device_tag_strips_controls_and_caps_length():
+    from mk_backend.access_log import sanitize_device_tag
+
+    assert sanitize_device_tag(None) == ""
+    assert sanitize_device_tag("  ") == ""
+    assert sanitize_device_tag(" kitchen\nphone\x7f ") == "kitchenphone"
+    assert sanitize_device_tag("a" * 80) == "a" * 64
+
+
+def test_device_tag_from_scope_header():
+    from mk_backend.middleware import _device_tag_from_scope
+
+    assert _device_tag_from_scope({"headers": [(b"x-device-tag", b" kitchen\n")]}) == "kitchen"
+    assert _device_tag_from_scope({"headers": []}) == ""
 
 
 def test_access_log_omits_ttl_without_bearer():

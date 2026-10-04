@@ -5,7 +5,7 @@ from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoin
 from starlette.requests import Request
 from starlette.responses import Response
 
-from mk_backend.access_log import console_timestamp, set_access_token_exp
+from mk_backend.access_log import console_timestamp, sanitize_device_tag, set_access_device_tag, set_access_token_exp
 from mk_backend.security import peek_token_exp
 
 # DummyJSON-compatible artificial latency via ?delay=<milliseconds>
@@ -91,6 +91,13 @@ class LogResponseBodyMiddleware(BaseHTTPMiddleware):
         )
 
 
+def _device_tag_from_scope(scope: dict) -> str:
+    for key, value in scope.get("headers", []):
+        if key == b"x-device-tag":
+            return sanitize_device_tag(value.decode("latin-1"))
+    return ""
+
+
 def _bearer_exp_from_scope(scope: dict) -> int | None:
     for key, value in scope.get("headers", []):
         if key == b"authorization":
@@ -103,12 +110,14 @@ def _bearer_exp_from_scope(scope: dict) -> int | None:
 
 
 class AccessTokenTtlMiddleware:
-    """Stash Bearer `exp` so uvicorn's access log can print remaining TTL after the response."""
+    """Stash Bearer `exp` and `X-Device-Tag` so uvicorn's access log can print them after the response."""
 
     def __init__(self, app):
         self.app = app
 
     async def __call__(self, scope, receive, send):
+        if scope["type"] in {"http", "websocket"}:
+            set_access_device_tag(_device_tag_from_scope(scope))
         if scope["type"] == "http":
             set_access_token_exp(_bearer_exp_from_scope(scope))
         await self.app(scope, receive, send)

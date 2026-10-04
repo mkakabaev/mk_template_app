@@ -5,18 +5,22 @@ import 'package:mk_kit/mk_kit.dart';
 
 import 'package:app/features/settings/data/repositories/settings_repository+impl.dart';
 import 'package:app/features/settings/settings.dart';
+import 'package:app/services/backend_client/client_device_tag.dart';
 import 'package:app/services/preferences_storage/preferences_storage.dart';
 
 void main() {
   const storedKey = 'settings.theme_mode';
+  const deviceTagKey = 'settings.device_tag';
 
   late PreferencesStorage storage;
+  late ClientDeviceTag deviceTag;
 
   setUp(() {
     storage = PreferencesStorage(provider: MemoryKeyValueStorageProvider());
+    deviceTag = ClientDeviceTag();
   });
 
-  SettingsRepositoryImpl buildRepository() => SettingsRepositoryImpl(storage);
+  SettingsRepositoryImpl buildRepository() => SettingsRepositoryImpl(storage, deviceTag);
 
   test('defaults to system when no preference is stored', () async {
     final repository = buildRepository();
@@ -69,6 +73,46 @@ void main() {
 
     expect(repository.settings.value.themeMode, AppThemeMode.dark);
     expect(await storage.getString(storedKey), AppThemeMode.dark.name);
+  });
+
+  test('defaults to an empty device tag', () async {
+    final repository = buildRepository();
+
+    await repository.initialize();
+
+    expect(repository.settings.value.deviceTag, '');
+    expect(deviceTag.value, '');
+  });
+
+  test('loads a stored device tag', () async {
+    await storage.setString(deviceTagKey, 'kitchen');
+    final repository = buildRepository();
+
+    await repository.initialize();
+
+    expect(repository.settings.value.deviceTag, 'kitchen');
+    expect(deviceTag.value, 'kitchen');
+  });
+
+  test('persists a normalized device tag', () async {
+    final repository = buildRepository();
+    await repository.initialize();
+
+    await repository.setDeviceTag('  kitchen\nphone  ');
+
+    expect(repository.settings.value.deviceTag, 'kitchenphone');
+    expect(deviceTag.value, 'kitchenphone');
+    expect(await storage.getString(deviceTagKey), 'kitchenphone');
+  });
+
+  test('caps a device tag at 64 characters', () async {
+    final repository = buildRepository();
+    await repository.initialize();
+
+    await repository.setDeviceTag('a' * 80);
+
+    expect(repository.settings.value.deviceTag, 'a' * 64);
+    expect(deviceTag.value, 'a' * 64);
   });
 
   test('falls back to system for an invalid stored value', () async {

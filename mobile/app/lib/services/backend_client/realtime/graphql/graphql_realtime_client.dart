@@ -7,6 +7,7 @@ import 'package:core/core.dart';
 import '../../api_client/graphql/graphql_dtos/post_comment_likes.graphql.dart';
 import '../../api_client/graphql/graphql_dtos/user_post_likes.graphql.dart';
 import '../../backend_session.dart';
+import '../../client_device_tag.dart';
 import '../dtos/like_subscription_message_dto.dart';
 import '../realtime_client.dart';
 
@@ -18,6 +19,7 @@ class GraphqlRealtimeClient extends RealtimeClient {
 
   final String _realtimeUrlString;
   final BackendSession _session;
+  final ClientDeviceTag? _deviceTag;
   final _events = PublishSubject<LikeEventDto>();
   final _subscriptions = <_LikeScope>{};
   final _activeSubs = <_LikeScope, StreamSubscription<QueryResult<Object?>>>{};
@@ -36,9 +38,13 @@ class GraphqlRealtimeClient extends RealtimeClient {
   @override
   Stream<LikeEventDto> get likeChanges => _events.stream;
 
-  GraphqlRealtimeClient({required String realtimeUrlString, required BackendSession session})
-    : _realtimeUrlString = realtimeUrlString,
-      _session = session {
+  GraphqlRealtimeClient({
+    required String realtimeUrlString,
+    required BackendSession session,
+    ClientDeviceTag? deviceTag,
+  }) : _realtimeUrlString = realtimeUrlString,
+       _session = session,
+       _deviceTag = deviceTag {
     _credentialsSub = _session.credentials.listen((credentials) {
       if (credentials != _session.credentials.value) {
         return;
@@ -116,10 +122,17 @@ class GraphqlRealtimeClient extends RealtimeClient {
       return;
     }
 
+    final headers = <String, dynamic>{};    
+    _deviceTag?.applyTag(headers);
+
     final link = WebSocketLink(
       _realtimeUrlString,
       subProtocol: GraphQLProtocol.graphqlTransportWs,
-      config: SocketClientConfig(autoReconnect: false, initialPayload: () => {'Authorization': 'Bearer $_token'}),
+      config: SocketClientConfig(
+        autoReconnect: false,
+        initialPayload: () => {'Authorization': 'Bearer $_token'},
+        headers: headers.isEmpty ? null : headers,
+      ),
     );
     _link = link;
     _client = GraphQLClient(

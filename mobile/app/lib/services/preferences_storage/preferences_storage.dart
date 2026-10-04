@@ -12,7 +12,7 @@ final class PreferencesStorage extends KeyValueStorage with LoggerObject {
   PreferencesStorage({@ignoreParam KeyValueStorageProvider? provider})
     : super(provider: provider ?? PreferencesStorageProvider()) {
     onError = (error, stacktrace) {
-      log('Preferences storage error', error: error);
+      log('Preferences storage error', error: error, stackTrace: stacktrace);
     };
   }
 }

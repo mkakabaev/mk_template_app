@@ -5,6 +5,7 @@ import 'package:json_annotation/json_annotation.dart';
 
 import 'package:core/core.dart';
 
+import '../../client_device_tag.dart';
 import '../api_client.dart';
 import '../error_mapper.dart';
 
@@ -16,9 +17,11 @@ const _delayZoneKey = #apiClientDelayMilliseconds;
 
 class RestApiClient extends ApiClient {
   late final RestRetrofitClient _client;
+  final ClientDeviceTag? _deviceTag;
   final _dio = Dio();
 
-  RestApiClient({required String endpoint, required super.session}) {
+  RestApiClient({required String endpoint, required super.session, ClientDeviceTag? deviceTag})
+    : _deviceTag = deviceTag {
     _dio.options.baseUrl = endpoint;
     _dio.transformer = RetrofitWorkerBridgeTransformer();
     _dio.interceptors.add(
@@ -37,6 +40,8 @@ class RestApiClient extends ApiClient {
             }
             options.headers['Authorization'] = 'Bearer ${credentials.token}';
           }
+
+          _deviceTag?.applyTag(options.headers);
 
           handler.next(options);
         },
@@ -81,42 +86,57 @@ class RestApiClient extends ApiClient {
   FutureResult<SignInResponseDto> refreshCredentials(String refreshToken) =>
       _attempt((client) => client.refresh(RefreshTokenRequestDto(refreshToken: refreshToken)));
 
-  @override
-  MyError parseError(Object e) {
-    if (e is DioException) {
-      final rejection = e.error;
-      if (rejection is MyError) {
-        return rejection;
-      }
+  Object? _parseDioException(DioException e) {
+    final DioException(:response, error: underlyingError, :message, type: dioErrorType) = e;
 
-      final response = e.response;
-      if (response != null) {
-        try {
-          final data = unwrapBridgedResponseData(response.data);
-          final dto = ErrorDto.fromJson(data as Map<String, dynamic>);
-          return errorFromApiCode(dto.code, dto.message);
-        } catch (_) {
-          return MyError.from(e);
-        }
-      }
-
-      final originalMessage = e.message;
-      return switch (e.type) {
-        DioExceptionType.connectionError => MyError.offline(originalMessage ?? 'No connection'),
-        DioExceptionType.connectionTimeout ||
-        DioExceptionType.sendTimeout ||
-        DioExceptionType.receiveTimeout ||
-        DioExceptionType.badCertificate ||
-        DioExceptionType.unknown => MyError.network(originalMessage ?? 'Network error'),
-        _ => originalMessage == null ? MyError.from(e) : MyError(originalMessage),
-      };
+    if (underlyingError is MyError) {
+      return underlyingError;
     }
 
-    return switch (e) {
-      ErrorDto(:final code, :final message) => errorFromApiCode(code, message),
-      MissingRequiredKeysException() => MyError.from(e),
-      _ => super.parseError(e),
-    };
+    // Fetching ErrorDto
+    if (response != null) {
+      try {
+        final data = unwrapBridgedResponseData(response.data);
+        final dto = ErrorDto.fromJson(data as Map<String, dynamic>);
+        return errorFromApiCode(dto.code, dto.message);
+      } catch (_) {
+        return MyError.from(e);
+      }
+    }
+
+    // Default error handling
+    switch (dioErrorType) {
+      case .connectionError:
+        return MyError.offline(message ?? 'No connection');
+      case DioExceptionType.connectionTimeout:
+      case DioExceptionType.sendTimeout:
+      case DioExceptionType.receiveTimeout:
+      case DioExceptionType.badCertificate:
+        return MyError.network(message ?? 'Network error');
+      case DioExceptionType.unknown:
+      default:
+        return underlyingError;
+    }
+  }
+
+  MyError _parseError(Object e) {
+    // First we try to parse the error as a DioException
+    if (e is DioException) {
+      e = _parseDioException(e) ?? e;
+    }
+
+    switch (e) {
+      case MyError():
+        return e;
+      case ErrorDto(:final code, :final message):
+        return errorFromApiCode(code, message);
+      case MissingRequiredKeysException(:final message):
+      case FormatException(:final message):
+        return MyError(message);
+      default:
+        assert(false, 'Unexpected API error: $e');
+        return MyError.from(e);
+    }
   }
 
   /// Sends a Retrofit call. Pass [delayMilliseconds] to append `?delay=` so the backend sleeps before responding.
@@ -151,7 +171,7 @@ class RestApiClient extends ApiClient {
       }
       return Result.value(await future);
     } catch (e, st) {
-      return Result<T>.error(parseError(e), st);
+      return Result<T>.error(_parseError(e), st);
     }
   }
 }

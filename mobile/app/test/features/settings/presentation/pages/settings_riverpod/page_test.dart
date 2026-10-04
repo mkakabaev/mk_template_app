@@ -14,14 +14,17 @@ import '../../../../../support/test_get_it.dart';
 void main() {
   late BehaviorSubject<AppSettings> settings;
   late FakeSetThemeModeUseCase setThemeMode;
+  late FakeSetDeviceTagUseCase setDeviceTag;
 
   setUp(() async {
     await resetTestGetIt();
     settings = BehaviorSubject.seeded(const AppSettings(), sync: true);
     setThemeMode = FakeSetThemeModeUseCase((mode) async => settings.add(settings.value.copyWith(themeMode: mode)));
+    setDeviceTag = FakeSetDeviceTagUseCase((tag) async => settings.add(settings.value.copyWith(deviceTag: tag)));
     getIt
       ..registerSingleton<ObserveSettingsUseCase>(FakeObserveSettingsUseCase(settings))
-      ..registerSingleton<SetThemeModeUseCase>(setThemeMode);
+      ..registerSingleton<SetThemeModeUseCase>(setThemeMode)
+      ..registerSingleton<SetDeviceTagUseCase>(setDeviceTag);
   });
 
   tearDown(() async {
@@ -34,6 +37,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('Appearance'), findsOneWidget);
+    expect(find.text('Device tag'), findsOneWidget);
     expect(
       tester.widget<RadioGroup<AppThemeMode>>(find.byType(RadioGroup<AppThemeMode>)).groupValue,
       AppThemeMode.system,
