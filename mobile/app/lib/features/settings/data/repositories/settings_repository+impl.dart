@@ -56,7 +56,8 @@ class SettingsRepositoryImpl implements SettingsRepository {
   @override
   Future<void> setDeviceTag(String tag) {
     final write = _deviceTagWrites.then((_) async {
-      final normalized = _deviceTag.value = tag;
+      _deviceTag.value = tag;
+      final normalized = _deviceTag.value;
       await _storage.setString(_deviceTagKey, normalized);
       _updateSettings((settings) => settings.copyWith(deviceTag: normalized));
     });
