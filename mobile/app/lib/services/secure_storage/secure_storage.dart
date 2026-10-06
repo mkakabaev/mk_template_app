@@ -1,5 +1,5 @@
 import 'package:core/core.dart';
-import 'package:mk_kit/mk_kit.dart';
+import 'package:mk_kit_storage/mk_kit_storage.dart';
 
 import 'package:app/di/di.dart';
 

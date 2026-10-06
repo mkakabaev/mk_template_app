@@ -1,0 +1,145 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        // {
+        //     "name": "Python: Current File",
+        //     "type": "debugpy",
+        //     "request": "launch",
+        //     "program": "${file}",
+        //     "console": "integratedTerminal",
+        //     "cwd": "${workspaceFolder}/backend",
+        //     "python": "${workspaceFolder}/backend/.venv/bin/python"
+        // },
+        {
+            "name": "Dev",
+            "program": "lib/main.dart",
+            "request": "launch",
+            "type": "dart",
+            "args": [
+                "--flavor",
+                "dev",
+                "--dart-define",
+                "RIVERPOD_PAGES=true",
+            ],
+            "cwd": "${workspaceFolder}/mobile/app",
+        },
+        {
+            "name": "Dev Hive+GraphQL",
+            "program": "lib/main.dart",
+            "request": "launch",
+            "type": "dart",
+            "args": [
+                "--flavor",
+                "dev",
+                "--dart-define",
+                "LOCAL_STORE=hive",
+                "--dart-define",
+                "RIVERPOD_PAGES=true",
+                "--dart-define",
+                "BACKEND_CLIENT=graphql",
+            ],
+            "cwd": "${workspaceFolder}/mobile/app",
+        },
+        {
+            "name": "Dev Release",
+            "program": "lib/main.dart",
+            "request": "launch",
+            "type": "dart",
+            "args": [
+                "--flavor",
+                "dev",
+                "--dart-define",
+                "RIVERPOD_PAGES=true",
+                "--release",
+            ],
+            "cwd": "${workspaceFolder}/mobile/app",
+        },
+        {
+            "name": "Dev Profile",
+            "program": "lib/main.dart",
+            "request": "launch",
+            "type": "dart",
+            "args": [
+                "--flavor",
+                "dev",
+                "--dart-define",
+                "RIVERPOD_PAGES=true",
+                "--profile",
+            ],
+            "cwd": "${workspaceFolder}/mobile/app",
+        },
+        {
+            "name": "Stage",
+            "program": "lib/main.dart",
+            "request": "launch",
+            "type": "dart",
+            "args": [
+                "--flavor",
+                "stage",
+            ],
+            "cwd": "${workspaceFolder}/mobile/app",
+        },
+        {
+            "name": "Stage Release",
+            "program": "lib/main.dart",
+            "request": "launch",
+            "type": "dart",
+            "args": [
+                "--flavor",
+                "stage",
+                "--release",
+            ],
+            "cwd": "${workspaceFolder}/mobile/app",
+        },
+        {
+            "name": "Stage Profile",
+            "program": "lib/main.dart",
+            "request": "launch",
+            "type": "dart",
+            "args": [
+                "--flavor",
+                "stage",
+                "--profile",
+            ],
+            "cwd": "${workspaceFolder}/mobile/app",
+        },
+        {
+            "name": "Prod",
+            "program": "lib/main.dart",
+            "request": "launch",
+            "type": "dart",
+            "args": [
+                "--flavor",
+                "prod"
+            ],
+            "cwd": "${workspaceFolder}/mobile/app",
+        },
+        {
+            "name": "Prod Release",
+            "program": "lib/main.dart",
+            "request": "launch",
+            "type": "dart",
+            "args": [
+                "--flavor",
+                "prod",
+                "--release",
+            ],
+            "cwd": "${workspaceFolder}/mobile/app",
+        },
+        {
+            // Testing panel "Run Tests" launches integration_test/ before skip is
+            // evaluated. iOS needs a scheme or the file fails to load. Do not set
+            // DEEP_LINK_FROM_HOST here; test_runners/deep_link_warm.sh sets that.
+            // !!! Dart uses templateFor when the Testing panel runs that folder, 
+            "name": "Integration tests",
+            "type": "dart",
+            "request": "launch",
+            "templateFor": "mobile/app/integration_test",
+            "cwd": "${workspaceFolder}/mobile/app",
+            "toolArgs": [
+                "--flavor",
+                "dev"
+            ]
+        }
+    ]
+}
