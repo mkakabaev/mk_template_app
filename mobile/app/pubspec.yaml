@@ -58,7 +58,7 @@ dependencies:
   image_processor:
     path: ../packages/image_processor
 
-  # can be overridden locally (see pubspec_overrides.yaml) 
+  # this is patched: see dependency_overrides section below and see pubspec_overrides.yaml 
   mk_kit:
     git:
       url: https://github.com/mkakabaev/mk_kit.git
@@ -111,6 +111,16 @@ dev_dependencies:
   drift_dev: ^2.32.0
   riverpod_generator: ^4.0.9
   graphql_codegen: ^3.0.2
+
+# Official consumer-side fix (https://dart.dev/tools/pub/workspaces):
+# mk_kit_storage (mk_kit/lib/storage/pubspec.yaml) depends on `mk_kit: any`, which Pub treats as hosted outside the
+# mk_kit workspace. That conflicts with the git dependency above.
+# Remove this once storage repeats the same git url and ref.
+dependency_overrides:
+  mk_kit:
+    git:
+      url: https://github.com/mkakabaev/mk_kit.git
+      ref: main
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
