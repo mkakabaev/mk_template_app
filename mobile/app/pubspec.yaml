@@ -64,6 +64,12 @@ dependencies:
       url: https://github.com/mkakabaev/mk_kit.git
       ref: main
 
+  mk_kit_storage:
+    git:
+      url: https://github.com/mkakabaev/mk_kit.git
+      ref: main
+      path: storage
+
   pretty_dio_logger: ^1.4.0
   async: ^2.13.0
   json_annotation: ^4.12.0

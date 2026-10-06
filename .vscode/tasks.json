@@ -1,0 +1,211 @@
+// see icons and labale here: https://code.visualstudio.com/api/references/icons-in-labels
+{
+    "version": "2.0.0",
+    "inputs": [
+        {
+            "id": "featureName",
+            "type": "promptString",
+            "description": "Feature branch name (without feat/)",
+        },
+    ],
+    "tasks": [
+        {
+            "label": "BuildRunner + Format",
+            "dependsOn": [
+                "BuildRunner build",
+                "Format project",
+            ],
+            "dependsOrder": "sequence",
+            "type": "shell",
+            "problemMatcher": []
+        },
+        {
+            "label": "Format project",
+            "type": "shell",
+            "command": "zsh",
+            "args": [
+                "scripts/format.zsh"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}/mobile"
+            },
+            "presentation": {
+                "panel": "dedicated",
+                "showReuseMessage": false,
+            }
+        },
+        {
+            "label": "BuildRunner build",
+            "type": "shell",
+            "command": "dart",
+            "args": [
+                "run",
+                "build_runner",
+                "build"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}/mobile/app"
+            },
+            "presentation": {
+                "panel": "dedicated",
+                "showReuseMessage": false,
+            }
+        },
+        {
+            "label": "BuildRunner clean",
+            "type": "shell",
+            "command": "dart",
+            "args": [
+                "run",
+                "build_runner",
+                "clean"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}/mobile/app"
+            },
+            "presentation": {
+                "panel": "dedicated",
+                "showReuseMessage": true,
+            }
+        },
+        {
+            "label": "Pigeon: Regenerate bindings",
+            "type": "shell",
+            "command": "dart",
+            "args": [
+                "run",
+                "pigeon",
+                "--input",
+                "pigeons/platform_monitor_api.dart"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}/mobile/packages/platform_monitor"
+            },
+            "presentation": {
+                "panel": "dedicated",
+                "showReuseMessage": true,
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Build Font Icons",
+            "type": "shell",
+            "command": "dart",
+            "args": [
+                "run",
+                "icon_font_generator:generator"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}/mobile/app"
+            },
+            "isBackground": true,
+            "presentation": {
+                "panel": "dedicated",
+                "showReuseMessage": false,
+            }
+        },
+        {
+            "label": "Build App Icons",
+            "type": "shell",
+            "command": "dart run flutter_launcher_icons",
+            "options": {
+                "cwd": "${workspaceFolder}/mobile/app"
+            },
+            "presentation": {
+                "panel": "dedicated",
+                "showReuseMessage": false,
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "PR: Check readiness",
+            "type": "shell",
+            "command": "./scripts/pr_checks.sh",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "presentation": {
+                "panel": "dedicated",
+                "showReuseMessage": false,
+            },
+            "problemMatcher": [],
+            "icon": {
+                "id": "git-pull-request",
+                "color": "terminal.ansiGreen"
+            }
+        },
+        {
+            "label": "Git: Create feature branch from main",
+            "type": "shell",
+            "command": "zsh",
+            "args": [
+                "-c",
+                "git switch main && git pull --ff-only && git switch -c \"feat/$1\"",
+                "--",
+                "${input:featureName}",
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [],
+            "icon": {
+                "id": "git-branch",
+                "color": "terminal.ansiGreen"
+            }
+        },
+        {
+            "label": "Git: Delete local branches, tidy stale origin/ branches except main",
+            "type": "shell",
+            "command": "git switch main && git fetch --prune origin && git branch --format='%(refname:short)' | grep -vx main | xargs git branch -D",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [],
+            "icon": {
+                "id": "trash",
+                "color": "terminal.ansiYellow"
+            }
+        },
+        {
+            "label": "PR: Create for latest commit",
+            "type": "shell",
+            "command": "gh pr create --base main --web --title \"$(git log -1 --pretty=%s)\"",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [],
+            "icon": {
+                "id": "git-pull-request",
+                "color": "terminal.ansiGreen"
+            }
+        },
+        {
+            "label": "Backend",
+            "type": "shell",
+            "command": "./run.zsh",
+            "options": {
+                "cwd": "${workspaceFolder}/backend"
+            },
+            "isBackground": true,
+            "problemMatcher": {
+                "owner": "backend",
+                "pattern": {
+                    "regexp": "^$"
+                },
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": ".",
+                    "endsPattern": "Uvicorn running"
+                }
+            },
+            "presentation": {
+                "reveal": "silent",
+                "panel": "dedicated",
+                "showReuseMessage": false
+            },
+            "runOptions": {
+                // "runOn": "folderOpen"
+            }
+        },
+    ]
+}
