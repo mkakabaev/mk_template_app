@@ -46,7 +46,7 @@ final class CredentialsHintProvider
   }
 }
 
-String _$credentialsHintHash() => r'47d3cd2d1ecc31a18ae3af33eb35fd257e9690a6';
+String _$credentialsHintHash() => r'69e70e1974ec56549a35089620d7608ba0e21fc7';
 
 @ProviderFor(SignInPageRiverpodNotifier)
 final signInPageRiverpodProvider = SignInPageRiverpodNotifierProvider._();

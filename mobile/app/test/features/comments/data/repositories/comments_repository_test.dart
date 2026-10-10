@@ -43,13 +43,7 @@ void main() {
     api.commentsResult = Result.value(
       const CommentsDto(
         comments: [
-          CommentDto(
-            id: CommentIdDto('4'),
-            body: 'Nice',
-            postId: postId,
-            userId: UserIdDto('9'),
-            username: 'ada',
-          ),
+          CommentDto(id: CommentIdDto('4'), body: 'Nice', postId: postId, userId: UserIdDto('9'), username: 'ada'),
         ],
       ),
     );
@@ -130,13 +124,7 @@ void main() {
     api.commentsResult = Result.value(
       const CommentsDto(
         comments: [
-          CommentDto(
-            id: CommentIdDto('4'),
-            body: 'Nice',
-            postId: postId,
-            userId: UserIdDto('9'),
-            username: 'ada',
-          ),
+          CommentDto(id: CommentIdDto('4'), body: 'Nice', postId: postId, userId: UserIdDto('9'), username: 'ada'),
         ],
       ),
     );

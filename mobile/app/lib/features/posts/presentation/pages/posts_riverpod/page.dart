@@ -36,7 +36,7 @@ class _PostsPageRiverpodState extends RiverpodPageState<PostsPageRiverpod> {
   @override
   void initState() {
     super.initState();
-    
+
     final userId = _userId = widget.userId ?? getIt<GetMyUserUseCase>()()?.id;
     if (userId == null) {
       assert(false, 'userId is null');

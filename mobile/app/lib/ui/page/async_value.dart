@@ -17,7 +17,7 @@ extension AsyncValueToValueState<T extends Object> on AsyncValue<T> {
     if (current != null) {
       return ValueState.loaded(current);
     }
-    
+
     return ValueState.empty();
   }
 }

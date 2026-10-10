@@ -44,7 +44,7 @@ class PostsRepositoryImpl with LoggerObject implements PostsRepository {
             final previous = myUserId;
             unawaited(_tearDownSession(clearUserId: previous));
           }
-          
+
           _myUserId = userId;
         });
     _disposeBag.subscriptions <<
