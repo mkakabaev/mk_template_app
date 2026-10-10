@@ -7,13 +7,17 @@ extension AsyncValueToValueState<T extends Object> on AsyncValue<T> {
     if (isLoading) {
       return ValueState.loading(value);
     }
-    if (hasError) {
-      return ValueState.loadFailed(MyError.from(error!), value);
+
+    final error = this.error;
+    if (error != null) {
+      return ValueState.loadFailed(MyError.from(error), value);
     }
+
     final current = value;
     if (current != null) {
       return ValueState.loaded(current);
     }
+    
     return ValueState.empty();
   }
 }

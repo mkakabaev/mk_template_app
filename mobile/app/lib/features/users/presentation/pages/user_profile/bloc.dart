@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/features/auth/auth.dart';
@@ -10,7 +13,8 @@ import '../../../domain/entities/user.dart';
 import '../../../domain/use_cases/observe_my_user.dart';
 import '../../../domain/use_cases/reload_my_user.dart';
 
-class UserProfilePageBlocState extends Equatable {
+@immutable
+final class UserProfilePageBlocState extends Equatable {
   final ValueState<User> user;
   const UserProfilePageBlocState({required this.user});
 
@@ -34,7 +38,7 @@ class UserProfilePageBloc extends PageBloc<UserProfilePageBlocState> {
     required SignOutUseCase signOut,
   }) {
     return UserProfilePageBloc._(
-      UserProfilePageBlocState(user: ValueState.empty()),
+      const UserProfilePageBlocState(user: ValueState.empty()),
       pageHost,
       observeMyUser,
       reloadMyUser,
@@ -48,7 +52,7 @@ class UserProfilePageBloc extends PageBloc<UserProfilePageBlocState> {
     // Initiate data refreshing on page opening - if we have no data or broken data
     final userState = myUserStream.value;
     if (userState.isEmpty || userState.error != null) {
-      reloadUser(); // We need to wait for the page to be fully opened (initState is called)
+      unawaited(reloadUser()); // We need to wait for the page to be fully opened (initState is called)
     }
 
     // Listen to the user data stream

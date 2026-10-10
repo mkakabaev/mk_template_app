@@ -16,9 +16,7 @@ class PlatformMonitorExample extends StatefulWidget {
 
 class _PlatformMonitorExampleState extends State<PlatformMonitorExample> {
   final PlatformMonitor _monitor = PlatformMonitor();
-  final TextEditingController _messageController = TextEditingController(
-    text: 'Hello from Dart',
-  );
+  final TextEditingController _messageController = TextEditingController(text: 'Hello from Dart');
 
   StreamSubscription<PlatformSnapshot>? _snapshotSubscription;
   StreamSubscription<NativeMessage>? _messageSubscription;
@@ -109,10 +107,7 @@ class _PlatformMonitorExampleState extends State<PlatformMonitorExample> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
-        useMaterial3: true,
-      ),
+      theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo), useMaterial3: true),
       home: Scaffold(
         appBar: AppBar(title: const Text('Pigeon Platform Monitor')),
         body: ListView(
@@ -123,10 +118,7 @@ class _PlatformMonitorExampleState extends State<PlatformMonitorExample> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  FilledButton(
-                    onPressed: _pollSnapshot,
-                    child: const Text('Poll one snapshot'),
-                  ),
+                  FilledButton(onPressed: _pollSnapshot, child: const Text('Poll one snapshot')),
                   _SnapshotView(snapshot: _polledSnapshot),
                 ],
               ),
@@ -138,20 +130,11 @@ class _PlatformMonitorExampleState extends State<PlatformMonitorExample> {
                 children: [
                   TextField(
                     controller: _messageController,
-                    decoration: const InputDecoration(
-                      labelText: 'Message sent to native',
-                    ),
+                    decoration: const InputDecoration(labelText: 'Message sent to native'),
                   ),
                   const SizedBox(height: 8),
-                  FilledButton.tonal(
-                    onPressed: _requestCallback,
-                    child: const Text('Request native callback'),
-                  ),
-                  Text(
-                    _nativeMessage == null
-                        ? 'No callback yet'
-                        : _nativeMessage!.nativeReply,
-                  ),
+                  FilledButton.tonal(onPressed: _requestCallback, child: const Text('Request native callback')),
+                  Text(_nativeMessage?.nativeReply ?? 'No callback yet'),
                 ],
               ),
             ),
@@ -164,39 +147,22 @@ class _PlatformMonitorExampleState extends State<PlatformMonitorExample> {
                     initialValue: _interval,
                     decoration: const InputDecoration(labelText: 'Interval'),
                     items: const [
-                      DropdownMenuItem(
-                        value: Duration(milliseconds: 500),
-                        child: Text('500 ms'),
-                      ),
-                      DropdownMenuItem(
-                        value: Duration(seconds: 1),
-                        child: Text('1 second'),
-                      ),
-                      DropdownMenuItem(
-                        value: Duration(seconds: 2),
-                        child: Text('2 seconds'),
-                      ),
+                      DropdownMenuItem(value: Duration(milliseconds: 500), child: Text('500 ms')),
+                      DropdownMenuItem(value: Duration(seconds: 1), child: Text('1 second')),
+                      DropdownMenuItem(value: Duration(seconds: 2), child: Text('2 seconds')),
                     ],
                     onChanged: _changeInterval,
                   ),
                   const SizedBox(height: 8),
                   FilledButton.tonal(
                     onPressed: _toggleStream,
-                    child: Text(
-                      _snapshotSubscription == null
-                          ? 'Subscribe'
-                          : 'Unsubscribe',
-                    ),
+                    child: Text(_snapshotSubscription == null ? 'Subscribe' : 'Unsubscribe'),
                   ),
                   _SnapshotView(snapshot: _streamedSnapshot),
                 ],
               ),
             ),
-            if (_error case final error?)
-              Text(
-                error,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
+            if (_error case final error?) Text(error, style: TextStyle(color: Theme.of(context).colorScheme.error)),
           ],
         ),
       ),
@@ -238,10 +204,7 @@ class _SnapshotView extends StatelessWidget {
   Widget build(BuildContext context) {
     final value = snapshot;
     if (value == null) {
-      return const Padding(
-        padding: EdgeInsets.only(top: 12),
-        child: Text('No snapshot yet'),
-      );
+      return const Padding(padding: EdgeInsets.only(top: 12), child: Text('No snapshot yet'));
     }
 
     return Padding(

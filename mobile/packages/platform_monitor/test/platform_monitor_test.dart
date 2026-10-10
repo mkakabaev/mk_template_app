@@ -31,10 +31,7 @@ void main() {
 
     await monitor.setSamplingInterval(const Duration(milliseconds: 500));
     expect(bridge.intervalMillis, 500);
-    expect(
-      () => monitor.setSamplingInterval(const Duration(milliseconds: 100)),
-      throwsRangeError,
-    );
+    expect(() => monitor.setSamplingInterval(const Duration(milliseconds: 100)), throwsRangeError);
 
     await monitor.dispose();
   });
@@ -42,11 +39,7 @@ void main() {
   test('forwards native callbacks to a broadcast stream', () async {
     final bridge = _FakeBridge();
     final monitor = PlatformMonitor.withBridge(bridge);
-    final message = NativeMessage(
-      originalMessage: 'ping',
-      nativeReply: 'Android received: ping',
-      timestampMillis: 1,
-    );
+    final message = NativeMessage(originalMessage: 'ping', nativeReply: 'Android received: ping', timestampMillis: 1);
 
     final expectation = expectLater(monitor.nativeMessages, emits(message));
     bridge.emitMessage(message);
@@ -58,23 +51,19 @@ void main() {
     expect(bridge.handler, isNull);
   });
 
-  test(
-    'exposes one shared snapshot stream and rejects work after dispose',
-    () async {
-      final bridge = _FakeBridge();
-      final monitor = PlatformMonitor.withBridge(bridge);
+  test('exposes one shared snapshot stream and rejects work after dispose', () async {
+    final bridge = _FakeBridge();
+    final monitor = PlatformMonitor.withBridge(bridge);
 
-      expect(monitor.snapshots, same(monitor.snapshots));
-      expect(bridge.watchRequests, 1);
-      await monitor.dispose();
-      expect(monitor.getSnapshot, throwsStateError);
-    },
-  );
+    expect(monitor.snapshots, same(monitor.snapshots));
+    expect(bridge.watchRequests, 1);
+    await monitor.dispose();
+    expect(monitor.getSnapshot, throwsStateError);
+  });
 }
 
 class _FakeBridge implements PlatformMonitorBridge {
-  final StreamController<PlatformSnapshot> _snapshots =
-      StreamController<PlatformSnapshot>.broadcast();
+  final StreamController<PlatformSnapshot> _snapshots = StreamController<PlatformSnapshot>.broadcast();
 
   int snapshotRequests = 0;
   int watchRequests = 0;

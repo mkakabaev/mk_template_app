@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:app/di/di.dart';
@@ -14,12 +15,13 @@ import '../../../domain/use_cases/validate_username.dart';
 part 'notifier.g.dart';
 
 @riverpod
-Future<CredentialsHint> credentialsHint(Ref ref) async {
+Future<CredentialsHint> credentialsHint(Ref _) async {
   final result = await getIt<GetCredentialsHintUseCase>()();
   return result.requiredValue;
 }
 
-class SignInPageRiverpodState extends Equatable {
+@immutable
+final class SignInPageRiverpodState extends Equatable {
   final String username;
   final String password;
   final bool isSubmitting;

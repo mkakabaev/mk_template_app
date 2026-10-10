@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/features/posts/posts.dart';
@@ -12,7 +13,8 @@ import '../../../domain/use_cases/observe_comments_for_post.dart';
 import '../../../domain/use_cases/reload_comments_for_post.dart';
 import '../../../domain/use_cases/toggle_comment_like.dart';
 
-class PostCommentsPageBlocState extends Equatable {
+@immutable
+final class PostCommentsPageBlocState extends Equatable {
   final ValueState<Comments> comments;
   final PostId postId;
   final UserId? myUserId;
@@ -41,7 +43,7 @@ class PostCommentsPageBloc extends PageBloc<PostCommentsPageBlocState> {
     required ReloadCommentsForPostUseCase reloadCommentsForPost,
   }) {
     return PostCommentsPageBloc._(
-      PostCommentsPageBlocState(comments: ValueState.empty(), postId: postId, myUserId: getMyUser()?.id),
+      PostCommentsPageBlocState(comments: const ValueState.empty(), postId: postId, myUserId: getMyUser()?.id),
       pageHost,
       observeCommentsForPost,
       reloadCommentsForPost,

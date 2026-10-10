@@ -122,7 +122,7 @@ class GraphqlRealtimeClient extends RealtimeClient {
       return;
     }
 
-    final headers = <String, dynamic>{};    
+    final headers = <String, dynamic>{};
     _deviceTag?.applyTag(headers);
 
     final link = WebSocketLink(
@@ -151,7 +151,7 @@ class GraphqlRealtimeClient extends RealtimeClient {
   }
 
   void _watchConnection(int generation) {
-    _connectionSub?.cancel();
+    unawaited(_connectionSub?.cancel());
     _lastConnectionState = null;
     final socketClient = _link?.getSocketClient;
     if (socketClient == null) {
@@ -274,7 +274,7 @@ class GraphqlRealtimeClient extends RealtimeClient {
   bool _isAuthError(QueryResult<Object?> result) {
     final linkException = result.exception?.linkException;
     if (linkException is ServerException) {
-      final code = linkException.originalException.toString();
+      final code = linkException.originalException?.toString() ?? '';
       if (code.contains('4403') || code.contains('Forbidden')) {
         return true;
       }

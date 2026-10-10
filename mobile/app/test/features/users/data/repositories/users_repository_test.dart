@@ -1,4 +1,3 @@
-import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:app/features/auth/domain/entities/auth_session.dart';
@@ -9,6 +8,7 @@ import 'package:app/features/users/domain/entities/user_id.dart';
 import 'package:app/features/users/domain/entities/users.dart';
 import 'package:app/services/backend_client/api_client/api_client.dart';
 import 'package:app/services/local_store/local_store.dart';
+import 'package:core/core.dart';
 
 import '../../../../support/fakes/api_client_fake.dart';
 import '../../../../support/fakes/local_store_fake.dart';
@@ -139,7 +139,7 @@ void main() {
     api.getUsersResult = Result.value(
       UsersDto(
         users: [
-          UserDto(id: const UserIdDto('2'), username: 'grace', firstName: 'Grace', lastName: 'Hopper'),
+          const UserDto(id: UserIdDto('2'), username: 'grace', firstName: 'Grace', lastName: 'Hopper'),
           userDto(),
         ],
       ),
@@ -166,7 +166,7 @@ void main() {
       UsersDto(
         users: [
           userDto(),
-          UserDto(id: const UserIdDto('2'), username: 'grace', firstName: 'Grace', lastName: 'Hopper'),
+          const UserDto(id: UserIdDto('2'), username: 'grace', firstName: 'Grace', lastName: 'Hopper'),
         ],
       ),
     );

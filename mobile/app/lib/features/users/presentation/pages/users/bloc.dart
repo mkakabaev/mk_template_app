@@ -1,15 +1,20 @@
+import 'dart:async';
+
+import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
+
 import 'package:app/di/di.dart';
 import 'package:app/navigation/routes/user_posts.dart';
 import 'package:app/ui/ui.dart';
 import 'package:core/core.dart';
-import 'package:equatable/equatable.dart';
 
 import '../../../domain/entities/user.dart';
 import '../../../domain/entities/users.dart';
 import '../../../domain/use_cases/observe_users.dart';
 import '../../../domain/use_cases/reload_users.dart';
 
-class UsersPageBlocState extends Equatable {
+@immutable
+final class UsersPageBlocState extends Equatable {
   final ValueState<Users> users;
   const UsersPageBlocState({required this.users});
 
@@ -38,7 +43,7 @@ class UsersPageBloc extends PageBloc<UsersPageBlocState> {
 
     final users = usersStream.value;
     if (users.isEmpty || users.error != null) {
-      Future(() => reloadUsers());
+      unawaited(reloadUsers());
     }
 
     disposeBag.subscriptions <<

@@ -1,10 +1,6 @@
 /// Thrown when a native image processing operation fails.
 class ImageProcessorException implements Exception {
-  ImageProcessorException({
-    required this.code,
-    required this.message,
-    this.inputPath,
-  });
+  ImageProcessorException({required this.code, required this.message, this.inputPath});
 
   /// Native [ImageProcessorError] code (non-zero).
   final int code;
@@ -39,11 +35,7 @@ abstract class ImageProcessor {
   /// [outputDirectory] (or the system temp directory).
   ///
   /// [degrees] must be 0, 90, 180, or 270.
-  Future<String> rotateImageFile({
-    required String inputPath,
-    required int degrees,
-    String? outputDirectory,
-  });
+  Future<String> rotateImageFile({required String inputPath, required int degrees, String? outputDirectory});
 
   /// Releases the worker (if any). Safe to call more than once.
   Future<void> dispose();

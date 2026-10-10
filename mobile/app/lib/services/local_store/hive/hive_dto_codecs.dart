@@ -38,7 +38,7 @@ extension LocalPostDtoHive on LocalPostDto {
     userId: map['userId'] as String,
     title: map['title'] as String,
     body: map['body'] as String,
-    tags: (map['tags'] as List<dynamic>? ?? const []).map((e) => e.toString()).toList(),
+    tags: (map['tags'] as List? ?? const []).map((e) => e.toString()).toList(),
     commentsCount: map['commentsCount'] as int? ?? 0,
     likesCount: map['likesCount'] as int? ?? 0,
     likedByMe: map['likedByMe'] as bool? ?? false,

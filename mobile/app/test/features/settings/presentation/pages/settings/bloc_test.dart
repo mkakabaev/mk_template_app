@@ -15,8 +15,8 @@ void main() {
 
   setUp(() {
     settings = BehaviorSubject.seeded(const AppSettings(), sync: true);
-    setThemeMode = FakeSetThemeModeUseCase((mode) async => settings.add(settings.value.copyWith(themeMode: mode)));
-    setDeviceTag = FakeSetDeviceTagUseCase((tag) async => settings.add(settings.value.copyWith(deviceTag: tag)));
+    setThemeMode = FakeSetThemeModeUseCase((mode) => settings.add(settings.value.copyWith(themeMode: mode)));
+    setDeviceTag = FakeSetDeviceTagUseCase((tag) => settings.add(settings.value.copyWith(deviceTag: tag)));
     bloc = SettingsPageBloc(
       RecordingPageHost(),
       observeSettings: FakeObserveSettingsUseCase(settings),
@@ -38,8 +38,8 @@ void main() {
     expect(bloc.state.themeMode, AppThemeMode.dark);
   });
 
-  test('sets the selected theme mode', () async {
-    await bloc.setThemeMode(AppThemeMode.light);
+  test('sets the selected theme mode', () {
+    bloc.setThemeMode(AppThemeMode.light);
 
     expect(setThemeMode.calls, [AppThemeMode.light]);
     expect(bloc.state.themeMode, AppThemeMode.light);

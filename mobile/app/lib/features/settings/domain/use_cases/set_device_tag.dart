@@ -8,5 +8,5 @@ class SetDeviceTagUseCase {
 
   const SetDeviceTagUseCase(this._repository);
 
-  Future<void> call(String tag) => _repository.setDeviceTag(tag);
+  void call(String tag) => _repository.setDeviceTag(tag);
 }

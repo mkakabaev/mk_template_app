@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -28,7 +30,13 @@ class MyRoute extends GoRoute {
        );
 
   @override
-  String get name => super.name!;
+  String get name {
+    final name = super.name;
+    if (name == null) {
+      throw Exception('MyRoute name is null');
+    }
+    return name;
+  }
 
   @protected
   void performGo({
@@ -63,11 +71,13 @@ class MyRoute extends GoRoute {
       return;
     }
 
-    router.pushNamed(
-      name,
-      pathParameters: pathParameters,
-      queryParameters: queryParameters,
-      extra: _extra(transition: transition, fullscreenDialog: fullscreenDialog, data: data),
+    unawaited(
+      router.pushNamed(
+        name,
+        pathParameters: pathParameters,
+        queryParameters: queryParameters,
+        extra: _extra(transition: transition, fullscreenDialog: fullscreenDialog, data: data),
+      ),
     );
   }
 

@@ -12,9 +12,10 @@ dependencies:
   meta: ^1.18.0
 
 dev_dependencies:
+  analysis_options:
+    path: ../analysis_options
   flutter_test:
     sdk: flutter
-  flutter_lints: ^6.0.0
   # Keep this version exact so CI regenerates the same checked-in bindings.
   # Do not run dart format on Pigeon-generated files; commit the raw output.
   pigeon: 29.0.2

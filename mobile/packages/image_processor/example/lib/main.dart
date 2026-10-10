@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -29,12 +30,12 @@ class _ExampleAppState extends State<ExampleApp> {
   @override
   void initState() {
     super.initState();
-    _processSample();
+    unawaited(_processSample());
   }
 
   @override
   void dispose() {
-    _processor.dispose();
+    unawaited(_processor.dispose());
     super.dispose();
   }
 
@@ -50,20 +51,11 @@ class _ExampleAppState extends State<ExampleApp> {
       final docs = await getApplicationDocumentsDirectory();
       final inputPath = p.join(docs.path, 'sample.png');
       final bytes = await rootBundle.load('assets/sample.png');
-      await File(
-        inputPath,
-      ).writeAsBytes(bytes.buffer.asUint8List(), flush: true);
+      await File(inputPath).writeAsBytes(bytes.buffer.asUint8List(), flush: true);
 
       // Both operations are submitted to the same worker-isolate queue.
-      final scaledFuture = _processor.scaleImageFile(
-        inputPath: inputPath,
-        maxWidth: 160,
-        maxHeight: 120,
-      );
-      final rotatedFuture = _processor.rotateImageFile(
-        inputPath: inputPath,
-        degrees: 90,
-      );
+      final scaledFuture = _processor.scaleImageFile(inputPath: inputPath, maxWidth: 160, maxHeight: 120);
+      final rotatedFuture = _processor.rotateImageFile(inputPath: inputPath, degrees: 90);
       final outputs = await Future.wait([scaledFuture, rotatedFuture]);
 
       if (!mounted) {
@@ -71,7 +63,7 @@ class _ExampleAppState extends State<ExampleApp> {
       }
       setState(() {
         _inputPath = inputPath;
-        _scaledPath = outputs[0];
+        _scaledPath = outputs.first;
         _rotatedPath = outputs[1];
         _busy = false;
       });
@@ -88,6 +80,10 @@ class _ExampleAppState extends State<ExampleApp> {
 
   @override
   Widget build(BuildContext context) {
+    final inputPath = _inputPath;
+    final scaledPath = _scaledPath;
+    final rotatedPath = _rotatedPath;
+
     return MaterialApp(
       home: Scaffold(
         appBar: AppBar(title: const Text('image_processor')),
@@ -102,48 +98,26 @@ class _ExampleAppState extends State<ExampleApp> {
               ),
               const SizedBox(height: 16),
               if (_busy) const LinearProgressIndicator(),
-              if (_error != null)
-                Text(
-                  'Error: $_error',
-                  style: const TextStyle(color: Colors.red),
-                ),
-              if (_inputPath != null) Text('Input: $_inputPath'),
-              if (_scaledPath != null && _rotatedPath != null) ...[
-                Text('Scaled: $_scaledPath'),
-                Text('Rotated: $_rotatedPath'),
+              if (_error != null) Text('Error: $_error', style: const TextStyle(color: Colors.red)),
+              if (inputPath != null) Text('Input: $inputPath'),
+              if (scaledPath != null && rotatedPath != null && inputPath != null) ...[
+                Text('Scaled: $scaledPath'),
+                Text('Rotated: $rotatedPath'),
                 const SizedBox(height: 12),
                 Expanded(
                   child: Row(
                     children: [
-                      Expanded(
-                        child: Image.file(
-                          File(_inputPath!),
-                          fit: BoxFit.contain,
-                        ),
-                      ),
+                      Expanded(child: Image.file(File(inputPath), fit: BoxFit.contain)),
                       const SizedBox(width: 8),
-                      Expanded(
-                        child: Image.file(
-                          File(_scaledPath!),
-                          fit: BoxFit.contain,
-                        ),
-                      ),
+                      Expanded(child: Image.file(File(scaledPath), fit: BoxFit.contain)),
                       const SizedBox(width: 8),
-                      Expanded(
-                        child: Image.file(
-                          File(_rotatedPath!),
-                          fit: BoxFit.contain,
-                        ),
-                      ),
+                      Expanded(child: Image.file(File(rotatedPath), fit: BoxFit.contain)),
                     ],
                   ),
                 ),
               ],
               const SizedBox(height: 12),
-              FilledButton(
-                onPressed: _busy ? null : _processSample,
-                child: const Text('Process again'),
-              ),
+              FilledButton(onPressed: _busy ? null : _processSample, child: const Text('Process again')),
             ],
           ),
         ),

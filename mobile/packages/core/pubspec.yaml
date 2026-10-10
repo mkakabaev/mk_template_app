@@ -11,5 +11,6 @@ dependencies:
   rxdart: ^0.28.0
 
 dev_dependencies:
-  lints: ^6.0.0
+  analysis_options:
+    path: ../analysis_options
   test: ^1.25.0

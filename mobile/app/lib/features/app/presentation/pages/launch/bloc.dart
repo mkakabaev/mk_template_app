@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/navigation/auth_router_gate.dart';
 import 'package:app/ui/ui.dart';
+import 'package:flutter/foundation.dart';
 
-class LaunchPageBlocState extends Equatable {
+@immutable
+final class LaunchPageBlocState extends Equatable {
   const LaunchPageBlocState();
 
   @override
@@ -18,6 +22,6 @@ class LaunchPageBloc extends PageBloc<LaunchPageBlocState> {
 
   LaunchPageBloc._(super.initialState, super.pageHost) {
     // Gate owns bootstrap + min splash; redirects own post-launch destination.
-    getIt<AuthRouterGate>().completeLaunch();
+    unawaited(getIt<AuthRouterGate>().completeLaunch());
   }
 }

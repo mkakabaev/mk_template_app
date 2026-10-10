@@ -88,17 +88,17 @@ final class _RecordingProvider implements AnalyticsProvider {
 
   @override
   void track(String name, {Map<String, Object?> properties = const {}}) {
-    tracks.add((name, Map<String, Object?>.from(properties)));
+    tracks.add((name, Map.of(properties)));
   }
 
   @override
   void identify(String userId, {Map<String, Object?> traits = const {}}) {
-    identifies.add((userId, Map<String, Object?>.from(traits)));
+    identifies.add((userId, Map.of(traits)));
   }
 
   @override
   void screen(String name, {Map<String, Object?> properties = const {}}) {
-    screens.add((name, Map<String, Object?>.from(properties)));
+    screens.add((name, Map.of(properties)));
   }
 
   @override

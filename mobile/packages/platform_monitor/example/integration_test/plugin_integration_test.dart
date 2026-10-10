@@ -14,9 +14,7 @@ import 'package:platform_monitor/platform_monitor.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('polls, calls back, and streams typed native data', (
-    tester,
-  ) async {
+  testWidgets('polls, calls back, and streams typed native data', (tester) async {
     final PlatformMonitor plugin = PlatformMonitor();
     addTearDown(plugin.dispose);
 
@@ -30,9 +28,7 @@ void main() {
     expect((await callback).originalMessage, 'integration test');
 
     await plugin.setSamplingInterval(const Duration(milliseconds: 500));
-    final streamed = await plugin.snapshots.first.timeout(
-      const Duration(seconds: 5),
-    );
+    final streamed = await plugin.snapshots.first.timeout(const Duration(seconds: 5));
     expect(streamed.platform, snapshot.platform);
   });
 }

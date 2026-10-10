@@ -15,7 +15,7 @@ void main() {
 
     expect(find.text('Sign In'), findsWidgets);
 
-    harness.fakeDeepLinkSource!.emit(Uri.parse('mk-app://posts/12/comments'));
+    harness.fakeDeepLinkSource?.emit(Uri.parse('mk-app://posts/12/comments'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
 

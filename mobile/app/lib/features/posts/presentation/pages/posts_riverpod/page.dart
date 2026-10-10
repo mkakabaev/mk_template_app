@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/di/di.dart';
-import 'package:app/features/users/users_ui.dart';
 import 'package:app/features/users/users.dart';
+import 'package:app/features/users/users_ui.dart';
 import 'package:app/l10n/l10n.dart';
 import 'package:app/navigation/routes/post_comments+riverpod.dart';
 import 'package:app/ui/ui.dart';
@@ -13,6 +13,7 @@ import 'package:core/core.dart';
 
 import '../../../domain/entities/post.dart';
 import '../../../domain/entities/posts.dart';
+import '../../../domain/use_cases/observe_posts_for_user.dart';
 import '../../../domain/use_cases/toggle_post_like.dart';
 import '../../shared/post_tile.dart';
 import '../../shared/user_post_likes_subscription.dart';
@@ -35,6 +36,7 @@ class _PostsPageRiverpodState extends RiverpodPageState<PostsPageRiverpod> {
   @override
   void initState() {
     super.initState();
+    
     final userId = _userId = widget.userId ?? getIt<GetMyUserUseCase>()()?.id;
     if (userId == null) {
       assert(false, 'userId is null');
@@ -52,15 +54,15 @@ class _PostsPageRiverpodState extends RiverpodPageState<PostsPageRiverpod> {
           setState(() => _avatarUrl = imageUrl);
         });
 
-    Future(() {
-      if (!mounted) {
-        return;
-      }
-      final current = ref.read(postsForUserProvider(userId)).value;
-      if (current == null || current.isEmpty || current.error != null) {
+    final posts = getIt<ObservePostsForUserUseCase>()(userId).value;
+    if (posts.isEmpty || posts.error != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) {
+          return;
+        }
         unawaited(_reload());
-      }
-    });
+      });
+    }
   }
 
   @override
@@ -130,7 +132,7 @@ class _PostsPageRiverpodState extends RiverpodPageState<PostsPageRiverpod> {
     return const MyLoadingWidget();
   }
 
-  Widget _buildPosts(BuildContext context, Posts posts) {
+  Widget _buildPosts(BuildContext _, Posts posts) {
     return RefreshIndicator(
       strokeWidth: 4.0,
       onRefresh: _reload,

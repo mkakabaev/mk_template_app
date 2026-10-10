@@ -5,8 +5,8 @@ import 'package:app/features/auth/domain/entities/auth_session.dart';
 import 'package:app/features/auth/domain/entities/credentials_hint.dart';
 import 'package:app/features/auth/domain/entities/sign_in_request.dart';
 import 'package:app/features/auth/domain/entities/sign_up_request.dart';
-import 'package:app/features/auth/domain/use_cases/observe_auth_session.dart';
 import 'package:app/features/auth/domain/use_cases/get_credentials_hint.dart';
+import 'package:app/features/auth/domain/use_cases/observe_auth_session.dart';
 import 'package:app/features/auth/domain/use_cases/sign_in.dart';
 import 'package:app/features/auth/domain/use_cases/sign_out.dart';
 import 'package:app/features/auth/domain/use_cases/sign_up.dart';
@@ -74,14 +74,13 @@ class FakeSignInUseCase implements SignInUseCase {
   void waitFor(Completer<Result<void>> pending) => result = pending.future;
 
   @override
-  FutureResult<void> call(SignInRequest request) {
+  FutureResult<void> call(SignInRequest request) async {
     requests.add(request);
-    return result.then((value) {
-      if (value.isValue) {
-        sessions?.add(const AuthSession.signedIn('1'));
-      }
-      return value;
-    });
+    final value = await result;
+    if (value.isValue) {
+      sessions?.add(const AuthSession.signedIn('1'));
+    }
+    return value;
   }
 }
 

@@ -29,12 +29,23 @@ abstract final class AppDeepLink {
 
     final host = uri.host;
     final path = uri.path;
-    var routePath = host.isEmpty
-        ? (path.isEmpty ? '/' : (path.startsWith('/') ? path : '/$path'))
-        : '/$host${(path.isEmpty || path == '/') ? '' : path}';
+    String routePath;
+    if (host.isEmpty) {
+      if (path.isEmpty) {
+        routePath = '/';
+      } else if (path.startsWith('/')) {
+        routePath = path;
+      } else {
+        routePath = '/$path';
+      }
+    } else if (path.isEmpty || path == '/') {
+      routePath = '/$host';
+    } else {
+      routePath = '/$host$path';
+    }
 
-    if (routePath.length > 1 && routePath.endsWith('/')) {
-      routePath = routePath.substring(0, routePath.length - 1);
+    if (routePath.length > 1) {
+      routePath = routePath.replaceFirst(RegExp(r'/$'), '');
     }
 
     return uri.hasQuery ? '$routePath?${uri.query}' : routePath;

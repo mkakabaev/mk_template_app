@@ -1,8 +1,10 @@
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 
 import 'package:app/ui/ui.dart';
 
-class HomePageBlocState extends Equatable {
+@immutable
+final class HomePageBlocState extends Equatable {
   const HomePageBlocState();
 
   @override

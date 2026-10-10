@@ -23,7 +23,7 @@ class WebSocketRealtimeClient extends RealtimeClient {
   final _subscriptions = <_LikeScope>{};
 
   StreamSubscription<BackendCredentials?>? _credentialsSub;
-  StreamSubscription<dynamic>? _messages;
+  StreamSubscription<Object?>? _messages;
   IOWebSocketChannel? _channel;
   Timer? _reconnectTimer;
   String? _token;
@@ -140,7 +140,7 @@ class WebSocketRealtimeClient extends RealtimeClient {
 
     final headers = <String, dynamic>{'Authorization': 'Bearer $token'};
     _deviceTag?.applyTag(headers);
-    
+
     final channel = IOWebSocketChannel.connect(_realtimeUrlString, headers: headers);
     _channel = channel;
     _messages = channel.stream.listen(

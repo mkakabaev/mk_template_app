@@ -43,7 +43,8 @@ void main() {
     final repository = buildRepository();
     await repository.initialize();
 
-    await repository.setThemeMode(AppThemeMode.light);
+    repository.setThemeMode(AppThemeMode.light);
+    await repository.settings.firstWhere((settings) => settings.themeMode == AppThemeMode.light);
 
     expect(repository.settings.value.themeMode, AppThemeMode.light);
     expect(await storage.getString(storedKey), AppThemeMode.light.name);
@@ -55,21 +56,32 @@ void main() {
     final repository = buildRepository();
     await repository.initialize();
 
-    final firstWrite = repository.setThemeMode(AppThemeMode.light);
-    final secondWrite = repository.setThemeMode(AppThemeMode.dark);
+    final lightApplied = repository.settings.firstWhere((settings) => settings.themeMode == AppThemeMode.light);
+    final darkApplied = repository.settings.firstWhere((settings) => settings.themeMode == AppThemeMode.dark);
+    repository.setThemeMode(AppThemeMode.light);
+    repository.setThemeMode(AppThemeMode.dark);
     await Future<void>.delayed(Duration.zero);
 
+    // Each save writes the theme mode and the device tag before the next save starts.
     expect(provider.pendingWrites, hasLength(1));
 
     provider.completeNextWrite();
-    await firstWrite;
+    await Future<void>.delayed(Duration.zero);
+
+    expect(provider.pendingWrites, hasLength(1));
+    expect(repository.settings.value.themeMode, AppThemeMode.system);
+
+    provider.completeNextWrite();
+    await lightApplied;
     await Future<void>.delayed(Duration.zero);
 
     expect(provider.pendingWrites, hasLength(1));
     expect(repository.settings.value.themeMode, AppThemeMode.light);
 
     provider.completeNextWrite();
-    await secondWrite;
+    await Future<void>.delayed(Duration.zero);
+    provider.completeNextWrite();
+    await darkApplied;
 
     expect(repository.settings.value.themeMode, AppThemeMode.dark);
     expect(await storage.getString(storedKey), AppThemeMode.dark.name);
@@ -98,7 +110,8 @@ void main() {
     final repository = buildRepository();
     await repository.initialize();
 
-    await repository.setDeviceTag('  kitchen\nphone  ');
+    repository.setDeviceTag('  kitchen\nphone  ');
+    await repository.settings.firstWhere((settings) => settings.deviceTag == 'kitchenphone');
 
     expect(repository.settings.value.deviceTag, 'kitchenphone');
     expect(deviceTag.value, 'kitchenphone');
@@ -109,7 +122,8 @@ void main() {
     final repository = buildRepository();
     await repository.initialize();
 
-    await repository.setDeviceTag('a' * 80);
+    repository.setDeviceTag('a' * 80);
+    await repository.settings.firstWhere((settings) => settings.deviceTag == 'a' * 64);
 
     expect(repository.settings.value.deviceTag, 'a' * 64);
     expect(deviceTag.value, 'a' * 64);

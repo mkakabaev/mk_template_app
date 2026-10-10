@@ -41,13 +41,13 @@ void main() {
 
   test('maps comment fields and forwards the post id', () async {
     api.commentsResult = Result.value(
-      CommentsDto(
+      const CommentsDto(
         comments: [
           CommentDto(
-            id: const CommentIdDto('4'),
+            id: CommentIdDto('4'),
             body: 'Nice',
             postId: postId,
-            userId: const UserIdDto('9'),
+            userId: UserIdDto('9'),
             username: 'ada',
           ),
         ],
@@ -128,13 +128,13 @@ void main() {
 
   test('clears in-memory sessions on sign-out', () async {
     api.commentsResult = Result.value(
-      CommentsDto(
+      const CommentsDto(
         comments: [
           CommentDto(
-            id: const CommentIdDto('4'),
+            id: CommentIdDto('4'),
             body: 'Nice',
             postId: postId,
-            userId: const UserIdDto('9'),
+            userId: UserIdDto('9'),
             username: 'ada',
           ),
         ],
@@ -148,7 +148,7 @@ void main() {
     final beforeSignOut = repo.commentsForPost(domainPostId);
     expect(beforeSignOut.value.hasValue, isTrue);
 
-    users.add(ValueState.empty());
+    users.add(const ValueState.empty());
     await pumpEventQueue();
 
     // New session after logout — previous ValueState stream is closed/replaced.

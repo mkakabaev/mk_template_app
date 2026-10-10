@@ -8,17 +8,17 @@ import 'package:app/services/local_store/local_store.dart';
 
 void main() {
   late Directory tempDir;
-  late Box<dynamic> usersBox;
-  late Box<dynamic> postsBox;
-  late Box<dynamic> commentsBox;
+  late Box<Object> usersBox;
+  late Box<Object> postsBox;
+  late Box<Object> commentsBox;
   late HiveLocalStore store;
 
   setUp(() async {
     tempDir = await Directory.systemTemp.createTemp('hive_local_store_test_');
     Hive.init(tempDir.path);
-    usersBox = await Hive.openBox<dynamic>('test_users');
-    postsBox = await Hive.openBox<dynamic>('test_posts');
-    commentsBox = await Hive.openBox<dynamic>('test_comments');
+    usersBox = await Hive.openBox('test_users');
+    postsBox = await Hive.openBox('test_posts');
+    commentsBox = await Hive.openBox('test_comments');
     store = HiveLocalStore.forTesting(usersBox: usersBox, postsBox: postsBox, commentsBox: commentsBox);
   });
 

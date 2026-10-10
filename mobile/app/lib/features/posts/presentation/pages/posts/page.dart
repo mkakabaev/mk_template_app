@@ -73,7 +73,7 @@ class _PostsPageState extends PageState<PostsPage, PostsPageBloc, PostsPageBlocS
     return const MyLoadingWidget();
   }
 
-  Widget _buildPosts(BuildContext context, PostsPageBlocState blocState, Posts posts) {
+  Widget _buildPosts(BuildContext _, PostsPageBlocState blocState, Posts posts) {
     return RefreshIndicator(
       strokeWidth: 4.0,
       onRefresh: bloc.reloadPosts,

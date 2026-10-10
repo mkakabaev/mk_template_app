@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/navigation/routes/sign_up.dart';
@@ -12,7 +13,8 @@ import '../../../domain/use_cases/sign_in.dart';
 import '../../../domain/use_cases/validate_password.dart';
 import '../../../domain/use_cases/validate_username.dart';
 
-class SignInBlocState extends Equatable {
+@immutable
+final class SignInBlocState extends Equatable {
   final String username;
   final String password;
   final bool isSubmitting;

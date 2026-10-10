@@ -16,10 +16,12 @@ final class Analytics {
   Analytics._();
 
   /// Destinations that every call fans out to. Empty until the app attaches providers.
+  // ignore: avoid-global-state
   static List<AnalyticsProvider> providers = [];
 
   /// Ambient context merged into every [track] (call-site keys win).
   /// Updated by [screen]; cleared by [reset].
+  // ignore: avoid-global-state
   static Map<String, Object?> context = {};
 
   static void track(String name, {Map<String, Object?> properties = const {}}) {
