@@ -4,11 +4,28 @@ import 'dart:math';
 
 import 'logging.dart';
 
+/// A message handled on a [Worker] isolate.
 ///
-/// A class that performs data processing in a background isolate.
-/// Inspired by the example from the Dart documentation. https://dart.dev/language/isolates
-/// The difference that the handler is not static but passed among with the object/message.
+/// [id] is fixed for this instance. A worker may run each instance only once
+/// at a time; after that call finishes, the same instance can be sent again.
+abstract class WorkerRequest<M extends Object?, R extends Object?> {
+  static var _lastRequestId = 0;
+
+  final int id;
+  final M data;
+
+  WorkerRequest({required this.data}) : id = _lastRequestId += 1;
+
+  Future<R> handler();
+}
+
+/// Runs [WorkerRequest]s on one background isolate.
 ///
+/// The request is the message, so it and every field it closes over must be
+/// sendable. Handlers share that isolate's event loop: synchronous work in
+/// [WorkerRequest.handler] does not run on extra cores.
+///
+/// [close] cancels in-flight work and kills the isolate.
 class Worker {
   static Future<Worker> spawn({required String name}) async {
     final worker = Worker._(name);
@@ -16,25 +33,104 @@ class Worker {
     return worker;
   }
 
+  final String _name;
+  bool _isClosed = false;
+  bool _isAlive = false;
+  Future<void>? _startFuture;
+  _WorkerSpawn? _spawn;
+
+  int get activeRequests => _spawn?.activeRequests ?? 0;
+  int get maxActiveRequests => _spawn?.maxActiveRequests ?? 0;
+
+  Worker._(this._name);
+
+  void close() {
+    if (_isClosed) {
+      return;
+    }
+    _isClosed = true;
+
+    final spawn = _spawn;
+    if (spawn != null) {
+      spawn.clean(error: _Err(StateError('Closed')));
+      spawn.kill();
+      _detachSpawn(spawn);
+    }
+  }
+
+  Future<R> process<M, R>(WorkerRequest<M, R> request) async {
+    _ensureNonClosed();
+    await _ensureStarted();
+    _ensureNonClosed();
+
+    final spawn = _spawn;
+    if (spawn == null) {
+      throw StateError('Worker is not running');
+    }
+    return spawn.process(request);
+  }
+
+  void _ensureNonClosed() {
+    if (_isClosed) {
+      throw StateError('Closed');
+    }
+  }
+
+  Future<void> _ensureStarted() {
+    _ensureNonClosed();
+
+    if (_isAlive) {
+      return Future<void>.value();
+    }
+
+    return _startFuture ??= _start();
+  }
+
+  Future<void> _start() async {
+    final spawn = _WorkerSpawn(_name);
+    _spawn = spawn;
+
+    try {
+      await spawn.bootstrap(
+        isClosed: () => _isClosed,
+        onError: (_, _) => _detachSpawn(spawn),
+        onExit: () => _detachSpawn(spawn),
+      );
+      _isAlive = true;
+    } catch (error, stackTrace) {
+      _detachSpawn(spawn);
+
+      if (_isClosed) {
+        return;
+      }
+
+      Error.throwWithStackTrace(error, stackTrace);
+    }
+  }
+
+  void _detachSpawn(_WorkerSpawn spawn) {
+    if (!identical(_spawn, spawn)) {
+      return;
+    }
+    _isAlive = false;
+    _startFuture = null;
+    _spawn = null;
+  }
+}
+
+final class _WorkerSpawn {
   static void _startRemoteIsolate(SendPort sendPort) {
     final receivePort = ReceivePort();
     sendPort.send(receivePort.sendPort);
 
     receivePort.listen((Object? message) {
-      if (message == 'shutdown') {
-        receivePort.close();
-        return;
-      }
       _processMessage(sendPort, message as WorkerRequest);
     });
   }
 
   static void _processMessage(SendPort sendPort, WorkerRequest request) async {
     try {
-      var result = await request.handler();
-      if (result is Future) {
-        result = await result;
-      }
+      final result = await request.handler();
       sendPort.send((request.id, result));
     } catch (e, st) {
       // Same isolate group: send the thrown object and its stack. Not every
@@ -53,267 +149,212 @@ class Worker {
   }
 
   final String _name;
-  final _activeRequests = <int, Completer<dynamic>>{};
-  bool _closed = false;
-  bool _alive = false;
-  int _maxActiveRequests = 0;
-  int _generation = 0;
+  final _requests = <int, Completer<Object?>>{};
+  final _errorPort = ReceivePort();
+  final _exitPort = ReceivePort();
+  ReceivePort? _responsesPort;
   SendPort? _commands;
-  ReceivePort? _responses;
-  Future<void>? _startFuture;
-  _WorkerSpawn? _spawn;
+  Isolate? isolate;
+  bool _fatalErrorReported = false;
+  bool _isCleaned = false;
+  int _maxActiveRequests = 0;
+  Completer<(ReceivePort, SendPort)>? _connection;
 
-  int get activeRequests => _activeRequests.length;
+  int get activeRequests => _requests.length;
   int get maxActiveRequests => _maxActiveRequests;
 
-  Worker._(this._name);
-
-  void close() {
-    if (_closed) {
-      return;
-    }
-
-    _closed = true;
-    final commands = _commands;
-    if (commands == null) {
-      _startFuture = null;
-      return;
-    }
-    commands.send('shutdown');
-    if (_activeRequests.isEmpty) {
-      _responses?.close();
-    }
-  }
+  _WorkerSpawn(this._name);
 
   Future<R> process<M, R>(WorkerRequest<M, R> request) async {
-    if (_closed) {
-      throw StateError('Closed');
-    }
-    await _ensureStarted();
-    if (_closed) {
-      throw StateError('Closed');
-    }
     final commands = _commands;
     if (commands == null) {
       throw StateError('Worker is not running');
     }
-    final completer = Completer<dynamic>();
-    _activeRequests[request.id] = completer;
-    _maxActiveRequests = max(_maxActiveRequests, _activeRequests.length);
-    commands.send(request);
+
+    if (_requests.containsKey(request.id)) {
+      throw StateError('Request is already running');
+    }
+
+    final completer = Completer<Object?>();
+    // Delivery is asynchronous, so the reply cannot arrive before the completer
+    // is registered. Registering after send keeps a rejected payload out of the map.
+    try {
+      commands.send(request);
+    } catch (error, stackTrace) {
+      Error.throwWithStackTrace(error, stackTrace);
+    }
+    _requests[request.id] = completer;
+    _maxActiveRequests = max(_maxActiveRequests, _requests.length);
     return await completer.future as R;
   }
 
-  Future<void> _ensureStarted() {
-    if (_closed) {
-      throw StateError('Closed');
-    }
-    if (_alive) {
-      return Future<void>.value();
-    }
-    final existing = _startFuture;
-    if (existing != null) {
-      return existing;
-    }
-    final starting = _start();
-    _startFuture = starting;
-    return starting;
-  }
+  Future<void> bootstrap({
+    required bool Function() isClosed,
+    required void Function(Object error, StackTrace stackTrace) onError,
+    required void Function() onExit,
+  }) async {
+    final connection = _connection = Completer<(ReceivePort, SendPort)>();
+    // clean() may complete this before bootstrap is awaiting it.
+    connection.future.ignore();
 
-  Future<void> _start() async {
-    final generation = ++_generation;
-    final connection = Completer<(ReceivePort, SendPort)>.sync();
+    _errorPort.listen((Object? message) {
+      if (_fatalErrorReported) {
+        return;
+      }
+      _fatalErrorReported = true;
+      final err = _decodeIsolateError(message);
+      // Fail waiters before onError detaches this spawn. Completers can resume
+      // callers immediately, and those callers must observe a worker that can be restarted.
+      clean(error: err, logMessage: 'unhandled error');
+      onError(err.error, err.stackTrace);
+    });
+
+    _exitPort.listen((Object? _) {
+      // A fatal error terminates the isolate too, and this event can be queued
+      // ahead of the error event. Handle exit on a later turn so the original
+      // error is still the one waiters and the log observe.
+      unawaited(
+        Future<void>(() {
+          if (_isCleaned || _fatalErrorReported) {
+            return;
+          }
+          clean(error: _Err(StateError('Isolate exited')), logMessage: 'unexpected exit');
+          onExit();
+        }),
+      );
+    });
+
     final initPort = RawReceivePort();
-    final errorPort = ReceivePort();
-    final exitPort = ReceivePort();
-    final spawn = _WorkerSpawn(generation: generation, errorPort: errorPort, exitPort: exitPort);
-    _spawn = spawn;
-
     initPort.handler = (Object? initialMessage) {
+      if (connection.isCompleted) {
+        _closeRawQuietly(initPort);
+        return;
+      }
       final commandPort = initialMessage as SendPort;
       connection.complete((ReceivePort.fromRawReceivePort(initPort), commandPort));
     };
 
-    errorPort.listen((Object? message) {
-      final (error, stackTrace) = _decodeIsolateError(message);
-      _failSpawn(spawn, connection, error, stackTrace);
-    });
-    
-    exitPort.listen((Object? _) {
-      _onSpawnExit(spawn, connection);
-    });
-
     try {
-      final isolate = await Isolate.spawn(
+      isolate = await Isolate.spawn(
         _startRemoteIsolate,
         initPort.sendPort,
         debugName: _name,
-        onError: errorPort.sendPort,
-        onExit: exitPort.sendPort,
+        onError: _errorPort.sendPort,
+        onExit: _exitPort.sendPort,
       );
-      spawn.isolate = isolate;
-      if (spawn.cleaned || _closed) {
-        isolate.kill(priority: Isolate.immediate);
-        initPort.close();
-        throw StateError(_closed ? 'Closed' : '$_name isolate exited');
-      }
+
       final (receivePort, sendPort) = await connection.future;
-      if (spawn.cleaned || _closed) {
-        isolate.kill(priority: Isolate.immediate);
+      if (_isCleaned || isClosed()) {
         receivePort.close();
-        throw StateError(_closed ? 'Closed' : '$_name isolate exited');
+        throw StateError(isClosed() ? 'Closed' : '$_name isolate exited');
       }
-      spawn.responses = receivePort;
-      _responses = receivePort;
+      _responsesPort = receivePort;
       _commands = sendPort;
-      _alive = true;
       _listenResponses(receivePort);
     } catch (error, stackTrace) {
-      initPort.close();
-      if (!spawn.cleaned) {
-        _cleanupSpawn(spawn, kill: true);
-      }
+      kill();
+      clean(error: _Err(error, stackTrace));
+      _closeRawQuietly(initPort);
       Error.throwWithStackTrace(error, stackTrace);
     }
   }
 
+  void clean({required _Err error, String? logMessage}) {
+    if (_isCleaned) {
+      return;
+    }
+    _isCleaned = true;
+    _commands = null;
+
+    if (logMessage != null) {
+      AppLog.error(error.error, error.stackTrace, message: '$_name isolate: $logMessage');
+    }
+
+    _closeQuietly(_responsesPort);
+    _closeQuietly(_errorPort);
+    _closeQuietly(_exitPort);
+
+    _failRequests(error);
+
+    // Unblock a handshake that is still waiting. A later failure cannot replace
+    // this once the completer is done, so callers pass the real error in.
+    final connection = _connection;
+    if (connection != null && !connection.isCompleted) {
+      error.applyToCompleter(connection);
+    }
+  }
+
+  void _failRequests(_Err error) {
+    final pending = _requests.values.toList();
+    _requests.clear();
+    for (final completer in pending) {
+      if (!completer.isCompleted) {
+        error.applyToCompleter(completer);
+      }
+    }
+  }
+
   void _listenResponses(ReceivePort receivePort) {
-    receivePort.listen((Object? message) {
+    receivePort.listen((message) {
       switch (message) {
-        case (int id, Object error, StackTrace stackTrace):
-          final completer = _activeRequests.remove(id);
+        // ignore: avoid-unrelated-type-assertions
+        case (int id, Object? error, StackTrace stackTrace):
+          final completer = _requests.remove(id);
           if (completer != null && !completer.isCompleted) {
-            completer.completeError(error, stackTrace);
+            completer.completeError(error ?? StateError('$_name isolate failed'), stackTrace);
           }
+        // ignore: avoid-unrelated-type-assertions
         case (int id, Object? value):
-          final completer = _activeRequests.remove(id);
+          final completer = _requests.remove(id);
           if (completer != null && !completer.isCompleted) {
             completer.complete(value);
           }
         default:
           final error = StateError('Unexpected worker message: $message');
           AppLog.error(error, StackTrace.current, message: '$_name isolate');
-          return;
-      }
-      if (_closed && _activeRequests.isEmpty) {
-        _responses?.close();
       }
     });
   }
 
-  void _failSpawn(
-    _WorkerSpawn spawn,
-    Completer<(ReceivePort, SendPort)> connection,
-    Object error,
-    StackTrace stackTrace,
-  ) {
-    if (spawn.failed || spawn.generation != _generation) {
-      return;
-    }
-    spawn.failed = true;
-    AppLog.error(error, stackTrace, message: '$_name isolate');
-    // Drop the isolate before completing waiters. Completers can resume callers
-    // immediately, and those callers must observe a worker that can be restarted.
-    _cleanupSpawn(spawn, kill: true);
-    if (!connection.isCompleted) {
-      connection.completeError(error, stackTrace);
-    }
-    _failActive(error, stackTrace);
+  void kill() {
+    isolate?.kill(priority: Isolate.immediate);
   }
 
-  void _onSpawnExit(_WorkerSpawn spawn, Completer<(ReceivePort, SendPort)> connection) {
-    if (spawn.cleaned || spawn.generation != _generation) {
-      return;
+  _Err _decodeIsolateError(Object? message) {
+    // Isolate error is a list of two elements: the error and the stack trace.
+    // https://api.dart.dev/dart-isolate/Isolate/addErrorListener.html
+    if (message is List && message.length == 2) {
+      final [errorText, stackText] = message;
+      return _Err(RemoteError("$errorText", "$stackText"), StackTrace.fromString("$stackText"));
     }
-    if (_closed || spawn.failed) {
-      _cleanupSpawn(spawn, kill: false);
-      return;
-    }
-    final error = StateError('$_name isolate exited');
-    final stackTrace = StackTrace.current;
-    AppLog.error(error, stackTrace, message: '$_name isolate exited');
-    _cleanupSpawn(spawn, kill: false);
-    if (!connection.isCompleted) {
-      connection.completeError(error, stackTrace);
-    }
-    _failActive(error, stackTrace);
+
+    return _Err(StateError('Isolate error: $message'));
   }
 
-  void _cleanupSpawn(_WorkerSpawn spawn, {required bool kill}) {
-    if (spawn.cleaned) {
-      return;
-    }
-    spawn.cleaned = true;
-    if (spawn.generation == _generation) {
-      _generation++;
-      _alive = false;
-      _commands = null;
-      _startFuture = null;
-      if (identical(_responses, spawn.responses)) {
-        _responses = null;
-      }
-      if (identical(_spawn, spawn)) {
-        _spawn = null;
-      }
-    }
-    _closeQuietly(spawn.responses);
-    _closeQuietly(spawn.errorPort);
-    _closeQuietly(spawn.exitPort);
-    if (kill) {
-      spawn.isolate?.kill(priority: Isolate.immediate);
+  void _closeQuietly(ReceivePort? port) {
+    try {
+      port?.close();
+    } on StateError {
+      // Shutdown or an earlier failure already closed this port.
     }
   }
 
-  void _failActive(Object error, StackTrace stackTrace) {
-    final pending = Map<int, Completer<dynamic>>.of(_activeRequests);
-    _activeRequests.clear();
-    for (final completer in pending.values) {
-      if (!completer.isCompleted) {
-        completer.completeError(error, stackTrace);
-      }
+  void _closeRawQuietly(RawReceivePort port) {
+    try {
+      port.close();
+    } on StateError {
+      // The handshake port was already transferred or closed.
     }
   }
 }
 
-final class _WorkerSpawn {
-  _WorkerSpawn({required this.generation, required this.errorPort, required this.exitPort});
+final class _Err {
+  final Object error;
+  final StackTrace stackTrace;
 
-  final int generation;
-  final ReceivePort errorPort;
-  final ReceivePort exitPort;
-  ReceivePort? responses;
-  Isolate? isolate;
-  bool failed = false;
-  bool cleaned = false;
-}
+  _Err(this.error, [StackTrace? stackTrace]) : stackTrace = stackTrace ?? StackTrace.current;
 
-void _closeQuietly(ReceivePort? port) {
-  if (port == null) {
-    return;
+  void applyToCompleter(Completer<Object?> completer) {
+    completer.completeError(error, stackTrace);
   }
-  try {
-    port.close();
-  } on StateError {
-    // Shutdown or an earlier failure already closed this port.
-  }
-}
-
-(Object, StackTrace) _decodeIsolateError(Object? message) {
-  if (message is List && message.length >= 2) {
-    final errorText = '${message[0]}';
-    final stackText = '${message[1]}';
-    return (RemoteError(errorText, stackText), StackTrace.fromString(stackText));
-  }
-  return (StateError('Isolate error: $message'), StackTrace.current);
-}
-
-abstract class WorkerRequest<M, R> {
-  static var _idCounter = 0;
-
-  final int id;
-  final M data;
-
-  Future<R> handler();
-
-  WorkerRequest({required this.data}) : id = _idCounter += 1;
 }

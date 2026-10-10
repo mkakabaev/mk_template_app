@@ -57,6 +57,7 @@ abstract class PageState<T extends StatefulWidget, BLOC extends PageBloc<BLOC_ST
         host: host,
         child: useBlocSelectors
             ? buildPage(context)
+            // ignore_for_file: avoid-empty-build-when
             : BlocBuilder(bloc: bloc, builder: (context, _) => buildPage(context)),
       ),
     );

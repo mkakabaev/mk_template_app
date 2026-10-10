@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -34,7 +32,7 @@ class SettingsPageRiverpod extends ConsumerWidget {
               groupValue: value.themeMode,
               onChanged: (mode) {
                 if (mode != null) {
-                  unawaited(getIt<SetThemeModeUseCase>()(mode));
+                  getIt<SetThemeModeUseCase>()(mode);
                 }
               },
               child: Column(
@@ -51,7 +49,7 @@ class SettingsPageRiverpod extends ConsumerWidget {
                 value: value.deviceTag,
                 label: l10n.deviceTag,
                 helper: l10n.deviceTagHelper,
-                onSubmitted: (tag) => unawaited(getIt<SetDeviceTagUseCase>()(tag)),
+                onSubmitted: getIt<SetDeviceTagUseCase>().call,
               ),
             ),
           ],

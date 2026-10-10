@@ -22,6 +22,7 @@ final class DeveloperLogOutput implements LogOutput {
 
 mixin LoggerObject {
   /// Destinations that every [LoggerObject] writes to. Empty until the app attaches outputs.
+  // ignore: avoid-global-state
   static List<LogOutput> outputs = [];
 
   LogLevel get logLevel => LogLevel.all;

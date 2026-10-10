@@ -9,6 +9,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "103.0.0"
+  analysis_options:
+    dependency: "direct dev"
+    description:
+      path: "../packages/analysis_options"
+      relative: true
+    source: path
+    version: "0.0.0"
   analyzer:
     dependency: transitive
     description:
@@ -427,7 +434,7 @@ packages:
     source: hosted
     version: "0.14.4"
   flutter_lints:
-    dependency: "direct dev"
+    dependency: transitive
     description:
       name: flutter_lints
       sha256: "3105dc8492f6183fb076ccf1f351ac3d60564bff92e20bfc4af9cc1651f4e7e1"
@@ -957,16 +964,20 @@ packages:
   mk_kit:
     dependency: "direct main"
     description:
-      path: "../../../mk_kit"
-      relative: true
-    source: path
+      path: "."
+      ref: main
+      resolved-ref: a16e3dbb59a3269afe03adbb37d33a01f719ca69
+      url: "https://github.com/mkakabaev/mk_kit.git"
+    source: git
     version: "0.0.1"
   mk_kit_storage:
     dependency: "direct main"
     description:
-      path: "../../../mk_kit/storage"
-      relative: true
-    source: path
+      path: storage
+      ref: main
+      resolved-ref: a16e3dbb59a3269afe03adbb37d33a01f719ca69
+      url: "https://github.com/mkakabaev/mk_kit.git"
+    source: git
     version: "0.0.0"
   mockito:
     dependency: transitive

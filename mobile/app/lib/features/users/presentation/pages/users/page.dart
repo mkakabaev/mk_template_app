@@ -48,7 +48,7 @@ class _UsersPageState extends PageState<UsersPage, UsersPageBloc, UsersPageBlocS
     return const MyLoadingWidget();
   }
 
-  Widget _buildUsers(BuildContext context, Users users) {
+  Widget _buildUsers(BuildContext _, Users users) {
     return RefreshIndicator(
       strokeWidth: 4.0,
       onRefresh: bloc.reloadUsers,

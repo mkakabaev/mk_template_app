@@ -86,7 +86,6 @@ class _SignInPageState extends PageState<SignInPage, SignInBloc, SignInBlocState
                       role: .username,
                       label: l10n.username,
                       isRequired: true,
-                      // autofocus: true,
                       validation: validation,
                     );
                   },

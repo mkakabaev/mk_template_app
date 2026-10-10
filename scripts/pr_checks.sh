@@ -3,7 +3,7 @@
 #
 # What it verifies (no Flutter flavor; not an APK/IPA build):
 #   1. mobile/packages/core — dart analyze (--fatal-infos) + dart test
-#   2. mobile/packages/image_processor — dart analyze + dart test (build hooks)
+#   2. mobile/packages/image_processor — verify ffigen bindings + dart analyze + dart test (build hooks)
 #   3. mobile/packages/platform_monitor — verify Pigeon bindings + flutter analyze + flutter test
 #   4. mobile/app — flutter analyze (--fatal-infos) + flutter test
 #   5. If app/pubspec_overrides.yaml exists (local mk_kit path), temporarily
@@ -37,6 +37,12 @@ cd "$ROOT"
 git submodule update --init --recursive -- mobile/packages/image_processor/third_party/stb
 cd "$MOBILE/packages/image_processor"
 "${DART[@]}" pub get
+"${DART[@]}" run ffigen --config ffigen.yaml
+if [[ -n "$(git status --porcelain --untracked-files=all -- lib/src/bindings/image_processor_bindings_generated.dart)" ]]; then
+  git --no-pager diff -- lib/src/bindings/image_processor_bindings_generated.dart
+  git status --short -- lib/src/bindings/image_processor_bindings_generated.dart
+  exit 1
+fi
 "${DART[@]}" analyze --fatal-infos
 "${DART[@]}" test
 

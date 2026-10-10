@@ -46,4 +46,4 @@ final class AppSettingsProvider
   }
 }
 
-String _$appSettingsHash() => r'6d8e7bdd31a8307c00018893cddfaecbaa51098d';
+String _$appSettingsHash() => r'b2017a1144e9f5e3ed957672d21693144d74cbdd';

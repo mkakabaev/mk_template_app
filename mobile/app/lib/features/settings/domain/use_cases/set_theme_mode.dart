@@ -9,5 +9,5 @@ class SetThemeModeUseCase {
 
   const SetThemeModeUseCase(this._repository);
 
-  Future<void> call(AppThemeMode mode) => _repository.setThemeMode(mode);
+  void call(AppThemeMode mode) => _repository.setThemeMode(mode);
 }

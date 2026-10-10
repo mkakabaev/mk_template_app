@@ -1,10 +1,7 @@
-include: package:flutter_lints/flutter.yaml
+include: package:analysis_options/dart.yaml
 
 analyzer:
   exclude:
     - build/**
     - example/android/**
     - example/ios/**
-
-# Additional information about this file can be found at
-# https://dart.dev/guides/language/analysis-options

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:app/di/di.dart';
 import 'package:app/services/backend_client/client_device_tag.dart';
 import 'package:app/services/preferences_storage/preferences_storage.dart';
@@ -15,14 +17,16 @@ class SettingsRepositoryImpl implements SettingsRepository {
   final PreferencesStorage _storage;
   final ClientDeviceTag _deviceTag;
   final _settingsSubject = BehaviorSubject<AppSettings>.seeded(const AppSettings());
-  var _themeModeWrites = Future.value();
-  var _deviceTagWrites = Future.value();
+  final _saves = StreamController<AppSettings>();
+  var _latest = const AppSettings();
   var _initialized = false;
-
-  SettingsRepositoryImpl(this._storage, this._deviceTag);
 
   @override
   ValueStream<AppSettings> get settings => _settingsSubject.stream;
+
+  SettingsRepositoryImpl(this._storage, this._deviceTag) {
+    _saves.stream.asyncMap(_save).listen(null);
+  }
 
   @override
   Future<void> initialize() async {
@@ -36,33 +40,37 @@ class SettingsRepositoryImpl implements SettingsRepository {
 
     final storedTag = await _storage.getString(_deviceTagKey);
     _deviceTag.value = storedTag ?? '';
-    _settingsSubject.add(AppSettings(themeMode: themeMode, deviceTag: _deviceTag.value));
-  }
-
-  void _updateSettings(AppSettings Function(AppSettings settings) updater) {
-    _settingsSubject.addDistinct(updater(_settingsSubject.value));
+    _publish(AppSettings(themeMode: themeMode, deviceTag: _deviceTag.value));
   }
 
   @override
-  Future<void> setThemeMode(AppThemeMode mode) {
-    final write = _themeModeWrites.then((_) async {
-      await _storage.setString(_themeModeKey, mode.name);
-      _updateSettings((settings) => settings.copyWith(themeMode: mode));
-    });
-    _themeModeWrites = write.then<void>((_) {}, onError: (_, _) {});
-    return write;
+  void setThemeMode(AppThemeMode mode) {
+    _enqueue(_latest.copyWith(themeMode: mode));
   }
 
   @override
-  Future<void> setDeviceTag(String tag) {
-    final write = _deviceTagWrites.then((_) async {
-      _deviceTag.value = tag;
-      final normalized = _deviceTag.value;
-      await _storage.setString(_deviceTagKey, normalized);
-      _updateSettings((settings) => settings.copyWith(deviceTag: normalized));
-    });
+  void setDeviceTag(String tag) {
+    _deviceTag.value = tag;
+    _enqueue(_latest.copyWith(deviceTag: _deviceTag.value));
+  }
 
-    _deviceTagWrites = write.then<void>((_) {}, onError: (_, _) {});
-    return write;
+  void _publish(AppSettings settings) {
+    _latest = settings;
+    _settingsSubject.addDistinct(settings);
+  }
+
+  void _enqueue(AppSettings settings) {
+    _latest = settings;
+    _saves.add(settings);
+  }
+
+  Future<void> _save(AppSettings settings) async {
+    try {
+      await _storage.setString(_themeModeKey, settings.themeMode.name);
+      await _storage.setString(_deviceTagKey, settings.deviceTag);
+      _settingsSubject.addDistinct(settings);
+    } catch (_) {
+      // A failed save must not stop later saves.
+    }
   }
 }

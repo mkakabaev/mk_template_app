@@ -1,9 +1,9 @@
-import 'package:core/core.dart';
 import 'package:drift/drift.dart';
 import 'package:path/path.dart' as p;
 
 import 'package:app/app_runtime.dart';
 import 'package:app/services/local_store/local_store.dart';
+import 'package:core/core.dart';
 
 import 'database.dart';
 
@@ -27,43 +27,49 @@ class DriftLocalStore with LoggerObject implements LocalStore {
 
   @override
   Future<LocalUserDto?> getUser(String userId) async {
-    final row = await (_db.select(_db.userTable)..where((t) => t.id.equals(userId))).getSingleOrNull();
+    final table = _db.userTable;
+    final row = await (_db.select(table)..where((t) => t.id.equals(userId))).getSingleOrNull();
     return row == null ? null : _userFromRow(row);
   }
 
   @override
   Future<void> replaceUser(LocalUserDto user) {
-    return _db.into(_db.userTable).insertOnConflictUpdate(_userCompanion(user));
+    final table = _db.userTable;
+    return _db.into(table).insertOnConflictUpdate(_userCompanion(user));
   }
 
   @override
   Future<List<LocalUserDto>> getUsers() async {
-    final rows = await _db.select(_db.userTable).get();
+    final table = _db.userTable;
+    final rows = await _db.select(table).get();
     return rows.map(_userFromRow).toList();
   }
 
   @override
   Future<void> replaceUsers(List<LocalUserDto> users) {
     return _db.transaction(() async {
-      await _db.delete(_db.userTable).go();
+      final table = _db.userTable;
+      await _db.delete(table).go();
       if (users.isEmpty) {
         return;
       }
       await _db.batch((batch) {
-        batch.insertAll(_db.userTable, users.map(_userCompanion));
+        batch.insertAll(table, users.map(_userCompanion));
       });
     });
   }
 
   @override
   Stream<List<LocalPostDto>> watchPostsForUser(String userId) {
-    final query = _db.select(_db.postTable)..where((t) => t.userId.equals(userId));
+    final table = _db.postTable;
+    final query = _db.select(table)..where((t) => t.userId.equals(userId));
     return query.watch().map((rows) => rows.map(_postFromRow).toList());
   }
 
   @override
   Future<List<LocalPostDto>> getPostsForUser(String userId) async {
-    final query = _db.select(_db.postTable)..where((t) => t.userId.equals(userId));
+    final table = _db.postTable;
+    final query = _db.select(table)..where((t) => t.userId.equals(userId));
     final rows = await query.get();
     return rows.map(_postFromRow).toList();
   }
@@ -71,7 +77,8 @@ class DriftLocalStore with LoggerObject implements LocalStore {
   @override
   Future<void> replacePostsForUser(String userId, List<LocalPostDto> posts) {
     return _db.transaction(() async {
-      await (_db.delete(_db.postTable)..where((t) => t.userId.equals(userId))).go();
+      final table = _db.postTable;
+      await (_db.delete(table)..where((t) => t.userId.equals(userId))).go();
       if (posts.isEmpty) {
         return;
       }
@@ -98,20 +105,23 @@ class DriftLocalStore with LoggerObject implements LocalStore {
 
   @override
   Future<void> patchPostLikes({required String postId, required int likesCount, required bool likedByMe}) {
-    return (_db.update(_db.postTable)..where((row) => row.id.equals(postId))).write(
+    final table = _db.postTable;
+    return (_db.update(table)..where((row) => row.id.equals(postId))).write(
       PostTableCompanion(likesCount: Value(likesCount), likedByMe: Value(likedByMe)),
     );
   }
 
   @override
   Stream<List<LocalCommentDto>> watchCommentsForPost(String postId) {
-    final query = _db.select(_db.commentTable)..where((t) => t.postId.equals(postId));
+    final table = _db.commentTable;
+    final query = _db.select(table)..where((t) => t.postId.equals(postId));
     return query.watch().map((rows) => rows.map(_commentFromRow).toList());
   }
 
   @override
   Future<List<LocalCommentDto>> getCommentsForPost(String postId) async {
-    final query = _db.select(_db.commentTable)..where((t) => t.postId.equals(postId));
+    final table = _db.commentTable;
+    final query = _db.select(table)..where((t) => t.postId.equals(postId));
     final rows = await query.get();
     return rows.map(_commentFromRow).toList();
   }
@@ -119,7 +129,8 @@ class DriftLocalStore with LoggerObject implements LocalStore {
   @override
   Future<void> replaceCommentsForPost(String postId, List<LocalCommentDto> comments) {
     return _db.transaction(() async {
-      await (_db.delete(_db.commentTable)..where((t) => t.postId.equals(postId))).go();
+      final table = _db.commentTable;
+      await (_db.delete(table)..where((t) => t.postId.equals(postId))).go();
       if (comments.isEmpty) {
         return;
       }
@@ -145,7 +156,8 @@ class DriftLocalStore with LoggerObject implements LocalStore {
 
   @override
   Future<void> patchCommentLikes({required String commentId, required int likesCount, required bool likedByMe}) {
-    return (_db.update(_db.commentTable)..where((row) => row.id.equals(commentId))).write(
+    final table = _db.commentTable;
+    return (_db.update(table)..where((row) => row.id.equals(commentId))).write(
       CommentTableCompanion(likesCount: Value(likesCount), likedByMe: Value(likedByMe)),
     );
   }
@@ -153,18 +165,21 @@ class DriftLocalStore with LoggerObject implements LocalStore {
   @override
   Future<void> clearUserData(String userId) {
     return _db.transaction(() async {
+      final (userTable, postTable, commentTable) = (_db.userTable, _db.postTable, _db.commentTable);
       final postIds =
-          await (_db.selectOnly(_db.postTable)
-                ..addColumns([_db.postTable.id])
-                ..where(_db.postTable.userId.equals(userId)))
-              .map((row) => row.read(_db.postTable.id)!)
-              .get();
+          (await (_db.selectOnly(postTable)
+                    ..addColumns([postTable.id])
+                    ..where(postTable.userId.equals(userId)))
+                  .map((row) => row.read(postTable.id))
+                  .get())
+              .nonNulls
+              .toList();
 
       if (postIds.isNotEmpty) {
-        await (_db.delete(_db.commentTable)..where((t) => t.postId.isIn(postIds))).go();
+        await (_db.delete(commentTable)..where((t) => t.postId.isIn(postIds))).go();
       }
-      await (_db.delete(_db.postTable)..where((t) => t.userId.equals(userId))).go();
-      await (_db.delete(_db.userTable)..where((t) => t.id.equals(userId))).go();
+      await (_db.delete(postTable)..where((t) => t.userId.equals(userId))).go();
+      await (_db.delete(userTable)..where((t) => t.id.equals(userId))).go();
     });
   }
 

@@ -6,8 +6,8 @@ import 'package:app/di/di.dart';
 import 'package:app/features/posts/posts.dart';
 import 'package:app/features/users/users.dart';
 import 'package:app/services/backend_client/api_client/api_client.dart';
-import 'package:app/services/local_store/local_store.dart';
 import 'package:app/services/backend_client/realtime/realtime_client.dart';
+import 'package:app/services/local_store/local_store.dart';
 import 'package:core/core.dart';
 
 import '../../domain/entities/comment.dart';
@@ -95,7 +95,7 @@ class _CommentsSession {
   final PostId postId;
   final ApiClient _apiClient;
   final LocalStore _localStore;
-  final _subject = BehaviorSubject<ValueState<Comments>>.seeded(ValueState.empty());
+  final _subject = BehaviorSubject<ValueState<Comments>>.seeded(const ValueState.empty());
   StreamSubscription<List<LocalCommentDto>>? _watchSub;
   Comments? _cached;
   var _isSyncing = false;
@@ -158,15 +158,19 @@ class _CommentsSession {
     if (_subject.isClosed) {
       return;
     }
+
     final comments = _cached;
     if (_isSyncing) {
       _subject.value = ValueState.loading(comments);
       return;
     }
-    if (_syncError != null) {
-      _subject.value = ValueState.loadFailed(_syncError!, comments);
+
+    final syncError = _syncError;
+    if (syncError != null) {
+      _subject.value = ValueState.loadFailed(syncError, comments);
       return;
     }
+
     if (comments != null) {
       _subject.value = ValueState.loaded(comments);
       return;

@@ -30,12 +30,10 @@ class PigeonPlatformMonitorBridge implements PlatformMonitorBridge {
   Future<PlatformSnapshot> getSnapshot() => _hostApi.getSnapshot();
 
   @override
-  Future<void> setSamplingInterval(int intervalMillis) =>
-      _hostApi.setSamplingInterval(intervalMillis);
+  Future<void> setSamplingInterval(int intervalMillis) => _hostApi.setSamplingInterval(intervalMillis);
 
   @override
-  Future<void> requestNativeCallback(String message) =>
-      _hostApi.requestNativeCallback(message);
+  Future<void> requestNativeCallback(String message) => _hostApi.requestNativeCallback(message);
 
   @override
   Stream<PlatformSnapshot> watchSnapshots() => _openSnapshotStream();

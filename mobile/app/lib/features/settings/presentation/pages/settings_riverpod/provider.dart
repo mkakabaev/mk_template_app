@@ -8,6 +8,6 @@ import '../../../domain/use_cases/observe_settings.dart';
 part 'provider.g.dart';
 
 @riverpod
-Stream<AppSettings> appSettings(Ref ref) {
+Stream<AppSettings> appSettings(Ref _) {
   return getIt<ObserveSettingsUseCase>()();
 }

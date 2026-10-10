@@ -5,9 +5,7 @@ import 'package:pigeon/pigeon.dart';
     dartOut: 'lib/src/platform_monitor_api.g.dart',
     dartPackageName: 'platform_monitor',
     kotlinOut: 'android/src/main/kotlin/com/kakabaev/mk_template_app/platform_monitor/PlatformMonitorApi.g.kt',
-    kotlinOptions: KotlinOptions(
-      package: 'com.kakabaev.mk_template_app.platform_monitor',
-    ),
+    kotlinOptions: KotlinOptions(package: 'com.kakabaev.mk_template_app.platform_monitor'),
     swiftOut: 'ios/platform_monitor/Sources/platform_monitor/PlatformMonitorApi.g.swift',
   ),
 )
@@ -36,11 +34,7 @@ class PlatformSnapshot {
 }
 
 class NativeMessage {
-  NativeMessage({
-    required this.originalMessage,
-    required this.nativeReply,
-    required this.timestampMillis,
-  });
+  NativeMessage({required this.originalMessage, required this.nativeReply, required this.timestampMillis});
 
   String originalMessage;
   String nativeReply;

@@ -35,7 +35,7 @@ void main() {
   AuthRepositoryImpl buildRepo() => AuthRepositoryImpl(api, backendSession, storage);
 
   AuthSessionGate gate({Future<void> Function()? work}) {
-    return AuthSessionGate(key: 'user_info', label: 'Fetching user info', work: work ?? () async {});
+    return AuthSessionGate(key: 'user_info', label: 'Fetching user info', work: work ?? () => Future.value());
   }
 
   const response = SignInResponseDto(username: 'ada', token: 'access', refreshToken: 'refresh', userId: '4');

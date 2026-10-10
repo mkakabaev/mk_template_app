@@ -216,15 +216,18 @@ class _UpsideDownAvatarState extends State<_UpsideDownAvatar> {
 
   @override
   Widget build(BuildContext context) {
-    final image = _processedImage;
-    return CircleAvatar(
-      radius: 100,
-      backgroundImage: image == null ? null : FileImage(image),
-      child: image == null
-          ? _error == null && widget.imageUrl?.isNotEmpty == true
-                ? const CircularProgressIndicator()
-                : const Icon(Icons.person, size: 100)
-          : null,
-    );
+    final imageFile = _processedImage;
+
+    Widget? child;
+
+    if (imageFile == null) {
+      if (_error == null && widget.imageUrl?.isNotEmpty == true) {
+        child = const CircularProgressIndicator();
+      } else {
+        child = const Icon(Icons.person, size: 100);
+      }
+    }
+
+    return CircleAvatar(radius: 100, backgroundImage: imageFile == null ? null : FileImage(imageFile), child: child);
   }
 }

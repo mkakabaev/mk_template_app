@@ -141,7 +141,7 @@ class _DeserializationRequest<R, M> extends WorkerRequest<M, R> {
     }
 
     // Parse as usually
-    final result = wrapToDtoFactory(decodedJson);
+    final result = wrapToDtoFactory(decodedJson as M);
     return result is Future ? await result : result;
   }
 }

@@ -1,3 +1,5 @@
+# cSpell: disable
+
 name: image_processor
 description: Pure FFI image file processing with a shared worker isolate queue.
 version: 0.0.1
@@ -15,6 +17,7 @@ dependencies:
   path: ^1.9.0
 
 dev_dependencies:
+  analysis_options:
+    path: ../analysis_options
   ffigen: ^20.1.1
-  flutter_lints: ^6.0.0
   test: ^1.28.0

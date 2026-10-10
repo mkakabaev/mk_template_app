@@ -152,7 +152,7 @@ class _GraphqlPeer {
   Future<void> waitForInit({required String token, bool reject = false}) async {
     final message = await _waitForType('connection_init');
     final payload = message['payload'];
-    expect(payload, isA<Map>());
+    expect(payload, isA<Map<dynamic, dynamic>>());
     final auth = (payload as Map)['Authorization'] as String?;
     expect(auth, 'Bearer $token');
     if (reject) {

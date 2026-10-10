@@ -48,7 +48,7 @@ void main() {
       pending.complete(Result.value(hint));
       await settle();
 
-      expect(bloc.state.hint, ValueState.loaded(hint));
+      expect(bloc.state.hint, const ValueState.loaded(hint));
       expect(host.errors, isEmpty);
     });
 
@@ -76,7 +76,7 @@ void main() {
       pending.complete(Result.value(hint));
       await settle();
 
-      expect(bloc.state.hint, ValueState.loaded(hint));
+      expect(bloc.state.hint, const ValueState.loaded(hint));
     });
 
     test('does not emit after the bloc is closed', () async {

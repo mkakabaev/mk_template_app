@@ -13,7 +13,7 @@ import 'package:app/features/posts/posts.dart';
 class FakeObserveCommentsForPostUseCase implements ObserveCommentsForPostUseCase {
   FakeObserveCommentsForPostUseCase([ValueState<Comments>? initial])
     : subject = BehaviorSubject<ValueState<Comments>>.seeded(
-        initial ?? ValueState.loaded(const Comments(items: [])),
+        initial ?? const ValueState.loaded(Comments(items: [])),
         sync: true,
       );
 
@@ -29,7 +29,7 @@ class FakeObserveCommentsForPostUseCase implements ObserveCommentsForPostUseCase
 
 class FakeReloadCommentsForPostUseCase implements ReloadCommentsForPostUseCase {
   FakeReloadCommentsForPostUseCase([Future<ValueState<Comments>>? result])
-    : result = result ?? Future.value(ValueState.loaded(const Comments(items: [])));
+    : result = result ?? Future.value(const ValueState.loaded(Comments(items: [])));
 
   var calls = 0;
   final postIds = <PostId>[];

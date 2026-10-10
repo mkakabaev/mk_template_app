@@ -49,6 +49,7 @@ void main() {
           'No deep link within 60s. Run via test_runners/deep_link_warm.sh <device-id>, '
           'not flutter test alone.',
     );
+
     expect(find.text('Sign In'), findsWidgets);
     expect(find.text('Comments'), findsNothing);
 

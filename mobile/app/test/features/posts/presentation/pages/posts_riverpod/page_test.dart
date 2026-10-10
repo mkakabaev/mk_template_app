@@ -165,6 +165,7 @@ class _FakeImageHttpClient implements HttpClient {
   Future<HttpClientRequest> getUrl(Uri url) async => _FakeImageRequest();
 
   @override
+  // ignore: avoid-dynamic
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
@@ -173,6 +174,7 @@ class _FakeImageRequest implements HttpClientRequest {
   Future<HttpClientResponse> close() async => _FakeImageResponse();
 
   @override
+  // ignore: avoid-dynamic
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
@@ -211,5 +213,6 @@ class _FakeImageResponse implements HttpClientResponse {
   }
 
   @override
+  // ignore: avoid-dynamic
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

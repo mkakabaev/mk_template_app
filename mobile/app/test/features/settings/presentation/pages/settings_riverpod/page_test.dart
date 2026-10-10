@@ -19,8 +19,8 @@ void main() {
   setUp(() async {
     await resetTestGetIt();
     settings = BehaviorSubject.seeded(const AppSettings(), sync: true);
-    setThemeMode = FakeSetThemeModeUseCase((mode) async => settings.add(settings.value.copyWith(themeMode: mode)));
-    setDeviceTag = FakeSetDeviceTagUseCase((tag) async => settings.add(settings.value.copyWith(deviceTag: tag)));
+    setThemeMode = FakeSetThemeModeUseCase((mode) => settings.add(settings.value.copyWith(themeMode: mode)));
+    setDeviceTag = FakeSetDeviceTagUseCase((tag) => settings.add(settings.value.copyWith(deviceTag: tag)));
     getIt
       ..registerSingleton<ObserveSettingsUseCase>(FakeObserveSettingsUseCase(settings))
       ..registerSingleton<SetThemeModeUseCase>(setThemeMode)

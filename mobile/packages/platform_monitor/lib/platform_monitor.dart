@@ -5,16 +5,13 @@ import 'package:meta/meta.dart';
 import 'src/platform_monitor_api.g.dart';
 import 'src/platform_monitor_bridge.dart';
 
-export 'src/platform_monitor_api.g.dart'
-    show BatteryState, NativeMessage, NativePlatform, PlatformSnapshot;
+export 'src/platform_monitor_api.g.dart' show BatteryState, NativeMessage, NativePlatform, PlatformSnapshot;
 
 class PlatformMonitor {
   PlatformMonitor() : this.withBridge(PigeonPlatformMonitorBridge());
 
   @visibleForTesting
-  PlatformMonitor.withBridge(PlatformMonitorBridge bridge)
-    : _bridge = bridge,
-      snapshots = bridge.watchSnapshots() {
+  PlatformMonitor.withBridge(PlatformMonitorBridge bridge) : _bridge = bridge, snapshots = bridge.watchSnapshots() {
     _bridge.setNativeMessageHandler(_onNativeMessage);
   }
 
@@ -22,8 +19,7 @@ class PlatformMonitor {
   static const Duration maximumSamplingInterval = Duration(minutes: 1);
 
   final PlatformMonitorBridge _bridge;
-  final StreamController<NativeMessage> _nativeMessages =
-      StreamController<NativeMessage>.broadcast();
+  final StreamController<NativeMessage> _nativeMessages = StreamController<NativeMessage>.broadcast();
 
   /// A broadcast stream delivered through Pigeon's generated event channel.
   final Stream<PlatformSnapshot> snapshots;
@@ -42,8 +38,7 @@ class PlatformMonitor {
   /// Changes the cadence used while [snapshots] has an active listener.
   Future<void> setSamplingInterval(Duration interval) {
     _checkNotDisposed();
-    if (interval < minimumSamplingInterval ||
-        interval > maximumSamplingInterval) {
+    if (interval < minimumSamplingInterval || interval > maximumSamplingInterval) {
       throw RangeError.range(
         interval.inMilliseconds,
         minimumSamplingInterval.inMilliseconds,

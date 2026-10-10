@@ -79,7 +79,7 @@ class AuthRouterGate extends ChangeNotifier {
   @visibleForTesting
   AuthSession get session => _session;
 
-  String? redirect(BuildContext context, GoRouterState state) {
+  String? redirect(BuildContext _, GoRouterState state) {
     final publicPaths = {_signIn.path, _signUp.path, _signInRiverpod.path};
     final pending = _deepLinks.pending;
 
@@ -118,7 +118,7 @@ class AuthRouterGate extends ChangeNotifier {
 
   @override
   void dispose() {
-    _subscription?.cancel();
+    unawaited(_subscription?.cancel());
     super.dispose();
   }
 }

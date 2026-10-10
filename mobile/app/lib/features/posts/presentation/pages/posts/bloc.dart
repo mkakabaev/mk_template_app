@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 import 'package:mk_kit/mk_kit.dart';
 
 import 'package:app/di/di.dart';
@@ -13,7 +16,8 @@ import '../../../domain/use_cases/observe_posts_for_user.dart';
 import '../../../domain/use_cases/reload_posts_for_user.dart';
 import '../../../domain/use_cases/toggle_post_like.dart';
 
-class PostsPageBlocState extends Equatable {
+@immutable
+final class PostsPageBlocState extends Equatable {
   final ValueState<Posts> posts;
   final String? avatarUrl;
   final UserId? userId;
@@ -70,7 +74,7 @@ class PostsPageBloc extends PageBloc<PostsPageBlocState> {
     final postsStream = _observePostsForUser(userId);
     final posts = postsStream.value;
     if (posts.isEmpty || posts.error != null) {
-      Future(() => reloadPosts());
+      unawaited(reloadPosts());
     }
 
     disposeBag.subscriptions <<

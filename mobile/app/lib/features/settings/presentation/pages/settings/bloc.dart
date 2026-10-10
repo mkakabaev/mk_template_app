@@ -7,6 +7,7 @@ import '../../../domain/use_cases/observe_settings.dart';
 import '../../../domain/use_cases/set_device_tag.dart';
 import '../../../domain/use_cases/set_theme_mode.dart';
 
+// ignore: prefer-bloc-state-suffix
 class SettingsPageBloc extends PageBloc<AppSettings> {
   final SetThemeModeUseCase _setThemeMode;
   final SetDeviceTagUseCase _setDeviceTag;
@@ -31,7 +32,7 @@ class SettingsPageBloc extends PageBloc<AppSettings> {
     disposeBag.subscriptions << settings.listen(emit);
   }
 
-  Future<void> setThemeMode(AppThemeMode mode) => _setThemeMode(mode);
+  void setThemeMode(AppThemeMode mode) => _setThemeMode(mode);
 
-  Future<void> setDeviceTag(String tag) => _setDeviceTag(tag);
+  void setDeviceTag(String tag) => _setDeviceTag(tag);
 }

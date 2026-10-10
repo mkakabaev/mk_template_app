@@ -94,7 +94,7 @@ class GraphqlApi {
         final result = await _client.mutate$Refresh(
           Options$Mutation$Refresh(
             fetchPolicy: _fetchPolicy,
-            context: Context().withEntry(const _SkipTokenRefresh()),
+            context: const Context().withEntry(const _SkipTokenRefresh()),
             variables: Variables$Mutation$Refresh(refreshToken: refreshToken),
           ),
         );
@@ -296,8 +296,10 @@ class GraphqlApi {
     if (failure != null) {
       throw failure.error;
     }
-    if (result.hasException) {
-      _throwOperation(result.exception!);
+
+    final exception = result.exception;
+    if (exception != null) {
+      _throwOperation(exception);
     }
   }
 
@@ -363,7 +365,11 @@ class _TokenRefreshLink extends Link {
 
   @override
   Stream<Response> request(Request request, [NextLink? forward]) async* {
-    final next = forward!;
+    final next = forward;
+    if (next == null) {
+      throw MyError('No next link');
+    }
+
     if (request.context.entry<_SkipTokenRefresh>() != null) {
       yield* next(request);
       return;
@@ -411,6 +417,7 @@ class _DelayQueryClient extends http.BaseClient {
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) {
+    // ignore: avoid-dynamic
     _deviceTag?.applyTag(request.headers.cast<String, dynamic>());
 
     final delay = Zone.current[_delayZoneKey];

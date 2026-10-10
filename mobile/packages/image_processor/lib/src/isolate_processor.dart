@@ -22,6 +22,7 @@ class IsolateImageProcessor implements ImageProcessor {
   ///
   /// Native [ImageProcessorException] results stay on the job [Future]. The app
   /// attaches this to its logger; the package does not depend on that logger.
+  // ignore: avoid-global-state
   static void Function(Object error, StackTrace stackTrace)? onUnexpectedError;
 
   final Map<int, Completer<String>> _pending = <int, Completer<String>>{};
@@ -42,11 +43,7 @@ class IsolateImageProcessor implements ImageProcessor {
       throw ArgumentError('maxWidth and maxHeight must be positive');
     }
 
-    final paths = await _preparePaths(
-      inputPath: inputPath,
-      outputDirectory: outputDirectory,
-      outputPrefix: 'scaled',
-    );
+    final paths = await _preparePaths(inputPath: inputPath, outputDirectory: outputDirectory, outputPrefix: 'scaled');
     return _enqueue(
       (id) => _ScaleRequest(
         id: id,
@@ -59,32 +56,15 @@ class IsolateImageProcessor implements ImageProcessor {
   }
 
   @override
-  Future<String> rotateImageFile({
-    required String inputPath,
-    required int degrees,
-    String? outputDirectory,
-  }) async {
+  Future<String> rotateImageFile({required String inputPath, required int degrees, String? outputDirectory}) async {
     _ensureActive();
     if (degrees != 0 && degrees != 90 && degrees != 180 && degrees != 270) {
-      throw ArgumentError.value(
-        degrees,
-        'degrees',
-        'must be one of 0, 90, 180, or 270',
-      );
+      throw ArgumentError.value(degrees, 'degrees', 'must be one of 0, 90, 180, or 270');
     }
 
-    final paths = await _preparePaths(
-      inputPath: inputPath,
-      outputDirectory: outputDirectory,
-      outputPrefix: 'rotated',
-    );
+    final paths = await _preparePaths(inputPath: inputPath, outputDirectory: outputDirectory, outputPrefix: 'rotated');
     return _enqueue(
-      (id) => _RotateRequest(
-        id: id,
-        inputPath: paths.inputPath,
-        outputPath: paths.outputPath,
-        degrees: degrees,
-      ),
+      (id) => _RotateRequest(id: id, inputPath: paths.inputPath, outputPath: paths.outputPath, degrees: degrees),
     );
   }
 
@@ -114,20 +94,29 @@ class IsolateImageProcessor implements ImageProcessor {
     _pending.clear();
   }
 
+  void _closeQuietly(ReceivePort port) {
+    try {
+      port.close();
+    } on StateError {
+      // Shutdown or an earlier failure already closed this port.
+    }
+  }
+
   Future<_WorkerHandle> _startWorker() {
     final generation = ++_workerGeneration;
     final future = _startWorkerBody(generation);
-    unawaited(
-      future.then<void>(
-        (_) {},
-        onError: (Object _, StackTrace _) {
-          if (identical(_worker, future)) {
-            _worker = null;
-          }
-        },
-      ),
-    );
+    unawaited(_clearWorkerOnStartupFailure(future));
     return future;
+  }
+
+  Future<void> _clearWorkerOnStartupFailure(Future<_WorkerHandle> future) async {
+    try {
+      await future;
+    } catch (_) {
+      if (identical(_worker, future)) {
+        _worker = null;
+      }
+    }
   }
 
   Future<_WorkerHandle> _startWorkerBody(int generation) async {
@@ -175,10 +164,7 @@ class IsolateImageProcessor implements ImageProcessor {
       }
       if (message is _JobFailure) {
         final completer = _pending.remove(message.id);
-        IsolateImageProcessor.onUnexpectedError?.call(
-          message.error,
-          message.stackTrace,
-        );
+        IsolateImageProcessor.onUnexpectedError?.call(message.error, message.stackTrace);
         if (completer != null && !completer.isCompleted) {
           completer.completeError(message.error, message.stackTrace);
         }
@@ -241,6 +227,15 @@ class IsolateImageProcessor implements ImageProcessor {
     }
   }
 
+  (Object, StackTrace) _decodeIsolateError(Object? message) {
+    if (message is List && message.length >= 2) {
+      final errorText = '${message.first}';
+      final stackText = '${message[1]}';
+      return (RemoteError(errorText, stackText), StackTrace.fromString(stackText));
+    }
+    return (StateError('Isolate error: $message'), StackTrace.current);
+  }
+
   void _abandonWorker(int generation, Object error, StackTrace stackTrace) {
     if (_disposed || generation != _workerGeneration) {
       return;
@@ -280,9 +275,7 @@ class IsolateImageProcessor implements ImageProcessor {
     );
   }
 
-  Future<String> _enqueue(
-    _ProcessingRequest Function(int id) createRequest,
-  ) async {
+  Future<String> _enqueue(_ProcessingRequest Function(int id) createRequest) async {
     // Public methods perform the same check before preparing paths, but that
     // preparation awaits filesystem work. Check again at the queue boundary
     // so a concurrent dispose cannot enqueue a new job.
@@ -322,11 +315,7 @@ class _WorkerHandle {
 }
 
 abstract class _ProcessingRequest {
-  const _ProcessingRequest({
-    required this.id,
-    required this.inputPath,
-    required this.outputPath,
-  });
+  const _ProcessingRequest({required this.id, required this.inputPath, required this.outputPath});
 
   final int id;
   final String inputPath;
@@ -347,12 +336,7 @@ class _ScaleRequest extends _ProcessingRequest {
 }
 
 class _RotateRequest extends _ProcessingRequest {
-  const _RotateRequest({
-    required super.id,
-    required super.inputPath,
-    required super.outputPath,
-    required this.degrees,
-  });
+  const _RotateRequest({required super.id, required super.inputPath, required super.outputPath, required this.degrees});
 
   final int degrees;
 }
@@ -378,11 +362,7 @@ class _ShutdownRequest {
 }
 
 class _JobFailure {
-  const _JobFailure({
-    required this.id,
-    required this.error,
-    required this.stackTrace,
-  });
+  const _JobFailure({required this.id, required this.error, required this.stackTrace});
 
   final int id;
   final Object error;
@@ -401,9 +381,7 @@ void _workerMain(SendPort mainSendPort) {
           case _RotateRequest():
             mainSendPort.send(_rotateSync(message));
           default:
-            throw UnsupportedError(
-              'Unsupported message: ${message.runtimeType}',
-            );
+            throw UnsupportedError('Unsupported message: ${message.runtimeType}');
         }
       } catch (error, stackTrace) {
         if (message is _ProcessingRequest) {
@@ -416,12 +394,7 @@ void _workerMain(SendPort mainSendPort) {
   mainSendPort.send(workerReceivePort.sendPort);
 }
 
-void _sendJobFailure(
-  SendPort port,
-  int id,
-  Object error,
-  StackTrace stackTrace,
-) {
+void _sendJobFailure(SendPort port, int id, Object error, StackTrace stackTrace) {
   try {
     port.send(_JobFailure(id: id, error: error, stackTrace: stackTrace));
   } catch (_) {
@@ -435,40 +408,13 @@ void _sendJobFailure(
   }
 }
 
-void _closeQuietly(ReceivePort port) {
-  try {
-    port.close();
-  } on StateError {
-    // Shutdown or an earlier failure already closed this port.
-  }
-}
-
-(Object, StackTrace) _decodeIsolateError(Object? message) {
-  if (message is List && message.length >= 2) {
-    final errorText = '${message[0]}';
-    final stackText = '${message[1]}';
-    return (
-      RemoteError(errorText, stackText),
-      StackTrace.fromString(stackText),
-    );
-  }
-  return (StateError('Isolate error: $message'), StackTrace.current);
-}
-
 _ProcessingResponse _scaleSync(_ScaleRequest request) {
   final inPtr = request.inputPath.toNativeUtf8();
   final outPtr = request.outputPath.toNativeUtf8();
   final errPtr = calloc<Char>(256);
   try {
     // `@Native` symbol from the build-hook code asset — no DynamicLibrary.open.
-    final code = bindings.scale_image(
-      inPtr.cast(),
-      request.maxWidth,
-      request.maxHeight,
-      outPtr.cast(),
-      errPtr,
-      256,
-    );
+    final code = bindings.scale_image(inPtr.cast(), request.maxWidth, request.maxHeight, outPtr.cast(), errPtr, 256);
     final errMessage = errPtr.cast<Utf8>().toDartString();
     return _ProcessingResponse(
       id: request.id,
@@ -489,13 +435,7 @@ _ProcessingResponse _rotateSync(_RotateRequest request) {
   final outPtr = request.outputPath.toNativeUtf8();
   final errPtr = calloc<Char>(256);
   try {
-    final code = bindings.rotate_image(
-      inPtr.cast(),
-      request.degrees,
-      outPtr.cast(),
-      errPtr,
-      256,
-    );
+    final code = bindings.rotate_image(inPtr.cast(), request.degrees, outPtr.cast(), errPtr, 256);
     final errMessage = errPtr.cast<Utf8>().toDartString();
     return _ProcessingResponse(
       id: request.id,

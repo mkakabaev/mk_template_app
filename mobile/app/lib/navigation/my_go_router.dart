@@ -4,8 +4,15 @@ import 'package:go_router/go_router.dart';
 import 'my_route_extra.dart';
 
 class MyGoRouter extends GoRouter {
-  static MyGoRouter? _instance;
-  static MyGoRouter get instance => _instance!;
+  static late MyGoRouter? _instance;
+
+  static MyGoRouter get instance {
+    final instance = _instance;
+    if (instance == null) {
+      throw Exception('MyGoRouter not initialized');
+    }
+    return instance;
+  }
 
   final void Function({required Uri uri}) onException;
 

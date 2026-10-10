@@ -15,10 +15,7 @@ void main() {
 
     expect(find.text('@HostApi — Dart triggers native'), findsOneWidget);
     expect(find.text('@FlutterApi — native triggers Dart'), findsOneWidget);
-    expect(
-      find.text('@EventChannelApi — native streams to Dart'),
-      findsOneWidget,
-    );
+    expect(find.text('@EventChannelApi — native streams to Dart'), findsOneWidget);
     expect(find.text('Poll one snapshot'), findsOneWidget);
     expect(find.text('Request native callback'), findsOneWidget);
     expect(find.text('Subscribe'), findsOneWidget);

@@ -4,7 +4,7 @@ enum MyButtonStyle { primary, secondary }
 
 class MyButton extends StatelessWidget {
   final String title;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
   final bool isEnabled;
   final MyButtonStyle style;
   final bool showProgress;

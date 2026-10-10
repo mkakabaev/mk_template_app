@@ -42,6 +42,7 @@
             "parameterless",
             "paramless",
             "codegen",
+            "closables",
         ],
         "cSpell.ignorePaths": [
             "*apple-app-site-association*",

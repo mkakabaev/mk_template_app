@@ -177,10 +177,10 @@ Future<AppTestHarness> registerAppTestDependencies({
     ..registerSingleton<AuthRouterGate>(authGate, dispose: (gate) => gate.dispose())
     ..registerSingleton<ObserveSettingsUseCase>(FakeObserveSettingsUseCase(settingsState))
     ..registerSingleton<SetThemeModeUseCase>(
-      FakeSetThemeModeUseCase((mode) async => settingsState.add(settingsState.value.copyWith(themeMode: mode))),
+      FakeSetThemeModeUseCase((mode) => settingsState.add(settingsState.value.copyWith(themeMode: mode))),
     )
     ..registerSingleton<SetDeviceTagUseCase>(
-      FakeSetDeviceTagUseCase((tag) async => settingsState.add(settingsState.value.copyWith(deviceTag: tag))),
+      FakeSetDeviceTagUseCase((tag) => settingsState.add(settingsState.value.copyWith(deviceTag: tag))),
     )
     ..registerSingleton<GetCredentialsHintUseCase>(FakeGetCredentialsHintUseCase.pending())
     ..registerSingleton<SignInUseCase>(FakeSignInUseCase(null, authSession))

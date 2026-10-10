@@ -3,7 +3,6 @@ import 'package:app/di/di.dart';
 /// Current device tag sent as [headerName]. Settings writes it; HTTP and sockets read it.
 @lazySingleton
 class ClientDeviceTag {
-
   static const _headerName = 'X-Device-Tag';
   static const _maxLength = 64;
 

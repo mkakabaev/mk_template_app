@@ -18,7 +18,7 @@ void main() {
     LoggerObject.outputs = [first, second];
 
     final error = MyError('boom');
-    _Subject().log('hello', error: error);
+    const _Subject().log('hello', error: error);
 
     for (final output in [first, second]) {
       expect(output.messages, hasLength(1));
@@ -34,7 +34,7 @@ void main() {
 
     final error = StateError('boom');
     final stack = StackTrace.current;
-    _Subject().log('failed', error: error, stackTrace: stack);
+    const _Subject().log('failed', error: error, stackTrace: stack);
 
     expect(output.messages.single.$2, same(error));
     expect(output.messages.single.$3, same(stack));

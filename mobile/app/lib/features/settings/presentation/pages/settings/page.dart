@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
 import 'package:app/di/di.dart';
@@ -51,7 +49,7 @@ class _SettingsPageState extends PageState<SettingsPage, SettingsPageBloc, AppSe
             groupValue: blocState.themeMode,
             onChanged: (value) {
               if (value != null) {
-                unawaited(bloc.setThemeMode(value));
+                bloc.setThemeMode(value);
               }
             },
             child: Column(
@@ -68,7 +66,7 @@ class _SettingsPageState extends PageState<SettingsPage, SettingsPageBloc, AppSe
               value: blocState.deviceTag,
               label: l10n.deviceTag,
               helper: l10n.deviceTagHelper,
-              onSubmitted: (tag) => unawaited(bloc.setDeviceTag(tag)),
+              onSubmitted: bloc.setDeviceTag,
             ),
           ),
         ],

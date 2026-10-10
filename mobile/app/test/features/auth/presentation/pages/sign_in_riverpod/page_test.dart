@@ -44,7 +44,7 @@ void main() {
     await tester.pump();
 
     final fields = tester.widgetList<TextField>(find.byType(TextField)).toList();
-    expect(fields[0].controller?.text, 'ada');
+    expect(fields.first.controller?.text, 'ada');
     expect(fields[1].controller?.text, 'secret');
 
     await tester.ensureVisible(find.widgetWithText(FilledButton, 'Sign In'));

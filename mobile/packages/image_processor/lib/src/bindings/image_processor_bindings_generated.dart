@@ -10,14 +10,7 @@ import 'dart:ffi' as ffi;
 /// On failure, writes a short message into [err_buf] (when non-null) and returns
 /// a non-zero [ImageProcessorError] code.
 @ffi.Native<
-  ffi.Int Function(
-    ffi.Pointer<ffi.Char>,
-    ffi.Int,
-    ffi.Int,
-    ffi.Pointer<ffi.Char>,
-    ffi.Pointer<ffi.Char>,
-    ffi.Int,
-  )
+  ffi.Int Function(ffi.Pointer<ffi.Char>, ffi.Int, ffi.Int, ffi.Pointer<ffi.Char>, ffi.Pointer<ffi.Char>, ffi.Int)
 >()
 external int scale_image(
   ffi.Pointer<ffi.Char> in_path,
@@ -33,15 +26,7 @@ external int scale_image(
 ///
 /// On failure, writes a short message into [err_buf] (when non-null) and returns
 /// a non-zero [ImageProcessorError] code.
-@ffi.Native<
-  ffi.Int Function(
-    ffi.Pointer<ffi.Char>,
-    ffi.Int,
-    ffi.Pointer<ffi.Char>,
-    ffi.Pointer<ffi.Char>,
-    ffi.Int,
-  )
->()
+@ffi.Native<ffi.Int Function(ffi.Pointer<ffi.Char>, ffi.Int, ffi.Pointer<ffi.Char>, ffi.Pointer<ffi.Char>, ffi.Int)>()
 external int rotate_image(
   ffi.Pointer<ffi.Char> in_path,
   int degrees,

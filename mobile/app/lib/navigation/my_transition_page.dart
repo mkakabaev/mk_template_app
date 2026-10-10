@@ -78,7 +78,7 @@ class _MyTransitionPageRoute<T> extends PageRoute<T> with MaterialRouteTransitio
     return super.canTransitionTo(nextRoute);
   }
 
-  Widget _buildFadeTransition(Animation<double> animation, Widget child, [isBack = false]) {
+  Widget _buildFadeTransition(Animation<double> animation, Widget child, [bool isBack = false]) {
     if (isBack) {
       return FadeTransition(
         opacity: Tween(begin: 1.0, end: 0.0).animate(CurvedAnimation(parent: animation, curve: Curves.linear)),
@@ -91,7 +91,7 @@ class _MyTransitionPageRoute<T> extends PageRoute<T> with MaterialRouteTransitio
     );
   }
 
-  Widget _buildFlipTransition(BuildContext context, Animation<double> animation, Widget child, [isBack = false]) {
+  Widget _buildFlipTransition(BuildContext context, Animation<double> animation, Widget child, [bool isBack = false]) {
     const tilt = 0.001;
     const curve = Curves.easeOut;
     final deepness = (MediaQuery.sizeOf(context).width * 0.75).clamp(50.0, 400.0);

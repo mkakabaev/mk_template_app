@@ -51,16 +51,9 @@ void main() {
   LocalPostDto localPost() =>
       LocalPostDto(id: '7', userId: userId.value, title: 'Hello', body: 'Body', tags: const ['dart'], commentsCount: 2);
 
-  PostsDto postsDto() => PostsDto(
+  PostsDto postsDto() => const PostsDto(
     posts: [
-      PostDto(
-        id: const PostIdDto('7'),
-        title: 'Hello',
-        body: 'Body',
-        userId: userId,
-        tags: const ['dart'],
-        commentsCount: 2,
-      ),
+      PostDto(id: PostIdDto('7'), title: 'Hello', body: 'Body', userId: userId, tags: ['dart'], commentsCount: 2),
     ],
   );
 
@@ -99,7 +92,7 @@ void main() {
     users.add(ValueState.loaded(user()));
     await repo.reloadPostsForUser(UserId.fromWire(userId.value));
 
-    users.add(ValueState.empty());
+    users.add(const ValueState.empty());
     await pumpEventQueue();
 
     expect(store.clearUserDataCalls, [userId.value]);

@@ -5,8 +5,8 @@ import 'package:mk_kit/mk_kit.dart';
 import 'package:app/di/di.dart';
 import 'package:app/features/users/users.dart';
 import 'package:app/services/backend_client/api_client/api_client.dart';
-import 'package:app/services/local_store/local_store.dart';
 import 'package:app/services/backend_client/realtime/realtime_client.dart';
+import 'package:app/services/local_store/local_store.dart';
 import 'package:core/core.dart';
 
 import '../../domain/entities/post.dart';
@@ -38,10 +38,13 @@ class PostsRepositoryImpl with LoggerObject implements PostsRepository {
           if (_myUserId == userId) {
             return;
           }
-          if (_myUserId != null && userId == null) {
-            final previous = _myUserId!;
+
+          final myUserId = _myUserId;
+          if (myUserId != null && userId == null) {
+            final previous = myUserId;
             unawaited(_tearDownSession(clearUserId: previous));
           }
+
           _myUserId = userId;
         });
     _disposeBag.subscriptions <<
@@ -100,7 +103,7 @@ class _UserPostsSession {
   final UserId userId;
   final ApiClient _apiClient;
   final LocalStore _localStore;
-  final _subject = BehaviorSubject<ValueState<Posts>>.seeded(ValueState.empty());
+  final _subject = BehaviorSubject<ValueState<Posts>>.seeded(const ValueState.empty());
   StreamSubscription<List<LocalPostDto>>? _watchSub;
   Posts? _cachedPosts;
   var _isSyncing = false;
@@ -166,15 +169,18 @@ class _UserPostsSession {
       _subject.value = ValueState.loading(posts);
       return;
     }
-    if (_syncError != null) {
-      _subject.value = ValueState.loadFailed(_syncError!, posts);
+
+    final syncError = _syncError;
+    if (syncError != null) {
+      _subject.value = ValueState.loadFailed(syncError, posts);
       return;
     }
+
     if (posts != null) {
       _subject.value = ValueState.loaded(posts);
       return;
     }
-    _subject.value = ValueState.empty();
+    _subject.value = const ValueState.empty();
   }
 }
 

@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:app/services/backend_client/api_client/dtos/dtos.dart';
 import 'package:app/services/backend_client/realtime/web_socket/websocket_realtime_client.dart';
+import 'package:core/core.dart';
 
 import '../../../support/fakes/api_client_fake.dart';
 import '../../../support/fakes/backend_session_fake.dart';
@@ -144,7 +144,8 @@ class _SocketServer {
         return;
       }
       final header = request.headers.value(HttpHeaders.authorizationHeader);
-      final token = header != null && header.startsWith('Bearer ') ? header.substring('Bearer '.length) : header;
+      final token = header == null ? null : RegExp(r'^Bearer (.+)$').firstMatch(header)?.group(1) ?? header;
+
       final socket = await WebSocketTransformer.upgrade(request);
       self.connectionCount += 1;
       final peer = _Peer(token, socket);
