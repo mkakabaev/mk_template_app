@@ -68,13 +68,14 @@ class _PlatformMonitorExampleState extends State<PlatformMonitorExample> {
       return;
     }
 
-    final subscription = _monitor.snapshots.listen((snapshot) {
-      setState(() {
-        _streamedSnapshot = snapshot;
-        _error = null;
-      });
-    }, onError: _showError);
-    setState(() => _snapshotSubscription = subscription);
+    setState(() {
+      _snapshotSubscription = _monitor.snapshots.listen((snapshot) {
+        setState(() {
+          _streamedSnapshot = snapshot;
+          _error = null;
+        });
+      }, onError: _showError);
+    });
   }
 
   Future<void> _changeInterval(Duration? interval) async {

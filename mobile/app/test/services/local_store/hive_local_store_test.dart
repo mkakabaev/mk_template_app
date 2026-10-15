@@ -3,28 +3,30 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
 
+import 'package:app/services/local_store/hive/hive_adapters.dart';
 import 'package:app/services/local_store/hive/hive_local_store.dart';
 import 'package:app/services/local_store/local_store.dart';
 
 void main() {
   late Directory tempDir;
-  late Box<Object> usersBox;
-  late Box<Object> postsBox;
-  late Box<Object> commentsBox;
+  late IsolatedBox<LocalUserDto> usersBox;
+  late IsolatedBox<LocalPostsByUser> postsBox;
+  late IsolatedBox<LocalCommentsByPost> commentsBox;
   late HiveLocalStore store;
 
   setUp(() async {
     tempDir = await Directory.systemTemp.createTemp('hive_local_store_test_');
-    Hive.init(tempDir.path);
-    usersBox = await Hive.openBox('test_users');
-    postsBox = await Hive.openBox('test_posts');
-    commentsBox = await Hive.openBox('test_comments');
+    await IsolatedHive.init(tempDir.path, isolateNameServer: hiveIsolateNameServer);
+    registerHiveLocalStoreAdapters();
+    usersBox = await IsolatedHive.openBox<LocalUserDto>('test_users');
+    postsBox = await IsolatedHive.openBox<LocalPostsByUser>('test_posts');
+    commentsBox = await IsolatedHive.openBox<LocalCommentsByPost>('test_comments');
     store = HiveLocalStore.forTesting(usersBox: usersBox, postsBox: postsBox, commentsBox: commentsBox);
   });
 
   tearDown(() async {
     await store.close();
-    await Hive.deleteFromDisk();
+    await IsolatedHive.close();
     if (tempDir.existsSync()) {
       await tempDir.delete(recursive: true);
     }

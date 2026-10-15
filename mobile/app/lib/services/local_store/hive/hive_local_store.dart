@@ -1,27 +1,25 @@
 import 'dart:async';
+import 'dart:isolate';
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
-import 'package:hive_ce_flutter/hive_flutter.dart';
+import 'package:hive_ce/hive_ce.dart';
 import 'package:path/path.dart' as p;
 
 import 'package:app/app_runtime.dart';
 import 'package:app/services/local_store/local_store.dart';
 import 'package:core/core.dart';
 
-import 'hive_dto_codecs.dart';
+import 'hive_adapters.dart';
+import 'hive_registrar.g.dart';
 
 class HiveLocalStore with LoggerObject implements LocalStore {
-  static const String _subdirectory = 'local_store_hive';
-  static const String _usersBoxName = 'users';
-  static const String _postsBoxName = 'posts_by_user';
-  static const String _commentsBoxName = 'comments_by_post';
-
   static var _hiveInitialized = false;
 
   final AppRuntime? _appRuntime;
-  final _usersBox = _Box();
-  final _postsBox = _Box();
-  final _commentsBox = _Box();
+  final _usersBox = _Box<LocalUserDto>('users');
+  final _postsBox = _Box<LocalPostsByUser>('posts_by_user');
+  final _commentsBox = _Box<LocalCommentsByPost>('comments_by_post');
   Future<void>? _openFuture;
 
   @override
@@ -31,12 +29,12 @@ class HiveLocalStore with LoggerObject implements LocalStore {
     unawaited(_ensureOpen());
   }
 
-  /// Pre-opened boxes for unit tests (skips [Hive.init] / path logging).
+  /// Pre-opened boxes for unit tests (skips [IsolatedHive.init] / path logging).
   @visibleForTesting
   HiveLocalStore.forTesting({
-    required Box<Object> usersBox,
-    required Box<Object> postsBox,
-    required Box<Object> commentsBox,
+    required IsolatedBox<LocalUserDto> usersBox,
+    required IsolatedBox<LocalPostsByUser> postsBox,
+    required IsolatedBox<LocalCommentsByPost> commentsBox,
   }) : _appRuntime = null,
        _openFuture = Future.value() {
     _usersBox.value = usersBox;
@@ -54,23 +52,19 @@ class HiveLocalStore with LoggerObject implements LocalStore {
   @override
   Future<LocalUserDto?> getUser(String userId) async {
     await _ensureOpen();
-    final raw = _usersBox.value.get(userId);
-    if (raw is! Map) {
-      return null;
-    }
-    return LocalUserDtoHive.fromHiveMap(raw);
+    return _usersBox.value.get(userId);
   }
 
   @override
   Future<void> replaceUser(LocalUserDto user) async {
     await _ensureOpen();
-    await _usersBox.value.put(user.id, user.toHiveMap());
+    await _usersBox.value.put(user.id, user);
   }
 
   @override
   Future<List<LocalUserDto>> getUsers() async {
     await _ensureOpen();
-    return _usersBox.value.values.whereType<Map<dynamic, dynamic>>().map(LocalUserDtoHive.fromHiveMap).toList();
+    return (await _usersBox.value.values).toList();
   }
 
   @override
@@ -78,21 +72,21 @@ class HiveLocalStore with LoggerObject implements LocalStore {
     await _ensureOpen();
     final ids = users.map((user) => user.id).toSet();
     final box = _usersBox.value;
-    final stale = box.keys.where((key) => !ids.contains(key)).toList();
+    final stale = (await box.keys).where((key) => !ids.contains(key)).toList();
     if (stale.isNotEmpty) {
       await box.deleteAll(stale);
     }
     if (users.isEmpty) {
       return;
     }
-    await box.putAll({for (final user in users) user.id: user.toHiveMap()});
+    await box.putAll({for (final user in users) user.id: user});
   }
 
   @override
   Stream<List<LocalPostDto>> watchPostsForUser(String userId) async* {
     await _ensureOpen();
-    yield _readPosts(userId);
-    yield* _postsBox.value.watch(key: userId).map((_) => _readPosts(userId));
+    yield await _readPosts(userId);
+    yield* _postsBox.value.watch(key: userId).asyncMap((_) => _readPosts(userId));
   }
 
   @override
@@ -109,16 +103,16 @@ class HiveLocalStore with LoggerObject implements LocalStore {
     if (posts.isEmpty) {
       await box.delete(userId);
     } else {
-      await box.put(userId, posts.map((p) => p.toHiveMap()).toList());
+      await box.put(userId, LocalPostsByUser(posts));
     }
   }
 
   @override
   Future<void> patchPostLikes({required String postId, required int likesCount, required bool likedByMe}) async {
     await _ensureOpen();
-    for (final key in _postsBox.value.keys) {
+    for (final key in await _postsBox.value.keys) {
       final userId = key.toString();
-      final posts = _readPosts(userId);
+      final posts = await _readPosts(userId);
       final index = posts.indexWhere((post) => post.id == postId);
       if (index < 0) {
         continue;
@@ -132,8 +126,8 @@ class HiveLocalStore with LoggerObject implements LocalStore {
   @override
   Stream<List<LocalCommentDto>> watchCommentsForPost(String postId) async* {
     await _ensureOpen();
-    yield _readComments(postId);
-    yield* _commentsBox.value.watch(key: postId).map((_) => _readComments(postId));
+    yield await _readComments(postId);
+    yield* _commentsBox.value.watch(key: postId).asyncMap((_) => _readComments(postId));
   }
 
   @override
@@ -149,16 +143,16 @@ class HiveLocalStore with LoggerObject implements LocalStore {
     if (comments.isEmpty) {
       await box.delete(postId);
     } else {
-      await box.put(postId, comments.map((c) => c.toHiveMap()).toList());
+      await box.put(postId, LocalCommentsByPost(comments));
     }
   }
 
   @override
   Future<void> patchCommentLikes({required String commentId, required int likesCount, required bool likedByMe}) async {
     await _ensureOpen();
-    for (final key in _commentsBox.value.keys) {
+    for (final key in await _commentsBox.value.keys) {
       final postId = key.toString();
-      final comments = _readComments(postId);
+      final comments = await _readComments(postId);
       final index = comments.indexWhere((comment) => comment.id == commentId);
       if (index < 0) {
         continue;
@@ -172,7 +166,7 @@ class HiveLocalStore with LoggerObject implements LocalStore {
   @override
   Future<void> clearUserData(String userId) async {
     await _ensureOpen();
-    final postIds = _readPosts(userId).map((p) => p.id).toList();
+    final postIds = (await _readPosts(userId)).map((p) => p.id).toList();
     for (final postId in postIds) {
       await _commentsBox.value.delete(postId);
     }
@@ -194,41 +188,71 @@ class HiveLocalStore with LoggerObject implements LocalStore {
       throw StateError('HiveLocalStore requires AppRuntime outside tests');
     }
 
+    final path = p.join(runtime.documentsDirectoryPath, 'local_store_hive');
+    log('Storage: $path');
+
     if (!_hiveInitialized) {
-      Hive.init(p.join(runtime.documentsDirectoryPath, _subdirectory));
+      await IsolatedHive.init(path, isolateNameServer: hiveIsolateNameServer);
+      registerHiveLocalStoreAdapters();
       _hiveInitialized = true;
     }
 
-    _usersBox.value = await Hive.openBox(_usersBoxName);
-    _postsBox.value = await Hive.openBox(_postsBoxName);
-    _commentsBox.value = await Hive.openBox(_commentsBoxName);
-
-    log('Hive path: ${p.join(runtime.documentsDirectoryPath, _subdirectory)}');
+    await _usersBox.open();
+    await _postsBox.open();
+    await _commentsBox.open();
   }
 
-  List<LocalPostDto> _readPosts(String userId) {
-    final raw = _postsBox.value.get(userId);
-    if (raw is! List) {
-      return const [];
-    }
-    return raw.whereType<Map<dynamic, dynamic>>().map(LocalPostDtoHive.fromHiveMap).toList();
+  Future<List<LocalPostDto>> _readPosts(String userId) async {
+    final stored = await _postsBox.value.get(userId);
+    return stored?.posts ?? const [];
   }
 
-  List<LocalCommentDto> _readComments(String postId) {
-    final raw = _commentsBox.value.get(postId);
-    if (raw is! List) {
-      return const [];
-    }
-    return raw.whereType<Map<dynamic, dynamic>>().map(LocalCommentDtoHive.fromHiveMap).toList();
+  Future<List<LocalCommentDto>> _readComments(String postId) async {
+    final stored = await _commentsBox.value.get(postId);
+    return stored?.comments ?? const [];
   }
 }
 
-class _Box {
-  Box<Object>? _value;
+@visibleForTesting
+void registerHiveLocalStoreAdapters() {
+  if (IsolatedHive.isAdapterRegistered(LocalUserDtoAdapter().typeId)) {
+    return;
+  }
+  IsolatedHive.registerAdapters();
+}
+
+@visibleForTesting
+const IsolateNameServer hiveIsolateNameServer = _FlutterIsolateNameServer();
+
+final class _FlutterIsolateNameServer implements IsolateNameServer {
+  const _FlutterIsolateNameServer();
+
+  @override
+  // ignore: avoid-dynamic
+  dynamic lookupPortByName(String name) => ui.IsolateNameServer.lookupPortByName(name);
+
+  @override
+  // ignore: avoid-dynamic
+  bool registerPortWithName(dynamic port, String name) =>
+      ui.IsolateNameServer.registerPortWithName(port as SendPort, name);
+
+  @override
+  bool removePortNameMapping(String name) => ui.IsolateNameServer.removePortNameMapping(name);
+}
+
+class _Box<T> with LoggerObject {
+  IsolatedBox<T>? _value;
+
+  final String name;
+
+  _Box(this.name);
 
   bool get isInitialized => _value != null;
 
-  Box<Object> get value {
+  @override
+  String get logName => 'HiveLocalStore.Box($name)';
+
+  IsolatedBox<T> get value {
     final box = _value;
     if (box == null) {
       throw StateError('Box not initialized');
@@ -236,8 +260,17 @@ class _Box {
     return box;
   }
 
-  set value(Box<Object>? value) {
+  set value(IsolatedBox<T>? value) {
     _value = value;
+  }
+
+  Future<void> open() async {
+    try {
+      _value = await IsolatedHive.openBox<T>(name);
+    } catch (e) {
+      log('Failed to open box: $e', error: e);
+      rethrow;
+    }
   }
 
   Future<void> close() async {

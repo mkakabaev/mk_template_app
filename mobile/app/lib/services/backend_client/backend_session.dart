@@ -48,7 +48,7 @@ class BackendSession {
   FutureResult<void> refreshSession() async {
     final inFlight = _refreshing;
     if (inFlight != null) {
-      return await inFlight;
+      return inFlight;
     }
 
     final future = _refreshTokenOnce();

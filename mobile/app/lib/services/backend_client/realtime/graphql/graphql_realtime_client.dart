@@ -215,10 +215,9 @@ class GraphqlRealtimeClient extends RealtimeClient {
       return;
     }
 
-    final StreamSubscription<QueryResult<Object?>> sub;
-    switch (scope.scope) {
-      case .userPosts:
-        sub = client
+    _activeSubs[scope] = switch (scope.scope) {
+      .userPosts =>
+        client
             .subscribe$UserPostLikes(
               Options$Subscription$UserPostLikes(variables: Variables$Subscription$UserPostLikes(userId: scope.id)),
             )
@@ -226,9 +225,10 @@ class GraphqlRealtimeClient extends RealtimeClient {
               (result) => _onUserPostLikesResult(result, generation),
               onError: (_, _) => unawaited(_failConnection(generation, authRejected: false)),
               onDone: () => unawaited(_failConnection(generation, authRejected: false)),
-            );
-      case .postComments:
-        sub = client
+            ),
+
+      .postComments =>
+        client
             .subscribe$PostCommentLikes(
               Options$Subscription$PostCommentLikes(
                 variables: Variables$Subscription$PostCommentLikes(postId: scope.id),
@@ -238,9 +238,8 @@ class GraphqlRealtimeClient extends RealtimeClient {
               (result) => _onPostCommentLikesResult(result, generation),
               onError: (_, _) => unawaited(_failConnection(generation, authRejected: false)),
               onDone: () => unawaited(_failConnection(generation, authRejected: false)),
-            );
-    }
-    _activeSubs[scope] = sub;
+            ),
+    };
   }
 
   void _onUserPostLikesResult(QueryResult<Subscription$UserPostLikes> result, int generation) {

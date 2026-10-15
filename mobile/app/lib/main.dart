@@ -48,15 +48,14 @@ void _installUncaughtErrorLogging() {
     }
   };
 
-  // The binding reports platform errors through [FlutterError.onError], which logs them.
-  // When that hook is missing, record the error here. Returning true marks it handled.
+  // Root-isolate errors are not forwarded to [FlutterError.onError], so log them here.
+  // An earlier handler still runs; its return value decides the engine fallback.
   final previousPlatformOnError = PlatformDispatcher.instance.onError;
   PlatformDispatcher.instance.onError = (error, stack) {
-    if (previousPlatformOnError != null) {
-      previousPlatformOnError(error, stack);
-      return true;
-    }
     AppLog.error(error, stack);
+    if (previousPlatformOnError != null) {
+      return previousPlatformOnError(error, stack);
+    }
     return true;
   };
 }
