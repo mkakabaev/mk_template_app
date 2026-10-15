@@ -148,7 +148,7 @@ class _SocketServer {
 
       final socket = await WebSocketTransformer.upgrade(request);
       self.connectionCount += 1;
-      final peer = _Peer(token, socket);
+      final peer = _Peer.attach(token, socket);
       if (self._waiters.isNotEmpty) {
         self._waiters.removeAt(0).complete(peer);
       } else {
@@ -171,7 +171,14 @@ class _SocketServer {
 }
 
 class _Peer {
-  _Peer(this.token, this._socket) {
+  static _Peer attach(String? token, WebSocket socket) => _Peer._(token, socket);
+
+  final String? token;
+  final WebSocket _socket;
+  final _buffered = <String>[];
+  final _waiters = <Completer<String>>[];
+
+  _Peer._(this.token, this._socket) {
     _socket.listen((data) {
       final text = data is String ? data : utf8.decode(data as List<int>);
       if (_waiters.isNotEmpty) {
@@ -181,11 +188,6 @@ class _Peer {
       }
     }, onError: (_, _) {});
   }
-
-  final String? token;
-  final WebSocket _socket;
-  final _buffered = <String>[];
-  final _waiters = <Completer<String>>[];
 
   Future<String> nextMessage() {
     if (_buffered.isNotEmpty) {

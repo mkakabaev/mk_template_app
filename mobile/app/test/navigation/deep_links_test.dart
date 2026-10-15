@@ -156,6 +156,8 @@ void main() {
       controller.add(Uri.parse('mk-app://sign-in'));
       await Future<void>.delayed(Duration.zero);
       expect(signIn.goCount, 2);
+
+      await controller.close();
     });
   });
 }

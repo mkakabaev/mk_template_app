@@ -112,7 +112,7 @@ class _GraphqlSocketServer {
           return protocols.isNotEmpty ? protocols.first : null;
         },
       );
-      final peer = _GraphqlPeer(socket);
+      final peer = _GraphqlPeer.attach(socket);
       if (self._waiters.isNotEmpty) {
         self._waiters.removeAt(0).complete(peer);
       } else {
@@ -135,17 +135,19 @@ class _GraphqlSocketServer {
 }
 
 class _GraphqlPeer {
-  _GraphqlPeer(this._socket) {
+  static _GraphqlPeer attach(WebSocket socket) => _GraphqlPeer._(socket);
+
+  final WebSocket _socket;
+  final _messages = <String>[];
+  final _waiters = <Completer<void>>[];
+
+  _GraphqlPeer._(this._socket) {
     _socket.listen((data) {
       final text = data is String ? data : utf8.decode(data as List<int>);
       _messages.add(text);
       _notify();
     }, onError: (_, _) {});
   }
-
-  final WebSocket _socket;
-  final _messages = <String>[];
-  final _waiters = <Completer<void>>[];
 
   Future<void> close([int? code]) => _socket.close(code);
 

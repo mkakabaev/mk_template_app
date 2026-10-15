@@ -17,7 +17,7 @@ packages:
     source: path
     version: "0.0.0"
   analyzer:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
       name: analyzer
       sha256: "61c04d0c1bfed555c681ea079519933f071a5a026578ff73c4ff0df2d3462e5e"
@@ -685,14 +685,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.20.0"
-  hive_ce_flutter:
-    dependency: "direct main"
+  hive_ce_generator:
+    dependency: "direct dev"
     description:
-      name: hive_ce_flutter
-      sha256: "2677e95a333ff15af43ccd06af7eb7abbf1a4f154ea071997f3de4346cae913a"
+      name: hive_ce_generator
+      sha256: "69800cb5e9bde43d457d24d38c20f458cf95b122c25ba04cfe9519578f31548d"
       url: "https://pub.dev"
     source: hosted
-    version: "2.3.4"
+    version: "1.11.2"
   hooks:
     dependency: transitive
     description:
@@ -964,20 +964,16 @@ packages:
   mk_kit:
     dependency: "direct main"
     description:
-      path: "."
-      ref: main
-      resolved-ref: a16e3dbb59a3269afe03adbb37d33a01f719ca69
-      url: "https://github.com/mkakabaev/mk_kit.git"
-    source: git
+      path: "../../../mk_kit"
+      relative: true
+    source: path
     version: "0.0.1"
   mk_kit_storage:
     dependency: "direct main"
     description:
-      path: storage
-      ref: main
-      resolved-ref: a16e3dbb59a3269afe03adbb37d33a01f719ca69
-      url: "https://github.com/mkakabaev/mk_kit.git"
-    source: git
+      path: "../../../mk_kit/storage"
+      relative: true
+    source: path
     version: "0.0.0"
   mockito:
     dependency: transitive

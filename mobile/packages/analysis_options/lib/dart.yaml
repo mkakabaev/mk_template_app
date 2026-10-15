@@ -6,8 +6,13 @@ formatter:
 
 linter:
   rules:
+    cancel_subscriptions: true
+    close_sinks: true
     prefer_const_constructors: true
+    prefer_const_literals_to_create_immutables: true
     discarded_futures: true
+    unawaited_futures: true
+    unnecessary_await_in_return: true
 
 analyzer:
   language:

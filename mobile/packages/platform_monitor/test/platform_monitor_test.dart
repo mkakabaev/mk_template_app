@@ -23,6 +23,7 @@ void main() {
     expect(bridge.snapshotRequests, 1);
 
     await monitor.dispose();
+    await bridge.close();
   });
 
   test('validates and forwards sampling intervals', () async {
@@ -34,6 +35,7 @@ void main() {
     expect(() => monitor.setSamplingInterval(const Duration(milliseconds: 100)), throwsRangeError);
 
     await monitor.dispose();
+    await bridge.close();
   });
 
   test('forwards native callbacks to a broadcast stream', () async {
@@ -49,6 +51,7 @@ void main() {
     expect(bridge.requestedMessage, 'ping');
     await monitor.dispose();
     expect(bridge.handler, isNull);
+    await bridge.close();
   });
 
   test('exposes one shared snapshot stream and rejects work after dispose', () async {
@@ -59,11 +62,12 @@ void main() {
     expect(bridge.watchRequests, 1);
     await monitor.dispose();
     expect(monitor.getSnapshot, throwsStateError);
+    await bridge.close();
   });
 }
 
 class _FakeBridge implements PlatformMonitorBridge {
-  final StreamController<PlatformSnapshot> _snapshots = StreamController<PlatformSnapshot>.broadcast();
+  final _snapshots = StreamController<PlatformSnapshot>.broadcast();
 
   int snapshotRequests = 0;
   int watchRequests = 0;
@@ -72,6 +76,8 @@ class _FakeBridge implements PlatformMonitorBridge {
   NativeMessageHandler? handler;
 
   Stream<PlatformSnapshot> get snapshots => _snapshots.stream;
+
+  Future<void> close() => _snapshots.close();
 
   @override
   Future<PlatformSnapshot> getSnapshot() async {

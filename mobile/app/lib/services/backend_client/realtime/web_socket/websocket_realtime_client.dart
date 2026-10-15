@@ -21,9 +21,8 @@ class WebSocketRealtimeClient extends RealtimeClient {
   final ClientDeviceTag? _deviceTag;
   final _events = PublishSubject<LikeEventDto>();
   final _subscriptions = <_LikeScope>{};
-
   StreamSubscription<BackendCredentials?>? _credentialsSub;
-  StreamSubscription<Object?>? _messages;
+  StreamSubscription<Object?>? _messagesSubscription; // ignore: cancel_subscriptions
   IOWebSocketChannel? _channel;
   Timer? _reconnectTimer;
   String? _token;
@@ -143,7 +142,7 @@ class WebSocketRealtimeClient extends RealtimeClient {
 
     final channel = IOWebSocketChannel.connect(_realtimeUrlString, headers: headers);
     _channel = channel;
-    _messages = channel.stream.listen(
+    _messagesSubscription = channel.stream.listen(
       _onData,
       onError: (_, _) => _onSocketEnded(generation, authRejected: false),
       onDone: () => _onSocketEnded(generation, authRejected: channel.closeCode == _policyViolationCloseCode),
@@ -256,9 +255,8 @@ class WebSocketRealtimeClient extends RealtimeClient {
 
   Future<void> _closeChannel() async {
     _ready = false;
-    final messages = _messages;
-    final channel = _channel;
-    _messages = null;
+    final (messages, channel) = (_messagesSubscription, _channel);
+    _messagesSubscription = null;
     _channel = null;
     await messages?.cancel();
     await channel?.sink.close();
