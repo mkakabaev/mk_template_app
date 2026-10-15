@@ -52,7 +52,7 @@ class HiveLocalStore with LoggerObject implements LocalStore {
   @override
   Future<LocalUserDto?> getUser(String userId) async {
     await _ensureOpen();
-    return await _usersBox.value.get(userId);
+    return _usersBox.value.get(userId);
   }
 
   @override
@@ -92,7 +92,7 @@ class HiveLocalStore with LoggerObject implements LocalStore {
   @override
   Future<List<LocalPostDto>> getPostsForUser(String userId) async {
     await _ensureOpen();
-    return await _readPosts(userId);
+    return _readPosts(userId);
   }
 
   @override
@@ -133,7 +133,7 @@ class HiveLocalStore with LoggerObject implements LocalStore {
   @override
   Future<List<LocalCommentDto>> getCommentsForPost(String postId) async {
     await _ensureOpen();
-    return await _readComments(postId);
+    return _readComments(postId);
   }
 
   @override
@@ -228,9 +228,11 @@ final class _FlutterIsolateNameServer implements IsolateNameServer {
   const _FlutterIsolateNameServer();
 
   @override
+  // ignore: avoid-dynamic
   dynamic lookupPortByName(String name) => ui.IsolateNameServer.lookupPortByName(name);
 
   @override
+  // ignore: avoid-dynamic
   bool registerPortWithName(dynamic port, String name) =>
       ui.IsolateNameServer.registerPortWithName(port as SendPort, name);
 
