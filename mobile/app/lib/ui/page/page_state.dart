@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mk_kit/mk_kit.dart';
 
@@ -57,7 +58,7 @@ abstract class PageState<T extends StatefulWidget, BLOC extends PageBloc<BLOC_ST
         host: host,
         child: useBlocSelectors
             ? buildPage(context)
-            // ignore_for_file: avoid-empty-build-when
+            // ignore: avoid-empty-build-when
             : BlocBuilder(bloc: bloc, builder: (context, _) => buildPage(context)),
       ),
     );

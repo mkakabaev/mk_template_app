@@ -1,5 +1,6 @@
-import 'package:app/features/users/users.dart';
 import 'package:equatable/equatable.dart';
+
+import 'package:app/features/users/users.dart';
 
 import 'post_id.dart';
 

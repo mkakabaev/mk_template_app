@@ -9,9 +9,6 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'MK Template App';
-
-  @override
   String get settings => 'Settings';
 
   @override
@@ -118,4 +115,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goHome => 'Go home';
+
+  @override
+  String get noInternet => 'No internet connection';
+
+  @override
+  String get imageNotFound => 'Image not found';
+
+  @override
+  String get imageNotLoaded => 'Couldn\'t load image';
 }

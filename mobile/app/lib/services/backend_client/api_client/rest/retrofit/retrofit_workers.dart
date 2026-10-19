@@ -1,8 +1,10 @@
 import 'dart:convert';
 
-import 'package:core/core.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' as foundation;
+
+import 'package:dio/dio.dart';
+
+import 'package:core/core.dart';
 
 import '../../dtos/error_dto.dart';
 
@@ -92,7 +94,7 @@ Future<R> compute<M, R>(foundation.ComputeCallback<M, R> callback, M message) as
 
   // if the  message if it's a Map<String, dynamic>
   if (message is Map<String, dynamic>) {
-    final stopwatch = MyStopwatch();
+    final stopwatch = AppStopwatch();
     final worker = _decoderWorker.resolvedWorker ??= await _decoderWorker.futureWorker;
     final result = await worker.process(_DeserializationRequest(data: message, wrapToDtoFactory: callback));
     stopwatch.stop("RETROFIT DESERIALIZE: ${result.runtimeType}, max active requests: ${worker.maxActiveRequests}");
@@ -101,7 +103,7 @@ Future<R> compute<M, R>(foundation.ComputeCallback<M, R> callback, M message) as
 
   // Serialization otherwise
   {
-    final stopwatch = MyStopwatch();
+    final stopwatch = AppStopwatch();
     final worker = _encoderWorker.resolvedWorker ??= await _encoderWorker.futureWorker;
     final result = await worker.process(_SerializeDtoRequest(data: message, dtoToWrapFactory: callback));
     stopwatch.stop("RETROFIT SERIALIZE: ${message.runtimeType}, max active requests: ${worker.maxActiveRequests}");

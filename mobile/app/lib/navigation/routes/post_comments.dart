@@ -2,10 +2,10 @@ import 'package:app/di/di.dart';
 import 'package:app/features/comments/comments_ui.dart';
 import 'package:app/features/posts/posts.dart';
 
-import '../my_route.dart';
+import '../route.dart';
 
 @lazySingleton
-class PostCommentsRoute extends MyRoute {
+class PostCommentsRoute extends AppRoute {
   PostCommentsRoute()
     : super(
         name: 'PostCommentsRoute',

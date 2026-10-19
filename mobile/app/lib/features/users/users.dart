@@ -8,5 +8,4 @@ export 'domain/entities/users.dart';
 export 'domain/use_cases/get_my_user.dart';
 export 'domain/use_cases/observe_my_user.dart';
 export 'domain/use_cases/observe_user.dart';
-export 'domain/use_cases/observe_users.dart';
 export 'domain/use_cases/reload_my_user.dart';

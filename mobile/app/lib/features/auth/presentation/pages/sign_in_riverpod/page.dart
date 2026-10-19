@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/di/di.dart';
@@ -68,7 +69,7 @@ class _SignInPageRiverpodState extends RiverpodPageState<SignInPageRiverpod> {
                     final validation = ref.watch(
                       signInPageRiverpodProvider.select((state) => state.usernameValidation),
                     );
-                    return MyTextField(
+                    return AppTextField(
                       controller: _usernameController,
                       role: .username,
                       label: l10n.username,
@@ -82,7 +83,7 @@ class _SignInPageRiverpodState extends RiverpodPageState<SignInPageRiverpod> {
                     final validation = ref.watch(
                       signInPageRiverpodProvider.select((state) => state.passwordValidation),
                     );
-                    return MyTextField(
+                    return AppTextField(
                       controller: _passwordController,
                       role: .password,
                       label: l10n.password,
@@ -98,7 +99,7 @@ class _SignInPageRiverpodState extends RiverpodPageState<SignInPageRiverpod> {
                         (state) => (canSubmit: state.canSubmit, isSubmitting: state.isSubmitting),
                       ),
                     );
-                    return MyButton(
+                    return Button(
                       title: l10n.signIn,
                       isEnabled: submit.canSubmit,
                       showProgress: submit.isSubmitting,
@@ -111,7 +112,7 @@ class _SignInPageRiverpodState extends RiverpodPageState<SignInPageRiverpod> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(l10n.dontHaveAccount),
-                    MyButton.secondary(title: l10n.signUp, onTap: _signUp, margin: const EdgeInsets.only(left: 4)),
+                    Button.secondary(title: l10n.signUp, onTap: _signUp, margin: const EdgeInsets.only(left: 4)),
                   ],
                 ),
 

@@ -38,7 +38,7 @@ class AuthRepositoryImpl with LoggerObject, DescriptionProvider implements AuthR
     // Auto sign-out on session-ending unauthorized (refused refresh).
     _disposeBag.subscriptions <<
         _backendSession.errors.listen((error) {
-          if (error.type == MyErrorType.unauthorized) {
+          if (error.isType(.unauthorized)) {
             unawaited(signOut());
           }
         });
@@ -191,7 +191,7 @@ class AuthRepositoryImpl with LoggerObject, DescriptionProvider implements AuthR
   FutureResult<CredentialsHint> getCredentialsHint() async {
     final result = await _apiClient.getCredentialsHint();
     if (result.isError) {
-      return Result.error(MyError("Unable to get credentials hint: ${result.requiredError}"));
+      return Result.error(AppError("Unable to get credentials hint: ${result.requiredError}"));
     }
     final dto = result.requiredValue;
     return Result.value(CredentialsHint(username: dto.username, password: dto.password));

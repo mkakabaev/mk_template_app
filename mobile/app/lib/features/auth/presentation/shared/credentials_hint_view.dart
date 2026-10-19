@@ -39,7 +39,7 @@ class CredentialsHintView extends StatelessWidget {
             Expanded(
               child: Text(failure.message, style: TextStyle(color: Theme.of(context).colorScheme.error)),
             ),
-            if (onReload != null) MyButton.secondary(title: l10n.reload, isEnabled: !isSubmitting, onTap: onReload),
+            if (onReload != null) Button.secondary(title: l10n.reload, isEnabled: !isSubmitting, onTap: onReload),
           ],
         ),
       );
@@ -58,9 +58,9 @@ class CredentialsHintView extends StatelessWidget {
             spacing: 8,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              MyButton.secondary(title: l10n.insert, isEnabled: !isSubmitting, onTap: onInsert),
+              Button.secondary(title: l10n.insert, isEnabled: !isSubmitting, onTap: onInsert),
               if (onReload != null)
-                MyButton.secondary(
+                Button.secondary(
                   title: l10n.reload,
                   isEnabled: !isSubmitting,
                   showProgress: hint.isLoading,

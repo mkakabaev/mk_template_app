@@ -7,6 +7,13 @@
         }
     ],
     "settings": {
+        "workbench.colorCustomizations": {
+            "titleBar.activeBackground": "#6c75a2",
+            "titleBar.activeForeground": "#ffffff",
+            "titleBar.inactiveForeground": "#ffffff7f",
+            "titleBar.border": "#6c75a200",
+            "titleBar.inactiveBackground": "#6c75a2"
+        },
         // Backend Python: point Pylance/debugpy at the local venv so imports like uvicorn resolve.
         "python.defaultInterpreterPath": "${workspaceFolder}/backend/.venv/bin/python",
         "python.terminal.activateEnvironment": true,
@@ -16,21 +23,16 @@
         "python.analysis.autoSearchPaths": true,
         "python.analysis.diagnosticMode": "workspace",
         "task.allowAutomaticTasks": "on",
-        "workbench.colorCustomizations": {
-            "titleBar.activeBackground": "#6c75a2",
-            "titleBar.activeForeground": "#ffffff",
-            "titleBar.inactiveForeground": "#ffffff7f",
-            "titleBar.border": "#6c75a200",
-            "titleBar.inactiveBackground": "#6c75a2"
-        },
         "markdown.validate.enabled": true,
         "markdown.validate.fileLinks.enabled": "warning",
         "markdown.validate.fragmentLinks.enabled": "warning",
         "terminal.integrated.cwd": "${workspaceFolder}/mobile/app",
+        "search.followSymlinks": false,
         "search.exclude": {
             ".venv/lib": true,
             "**/backend/.venv": true,
             "**/mobile/app/build": true,
+            "**/mobile/app/ios": true,
             "**/.dart_tool": true,
             "**/.github-runner": true,
             "**/image_processor/third_party": true,
@@ -40,9 +42,10 @@
         },
         "cSpell.words": [
             "parameterless",
-            "paramless",
             "codegen",
             "closables",
+            "fvmrc",
+            "dedupe"
         ],
         "cSpell.ignorePaths": [
             "*apple-app-site-association*",
@@ -64,14 +67,14 @@
                     "m"
                 ]
             },
-            // {
-            //     "label": "Flutter",
-            //     "regex": "^package:flutter/.*$",
-            //     "order": 10,
-            //     "regexFlags": [
-            //         "m"
-            //     ]
-            // },
+            {
+                "label": "Flutter",
+                "regex": "^package:flutter/.*$",
+                "order": 10,
+                "regexFlags": [
+                    "m"
+                ]
+            },
             {
                 "label": "Package imports that are NOT app/core",
                 "regex": "^package:(?!(?:app|core)/).*$",
@@ -97,5 +100,19 @@
                 ]
             }
         ],
+        "commandOnAllFiles.commands": {
+            "Dart: Sort Imports": {
+                "command": "dartimportsorter.sortImports",
+                "includeFileExtensions": [
+                    ".dart"
+                ],
+                "excludeFiles": [
+                    { "regex": "/l10n/generated/" },
+                    { "regex": "injectable\\.config\\.dart$" },
+                    { "regex": "\\.graphql\\.dart$" },
+                    { "regex": "\\.g\\.dart$" }
+                ]
+            }
+        }
     }
 }

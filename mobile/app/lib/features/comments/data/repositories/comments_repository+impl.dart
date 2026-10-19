@@ -99,7 +99,7 @@ class _CommentsSession {
   StreamSubscription<List<LocalCommentDto>>? _watchSub;
   Comments? _cached;
   var _isSyncing = false;
-  MyError? _syncError;
+  AppError? _syncError;
   Completer<ValueState<Comments>>? _reloadCompleter;
 
   ValueStream<ValueState<Comments>> get valueStream => _subject.stream;
@@ -143,7 +143,7 @@ class _CommentsSession {
         _cached = Comments(items: local.map((e) => e.toComment()).sortedById());
       }
     } catch (e) {
-      _syncError = MyError.from(e);
+      _syncError = AppError.from(e);
     } finally {
       _isSyncing = false;
       _emit();

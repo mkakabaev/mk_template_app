@@ -8,13 +8,13 @@ alwaysApply: false
 
 Declare class members in this order. Do not put the constructor above fields.
 
-1. **Static** constants / fields / methods (if any)
+1. **Static constants / fields** (if any)
 2. **Instance fields** (including `late` / `final` / private)
-3. **Getters / props** (e.g. `logName`, `valueStream`, Equatable `props`)
+3. **Getters / props**, static and instance (e.g. `logName`, `valueStream`, Equatable `props`)
 4. **Constructors** (generative, then named / factory)
 5. **`dispose` / `close`** (last among methods)
-6. **Public methods**
-7. **Private methods**
+6. **Public methods**, static and instance
+7. **Private methods**, static and instance
 
 ```dart
 // ✅ GOOD
@@ -36,8 +36,10 @@ class CommentsRepositoryImpl {
   Future<void> _clearSessions() async { /* ... */ }
 }
 
-// ❌ BAD — constructor before fields
+// ❌ BAD — constructor or static method before fields
 class CommentsRepositoryImpl {
+  static void _clearSessions() { /* ... */ }
+
   CommentsRepositoryImpl(this._apiClient, this._localStore) { /* ... */ }
 
   final ApiClient _apiClient;
@@ -47,6 +49,7 @@ class CommentsRepositoryImpl {
 
 Notes:
 
+- Static methods stay with public or private methods. Static getters and props stay with other getters. Only static constants and fields go above instance fields.
 - Initializing formal parameters (`this._apiClient`) are fine; the **field declarations** still sit above the constructor body.
 - `late final` fields that are assigned in the constructor are still **declared** above it.
 - Prefer matching this order in new code and when touching a class; do not mass-reorder unrelated files in the same change.

@@ -2,11 +2,11 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:app/services/backend_client/api_client/dtos/dtos.dart';
 import 'package:app/services/backend_client/realtime/graphql/graphql_realtime_client.dart';
+import 'package:core/core.dart';
 
 import '../../../support/fakes/api_client_fake.dart';
 import '../../../support/fakes/backend_session_fake.dart';

@@ -1,5 +1,5 @@
-import 'package:core/core.dart';
 import 'package:app/di/di.dart';
+import 'package:core/core.dart';
 
 import '../entities/sign_up_request.dart';
 import '../repositories/auth_repository.dart';

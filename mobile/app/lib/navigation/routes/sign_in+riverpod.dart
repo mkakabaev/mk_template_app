@@ -1,10 +1,10 @@
 import 'package:app/di/di.dart';
 import 'package:app/features/auth/auth_ui.dart';
 
-import '../my_route.dart';
+import '../route.dart';
 
 @lazySingleton
-class SignInRiverpodRoute extends MyRoute {
+class SignInRiverpodRoute extends AppRoute {
   SignInRiverpodRoute()
     : super(name: 'SignInRiverpodRoute', path: '/sign-in-riverpod', builder: (_, _) => const SignInPageRiverpod());
 

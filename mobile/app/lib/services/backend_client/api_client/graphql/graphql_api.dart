@@ -5,9 +5,9 @@ import 'package:http/http.dart' as http;
 
 import 'package:core/core.dart';
 
+import '../../../networking/error_mappers.dart';
 import '../../client_device_tag.dart';
 import '../dtos/dtos.dart';
-import '../error_mapper.dart';
 
 import 'graphql_dtos/credentials_hint.graphql.dart';
 import 'graphql_dtos/login.graphql.dart';
@@ -30,7 +30,7 @@ class GraphqlApi {
   GraphqlApi({
     required String endpoint,
     required String? Function() readAccessToken,
-    required Future<MyError?> Function() refreshSession,
+    required Future<AppError?> Function() refreshSession,
     required ClientDeviceTag? deviceTag,
   }) : _client = GraphQLClient(
          cache: GraphQLCache(store: InMemoryStore()),
@@ -276,7 +276,7 @@ class GraphqlApi {
     _check(result);
     final data = result.parsedData;
     if (data == null) {
-      throw MyError('Empty GraphQL response');
+      throw AppError('Empty GraphQL response');
     }
     return data;
   }
@@ -286,7 +286,7 @@ class GraphqlApi {
     _check(result);
     final data = result.data;
     if (data == null) {
-      throw MyError('Empty GraphQL response');
+      throw AppError('Empty GraphQL response');
     }
     return data;
   }
@@ -306,22 +306,22 @@ class GraphqlApi {
   Never _throwOperation(OperationException exception) {
     final link = exception.linkException;
     if (link is NetworkException) {
-      throw MyError.offline(link.message ?? 'No connection');
+      throw AppError.network(link.message ?? 'No connection');
     }
     if (link is ServerException) {
       final original = link.originalException;
       if (original is http.ClientException) {
-        throw MyError.offline(original.message);
+        throw AppError.network(original.message);
       }
-      throw MyError.network('$original');
+      throw AppError.network('$original');
     }
     if (link != null) {
-      throw MyError.network('$link');
+      throw AppError.network('$link');
     }
 
     final errors = exception.graphqlErrors;
     if (errors.isEmpty) {
-      throw MyError('$exception');
+      throw AppError('$exception');
     }
     final error = errors.first;
     final extensions = error.extensions;
@@ -329,9 +329,9 @@ class GraphqlApi {
     final rawMessage = extensions?['message'];
     final message = rawMessage is String ? rawMessage : error.message;
     if (code is String) {
-      throw errorFromApiCode(code, message);
+      throw fromApiCode(code, message);
     }
-    throw MyError(message);
+    throw AppError(message);
   }
 
   SignInResponseDto _session({
@@ -350,7 +350,7 @@ class _SkipTokenRefresh extends ContextEntry {
 }
 
 class _RefreshFailureEntry extends ContextEntry {
-  final MyError error;
+  final AppError error;
 
   const _RefreshFailureEntry(this.error);
 
@@ -359,7 +359,7 @@ class _RefreshFailureEntry extends ContextEntry {
 }
 
 class _TokenRefreshLink extends Link {
-  final Future<MyError?> Function() refreshSession;
+  final Future<AppError?> Function() refreshSession;
 
   _TokenRefreshLink({required this.refreshSession});
 
@@ -367,7 +367,7 @@ class _TokenRefreshLink extends Link {
   Stream<Response> request(Request request, [NextLink? forward]) async* {
     final next = forward;
     if (next == null) {
-      throw MyError('No next link');
+      throw AppError('No next link');
     }
 
     if (request.context.entry<_SkipTokenRefresh>() != null) {

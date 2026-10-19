@@ -1,15 +1,14 @@
+import 'package:app/ui/ui.dart';
 import 'package:core/core.dart';
 
-import 'package:app/ui/ui.dart';
-
 class RecordingPageHost implements PageHost {
-  final errors = <MyError>[];
+  final errors = <AppError>[];
   var hideErrorCount = 0;
   var dropFocusCount = 0;
   bool isTopmostValue = true;
 
   @override
-  void showError(MyError error) => errors.add(error);
+  void showError(AppError error, {bool isOffline = false}) => errors.add(error);
 
   @override
   void hideErrors() => hideErrorCount++;

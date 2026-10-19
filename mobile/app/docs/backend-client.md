@@ -12,7 +12,7 @@ HTTP and realtime under `lib/services/backend_client/`. Repositories depend on `
 | `api_client/rest/`                                      | Dio + Retrofit. Bearer interceptor. `@Auth()` marks protected calls                |
 | `api_client/graphql/`                                   | `graphql` client. Generated operations under `graphql_dtos/`, plus two raw queries |
 | `api_client/dtos/`                                      | Wire DTOs. Not feature entities                                                    |
-| `api_client/error_mapper.dart`                          | Backend `code` → `MyError` for REST bodies and GraphQL `extensions`                |
+| `lib/services/networking/error_mappers.dart`            | `fromApiCode` / `fromHttpResponse` → `AppError`. Shared with image loading          |
 | `realtime/realtime_client.dart`                         | Like-subscription port (`likeChanges`, subscribe / unsubscribe)                    |
 | `realtime/web_socket/`                                  | Custom `/ws` JSON protocol                                                         |
 | `realtime/graphql/`                                     | `graphql-transport-ws` subscriptions                                               |
@@ -33,7 +33,7 @@ HTTP and realtime under `lib/services/backend_client/`. Repositories depend on `
 
 ## Device tag
 
-Settings stores an optional device tag in preferences (`settings.device_tag`, empty by default). When it is non-empty, REST, GraphQL HTTP, and both socket upgrades send `X-Device-Tag`. The backend appends it to client addresses in the access log and realtime logs (`127.0.0.1:55391 [kitchen]`). An empty tag leaves those lines unchanged. An open socket keeps the tag from its handshake until the next reconnect.
+Settings stores an optional device tag in preferences (`settings.device_tag`, empty by default) and writes the same value onto `ClientDeviceTag`. When it is non-empty, REST, GraphQL HTTP, and both socket upgrades send `X-Device-Tag`. The holder strips control characters, trims, and caps the tag at 64 characters. The backend appends it to client addresses in the access log and realtime logs (`127.0.0.1:55391 [kitchen]`). An empty tag leaves those lines unchanged. An open socket keeps the tag from its handshake until the next reconnect.
 
 ## Session
 
@@ -95,7 +95,7 @@ REST DTOs are json_serializable. Retrofit uses `Parser.FlutterCompute`; `retrofi
 - A feature does not refresh, attach headers, or persist tokens. Call `ApiClient`; expired access tokens retry inside the client.
 - A new HTTP method is added to `ApiClient` and both implementations. Protected REST methods get `@Auth()`. GraphQL operations get a `.graphql` document (or a raw document, following `me` / `userPosts`).
 - A new like scope is added to `RealtimeClient` and both socket implementations.
-- Error `code` values go through `errorFromApiCode`, not a second mapper.
+- Error `code` values go through `fromApiCode`, HTTP statuses through `fromHttpResponse`. Both live in `services/networking/error_mappers.dart`.
 
 ## Tests
 

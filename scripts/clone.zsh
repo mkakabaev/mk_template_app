@@ -145,9 +145,16 @@ renaming_files() {
         "mobile/packages/platform_monitor/android/src/test/kotlin"
         "mobile/packages/platform_monitor/example/android/app/src/main/kotlin"
     )
+    local old_vendor_path="com/kakabaev"
+    local new_package_path="${(j:/:)bundle_id_parts}"
     for kotlin_root in "${kotlin_roots[@]}"; do
-        _rename_file "$kotlin_root" "com/kakabaev/$old_project_name/" "${(j:/:)bundle_id_parts}"
-        _delete_file "$kotlin_root/com/kakabaev"
+        _rename_file "$kotlin_root" "$old_vendor_path/$old_project_name/" "$new_package_path"
+        # The old package directory is already removed by _rename_file.
+        # Drop the vendor tree only when the new package left it; otherwise
+        # the moved sources still live under com/kakabaev.
+        if [[ "$new_package_path" != "$old_vendor_path" && "$new_package_path" != "$old_vendor_path"/* ]]; then
+            _delete_file "$kotlin_root/$old_vendor_path"
+        fi
     done
 
     # check if we renamed all template identity leftovers

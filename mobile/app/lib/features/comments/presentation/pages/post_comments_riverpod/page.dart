@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/di/di.dart';
@@ -75,7 +76,7 @@ class _PostCommentsPageRiverpodState extends RiverpodPageState<PostCommentsPageR
   }
 
   Widget _buildBody(BuildContext context, AsyncValue<ValueState<Comments>> asyncComments) {
-    var error = asyncComments.asError?.myError;
+    var error = asyncComments.asError?.appError;
 
     if (asyncComments.value case ValueState(value: final comments, error: final e)) {
       if (comments != null) {
@@ -87,10 +88,10 @@ class _PostCommentsPageRiverpodState extends RiverpodPageState<PostCommentsPageR
     }
 
     if (error != null) {
-      return MyErrorWidget(error: error, onRetry: _reload);
+      return ErrorPlate(error: error, onRetry: _reload);
     }
 
-    return const MyLoadingWidget();
+    return const LoadingPlate();
   }
 
   Widget _buildComments(BuildContext context, Comments comments) {

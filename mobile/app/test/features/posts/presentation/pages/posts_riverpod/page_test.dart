@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -13,8 +14,8 @@ import 'package:app/features/posts/domain/entities/posts.dart';
 import 'package:app/features/posts/domain/use_cases/observe_posts_for_user.dart';
 import 'package:app/features/posts/domain/use_cases/reload_posts_for_user.dart';
 import 'package:app/features/posts/presentation/pages/posts_riverpod/page.dart';
-import 'package:app/features/users/users_ui.dart';
 import 'package:app/features/users/users.dart';
+import 'package:app/features/users/users_ui.dart';
 import 'package:app/navigation/routes/post_comments+riverpod.dart';
 import 'package:app/ui/ui.dart';
 import 'package:core/core.dart';
@@ -95,7 +96,7 @@ void main() {
     expect(reload.calls, 1);
     expect(reload.lastUserId, UserId.fromWire('1'));
     expect(host.hideErrorCount, 1);
-    expect(find.byType(MyLoadingWidget), findsOneWidget);
+    expect(find.byType(LoadingPlate), findsOneWidget);
   });
 
   testWidgets('loads posts and the avatar for a passed user id', (tester) async {
@@ -130,7 +131,7 @@ void main() {
     posts.add(ValueState.loaded(loadedPosts()));
     await pumpPosts(tester);
 
-    posts.add(ValueState.loadFailed(MyError('stale'), loadedPosts()));
+    posts.add(ValueState.loadFailed(AppError('stale'), loadedPosts()));
     await tester.pump();
 
     expect(host.errors.single.message, 'stale');
@@ -138,7 +139,7 @@ void main() {
   });
 
   testWidgets('shows the error page when the first load fails with no posts', (tester) async {
-    posts.add(ValueState.loadFailed(MyError('down'), null));
+    posts.add(ValueState.loadFailed(AppError('down'), null));
 
     await pumpPosts(tester);
 

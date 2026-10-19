@@ -1,11 +1,11 @@
 import 'package:app/di/di.dart';
 
-import '../my_route.dart';
+import '../route.dart';
 
 import 'posts.dart';
 
 @lazySingleton
-class HomeRoute extends MyRoute {
+class HomeRoute extends AppRoute {
   HomeRoute()
     : super(
         name: 'HomeRoute',

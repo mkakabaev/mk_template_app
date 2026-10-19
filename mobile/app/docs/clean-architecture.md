@@ -16,14 +16,14 @@ Inside a feature the folders are still `presentation` → use cases → own repo
 |---|---|
 | `lib/features/{name}/domain/` | Entities, repository **interfaces**, use cases |
 | `lib/features/{name}/data/` | Repository impls, feature-local DTOs |
-| `lib/features/{name}/presentation/` | `Page` + `PageBloc` (Cubit) |
+| `lib/features/{name}/presentation/` | `Page` + `PageBloc` (Cubit). Some screens also have a Riverpod page (`RiverpodPage` + notifier) |
 | `lib/features/{name}/{name}.dart` | Public API: entities + use cases other modules need (selective; not “export everything”) |
 | `lib/features/{name}/{name}_ui.dart` | Pages, and optionally that feature’s shared widgets. Not blocs or routes |
-| `lib/ui/` | Shared widgets, `PageState` / `PageBloc` / `PageHost` |
-| `lib/navigation/` | GoRouter composition: route ports, auth gate, deep links, transitions |
-| `lib/services/` | HTTP + storage. DTOs and primitives, not domain entities |
+| `lib/ui/` | Shared widgets (`ErrorPlate`, `LoadingPlate`, `AppImage`, theme), `PageState` / `PageBloc` / `PageHost` / `RiverpodPage` |
+| `lib/navigation/` | GoRouter composition: `createAppRouter`, `AppRoute` ports, auth gate, deep links, transitions |
+| `lib/services/` | HTTP, sockets, storage, images, reachability. DTOs and primitives, not domain entities |
 | `lib/di/` | GetIt + injectable. Composition root |
-| Packages workspace `core/` | Dart kernel: `Result`, `MyError`, `ValueState`, `Worker`. No Flutter |
+| Packages workspace `core/` | Dart kernel: `Result`, `AppError`, `ValueState`, `Worker`. No Flutter |
 
 ## Allowed dependencies
 
@@ -67,7 +67,7 @@ The barrel is a convention. The real rule is pages don’t import pages.
 
 ## DI
 
-- GetIt lives at the **composition root**: `main`, `navigation/router.dart`, `createBloc()`, injectable constructors.
+- GetIt lives at the **composition root**: `main`, `navigation/create_router.dart`, `createBloc()`, injectable constructors.
 - Repositories and use cases: constructor injection. Do not `getIt<T>()` inside a repository body.
 - Page blocs are **not** registered; `PageState.createBloc()` constructs them (page-scoped). Injecting use cases into that factory is preferred over `getIt` inside the cubit; either is style, not a module-boundary break.
 - Routes as GetIt lazy singletons are the navigation port for now.
@@ -78,7 +78,7 @@ Map HTTP DTOs to entities in **feature data**, not in `lib/services/backend_clie
 
 ## Result
 
-`FutureResult<T>` is `Future<Result<T>>`. Loaders **complete** with `Result.error(...)`. Never `FutureResult.error` (that is `Future.error` and skips `ValueStateLoadFailed`).
+`FutureResult<T>` is `Future<Result<T>>`. Loaders **complete** with `Result.error(AppError(...))`. `ValueStateHost` turns that into `ValueStateLoadFailed`. A thrown error (or `Future.error`) does not: `reload` completes its future as an error and the stream stays in loading.
 
 ## Review checklist
 

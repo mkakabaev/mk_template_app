@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:app/di/di.dart';
@@ -114,7 +115,7 @@ class _PostsPageRiverpodState extends RiverpodPageState<PostsPageRiverpod> {
   bool _canLike(Post post) => _userId != null && post.userId != _userId;
 
   Widget _buildBody(BuildContext context, AsyncValue<ValueState<Posts>> asyncPosts) {
-    var error = asyncPosts.asError?.myError;
+    var error = asyncPosts.asError?.appError;
 
     if (asyncPosts.value case ValueState(value: final posts, error: final e)) {
       if (posts != null) {
@@ -126,10 +127,10 @@ class _PostsPageRiverpodState extends RiverpodPageState<PostsPageRiverpod> {
     }
 
     if (error != null) {
-      return MyErrorWidget(error: error, onRetry: _reload);
+      return ErrorPlate(error: error, onRetry: _reload);
     }
 
-    return const MyLoadingWidget();
+    return const LoadingPlate();
   }
 
   Widget _buildPosts(BuildContext _, Posts posts) {

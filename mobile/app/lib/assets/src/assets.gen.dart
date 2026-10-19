@@ -14,12 +14,11 @@ import 'package:flutter/widgets.dart';
 class $AssetsImagesGen {
   const $AssetsImagesGen();
 
-  /// File path: assets/images/sample_image.png
-  AssetGenImage get sampleImage =>
-      const AssetGenImage('assets/images/sample_image.png', size: const Size(128.0, 128.0));
+  /// File path: assets/images/logo.png
+  AssetGenImage get logo => const AssetGenImage('assets/images/logo.png', size: const Size(200.0, 200.0));
 
   /// List of all assets
-  List<AssetGenImage> get values => [sampleImage];
+  List<AssetGenImage> get values => [logo];
 }
 
 abstract final class Assets {

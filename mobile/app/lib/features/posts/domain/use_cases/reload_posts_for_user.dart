@@ -1,7 +1,6 @@
-import 'package:core/core.dart';
-
 import 'package:app/di/di.dart';
 import 'package:app/features/users/users.dart';
+import 'package:core/core.dart';
 
 import '../entities/posts.dart';
 import '../repositories/posts_repository.dart';

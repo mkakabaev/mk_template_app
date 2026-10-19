@@ -1,7 +1,8 @@
-import 'package:core/core.dart';
 import 'package:go_router/go_router.dart';
 
-import 'my_route.dart';
+import 'package:core/core.dart';
+
+import 'route.dart';
 
 /// Reports GoRouter navigation as [Analytics.screen] events.
 final class AnalyticsNavigationTracker {
@@ -33,7 +34,7 @@ final class AnalyticsNavigationTracker {
     }
 
     final route = leaf.route;
-    if (route is! MyRoute || !route.trackAnalytics) {
+    if (route is! AppRoute || !route.trackAnalytics) {
       return;
     }
 

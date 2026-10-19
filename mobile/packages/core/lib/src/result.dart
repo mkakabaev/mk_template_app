@@ -4,16 +4,16 @@ import 'error.dart';
 
 typedef FutureResult<T> = Future<Result<T>>;
 
-extension MyResultExtension<T> on Result<T> {
+extension ResultExtension<T> on Result<T> {
   ///
-  /// Easy way to return the error casted to [MyError] unconditionally. This reduces amount of code needed to handle errors.
+  /// Easy way to return the error casted to [AppError] unconditionally. This reduces amount of code needed to handle errors.
   ///
-  MyError get requiredError {
+  AppError get requiredError {
     final error = asError?.error;
     if (error == null) {
       throw StateError('Result is not an error. Check isError before calling requiredError');
     }
-    return MyError.from(error);
+    return AppError.from(error);
   }
 
   ///

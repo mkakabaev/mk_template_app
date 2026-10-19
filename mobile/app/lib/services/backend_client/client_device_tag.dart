@@ -6,22 +6,6 @@ class ClientDeviceTag {
   static const _headerName = 'X-Device-Tag';
   static const _maxLength = 64;
 
-  static String _normalize(String raw) {
-    final buffer = StringBuffer();
-    for (final rune in raw.runes) {
-      if (rune < 0x20 || rune == 0x7f) {
-        continue;
-      }
-      buffer.writeCharCode(rune);
-    }
-    final trimmed = buffer.toString().trim();
-    final runes = trimmed.runes.toList();
-    if (runes.length <= _maxLength) {
-      return trimmed;
-    }
-    return String.fromCharCodes(runes.take(_maxLength));
-  }
-
   String _value = '';
 
   String get value => _value;
@@ -37,5 +21,21 @@ class ClientDeviceTag {
       return;
     }
     headers[_headerName] = _value;
+  }
+
+  static String _normalize(String raw) {
+    final buffer = StringBuffer();
+    for (final rune in raw.runes) {
+      if (rune < 0x20 || rune == 0x7f) {
+        continue;
+      }
+      buffer.writeCharCode(rune);
+    }
+    final trimmed = buffer.toString().trim();
+    final runes = trimmed.runes.toList();
+    if (runes.length <= _maxLength) {
+      return trimmed;
+    }
+    return String.fromCharCodes(runes.take(_maxLength));
   }
 }

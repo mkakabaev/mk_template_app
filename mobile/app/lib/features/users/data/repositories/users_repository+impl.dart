@@ -32,8 +32,8 @@ class UsersRepositoryImpl implements UsersRepository {
 
   UsersRepositoryImpl(this._apiClient, this._localStore, ObserveAuthSessionUseCase observeAuthSessionUseCase)
     : _sessions = observeAuthSessionUseCase() {
-    _myUserHost = ValueStateHost(_loadMyUserFromNetwork, hydrate: _readCachedUser);
-    _usersHost = ValueStateHost(_loadUsersFromNetwork, hydrate: _readCachedUsers);
+    _myUserHost = ValueStateHost(loader: _loadMyUserFromNetwork, hydrate: _readCachedUser);
+    _usersHost = ValueStateHost(loader: _loadUsersFromNetwork, hydrate: _readCachedUsers);
 
     // Reset profile and directory when the session ends.
     // Disk rows are cleared via PostsRepository → LocalStore.clearUserData when userId drops.
@@ -102,7 +102,7 @@ class UsersRepositoryImpl implements UsersRepository {
   FutureResult<Users> _loadUsersFromNetwork() async {
     final session = _sessions.value;
     if (!session.isSignedIn && !session.isEstablishing) {
-      return Result.error(MyError.unauthorized('Not authenticated'));
+      return Result.error(AppError.unauthorized('Not authenticated'));
     }
     try {
       final result = await _apiClient.getUsers();
@@ -113,7 +113,7 @@ class UsersRepositoryImpl implements UsersRepository {
       await _localStore.replaceUsers(users.items.map((user) => user.toLocalUserDto()).toList());
       return Result.value(users);
     } catch (e) {
-      return Result.error(MyError.from(e));
+      return Result.error(AppError.from(e));
     }
   }
 
@@ -127,7 +127,7 @@ class UsersRepositoryImpl implements UsersRepository {
       await _localStore.replaceUser(user.toLocalUserDto());
       return Result.value(user);
     } catch (e) {
-      return Result.error(MyError.from(e));
+      return Result.error(AppError.from(e));
     }
   }
 }

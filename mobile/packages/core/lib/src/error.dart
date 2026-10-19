@@ -1,34 +1,45 @@
 import 'package:equatable/equatable.dart';
 
-enum MyErrorType { other, unauthorized, tokenExpired, invalidCredentials, offline, network }
+enum AppErrorType {
+  other,
+  unauthorized,
+  tokenExpired,
+  notFound,
+  serverBusy,
+  forbidden,
+  badRequest,
+  internalServerError,
+  invalidCredentials,
+  network,
+}
 
-class MyError extends Error with Equatable {
+class AppError extends Error with Equatable {
   final String message;
-  final MyErrorType type;
+  final AppErrorType type;
 
-  MyError(this.message, {this.type = MyErrorType.other});
+  AppError(this.message, {this.type = .other});
+  AppError.unauthorized(String message) : this(message, type: .unauthorized);
+  AppError.invalidCredentials(String message) : this(message, type: .invalidCredentials);
+  AppError.network(String message) : this(message, type: .network);
 
-  MyError.unauthorized(this.message) : type = MyErrorType.unauthorized;
-  MyError.invalidCredentials(this.message) : type = MyErrorType.invalidCredentials;
-  MyError.offline(this.message) : type = MyErrorType.offline;
-  MyError.network(this.message) : type = MyErrorType.network;
-
-  factory MyError.from(Object e) {
-    if (e is MyError) {
+  factory AppError.from(Object e) {
+    if (e is AppError) {
       return e;
     }
-    return MyError('$e');
+    return AppError('$e');
   }
 
-  static MyError? fromOptional(Object? e) {
+  static AppError? fromOptional(Object? e) {
     if (e == null) {
       return null;
     }
-    if (e is MyError) {
+    if (e is AppError) {
       return e;
     }
-    return MyError('$e');
+    return AppError('$e');
   }
+
+  bool isType(AppErrorType type) => this.type == type;
 
   @override
   String toString() {

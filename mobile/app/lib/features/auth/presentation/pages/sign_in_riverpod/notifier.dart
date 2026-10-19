@@ -1,5 +1,6 @@
-import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
+
+import 'package:equatable/equatable.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:app/di/di.dart';
@@ -68,7 +69,7 @@ class SignInPageRiverpodNotifier extends _$SignInPageRiverpodNotifier {
     state = state.copyWith(username: '', password: '');
   }
 
-  Future<MyError?> signIn() async {
+  Future<AppError?> signIn() async {
     if (!state.canSubmit) {
       assert(false);
       return null;

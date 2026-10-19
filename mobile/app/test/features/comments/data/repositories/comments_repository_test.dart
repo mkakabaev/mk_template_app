@@ -1,4 +1,3 @@
-import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:app/features/comments/data/repositories/comments_repository+impl.dart';
@@ -9,6 +8,7 @@ import 'package:app/features/posts/posts.dart';
 import 'package:app/features/users/users.dart';
 import 'package:app/services/backend_client/api_client/api_client.dart';
 import 'package:app/services/local_store/local_store.dart';
+import 'package:core/core.dart';
 
 import '../../../../support/fakes/api_client_fake.dart';
 import '../../../../support/fakes/local_store_fake.dart';
@@ -81,18 +81,18 @@ void main() {
   });
 
   test('passes an API error through without mapping', () async {
-    api.commentsResult = Result.error(MyError('down'));
+    api.commentsResult = Result.error(AppError('down'));
 
     final state = await buildRepo().reloadCommentsForPost(PostId.fromWire('3'));
 
-    expect(state, ValueState<Comments>.loadFailed(MyError('down'), null));
+    expect(state, ValueState<Comments>.loadFailed(AppError('down'), null));
   });
 
   test('serves cached comments when the API fails', () async {
     store.seedComments(postId.value, [
       const LocalCommentDto(id: '4', postId: '12', userId: '9', body: 'Nice', username: 'ada'),
     ]);
-    api.commentsResult = Result.error(MyError('offline'));
+    api.commentsResult = Result.error(AppError('offline'));
 
     final repo = buildRepo();
     // Attach watch so seed is observed.
@@ -104,7 +104,7 @@ void main() {
     expect(
       state,
       ValueState<Comments>.loadFailed(
-        MyError('offline'),
+        AppError('offline'),
         Comments(
           items: [
             Comment(

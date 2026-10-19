@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'package:go_router/go_router.dart';
 
 import 'package:app/l10n/l10n.dart';
@@ -25,7 +26,7 @@ class _HomePageState extends PageState<HomePage, HomePageBloc, HomePageBlocState
   static const tabs = [_Tab(icon: Icons.edit_document), _Tab(icon: Icons.people), _Tab(icon: Icons.person)];
 
   @override
-  HomePageBloc createBloc() => HomePageBloc(host);
+  HomePageBloc createBloc() => .new(host);
 
   @override
   Widget buildPage(BuildContext context) {

@@ -28,9 +28,9 @@ A self-hosted alternative runs the same `test_runners/run.sh` on this Mac, again
 | Kind | How to add it |
 |---|---|
 | Plain `integration_test` | One line in `suites.list`: `my_flow  integration_test/my_flow_test.dart` |
-| Host opens a link (or similar) after the app is ready | A short script that sources `test_runners/lib/common.sh`, plus a `suites.list` line pointing at that script. Copy `test_runners/deep_link_warm.sh`. |
+| Host opens a link (or similar) after the app is ready | A short script that sources `test_runners/common.sh`, plus a `suites.list` line pointing at that script. Copy `test_runners/deep_link_warm.sh`. |
 
-Shared helpers (device platform, `adb` / `simctl`, background `flutter test`, ready-marker wait) live in `test_runners/lib/common.sh`. Every suite gets `--dart-define=RIVERPOD_PAGES=true` and `--flavor` (`FLAVOR`, default `dev`).
+Shared helpers (device platform, `adb` / `simctl`, background `flutter test`, ready-marker wait) live in `test_runners/common.sh`. Every suite gets `--dart-define=RIVERPOD_PAGES=true` and `--flavor` (`FLAVOR`, default `dev`).
 
 Locally, from `mobile/app`:
 

@@ -1,6 +1,5 @@
 {
   "@@locale": "en",
-  "appTitle": "MK Template App",
   "settings": "Settings",
   "appearance": "Appearance",
   "themeLight": "Light",
@@ -54,5 +53,8 @@
       }
     }
   },
-  "goHome": "Go home"
+  "goHome": "Go home",
+  "noInternet": "No internet connection",
+  "imageNotFound": "Image not found",
+  "imageNotLoaded": "Couldn't load image"
 }

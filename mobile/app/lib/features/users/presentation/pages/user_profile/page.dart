@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+
 import 'package:image_processor/image_processor.dart';
 
 import 'package:app/di/di.dart';
@@ -25,7 +26,7 @@ class UserProfilePage extends StatefulWidget {
 
 class _UserProfilePageState extends PageState<UserProfilePage, UserProfilePageBloc, UserProfilePageBlocState> {
   @override
-  UserProfilePageBloc createBloc() => UserProfilePageBloc(
+  UserProfilePageBloc createBloc() => .new(
     host,
     observeMyUser: getIt<ObserveMyUserUseCase>(),
     reloadMyUser: getIt<ReloadMyUserUseCase>(),
@@ -45,7 +46,7 @@ class _UserProfilePageState extends PageState<UserProfilePage, UserProfilePageBl
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(child: _buildBody(context, blocState)),
-          MyButton(title: l10n.signOut, onTap: () => unawaited(bloc.signOut()), margin: const EdgeInsets.all(20)),
+          Button(title: l10n.signOut, onTap: () => unawaited(bloc.signOut()), margin: const EdgeInsets.all(20)),
         ],
       ),
     );
@@ -59,10 +60,10 @@ class _UserProfilePageState extends PageState<UserProfilePage, UserProfilePageBl
     }
 
     if (error != null) {
-      return MyErrorWidget(error: error, onRetry: bloc.reloadUser);
+      return ErrorPlate(error: error, onRetry: bloc.reloadUser);
     }
 
-    return const MyLoadingWidget();
+    return const LoadingPlate();
   }
 
   Widget _buildUser(BuildContext context, User user, bool isLoading) {

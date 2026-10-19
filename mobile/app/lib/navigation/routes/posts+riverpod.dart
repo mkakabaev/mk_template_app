@@ -2,12 +2,12 @@ import 'package:app/di/di.dart';
 import 'package:app/features/posts/posts_ui.dart';
 import 'package:app/features/users/users.dart';
 
-import '../my_route.dart';
+import '../route.dart';
 
 import 'post_comments+riverpod.dart';
 
 @lazySingleton
-class PostsRiverpodRoute extends MyRoute {
+class PostsRiverpodRoute extends AppRoute {
   PostsRiverpodRoute(PostCommentsRiverpodRoute commentsRoute)
     : super(
         name: 'PostsRiverpodRoute',

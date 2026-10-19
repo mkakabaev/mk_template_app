@@ -23,7 +23,7 @@ class UsersPage extends StatefulWidget {
 class _UsersPageState extends PageState<UsersPage, UsersPageBloc, UsersPageBlocState> {
   @override
   UsersPageBloc createBloc() =>
-      UsersPageBloc(host, observeUsers: getIt<ObserveUsersUseCase>(), reloadUsers: getIt<ReloadUsersUseCase>());
+      .new(host, observeUsers: getIt<ObserveUsersUseCase>(), reloadUsers: getIt<ReloadUsersUseCase>());
 
   @override
   Widget buildPage(BuildContext context) {
@@ -42,10 +42,10 @@ class _UsersPageState extends PageState<UsersPage, UsersPageBloc, UsersPageBlocS
     }
 
     if (error != null) {
-      return MyErrorWidget(error: error, onRetry: bloc.reloadUsers);
+      return ErrorPlate(error: error, onRetry: bloc.reloadUsers);
     }
 
-    return const MyLoadingWidget();
+    return const LoadingPlate();
   }
 
   Widget _buildUsers(BuildContext _, Users users) {

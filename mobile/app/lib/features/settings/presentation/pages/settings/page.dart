@@ -23,7 +23,7 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends PageState<SettingsPage, SettingsPageBloc, AppSettings> {
   @override
-  SettingsPageBloc createBloc() => SettingsPageBloc(
+  SettingsPageBloc createBloc() => .new(
     host,
     observeSettings: getIt<ObserveSettingsUseCase>(),
     setThemeMode: getIt<SetThemeModeUseCase>(),

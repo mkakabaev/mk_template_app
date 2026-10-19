@@ -1,6 +1,5 @@
-import 'package:core/core.dart';
-
 import 'package:app/di/di.dart';
+import 'package:core/core.dart';
 
 import '../entities/app_settings.dart';
 import '../repositories/settings_repository.dart';

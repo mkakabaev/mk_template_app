@@ -5,9 +5,9 @@ import 'package:json_annotation/json_annotation.dart';
 
 import 'package:core/core.dart';
 
+import '../../../networking/error_mappers.dart';
 import '../../client_device_tag.dart';
 import '../api_client.dart';
-import '../error_mapper.dart';
 
 import 'retrofit/retrofit_auth_extras.dart';
 import 'retrofit/retrofit_entries.dart';
@@ -35,7 +35,7 @@ class RestApiClient extends ApiClient {
           if (options.authMode == AuthMode.bearer) {
             final credentials = session.credentials.value;
             if (credentials == null) {
-              handler.reject(DioException(requestOptions: options, error: MyError.unauthorized('Not authenticated')));
+              handler.reject(DioException(requestOptions: options, error: AppError.unauthorized('Not authenticated')));
               return;
             }
             options.headers['Authorization'] = 'Bearer ${credentials.token}';
@@ -87,55 +87,67 @@ class RestApiClient extends ApiClient {
       _attempt((client) => client.refresh(RefreshTokenRequestDto(refreshToken: refreshToken)));
 
   Object? _parseDioException(DioException e) {
-    final DioException(:response, error: underlyingError, :message, type: dioErrorType) = e;
+    final DioException(:response, error: underlyingError, message: dioErrorMessage, type: dioErrorType) = e;
 
-    if (underlyingError is MyError) {
+    if (underlyingError is AppError) {
       return underlyingError;
     }
 
-    // Fetching ErrorDto
+    var message = dioErrorMessage;
+
     if (response != null) {
+      // Fetching ErrorDto
       try {
         final data = unwrapBridgedResponseData(response.data);
         final dto = ErrorDto.fromJson(data as Map<String, dynamic>);
-        return errorFromApiCode(dto.code, dto.message);
-      } catch (_) {
-        return MyError.from(e);
+        return fromApiCode(dto.code, dto.message);
+      } catch (_) {}
+
+      // Hide verbose Dio message
+      if (message?.startsWith('This exception was thrown because') ?? false) {
+        message = response.statusMessage;
+      }
+
+      // From HTTP status
+      final error = fromHttpResponse(statusCode: response.statusCode, message: message);
+      if (error != null) {
+        return error;
       }
     }
 
     // Default error handling
     switch (dioErrorType) {
       case .connectionError:
-        return MyError.offline(message ?? 'No connection');
-      case DioExceptionType.connectionTimeout:
-      case DioExceptionType.sendTimeout:
-      case DioExceptionType.receiveTimeout:
-      case DioExceptionType.badCertificate:
-        return MyError.network(message ?? 'Network error');
-      case DioExceptionType.unknown:
+      case .connectionTimeout:
+      case .sendTimeout:
+      case .receiveTimeout:
+      case .badCertificate:
+        return AppError(message ?? 'Network error', type: .network);
       default:
-        return underlyingError;
+        if (underlyingError != null) {
+          return AppError.from(underlyingError);
+        }
+        return null;
     }
   }
 
-  MyError _parseError(Object e) {
-    // First we try to parse the error as a DioException
+  AppError _parseError(Object e) {
+    // First we try to parse (or unpack) the error as a DioException
     if (e is DioException) {
       e = _parseDioException(e) ?? e;
     }
 
     switch (e) {
-      case MyError():
+      case AppError():
         return e;
       case ErrorDto(:final code, :final message):
-        return errorFromApiCode(code, message);
+        return fromApiCode(code, message);
       case MissingRequiredKeysException(:final message):
       case FormatException(:final message):
-        return MyError(message);
+        return AppError(message);
       default:
         assert(false, 'Unexpected API error: $e');
-        return MyError.from(e);
+        return AppError.from(e);
     }
   }
 
@@ -146,7 +158,7 @@ class RestApiClient extends ApiClient {
   FutureResult<T> _send<T>(Future<T> Function(RestRetrofitClient client) requestBody, {int? delayMilliseconds}) async {
     var result = await _attempt(requestBody, delayMilliseconds: delayMilliseconds);
 
-    if (result.isError && result.requiredError.type == MyErrorType.tokenExpired) {
+    if (result.isError && result.requiredError.isType(.tokenExpired)) {
       final tokenRefreshingResult = await session.refreshSession();
       if (tokenRefreshingResult.isError) {
         return Result<T>.error(tokenRefreshingResult.requiredError);

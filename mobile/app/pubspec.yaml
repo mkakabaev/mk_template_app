@@ -7,8 +7,6 @@ description: "MK Template App"
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: "none" # Remove this line if you wish to publish to pub.dev
 
-# Spell: ignore flutter_flavorizr
-
 # The following defines the version and build number for your application.
 # A version number is three numbers separated by dots, like 1.2.43
 # followed by an optional build number separated by a +.
@@ -74,7 +72,6 @@ dependencies:
   async: ^2.13.0
   json_annotation: ^4.12.0
   app_links: ^7.2.1
-
   drift: ^2.32.0
   drift_flutter: ^0.3.0
   hive_ce: ^2.20.0
@@ -84,6 +81,10 @@ dependencies:
   riverpod_annotation: ^4.0.7
   graphql: ^5.2.4
   http: ^1.6.0
+  connectivity_plus: ^7.3.2
+  cached_network_image: ^4.0.4
+  flutter_cache_manager: ^3.4.5
+  file: ^7.0.1
 
 dev_dependencies:
   analysis_options:
@@ -176,6 +177,9 @@ flutter_gen:
   output: lib/assets/src
   parse_metadata: true
   line_length: 120
+  assets:
+    exclude:
+      - assets/images/.gitkeep
   integrations:
     image: true
     # flutter_svg: true
