@@ -100,5 +100,19 @@
                 ]
             }
         ],
+        "commandOnAllFiles.commands": {
+            "Dart: Sort Imports": {
+                "command": "dartimportsorter.sortImports",
+                "includeFileExtensions": [
+                    ".dart"
+                ],
+                "excludeFiles": [
+                    { "regex": "/l10n/generated/" },
+                    { "regex": "injectable\\.config\\.dart$" },
+                    { "regex": "\\.graphql\\.dart$" },
+                    { "regex": "\\.g\\.dart$" }
+                ]
+            }
+        }
     }
 }
