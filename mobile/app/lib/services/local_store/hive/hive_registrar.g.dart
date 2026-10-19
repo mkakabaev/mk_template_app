@@ -3,7 +3,6 @@
 // Check in to version control
 
 import 'package:hive_ce/hive_ce.dart';
-
 import 'package:app/services/local_store/hive/hive_adapters.dart';
 
 extension HiveRegistrar on HiveInterface {
