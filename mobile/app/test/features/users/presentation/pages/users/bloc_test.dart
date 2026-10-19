@@ -1,4 +1,3 @@
-import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:app/di/di.dart';
@@ -7,6 +6,7 @@ import 'package:app/features/users/domain/entities/user_id.dart';
 import 'package:app/features/users/domain/entities/users.dart';
 import 'package:app/features/users/presentation/pages/users/bloc.dart';
 import 'package:app/navigation/routes/user_posts.dart';
+import 'package:core/core.dart';
 
 import '../../../../../support/fakes/users_fakes.dart';
 import '../../../../../support/recording_navigation.dart';

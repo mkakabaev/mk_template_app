@@ -63,6 +63,15 @@ import 'package:app/features/posts/domain/use_cases/toggle_post_like.dart'
     as _i16;
 import 'package:app/features/posts/domain/use_cases/unsubscribe_from_user_post_likes.dart'
     as _i818;
+import 'package:app/features/reachability/data/repositories/reachability_repository+impl.dart'
+    as _i44;
+import 'package:app/features/reachability/domain/repositories/reachability_repository.dart'
+    as _i1022;
+import 'package:app/features/reachability/domain/use_cases/observe_reachability.dart'
+    as _i423;
+import 'package:app/features/reachability/domain/use_cases/wait_for_reachability.dart'
+    as _i661;
+import 'package:app/features/reachability/reachability.dart' as _i843;
 import 'package:app/features/settings/data/repositories/settings_repository+impl.dart'
     as _i616;
 import 'package:app/features/settings/domain/repositories/settings_repository.dart'
@@ -117,10 +126,15 @@ import 'package:app/services/backend_client/realtime/realtime_client.dart'
     as _i215;
 import 'package:app/services/backend_client/realtime/realtime_client_module.dart'
     as _i289;
+import 'package:app/services/image_service/image_service+impl.dart' as _i41;
+import 'package:app/services/image_service/image_service.dart' as _i666;
 import 'package:app/services/local_store/local_store.dart' as _i978;
 import 'package:app/services/local_store/local_store_module.dart' as _i454;
 import 'package:app/services/preferences_storage/preferences_storage.dart'
     as _i158;
+import 'package:app/services/reachability/reachability_service+impl.dart'
+    as _i410;
+import 'package:app/services/reachability/reachability_service.dart' as _i959;
 import 'package:app/services/secure_storage/secure_storage.dart' as _i339;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
@@ -162,6 +176,7 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i158.PreferencesStorage(),
     );
     gh.lazySingleton<_i339.SecureStorage>(() => _i339.SecureStorage());
+    gh.lazySingleton<_i666.ImageService>(() => _i41.ImageServiceImpl());
     gh.lazySingleton<_i824.DeepLinkSource>(
       () => _i824.AppLinksDeepLinkSource(),
     );
@@ -170,6 +185,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i1027.PostsRiverpodRoute>(
       () => _i1027.PostsRiverpodRoute(gh<_i0.PostCommentsRiverpodRoute>()),
+    );
+    gh.lazySingleton<_i959.ReachabilityService>(
+      () => _i410.ReachabilityServiceImpl(),
     );
     gh.lazySingleton<_i828.PostsRoute>(
       () => _i828.PostsRoute(gh<_i945.PostCommentsRoute>()),
@@ -185,6 +203,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i158.PreferencesStorage>(),
         gh<_i115.ClientDeviceTag>(),
       ),
+    );
+    gh.lazySingleton<_i1022.ReachabilityRepository>(
+      () => _i44.ReachabilityRepositoryImpl(gh<_i959.ReachabilityService>()),
     );
     gh.lazySingleton<_i1005.ApiClient>(
       () => apiClientModule.apiClient(
@@ -206,6 +227,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i812.BackendSession>(),
         gh<_i339.SecureStorage>(),
       ),
+    );
+    gh.factory<_i423.ObserveReachabilityUseCase>(
+      () =>
+          _i423.ObserveReachabilityUseCase(gh<_i1022.ReachabilityRepository>()),
+    );
+    gh.factory<_i661.WaitForReachabilityUseCase>(
+      () =>
+          _i661.WaitForReachabilityUseCase(gh<_i1022.ReachabilityRepository>()),
     );
     gh.factory<_i989.GetCredentialsHintUseCase>(
       () => _i989.GetCredentialsHintUseCase(gh<_i765.AuthRepository>()),
@@ -262,12 +291,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i332.ReloadUsersUseCase>(
       () => _i332.ReloadUsersUseCase(gh<_i83.UsersRepository>()),
     );
-    gh.lazySingleton<_i816.AppBootstrapRepository>(
-      () => _i519.AppBootstrapRepositoryImpl(
-        gh<_i489.InitializeAuthSessionUseCase>(),
-        gh<_i568.ReloadMyUserUseCase>(),
-      ),
-    );
     gh.lazySingleton<_i637.DeepLinks>(
       () => _i637.DeepLinks(
         gh<_i489.ObserveAuthSessionUseCase>(),
@@ -276,19 +299,19 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i824.DeepLinkSource>(),
       ),
     );
-    gh.factory<_i62.StartAppBootstrapUseCase>(
-      () => _i62.StartAppBootstrapUseCase(gh<_i816.AppBootstrapRepository>()),
-    );
-    gh.factory<_i995.WaitForAppBootstrapUseCase>(
-      () =>
-          _i995.WaitForAppBootstrapUseCase(gh<_i816.AppBootstrapRepository>()),
-    );
     gh.lazySingleton<_i830.PostsRepository>(
       () => _i466.PostsRepositoryImpl(
         gh<_i1005.ApiClient>(),
         gh<_i978.LocalStore>(),
         gh<_i215.RealtimeClient>(),
         gh<_i568.ObserveMyUserUseCase>(),
+      ),
+    );
+    gh.lazySingleton<_i816.AppBootstrapRepository>(
+      () => _i519.AppBootstrapRepositoryImpl(
+        gh<_i489.InitializeAuthSessionUseCase>(),
+        gh<_i568.ReloadMyUserUseCase>(),
+        gh<_i843.WaitForReachabilityUseCase>(),
       ),
     );
     gh.lazySingleton<_i240.CommentsRepository>(
@@ -316,18 +339,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i830.PostsRepository>(),
       ),
     );
-    gh.lazySingleton<_i416.AuthRouterGate>(
-      () => _i416.AuthRouterGate(
-        gh<_i489.ObserveAuthSessionUseCase>(),
-        gh<_i901.WaitForAppBootstrapUseCase>(),
-        gh<_i637.DeepLinks>(),
-        gh<_i95.SignInRoute>(),
-        gh<_i232.SignUpRoute>(),
-        gh<_i517.SignInRiverpodRoute>(),
-        gh<_i867.LaunchRoute>(),
-        gh<_i828.PostsRoute>(),
-        gh<_i328.BadRoutePageRoute>(),
-      ),
+    gh.factory<_i62.StartAppBootstrapUseCase>(
+      () => _i62.StartAppBootstrapUseCase(gh<_i816.AppBootstrapRepository>()),
+    );
+    gh.factory<_i995.WaitForAppBootstrapUseCase>(
+      () =>
+          _i995.WaitForAppBootstrapUseCase(gh<_i816.AppBootstrapRepository>()),
     );
     gh.factory<_i417.ObserveCommentsForPostUseCase>(
       () => _i417.ObserveCommentsForPostUseCase(gh<_i240.CommentsRepository>()),
@@ -346,6 +363,19 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i707.UnsubscribeFromPostCommentLikesUseCase>(
       () => _i707.UnsubscribeFromPostCommentLikesUseCase(
         gh<_i240.CommentsRepository>(),
+      ),
+    );
+    gh.lazySingleton<_i416.AuthRouterGate>(
+      () => _i416.AuthRouterGate(
+        gh<_i489.ObserveAuthSessionUseCase>(),
+        gh<_i901.WaitForAppBootstrapUseCase>(),
+        gh<_i637.DeepLinks>(),
+        gh<_i95.SignInRoute>(),
+        gh<_i232.SignUpRoute>(),
+        gh<_i517.SignInRiverpodRoute>(),
+        gh<_i867.LaunchRoute>(),
+        gh<_i828.PostsRoute>(),
+        gh<_i328.BadRoutePageRoute>(),
       ),
     );
     return this;

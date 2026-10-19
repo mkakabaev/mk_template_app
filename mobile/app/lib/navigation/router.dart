@@ -1,60 +1,44 @@
+import 'package:flutter/material.dart';
+
 import 'package:go_router/go_router.dart';
 
-import 'package:app/di/di.dart';
-import 'package:app/features/app/app_ui.dart';
+import 'route_extra.dart';
 
-import 'analytics_navigation_tracker.dart';
-import 'auth_router_gate.dart';
-import 'my_go_router.dart';
-import 'my_route_presentation.dart';
-import 'my_transition_page.dart';
-import 'routes/bad_route_page.dart';
-import 'routes/home.dart';
-import 'routes/launch.dart';
-import 'routes/posts+riverpod.dart';
-import 'routes/posts.dart';
-import 'routes/settings+riverpod.dart';
-import 'routes/settings.dart';
-import 'routes/sign_in+riverpod.dart';
-import 'routes/sign_in.dart';
-import 'routes/sign_up.dart';
-import 'routes/user_profile.dart';
-import 'routes/users.dart';
+class AppRouter extends GoRouter {
+  static late AppRouter? _instance;
 
-MyGoRouter createAppRouter() {
-  final authGate = getIt<AuthRouterGate>();
-  final badRoute = getIt<BadRoutePageRoute>();
+  static AppRouter get instance {
+    final instance = _instance;
+    if (instance == null) {
+      throw Exception('MyGoRouter not initialized');
+    }
+    return instance;
+  }
 
-  final router = MyGoRouter.createApp(
-    onException: ({required Uri uri}) => badRoute.go(uri: uri),
-    debugLogDiagnostics: true,
-    initialLocation: getIt<LaunchRoute>().path,
-    refreshListenable: authGate,
-    redirect: authGate.redirect,
-    routes: [
-      getIt<LaunchRoute>(),
-      getIt<SignInRoute>(),
-      getIt<SignInRiverpodRoute>(),
-      getIt<SignUpRoute>(),
-      getIt<HomeRoute>(),
-      badRoute,
-      getIt<SettingsRoute>(),
-      getIt<SettingsRiverpodRoute>(),
-      getIt<PostsRiverpodRoute>(),
-      StatefulShellRoute.indexedStack(
-        pageBuilder: (context, state, navigationShell) => MyTransitionPage(
-          state,
-          HomePage(navigationShell: navigationShell),
-          const MyRoutePresentation(transition: .flip),
-        ),
-        branches: [
-          StatefulShellBranch(routes: [getIt<PostsRoute>()]),
-          StatefulShellBranch(routes: [getIt<UsersRoute>()]),
-          StatefulShellBranch(routes: [getIt<UserProfileRoute>()]),
-        ],
-      ),
-    ],
-  );
-  AnalyticsNavigationTracker(router).start();
-  return router;
+  final void Function({required Uri uri}) onException;
+
+  AppRouter({
+    required this.onException,
+    required List<RouteBase> routes,
+    required super.initialLocation,
+    super.debugLogDiagnostics = false,
+    super.refreshListenable,
+    GoRouterRedirect? redirect,
+  }) : super.routingConfig(
+         onException: (_, state, _) => onException(uri: state.uri),
+         routingConfig: ValueNotifier(
+           RoutingConfig(routes: routes, redirect: redirect ?? (_, _) => null, redirectLimit: 5),
+         ),
+         extraCodec: const RouteExtraCodec(),
+         // Deep links are handled by [DeepLinks] after launch, not as the initial route.
+         overridePlatformDefaultLocation: true,
+       ) {
+    _instance = this;
+  }
+
+  /// Clears the installed router so tests can create a fresh instance.
+  @visibleForTesting
+  static void debugReset() {
+    _instance = null;
+  }
 }

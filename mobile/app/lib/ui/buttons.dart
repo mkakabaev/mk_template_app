@@ -1,28 +1,30 @@
 import 'package:flutter/material.dart';
 
-enum MyButtonStyle { primary, secondary }
+import 'theme/app_colors.dart';
 
-class MyButton extends StatelessWidget {
+enum ButtonStyle { primary, secondary }
+
+class Button extends StatelessWidget {
   final String title;
   final VoidCallback? onTap;
   final bool isEnabled;
-  final MyButtonStyle style;
+  final ButtonStyle style;
   final bool showProgress;
   final bool disabledOnProgress;
   final EdgeInsets? margin;
 
-  const MyButton({
+  const Button({
     super.key,
     required this.title,
     required this.onTap,
     this.isEnabled = true,
     this.showProgress = false,
     this.disabledOnProgress = true,
-    this.style = MyButtonStyle.primary,
+    this.style = .primary,
     this.margin,
   });
 
-  const MyButton.secondary({
+  const Button.secondary({
     super.key,
     required this.title,
     required this.onTap,
@@ -30,7 +32,7 @@ class MyButton extends StatelessWidget {
     this.showProgress = false,
     this.disabledOnProgress = true,
     this.margin,
-  }) : style = MyButtonStyle.secondary;
+  }) : style = .secondary;
 
   @override
   Widget build(BuildContext context) {
@@ -39,15 +41,15 @@ class MyButton extends StatelessWidget {
 
     Widget w;
     switch (style) {
-      case MyButtonStyle.primary:
+      case .primary:
         w = FilledButton(
           onPressed: effectiveOnTap,
-          child: _buildContent(effectiveEnabled: effectiveEnabled),
+          child: _buildContent(context, effectiveEnabled: effectiveEnabled),
         );
-      case MyButtonStyle.secondary:
+      case .secondary:
         w = TextButton(
           onPressed: effectiveOnTap,
-          child: _buildContent(effectiveEnabled: effectiveEnabled, progressSize: 20),
+          child: _buildContent(context, effectiveEnabled: effectiveEnabled, progressSize: 20),
         );
     }
 
@@ -57,11 +59,16 @@ class MyButton extends StatelessWidget {
     return w;
   }
 
-  Widget _buildContent({required bool effectiveEnabled, double progressSize = 24, double progressStrokeWidth = 2}) {
+  Widget _buildContent(
+    BuildContext context, {
+    required bool effectiveEnabled,
+    double progressSize = 24,
+    double progressStrokeWidth = 2,
+  }) {
     return Stack(
       alignment: Alignment.center,
       children: [
-        Text(title, style: effectiveEnabled ? null : TextStyle(color: Colors.grey[600])),
+        Text(title, style: effectiveEnabled ? null : TextStyle(color: context.colors.disabled)),
         if (showProgress)
           SizedBox(
             width: progressSize,

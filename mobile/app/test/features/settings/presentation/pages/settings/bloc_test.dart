@@ -1,8 +1,8 @@
-import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:app/features/settings/presentation/pages/settings/bloc.dart';
 import 'package:app/features/settings/settings.dart';
+import 'package:core/core.dart';
 
 import '../../../../../support/fakes/settings_fakes.dart';
 import '../../../../../support/recording_page_host.dart';

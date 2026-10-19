@@ -13,8 +13,8 @@
 set -euo pipefail
 
 RUNNERS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# shellcheck source=lib/common.sh
-source "$RUNNERS/lib/common.sh"
+# shellcheck source=common.sh
+source "$RUNNERS/common.sh"
 
 usage() {
   cat <<EOF

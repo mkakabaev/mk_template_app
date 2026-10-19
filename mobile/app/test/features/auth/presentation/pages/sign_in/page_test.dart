@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:core/core.dart';
 import 'package:flutter/material.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:app/app_config.dart';
@@ -11,6 +11,7 @@ import 'package:app/features/auth/domain/entities/credentials_hint.dart';
 import 'package:app/features/auth/domain/entities/sign_in_request.dart';
 import 'package:app/features/auth/domain/use_cases/get_credentials_hint.dart';
 import 'package:app/features/auth/domain/use_cases/sign_in.dart';
+import 'package:core/core.dart';
 
 import '../../../../../support/fakes/auth_fakes.dart';
 import '../../../../../support/pump_page.dart';
@@ -65,7 +66,7 @@ void main() {
 
   testWidgets('shows a credentials hint failure in the widget', (tester) async {
     getIt
-      ..registerSingleton<GetCredentialsHintUseCase>(FakeGetCredentialsHintUseCase(Result.error(MyError('offline'))))
+      ..registerSingleton<GetCredentialsHintUseCase>(FakeGetCredentialsHintUseCase(Result.error(AppError('offline'))))
       ..registerSingleton<SignInUseCase>(FakeSignInUseCase());
 
     await pumpPage(tester, const SignInPage());
@@ -76,7 +77,7 @@ void main() {
   });
 
   testWidgets('shows only loading while reloading a failed credentials hint', (tester) async {
-    final hint = FakeGetCredentialsHintUseCase(Result.error(MyError('offline')));
+    final hint = FakeGetCredentialsHintUseCase(Result.error(AppError('offline')));
     getIt
       ..registerSingleton<GetCredentialsHintUseCase>(hint)
       ..registerSingleton<SignInUseCase>(FakeSignInUseCase());

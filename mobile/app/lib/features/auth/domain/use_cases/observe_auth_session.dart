@@ -1,8 +1,8 @@
-import 'package:core/core.dart';
 import 'package:app/di/di.dart';
+import 'package:core/core.dart';
 
-import '../repositories/auth_repository.dart';
 import '../entities/auth_session.dart';
+import '../repositories/auth_repository.dart';
 
 @injectable
 class ObserveAuthSessionUseCase {

@@ -1,19 +1,19 @@
-import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 
 import 'package:app/l10n/l10n.dart';
+import 'package:core/core.dart';
 
-enum MyTextFieldRole { username, password }
+enum AppTextFieldRole { username, password }
 
-class MyTextField extends StatefulWidget {
-  final MyTextFieldRole role;
+class AppTextField extends StatefulWidget {
+  final AppTextFieldRole role;
   final TextEditingController controller;
   final String? label;
   final bool isRequired;
   final InputValidation validation;
   final bool autofocus;
 
-  const MyTextField({
+  const AppTextField({
     super.key,
     required this.role,
     required this.controller,
@@ -24,10 +24,10 @@ class MyTextField extends StatefulWidget {
   });
 
   @override
-  State createState() => _MyTextFieldState();
+  State createState() => _AppTextFieldState();
 }
 
-class _MyTextFieldState extends State<MyTextField> {
+class _AppTextFieldState extends State<AppTextField> {
   final _focusNode = FocusNode();
 
   // We show empty-field-error only when user leaves the field at least once.

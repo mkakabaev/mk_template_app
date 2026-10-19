@@ -34,4 +34,4 @@ class UserDto {
   factory UserDto.fromJson(Map<String, dynamic> json) => _$UserDtoFromJson(json);
 }
 
-FutureOr<UserDto> deserializeUserDto(Map<String, dynamic> json) => UserDto.fromJson(json);
+FutureOr<UserDto> deserializeUserDto(Map<String, dynamic> json) => .fromJson(json);

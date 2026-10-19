@@ -6,7 +6,7 @@ sealed class InputValidation extends Equatable {
   const InputValidation();
   const factory InputValidation.empty() = InputValidationEmpty;
   const factory InputValidation.valid() = InputValidationValid;
-  const factory InputValidation.invalid(MyError error) = InputValidationInvalid;
+  const factory InputValidation.invalid(AppError error) = InputValidationInvalid;
 
   bool get isValid => false;
   bool get isEmpty => false;
@@ -30,7 +30,7 @@ class InputValidationValid extends InputValidation {
 }
 
 class InputValidationInvalid extends InputValidation {
-  final MyError error;
+  final AppError error;
   const InputValidationInvalid(this.error);
 
   @override

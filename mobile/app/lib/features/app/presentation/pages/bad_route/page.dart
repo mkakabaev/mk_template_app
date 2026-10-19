@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:app/l10n/l10n.dart';
 import 'package:app/ui/ui.dart';
+
 import 'bloc.dart';
 
 class BadRoutePage extends StatefulWidget {
@@ -15,7 +16,7 @@ class BadRoutePage extends StatefulWidget {
 
 class _BadRoutePageState extends PageState<BadRoutePage, BadRoutePageBloc, BadRoutePageBlocState> {
   @override
-  BadRoutePageBloc createBloc() => BadRoutePageBloc(host);
+  BadRoutePageBloc createBloc() => .new(host);
 
   @override
   Widget buildPage(BuildContext context) {
@@ -30,7 +31,7 @@ class _BadRoutePageState extends PageState<BadRoutePage, BadRoutePageBloc, BadRo
           children: [
             Text(l10n.unableToOpen(widget.uri.toString()), textAlign: TextAlign.center),
             const SizedBox(height: 20),
-            MyButton(title: l10n.goHome, onTap: bloc.goHome),
+            Button(title: l10n.goHome, onTap: bloc.goHome),
           ],
         ),
       ),

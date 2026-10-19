@@ -1,4 +1,3 @@
-import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:app/features/posts/data/repositories/posts_repository+impl.dart';
@@ -7,8 +6,9 @@ import 'package:app/features/posts/domain/entities/post_id.dart';
 import 'package:app/features/posts/domain/entities/posts.dart';
 import 'package:app/features/users/users.dart';
 import 'package:app/services/backend_client/api_client/api_client.dart';
-import 'package:app/services/local_store/local_store.dart';
 import 'package:app/services/backend_client/realtime/dtos/like_updated_message_dto.dart';
+import 'package:app/services/local_store/local_store.dart';
+import 'package:core/core.dart';
 
 import '../../../../support/fakes/api_client_fake.dart';
 import '../../../../support/fakes/local_store_fake.dart';
@@ -67,22 +67,22 @@ void main() {
   });
 
   test('surfaces an API error as a failed load', () async {
-    api.postsResult = Result.error(MyError('down'));
+    api.postsResult = Result.error(AppError('down'));
     final repo = buildRepo();
 
     final state = await repo.reloadPostsForUser(UserId.fromWire(userId.value));
 
-    expect(state, ValueState<Posts>.loadFailed(MyError('down'), null));
+    expect(state, ValueState<Posts>.loadFailed(AppError('down'), null));
   });
 
   test('serves cached posts when the API fails', () async {
     store.seedPosts(userId.value, [localPost()]);
-    api.postsResult = Result.error(MyError('offline'));
+    api.postsResult = Result.error(AppError('offline'));
     final repo = buildRepo();
 
     final state = await repo.reloadPostsForUser(UserId.fromWire(userId.value));
 
-    expect(state, ValueState<Posts>.loadFailed(MyError('offline'), Posts(items: [post()])));
+    expect(state, ValueState<Posts>.loadFailed(AppError('offline'), Posts(items: [post()])));
   });
 
   test('clears user data on logout', () async {

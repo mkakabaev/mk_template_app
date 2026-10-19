@@ -29,7 +29,7 @@ class PostsPage extends StatefulWidget {
 
 class _PostsPageState extends PageState<PostsPage, PostsPageBloc, PostsPageBlocState> {
   @override
-  PostsPageBloc createBloc() => PostsPageBloc(
+  PostsPageBloc createBloc() => .new(
     host,
     userId: widget.userId ?? getIt<GetMyUserUseCase>()()?.id,
     observePostsForUser: getIt<ObservePostsForUserUseCase>(),
@@ -67,10 +67,10 @@ class _PostsPageState extends PageState<PostsPage, PostsPageBloc, PostsPageBlocS
     }
 
     if (error != null) {
-      return MyErrorWidget(error: error, onRetry: bloc.reloadPosts);
+      return ErrorPlate(error: error, onRetry: bloc.reloadPosts);
     }
 
-    return const MyLoadingWidget();
+    return const LoadingPlate();
   }
 
   Widget _buildPosts(BuildContext _, PostsPageBlocState blocState, Posts posts) {

@@ -61,7 +61,7 @@ class GraphqlApiClient extends ApiClient {
     }
   }
 
-  Future<MyError?> _refreshAfterExpiry() async {
+  Future<AppError?> _refreshAfterExpiry() async {
     final result = await session.refreshSession();
     if (result.isError) {
       return result.requiredError;
@@ -69,11 +69,11 @@ class GraphqlApiClient extends ApiClient {
     return null;
   }
 
-  MyError _parseError(Object e) {
-    if (e is MyError) {
+  AppError _parseError(Object e) {
+    if (e is AppError) {
       return e;
     }
     assert(false, 'Unexpected API error: $e');
-    return MyError.from(e);
+    return AppError.from(e);
   }
 }

@@ -213,7 +213,7 @@ class WebSocketRealtimeClient extends RealtimeClient {
     if (generation != _generation || _token == null || result.isValue) {
       return;
     }
-    if (result.requiredError.type case MyErrorType.offline || MyErrorType.network || MyErrorType.other) {
+    if (result.requiredError.type case .network || .other) {
       _schedule(() => unawaited(_recoverAuth(generation)));
     }
   }

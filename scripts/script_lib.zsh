@@ -140,3 +140,12 @@ ensure_file_does_not_exist() {
         die "The file <$file_path> already exists"
     fi
 }
+
+# owner/name of this checkout, from the GitHub CLI.
+github_repo() {
+    command -v gh >/dev/null 2>&1 || die "gh is required (https://cli.github.com)"
+    (
+        cd "$repo_directory"
+        gh repo view --json nameWithOwner --jq .nameWithOwner
+    )
+}

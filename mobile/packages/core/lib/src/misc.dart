@@ -1,6 +1,6 @@
 import 'logging.dart';
 
-extension MyEnumByName<T extends Enum> on Iterable<T> {
+extension AppEnumByName<T extends Enum> on Iterable<T> {
   /// Like [EnumByName.byName], but returns `null` when [name] is null or unknown.
   T? byNameOrNull(String? name) {
     if (name != null) {
@@ -15,7 +15,7 @@ extension MyEnumByName<T extends Enum> on Iterable<T> {
 }
 
 /// Simple elapsed-time logger. Starts on construction; call [stop] once.
-class MyStopwatch with LoggerObject {
+class AppStopwatch with LoggerObject {
   final _sw = Stopwatch()..start();
 
   @override

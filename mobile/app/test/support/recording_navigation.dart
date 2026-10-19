@@ -1,21 +1,21 @@
-import 'package:app/navigation/my_route.dart';
+import 'package:app/navigation/route.dart';
 
-/// Records [MyRoute.performGo] and [MyRoute.performPush] without a router.
+/// Records [AppRoute.performGo] and [AppRoute.performPush] without a router.
 ///
 /// Mix onto a concrete route. Typed `go` / `push` methods already funnel through
 /// those two, so the subclass does not override them.
-mixin RecordingNavigation on MyRoute {
+mixin RecordingNavigation on AppRoute {
   final goes = <RecordedNavigation>[];
   final pushes = <RecordedNavigation>[];
 
   int get goCount => goes.length;
-  MyRouteTransition? get lastTransition => goes.lastOrNull?.transition;
+  AppRouteTransition? get lastTransition => goes.lastOrNull?.transition;
 
   @override
   void performGo({
     Map<String, String> pathParameters = const <String, String>{},
     Map<String, String> queryParameters = const <String, String>{},
-    MyRouteTransition? transition,
+    AppRouteTransition? transition,
     bool? fullscreenDialog,
     Object? data,
   }) {
@@ -34,7 +34,7 @@ mixin RecordingNavigation on MyRoute {
   void performPush({
     Map<String, String> pathParameters = const <String, String>{},
     Map<String, String> queryParameters = const <String, String>{},
-    MyRouteTransition? transition,
+    AppRouteTransition? transition,
     bool? fullscreenDialog,
     Object? data,
   }) {
@@ -53,7 +53,7 @@ mixin RecordingNavigation on MyRoute {
 class RecordedNavigation {
   final Map<String, String> pathParameters;
   final Map<String, String> queryParameters;
-  final MyRouteTransition? transition;
+  final AppRouteTransition? transition;
   final bool? fullscreenDialog;
   final Object? data;
 

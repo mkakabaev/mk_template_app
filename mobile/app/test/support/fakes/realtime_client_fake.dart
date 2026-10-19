@@ -1,6 +1,5 @@
-import 'package:core/core.dart';
-
 import 'package:app/services/backend_client/realtime/realtime_client.dart';
+import 'package:core/core.dart';
 
 /// [RealtimeClient] whose like stream is fed by tests. It does not open a socket.
 class FakeRealtimeClient extends RealtimeClient {

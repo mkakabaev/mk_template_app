@@ -1,5 +1,6 @@
-import 'package:core/core.dart';
 import 'package:test/test.dart';
+
+import 'package:core/core.dart';
 
 enum _Sample { alpha, beta }
 

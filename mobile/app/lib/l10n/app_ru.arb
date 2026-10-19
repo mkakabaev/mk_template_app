@@ -1,6 +1,5 @@
 {
   "@@locale": "ru",
-  "appTitle": "MK Template App",
   "settings": "Настройки",
   "appearance": "Оформление",
   "themeLight": "Светлая",
@@ -16,7 +15,7 @@
   "requiredField": "Обязательное поле",
   "dontHaveAccount": "Нет учётной записи?",
   "alreadyHaveAccount": "Уже есть учётная запись?",
-  "demoCredentialsDescription": "Локальный API создаёт демопользователей при первом запуске. Можно использовать следующие данные:",
+  "demoCredentialsDescription": "Локальный API создаёт демо-пользователей при первом запуске. Можно использовать следующие данные:",
   "insert": "Вставить",
   "reload": "Обновить",
   "loading": "Загрузка...",
@@ -33,5 +32,8 @@
   "retry": "Повторить",
   "oops": "Ой!",
   "unableToOpen": "Не удалось открыть {uri}",
-  "goHome": "На главную"
+  "goHome": "На главную",
+  "noInternet": "Нет подключения к интернету",
+  "imageNotFound": "Изображение не найдено",
+  "imageNotLoaded": "Не удалось загрузить изображение"
 }

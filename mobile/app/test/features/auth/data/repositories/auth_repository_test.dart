@@ -1,4 +1,3 @@
-import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mk_kit/mk_kit.dart' hide isEmpty;
 
@@ -11,6 +10,7 @@ import 'package:app/features/auth/domain/entities/sign_in_request.dart';
 import 'package:app/features/auth/domain/entities/sign_up_request.dart';
 import 'package:app/services/backend_client/api_client/api_client.dart';
 import 'package:app/services/secure_storage/secure_storage.dart';
+import 'package:core/core.dart';
 
 import '../../../../support/fakes/api_client_fake.dart';
 import '../../../../support/fakes/backend_session_fake.dart';
@@ -67,11 +67,11 @@ void main() {
     test('returns the API error and does not establish a session', () async {
       final repo = buildRepo();
       await repo.initialize([gate()]);
-      api.signInResult = Result.error(MyError.invalidCredentials('nope'));
+      api.signInResult = Result.error(AppError.invalidCredentials('nope'));
 
       final result = await repo.signIn(const SignInRequest(username: 'ada', password: 'wrong'));
 
-      expect(result.requiredError, MyError.invalidCredentials('nope'));
+      expect(result.requiredError, AppError.invalidCredentials('nope'));
       expect(backendSession.setCredentialsCalls, isEmpty);
       expect(await storage.getJsonMap(savedKey), isNull);
       expect(await lastSession(repo), isA<AuthSessionSignedOut>());
@@ -79,7 +79,7 @@ void main() {
 
     test('signs out when an establishing gate fails after a successful sign-in', () async {
       final repo = buildRepo();
-      await repo.initialize([gate(work: () async => throw MyError('boom'))]);
+      await repo.initialize([gate(work: () async => throw AppError('boom'))]);
       api.signInResult = Result.value(response);
 
       final result = await repo.signIn(const SignInRequest(username: 'ada', password: 'secret'));
@@ -117,12 +117,12 @@ void main() {
     });
 
     test('returns an API error', () async {
-      api.credentialsHintResult = Result.error(MyError('offline'));
+      api.credentialsHintResult = Result.error(AppError('offline'));
       final repo = buildRepo();
 
       final result = await repo.getCredentialsHint();
 
-      expect(result.requiredError, MyError('Unable to get credentials hint: offline'));
+      expect(result.requiredError, AppError('Unable to get credentials hint: offline'));
       expect(api.credentialsHintCalls, 1);
     });
   });
@@ -180,7 +180,7 @@ void main() {
       final repo = buildRepo();
       await repo.initialize([gate()]);
 
-      backendSession.emitError(MyError.unauthorized('expired'));
+      backendSession.emitError(AppError.unauthorized('expired'));
       await pumpEventQueue();
 
       expect(backendSession.setCredentialsCalls.last, isNull);

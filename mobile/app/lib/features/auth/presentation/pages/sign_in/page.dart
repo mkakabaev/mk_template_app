@@ -27,7 +27,7 @@ class _SignInPageState extends PageState<SignInPage, SignInBloc, SignInBlocState
 
   @override
   SignInBloc createBloc() =>
-      SignInBloc(host, getCredentialsHint: getIt<GetCredentialsHintUseCase>(), signIn: getIt<SignInUseCase>());
+      .new(host, getCredentialsHint: getIt<GetCredentialsHintUseCase>(), signIn: getIt<SignInUseCase>());
 
   @override
   void initState() {
@@ -81,7 +81,7 @@ class _SignInPageState extends PageState<SignInPage, SignInBloc, SignInBlocState
                 blocSelector(
                   selector: (state) => state.usernameValidation,
                   builder: (context, validation) {
-                    return MyTextField(
+                    return AppTextField(
                       controller: _usernameController,
                       role: .username,
                       label: l10n.username,
@@ -93,7 +93,7 @@ class _SignInPageState extends PageState<SignInPage, SignInBloc, SignInBlocState
                 blocSelector(
                   selector: (state) => state.passwordValidation,
                   builder: (context, validation) {
-                    return MyTextField(
+                    return AppTextField(
                       controller: _passwordController,
                       role: .password,
                       label: l10n.password,
@@ -105,7 +105,7 @@ class _SignInPageState extends PageState<SignInPage, SignInBloc, SignInBlocState
                 blocSelector(
                   selector: (state) => (canSubmit: state.canSubmit, isSubmitting: state.isSubmitting),
                   builder: (context, submit) {
-                    return MyButton(
+                    return Button(
                       title: l10n.signIn,
                       isEnabled: submit.canSubmit,
                       showProgress: submit.isSubmitting,
@@ -118,7 +118,7 @@ class _SignInPageState extends PageState<SignInPage, SignInBloc, SignInBlocState
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(l10n.dontHaveAccount),
-                    MyButton.secondary(title: l10n.signUp, onTap: bloc.signUp, margin: const EdgeInsets.only(left: 4)),
+                    Button.secondary(title: l10n.signUp, onTap: bloc.signUp, margin: const EdgeInsets.only(left: 4)),
                   ],
                 ),
                 const Divider(height: 40, endIndent: 20, indent: 20),

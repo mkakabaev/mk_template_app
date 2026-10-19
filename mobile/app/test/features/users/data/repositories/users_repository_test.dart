@@ -67,31 +67,31 @@ void main() {
   });
 
   test('surfaces an API error as a failed load', () async {
-    api.getMyUserResult = Result.error(MyError.network('down'));
+    api.getMyUserResult = Result.error(AppError.network('down'));
 
     final state = await buildRepo().reloadMyUser();
 
-    expect(state, ValueState<User>.loadFailed(MyError.network('down'), null));
+    expect(state, ValueState<User>.loadFailed(AppError.network('down'), null));
   });
 
   test('serves cached profile when the API is offline', () async {
     store.seedUser(localUser());
-    api.getMyUserResult = Result.error(MyError.offline('offline'));
+    api.getMyUserResult = Result.error(AppError.network('offline'));
 
     final state = await buildRepo().reloadMyUser();
 
-    expect(state, ValueState<User>.loadFailed(MyError.offline('offline'), user()));
+    expect(state, ValueState<User>.loadFailed(AppError.network('offline'), user()));
   });
 
   test('hydrates cache when the host reloads on first listen', () async {
     store.seedUser(localUser());
-    api.getMyUserResult = Result.error(MyError.offline('offline'));
+    api.getMyUserResult = Result.error(AppError.network('offline'));
     final repo = buildRepo();
 
     final sub = repo.myUser.listen((_) {});
     await pumpEventQueue();
 
-    expect(repo.myUser.value, ValueState<User>.loadFailed(MyError.offline('offline'), user()));
+    expect(repo.myUser.value, ValueState<User>.loadFailed(AppError.network('offline'), user()));
     expect(api.getMyUserCalls, 1);
 
     await sub.cancel();
@@ -104,12 +104,12 @@ void main() {
     await pumpEventQueue();
 
     store.seedUser(localUser());
-    api.getMyUserResult = Result.error(MyError.offline('Connection refused'));
+    api.getMyUserResult = Result.error(AppError.network('Connection refused'));
     session.add(const AuthSession.establishing([], '8'));
 
     final state = await repo.reloadMyUser();
 
-    expect(state, ValueState<User>.loadFailed(MyError.offline('Connection refused'), user()));
+    expect(state, ValueState<User>.loadFailed(AppError.network('Connection refused'), user()));
   });
 
   test('updateMyUser writes the entity and local store without calling the API', () async {
@@ -154,11 +154,11 @@ void main() {
 
   test('serves the cached directory when the API is offline', () async {
     store.seedUser(localUser());
-    api.getUsersResult = Result.error(MyError.offline('offline'));
+    api.getUsersResult = Result.error(AppError.network('offline'));
 
     final state = await buildRepo().reloadUsers();
 
-    expect(state, ValueState<Users>.loadFailed(MyError.offline('offline'), Users(items: [user()])));
+    expect(state, ValueState<Users>.loadFailed(AppError.network('offline'), Users(items: [user()])));
   });
 
   test('observes one user from the directory', () async {

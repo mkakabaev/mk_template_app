@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:app/services/backend_client/api_client/dtos/dtos.dart';
 import 'package:app/services/backend_client/backend_session.dart';
+import 'package:core/core.dart';
 
 void main() {
   late BackendSession session;
-  late List<MyError> errors;
-  late StreamSubscription<MyError> errorsSub;
+  late List<AppError> errors;
+  late StreamSubscription<AppError> errorsSub;
 
   setUp(() {
     session = BackendSession();
@@ -30,7 +30,7 @@ void main() {
     session.attachRefreshCredentials((_) async {
       calls += 1;
       await Future<void>.delayed(const Duration(milliseconds: 20));
-      return Result.error(MyError('expired', type: .tokenExpired));
+      return Result.error(AppError('expired', type: .tokenExpired));
     });
 
     final results = await Future.wait([session.refreshSession(), session.refreshSession()]);
@@ -38,11 +38,11 @@ void main() {
     expect(calls, 1);
     for (final result in results) {
       expect(result.isError, isTrue);
-      expect(result.requiredError.type, MyErrorType.unauthorized);
+      expect(result.requiredError.type, AppErrorType.unauthorized);
     }
     await pumpEventQueue();
     expect(errors, hasLength(1));
-    expect(errors.single.type, MyErrorType.unauthorized);
+    expect(errors.single.type, AppErrorType.unauthorized);
   });
 
   test('a refresh that finishes after sign-out does not restore credentials', () async {
@@ -61,7 +61,7 @@ void main() {
     final result = await pending;
 
     expect(result.isError, isTrue);
-    expect(result.requiredError.type, MyErrorType.unauthorized);
+    expect(result.requiredError.type, AppErrorType.unauthorized);
     expect(session.credentials.value, isNull);
     await pumpEventQueue();
     expect(errors, isEmpty);

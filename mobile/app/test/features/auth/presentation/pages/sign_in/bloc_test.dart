@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:core/core.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/features/auth/domain/entities/credentials_hint.dart';
 import 'package:app/features/auth/domain/entities/sign_in_request.dart';
 import 'package:app/features/auth/presentation/pages/sign_in/bloc.dart';
-import 'package:app/navigation/my_route.dart';
+import 'package:app/navigation/route.dart';
 import 'package:app/navigation/routes/sign_up.dart';
+import 'package:core/core.dart';
 
 import '../../../../../support/fakes/auth_fakes.dart';
 import '../../../../../support/recording_page_host.dart';
@@ -53,16 +53,16 @@ void main() {
     });
 
     test('keeps a hint failure on the state', () async {
-      final bloc = buildBloc(FakeGetCredentialsHintUseCase(Result.error(MyError('offline'))));
+      final bloc = buildBloc(FakeGetCredentialsHintUseCase(Result.error(AppError('offline'))));
 
       await settle();
 
-      expect(bloc.state.hint, ValueState<CredentialsHint>.loadFailed(MyError('offline'), null));
+      expect(bloc.state.hint, ValueState<CredentialsHint>.loadFailed(AppError('offline'), null));
       expect(host.errors, isEmpty);
     });
 
     test('reloads a failed hint and shows only loading', () async {
-      final credentialsHint = FakeGetCredentialsHintUseCase(Result.error(MyError('offline')));
+      final credentialsHint = FakeGetCredentialsHintUseCase(Result.error(AppError('offline')));
       final bloc = buildBloc(credentialsHint);
       await settle();
 
@@ -155,7 +155,7 @@ void main() {
     });
 
     test('shows the use-case error when this page is still on top', () async {
-      signIn.returns(Result.error(MyError.invalidCredentials('nope')));
+      signIn.returns(Result.error(AppError.invalidCredentials('nope')));
       final bloc = readyBloc();
 
       bloc.signIn();
@@ -166,7 +166,7 @@ void main() {
     });
 
     test('ignores the result when the page is no longer on top', () async {
-      signIn.returns(Result.error(MyError('nope')));
+      signIn.returns(Result.error(AppError('nope')));
       host.isTopmostValue = false;
       final bloc = readyBloc();
 
@@ -186,7 +186,7 @@ void main() {
       expect(bloc.state.isSubmitting, isTrue);
       await bloc.close();
 
-      pending.complete(Result.error(MyError('late')));
+      pending.complete(Result.error(AppError('late')));
       await settle();
 
       expect(host.errors, isEmpty);
@@ -205,7 +205,7 @@ void main() {
     expect(bloc.state.username, isEmpty);
     expect(bloc.state.password, isEmpty);
     expect(route.goCount, 1);
-    expect(route.lastTransition, MyRouteTransition.flip);
+    expect(route.lastTransition, AppRouteTransition.flip);
     expect(host.dropFocusCount, 1);
     expect(host.hideErrorCount, 1);
   });

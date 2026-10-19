@@ -1,4 +1,3 @@
-import 'package:core/core.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -9,6 +8,7 @@ import 'package:app/features/posts/domain/entities/posts.dart';
 import 'package:app/features/posts/presentation/pages/posts/bloc.dart';
 import 'package:app/features/users/users.dart';
 import 'package:app/navigation/routes/post_comments.dart';
+import 'package:core/core.dart';
 
 import '../../../../../support/fakes/posts_fakes.dart';
 import '../../../../../support/fakes/users_fakes.dart';
@@ -98,7 +98,7 @@ void main() {
       posts.add(ValueState.loaded(loadedPosts()));
       final bloc = buildBloc();
 
-      posts.add(ValueState.loadFailed(MyError('stale'), loadedPosts()));
+      posts.add(ValueState.loadFailed(AppError('stale'), loadedPosts()));
       await pumpEventQueue();
 
       expect(host.errors.single.message, 'stale');
@@ -108,7 +108,7 @@ void main() {
 
     test('does not show a popup when the first load fails with no posts', () {
       fakeAsync((async) {
-        posts.add(ValueState.loadFailed(MyError('down'), null));
+        posts.add(ValueState.loadFailed(AppError('down'), null));
         final bloc = buildBloc();
         async.elapse(const Duration(milliseconds: 1));
 

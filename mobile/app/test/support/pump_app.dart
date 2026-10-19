@@ -6,8 +6,8 @@ import 'package:app/app_config.dart';
 import 'package:app/di/di.dart';
 import 'package:app/features/app/domain/use_cases/wait_for_app_bootstrap.dart';
 import 'package:app/features/auth/domain/entities/auth_session.dart';
-import 'package:app/features/auth/domain/use_cases/observe_auth_session.dart';
 import 'package:app/features/auth/domain/use_cases/get_credentials_hint.dart';
+import 'package:app/features/auth/domain/use_cases/observe_auth_session.dart';
 import 'package:app/features/auth/domain/use_cases/sign_in.dart';
 import 'package:app/features/auth/domain/use_cases/sign_out.dart';
 import 'package:app/features/auth/domain/use_cases/sign_up.dart';
@@ -20,8 +20,8 @@ import 'package:app/features/posts/domain/use_cases/observe_posts_for_user.dart'
 import 'package:app/features/posts/domain/use_cases/reload_posts_for_user.dart';
 import 'package:app/features/settings/settings.dart';
 import 'package:app/features/users/domain/entities/user.dart';
-import 'package:app/features/users/domain/entities/users.dart';
 import 'package:app/features/users/domain/entities/user_id.dart';
+import 'package:app/features/users/domain/entities/users.dart';
 import 'package:app/features/users/domain/use_cases/get_my_user.dart';
 import 'package:app/features/users/domain/use_cases/observe_my_user.dart';
 import 'package:app/features/users/domain/use_cases/observe_user.dart';
@@ -31,7 +31,7 @@ import 'package:app/features/users/domain/use_cases/reload_users.dart';
 import 'package:app/navigation/auth_router_gate.dart';
 import 'package:app/navigation/deep_link_source.dart';
 import 'package:app/navigation/deep_links.dart';
-import 'package:app/navigation/my_go_router.dart';
+import 'package:app/navigation/router.dart';
 import 'package:app/navigation/routes/bad_route_page.dart';
 import 'package:app/navigation/routes/home.dart';
 import 'package:app/navigation/routes/launch.dart';
@@ -44,8 +44,8 @@ import 'package:app/navigation/routes/settings.dart';
 import 'package:app/navigation/routes/sign_in+riverpod.dart';
 import 'package:app/navigation/routes/sign_in.dart';
 import 'package:app/navigation/routes/sign_up.dart';
-import 'package:app/navigation/routes/user_profile.dart';
 import 'package:app/navigation/routes/user_posts.dart';
+import 'package:app/navigation/routes/user_profile.dart';
 import 'package:app/navigation/routes/users.dart';
 import 'package:core/core.dart';
 
@@ -95,7 +95,7 @@ class AppTestHarness {
 }
 
 /// Registers the real router graph + page use-case fakes, then finishes launch
-/// with a zero splash so [MyApp] can redirect immediately.
+/// with a zero splash so [App] can redirect immediately.
 ///
 /// By default uses [FakeDeepLinkSource] and does **not** call [DeepLinks.start]
 /// (callers that need warm links should `await harness.deepLinks.start()`).
@@ -109,7 +109,7 @@ Future<AppTestHarness> registerAppTestDependencies({
   bool startDeepLinks = false,
 }) async {
   await resetTestGetIt();
-  MyGoRouter.debugReset();
+  AppRouter.debugReset();
 
   final loadedPosts = ValueState.loaded(posts ?? samplePosts());
   final loadedUser = ValueState.loaded(user ?? sampleUser());
@@ -211,7 +211,7 @@ Future<AppTestHarness> registerAppTestDependencies({
     if (source is FakeDeepLinkSource) {
       await source.dispose();
     }
-    MyGoRouter.debugReset();
+    AppRouter.debugReset();
   });
 
   if (startDeepLinks) {
@@ -229,9 +229,9 @@ Future<AppTestHarness> registerAppTestDependencies({
   );
 }
 
-/// Pumps [MyApp] and advances past the 300ms route transition.
+/// Pumps [App] and advances past the 300ms route transition.
 Future<void> pumpApp(WidgetTester tester) async {
-  await tester.pumpWidget(ProviderScope(child: MyApp()));
+  await tester.pumpWidget(ProviderScope(child: App()));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 350));
 }

@@ -1,7 +1,8 @@
 import 'dart:async';
 
-import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
+
+import 'package:equatable/equatable.dart';
 import 'package:mk_kit/mk_kit.dart';
 
 import 'package:app/di/di.dart';

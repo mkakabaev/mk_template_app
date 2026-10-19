@@ -1,5 +1,5 @@
-import 'package:core/core.dart';
 import 'package:flutter/material.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -13,6 +13,7 @@ import 'package:app/features/comments/presentation/pages/post_comments_riverpod/
 import 'package:app/features/comments/presentation/pages/post_comments_riverpod/provider.dart';
 import 'package:app/features/posts/posts.dart';
 import 'package:app/features/users/users.dart';
+import 'package:core/core.dart';
 
 import '../../../../../support/fakes/comments_fakes.dart';
 import '../../../../../support/fakes/users_fakes.dart';
@@ -102,7 +103,7 @@ void main() {
     observe.subject.add(ValueState.loaded(Comments(items: [comment()])));
     await pumpComments(tester);
 
-    observe.subject.add(ValueState.loadFailed(MyError('stale'), Comments(items: [comment()])));
+    observe.subject.add(ValueState.loadFailed(AppError('stale'), Comments(items: [comment()])));
     await tester.pump();
 
     expect(host.errors.single.message, 'stale');
@@ -110,7 +111,7 @@ void main() {
   });
 
   testWidgets('shows the error page when the first load fails with no comments', (tester) async {
-    observe.subject.add(ValueState.loadFailed(MyError('down'), null));
+    observe.subject.add(ValueState.loadFailed(AppError('down'), null));
 
     await pumpComments(tester);
 

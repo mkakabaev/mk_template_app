@@ -9,9 +9,6 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
-  String get appTitle => 'MK Template App';
-
-  @override
   String get settings => 'Настройки';
 
   @override
@@ -58,7 +55,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get demoCredentialsDescription =>
-      'Локальный API создаёт демопользователей при первом запуске. Можно использовать следующие данные:';
+      'Локальный API создаёт демо-пользователей при первом запуске. Можно использовать следующие данные:';
 
   @override
   String get insert => 'Вставить';
@@ -132,4 +129,13 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get goHome => 'На главную';
+
+  @override
+  String get noInternet => 'Нет подключения к интернету';
+
+  @override
+  String get imageNotFound => 'Изображение не найдено';
+
+  @override
+  String get imageNotLoaded => 'Не удалось загрузить изображение';
 }

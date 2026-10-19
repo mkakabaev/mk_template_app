@@ -107,7 +107,7 @@ class _UserPostsSession {
   StreamSubscription<List<LocalPostDto>>? _watchSub;
   Posts? _cachedPosts;
   var _isSyncing = false;
-  MyError? _syncError;
+  AppError? _syncError;
   Completer<ValueState<Posts>>? _reloadCompleter;
 
   ValueStream<ValueState<Posts>> get stream => _subject.stream;
@@ -149,7 +149,7 @@ class _UserPostsSession {
         _cachedPosts = Posts(items: local.map((post) => post.toPost()).sortedById());
       }
     } catch (e) {
-      _syncError = MyError.from(e);
+      _syncError = AppError.from(e);
     } finally {
       _isSyncing = false;
       _emit();

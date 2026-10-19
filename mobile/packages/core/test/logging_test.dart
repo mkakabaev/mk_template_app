@@ -1,5 +1,6 @@
-import 'package:core/core.dart';
 import 'package:test/test.dart';
+
+import 'package:core/core.dart';
 
 void main() {
   late List<LogOutput> previousOutputs;
@@ -17,7 +18,7 @@ void main() {
     final second = _RecordingOutput();
     LoggerObject.outputs = [first, second];
 
-    final error = MyError('boom');
+    final error = AppError('boom');
     const _Subject().log('hello', error: error);
 
     for (final output in [first, second]) {
@@ -59,7 +60,7 @@ void main() {
 
     const subject = _Subject(logLevel: LogLevel.errors);
     subject.log('ignored');
-    subject.log('kept', error: MyError('x'));
+    subject.log('kept', error: AppError('x'));
 
     expect(output.messages, hasLength(1));
     expect(output.messages.single.$1, contains('kept'));
@@ -71,7 +72,7 @@ void main() {
 
     const subject = _Subject(logLevel: LogLevel.nothing);
     subject.log('ignored');
-    subject.log('also ignored', error: MyError('x'));
+    subject.log('also ignored', error: AppError('x'));
 
     expect(output.messages, isEmpty);
   });

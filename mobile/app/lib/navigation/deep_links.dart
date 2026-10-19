@@ -6,7 +6,7 @@ import 'package:app/di/di.dart';
 import 'package:app/features/auth/auth.dart';
 
 import 'deep_link_source.dart';
-import 'my_go_router.dart';
+import 'router.dart';
 import 'routes/sign_in.dart';
 import 'routes/sign_up.dart';
 
@@ -217,6 +217,6 @@ class DeepLinks {
       _signUp.go();
       return;
     }
-    MyGoRouter.instance.go(location);
+    AppRouter.instance.go(location);
   }
 }

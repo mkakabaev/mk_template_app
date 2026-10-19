@@ -1,8 +1,10 @@
-import 'package:core/core.dart';
 import 'package:flutter/material.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:app/l10n/l10n.dart';
 import 'package:app/ui/page/page_host.dart';
+import 'package:core/core.dart';
 
 void main() {
   testWidgets('hideErrors during initState does not look up ScaffoldMessenger yet', (tester) async {
@@ -12,7 +14,7 @@ void main() {
   });
 
   testWidgets('showError during initState is shown after the frame', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: _ShowOnInitPage()));
+    await tester.pumpWidget(_localizedApp(const _ShowOnInitPage()));
     expect(tester.takeException(), isNull);
     expect(find.text('boom'), findsNothing);
 
@@ -22,8 +24,16 @@ void main() {
     expect(find.text('boom'), findsOneWidget);
   });
 
+  testWidgets('showError while offline shows the no-internet message', (tester) async {
+    await tester.pumpWidget(_localizedApp(const _ShowOfflineOnInitPage()));
+    await tester.pump();
+
+    expect(find.text('No internet connection'), findsOneWidget);
+    expect(find.text('Network error'), findsNothing);
+  });
+
   testWidgets('hideErrors from a gesture hides the snackbar immediately', (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: _HideOnTapPage()));
+    await tester.pumpWidget(_localizedApp(const _HideOnTapPage()));
 
     await tester.tap(find.text('show'));
     await tester.pump();
@@ -35,6 +45,14 @@ void main() {
 
     expect(find.text('boom'), findsNothing);
   });
+}
+
+Widget _localizedApp(Widget home) {
+  return MaterialApp(
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: home,
+  );
 }
 
 class _HideOnInitPage extends StatefulWidget {
@@ -66,7 +84,25 @@ class _ShowOnInitPageState extends State<_ShowOnInitPage> {
   @override
   void initState() {
     super.initState();
-    DefaultPageHost(context).showError(MyError('boom'));
+    DefaultPageHost(context).showError(AppError('boom'));
+  }
+
+  @override
+  Widget build(BuildContext context) => const Scaffold(body: SizedBox.shrink());
+}
+
+class _ShowOfflineOnInitPage extends StatefulWidget {
+  const _ShowOfflineOnInitPage();
+
+  @override
+  State<_ShowOfflineOnInitPage> createState() => _ShowOfflineOnInitPageState();
+}
+
+class _ShowOfflineOnInitPageState extends State<_ShowOfflineOnInitPage> {
+  @override
+  void initState() {
+    super.initState();
+    DefaultPageHost(context).showError(AppError('Network error', type: .network), isOffline: true);
   }
 
   @override
@@ -82,7 +118,7 @@ class _HideOnTapPage extends StatelessWidget {
     return Scaffold(
       body: Column(
         children: [
-          TextButton(onPressed: () => host.showError(MyError('boom')), child: const Text('show')),
+          TextButton(onPressed: () => host.showError(AppError('boom')), child: const Text('show')),
           TextButton(onPressed: host.hideErrors, child: const Text('hide')),
         ],
       ),

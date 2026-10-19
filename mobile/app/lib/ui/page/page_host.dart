@@ -1,9 +1,13 @@
-import 'package:core/core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
+import 'package:app/l10n/l10n.dart';
+import 'package:core/core.dart';
+
+import '../error_localization.dart';
+
 abstract interface class PageHost {
-  void showError(MyError error);
+  void showError(AppError error, {bool isOffline = false});
   void hideErrors();
   bool get isTopmost;
   void dropFocus();
@@ -15,7 +19,7 @@ class DefaultPageHost implements PageHost {
   const DefaultPageHost(this._context);
 
   @override
-  void showError(MyError error) {
+  void showError(AppError error, {bool isOffline = false}) {
     _invokeWhenReady(() {
       // make optional?
       if (!isTopmost) {
@@ -23,9 +27,10 @@ class DefaultPageHost implements PageHost {
       }
 
       final theme = Theme.of(_context);
+      final message = error.text(isOffline: isOffline, l10n: _context.l10n);
       final _ = ScaffoldMessenger.maybeOf(_context)?.showSnackBar(
         SnackBar(
-          content: Text(error.message, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onError)),
+          content: Text(message, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onError)),
           backgroundColor: theme.colorScheme.error,
         ),
       );
@@ -49,10 +54,10 @@ class DefaultPageHost implements PageHost {
 
   @override
   void dropFocus() {
-    FocusScope.of(_context).requestFocus(FocusNode());
+    FocusManager.instance.primaryFocus?.unfocus();
   }
 
-  /// [ScaffoldMessenger], [Theme], and [ModalRoute] register an inherited dependency.
+  /// [ScaffoldMessenger], [Theme], [ModalRoute], and localizations register an inherited dependency.
   /// That is illegal until [State.initState] has finished, which is still in progress
   /// while the frame is building. Defer those calls to the end of the frame.
   void _invokeWhenReady(VoidCallback action) {

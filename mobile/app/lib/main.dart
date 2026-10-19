@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_processor/image_processor.dart';
 
@@ -21,26 +22,27 @@ Future<void> main() async {
   configureDependencies();
 
   LoggerObject.outputs = [const DeveloperLogOutput()];
-  _installUncaughtErrorLogging();
-  IsolateImageProcessor.onUnexpectedError = (error, stackTrace) {
-    AppLog.error(error, stackTrace, message: 'image_processor');
-  };
+  _installErrorLogging();
   Analytics.providers = [const LoggingAnalyticsProvider()];
 
   await getIt<InitializeSettingsUseCase>()();
   await getIt<AppRuntime>().initialize();
 
-  // Cold-start URI is awaited inside [DeepLinks.start]; do not block [runApp].
   unawaited(getIt<DeepLinks>().start());
+
   getIt<StartAppBootstrapUseCase>()();
 
-  runApp(ProviderScope(child: MyApp()));
+  runApp(ProviderScope(child: App()));
 }
 
-void _installUncaughtErrorLogging() {
+void _installErrorLogging() {
+  IsolateImageProcessor.onUnexpectedError = (error, stackTrace) {
+    AppLog.error(error, stackTrace, message: 'image_processor');
+  };
+
   final previousFlutterOnError = FlutterError.onError;
   FlutterError.onError = (details) {
-    AppLog.error(details.exception, details.stack ?? StackTrace.current, message: 'Flutter framework error');
+    AppLog.error(details.exception, details.stack ?? .current, message: 'Flutter framework error');
     if (previousFlutterOnError != null) {
       previousFlutterOnError(details);
     } else {

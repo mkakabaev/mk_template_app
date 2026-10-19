@@ -1,6 +1,5 @@
-import 'package:core/core.dart';
-
 import 'package:app/di/di.dart';
+import 'package:core/core.dart';
 
 import '../entities/user.dart';
 import '../entities/user_id.dart';

@@ -20,7 +20,7 @@ class _SignUpPageState extends PageState<SignUpPage, SignUpPageBloc, SignUpPageB
   late final TextEditingController _passwordController;
 
   @override
-  SignUpPageBloc createBloc() => SignUpPageBloc(host, signUp: getIt<SignUpUseCase>());
+  SignUpPageBloc createBloc() => .new(host, signUp: getIt<SignUpUseCase>());
 
   @override
   void initState() {
@@ -65,41 +65,37 @@ class _SignUpPageState extends PageState<SignUpPage, SignUpPageBloc, SignUpPageB
         appBar: AppBar(title: Text(l10n.signUp)),
         body: SingleChildScrollView(
           child: Padding(
-            padding: const EdgeInsets.all(20),
+            padding: const .all(20),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisAlignment: .center,
+              crossAxisAlignment: .stretch,
               children: [
-                MyTextField(
+                AppTextField(
                   controller: _usernameController,
-                  role: MyTextFieldRole.username,
+                  role: .username,
                   label: l10n.username,
                   isRequired: true,
                   validation: blocState.usernameValidation,
                 ),
-                MyTextField(
+                AppTextField(
                   controller: _passwordController,
-                  role: MyTextFieldRole.password,
+                  role: .password,
                   label: l10n.password,
                   isRequired: true,
                   validation: blocState.passwordValidation,
                 ),
-                MyButton(
+                Button(
                   title: l10n.signUp,
                   isEnabled: blocState.canSubmit,
                   showProgress: isSubmitting,
                   onTap: bloc.signUp,
-                  margin: const EdgeInsets.only(top: 20, bottom: 20),
+                  margin: const .only(top: 20, bottom: 20),
                 ),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisAlignment: .center,
                   children: [
                     Text(l10n.alreadyHaveAccount),
-                    MyButton.secondary(
-                      title: l10n.signIn,
-                      onTap: bloc.goToSignIn,
-                      margin: const EdgeInsets.only(left: 4),
-                    ),
+                    Button.secondary(title: l10n.signIn, onTap: bloc.goToSignIn, margin: const .only(left: 4)),
                   ],
                 ),
               ],

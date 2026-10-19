@@ -1,7 +1,8 @@
 import 'dart:async';
 
-import 'package:core/core.dart';
 import 'package:test/test.dart';
+
+import 'package:core/core.dart';
 
 void main() {
   group('ValueState', () {
@@ -38,7 +39,7 @@ void main() {
     });
 
     test('loadFailed without a previous value', () {
-      final error = MyError('Failed to load');
+      final error = AppError('Failed to load');
       final state = ValueState<int>.loadFailed(error, null);
       expect(state, isA<ValueStateLoadFailed<int>>());
       expect(state.hasValue, isFalse);
@@ -61,7 +62,7 @@ void main() {
       expect(state.hasValue, isTrue);
       expect(state.requiredValue, 42);
 
-      final error = MyError('Error');
+      final error = AppError('Error');
       state = state.endLoading(Result.error(error));
       expect(state, ValueState<int>.loadFailed(error, 42));
       expect(state.hasValue, isTrue);
@@ -85,7 +86,7 @@ void main() {
   group('ValueStateHost', () {
     test('reload loads and keeps the previous value while in flight', () async {
       final finish = Completer<Result<int>>();
-      final host = ValueStateHost<int>(() => finish.future);
+      final host = ValueStateHost<int>(loader: () => finish.future);
 
       final reload = host.reload();
       expect(host.valueStream.value, const ValueState<int>.loading(null));
@@ -100,10 +101,12 @@ void main() {
     test('reload coalesces in-flight calls', () async {
       var loads = 0;
       final finish = Completer<Result<int>>();
-      final host = ValueStateHost<int>(() async {
-        loads++;
-        return finish.future;
-      });
+      final host = ValueStateHost<int>(
+        loader: () async {
+          loads++;
+          return finish.future;
+        },
+      );
 
       final first = host.reload();
       final second = host.reload();
@@ -117,7 +120,7 @@ void main() {
     });
 
     test('first listener starts loading when empty', () async {
-      final host = ValueStateHost<int>(() async => Result.value(7));
+      final host = ValueStateHost<int>(loader: () async => Result.value(7));
 
       expect(host.valueStream.value, const ValueState<int>.empty());
       final states = <ValueState<int>>[];
@@ -135,7 +138,7 @@ void main() {
     });
 
     test('reset returns to empty', () async {
-      final host = ValueStateHost<int>(() async => Result.value(1));
+      final host = ValueStateHost<int>(loader: () async => Result.value(1));
       expect(await host.reload(), const ValueState<int>.loaded(1));
 
       host.reset();
@@ -146,7 +149,7 @@ void main() {
 
     test('hydrate runs while loading and failure keeps the seeded value', () async {
       final finish = Completer<Result<int>>();
-      final host = ValueStateHost<int>(() => finish.future, hydrate: () async => 42);
+      final host = ValueStateHost<int>(loader: () => finish.future, hydrate: () async => 42);
 
       final reload = host.reload();
       expect(host.valueStream.value, const ValueState<int>.loading(null));
@@ -154,14 +157,14 @@ void main() {
       await pumpEventQueue();
       expect(host.valueStream.value, const ValueState<int>.loading(42));
 
-      finish.complete(Result<int>.error(MyError('offline')));
-      expect(await reload, ValueState<int>.loadFailed(MyError('offline'), 42));
+      finish.complete(Result<int>.error(AppError('offline')));
+      expect(await reload, ValueState<int>.loadFailed(AppError('offline'), 42));
 
       host.dispose();
     });
 
     test('updateLoaded writes a loaded value without the loader', () {
-      final host = ValueStateHost<int>(() async => Result.value(1));
+      final host = ValueStateHost<int>(loader: () async => Result.value(1));
       host.updateLoaded(9);
       expect(host.valueStream.value, const ValueState<int>.loaded(9));
       host.dispose();

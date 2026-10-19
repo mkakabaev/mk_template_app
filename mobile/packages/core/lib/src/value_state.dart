@@ -13,13 +13,14 @@ sealed class ValueState<T extends Object> extends Equatable {
   const factory ValueState.empty() = ValueStateEmpty;
   const factory ValueState.loading(T? value) = ValueStateLoading;
   const factory ValueState.loaded(T value) = ValueStateLoaded;
-  const factory ValueState.loadFailed(MyError error, T? value) = ValueStateLoadFailed;
+  const factory ValueState.loadFailed(AppError error, T? value) = ValueStateLoadFailed;
 
-  MyError? get error => null;
+  AppError? get error => null;
   T? get value => null;
   bool get isEmpty => false;
   bool get isLoading => false;
   bool get hasValue => value != null;
+  bool get isLoadFailed => false;
 
   T get requiredValue {
     final current = value;
@@ -29,7 +30,7 @@ sealed class ValueState<T extends Object> extends Equatable {
     return current;
   }
 
-  MyError get requiredError {
+  AppError get requiredError {
     final current = error;
     if (current == null) {
       throw StateError('Error is not available for this state');
@@ -38,7 +39,7 @@ sealed class ValueState<T extends Object> extends Equatable {
   }
 
   @override
-  List<Object?> get props => [value, error];
+  List<Object?> get props => [error, value];
 
   /// Keep the current value (if any) and clear the error.
   ValueState<T> startLoading() => ValueState.loading(value);
@@ -46,6 +47,10 @@ sealed class ValueState<T extends Object> extends Equatable {
   /// Apply a loader [Result], keeping the current value on failure.
   ValueState<T> endLoading(Result<T> result) =>
       result.isError ? ValueState.loadFailed(result.requiredError, value) : ValueState.loaded(result.requiredValue);
+
+  ValueState<T> failLoading(AppError error) => ValueState.loadFailed(error, value);
+
+  ValueState<T> completeLoading(T value) => ValueState.loaded(value);
 
   @override
   String toString() {
@@ -80,6 +85,9 @@ class ValueStateLoaded<T extends Object> extends ValueState<T> {
   final T value;
 
   const ValueStateLoaded(this.value);
+
+  @override
+  bool get isLoadFailed => false;
 }
 
 class ValueStateLoadFailed<T extends Object> extends ValueState<T> {
@@ -87,7 +95,10 @@ class ValueStateLoadFailed<T extends Object> extends ValueState<T> {
   final T? value;
 
   @override
-  final MyError error;
+  final AppError error;
+
+  @override
+  bool get isLoadFailed => true;
 
   const ValueStateLoadFailed(this.error, this.value);
 }
@@ -101,11 +112,11 @@ class ValueStateHost<T extends Object> {
   /// shown as loading data and kept when the loader fails.
   final Future<T?> Function()? hydrate;
 
-  ValueStateHost(this.loader, {this.hydrate}) {
+  ValueStateHost({required this.loader, this.hydrate, T? seed}) {
     _subject = BehaviorSubject<ValueState<T>>.seeded(
-      ValueState<T>.empty(),
+      seed == null ? ValueState<T>.empty() : ValueState<T>.loaded(seed),
       onListen: () {
-        if (_subject.value.isEmpty) {
+        if (!_subject.value.hasValue) {
           unawaited(reload());
         }
       },
@@ -113,6 +124,17 @@ class ValueStateHost<T extends Object> {
   }
 
   ValueStream<ValueState<T>> get valueStream => _subject.stream;
+
+  /// Starts [reload] when a listener is attached and no value is loaded yet.
+  ///
+  /// An in-flight [reload] is left to finish. A loaded value, including one kept
+  /// after a later failure, is left alone.
+  void reloadIfSubscribedWithoutValue() {
+    if (!_subject.hasListener || _subject.value.hasValue) {
+      return;
+    }
+    unawaited(reload());
+  }
 
   void reset() {
     _subject.value = ValueState<T>.empty();

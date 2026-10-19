@@ -29,7 +29,7 @@ class PostCommentsPage extends StatefulWidget {
 
 class _PostCommentsPageState extends PageState<PostCommentsPage, PostCommentsPageBloc, PostCommentsPageBlocState> {
   @override
-  PostCommentsPageBloc createBloc() => PostCommentsPageBloc(
+  PostCommentsPageBloc createBloc() => .new(
     host,
     postId: widget.postId,
     getMyUser: getIt<GetMyUserUseCase>(),
@@ -60,10 +60,10 @@ class _PostCommentsPageState extends PageState<PostCommentsPage, PostCommentsPag
     }
 
     if (error != null) {
-      return MyErrorWidget(error: error, onRetry: bloc.reloadComments);
+      return ErrorPlate(error: error, onRetry: bloc.reloadComments);
     }
 
-    return const MyLoadingWidget();
+    return const LoadingPlate();
   }
 
   Widget _buildComments(BuildContext context, PostCommentsPageBlocState blocState, Comments comments) {

@@ -1,5 +1,6 @@
-import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
+
+import 'package:equatable/equatable.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/navigation/routes/sign_up.dart';

@@ -2,10 +2,10 @@ import 'package:app/di/di.dart';
 import 'package:app/features/posts/posts_ui.dart';
 import 'package:app/features/users/users.dart';
 
-import '../my_route.dart';
+import '../route.dart';
 
 @lazySingleton
-class UserPostsRoute extends MyRoute {
+class UserPostsRoute extends AppRoute {
   UserPostsRoute()
     : super(
         name: 'UserPostsRoute',

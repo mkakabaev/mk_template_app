@@ -86,7 +86,7 @@ void main() {
     final server = await _SocketServer.start();
     final session = FakeBackendSession();
     final api = FakeApiClient(session: session);
-    api.refreshResult = Result.error(MyError.network('offline'));
+    api.refreshResult = Result.error(AppError.network('offline'));
     final client = WebSocketRealtimeClient(realtimeUrlString: _wsUrl(server.port), session: session);
 
     client.subscribeUserPosts('user-1');

@@ -1,8 +1,8 @@
-import 'package:core/core.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/features/users/users.dart';
+import 'package:core/core.dart';
 
 import '../../../domain/entities/posts.dart';
 import '../../../domain/use_cases/observe_posts_for_user.dart';

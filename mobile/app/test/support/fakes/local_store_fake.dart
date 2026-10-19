@@ -1,7 +1,8 @@
 import 'dart:async';
 
-import 'package:app/services/local_store/local_store.dart';
 import 'package:rxdart/rxdart.dart';
+
+import 'package:app/services/local_store/local_store.dart';
 
 /// In-memory [LocalStore] for unit tests.
 class FakeLocalStore implements LocalStore {

@@ -6,19 +6,26 @@ GoRouter composition under `lib/navigation/`.
 
 | Place | Role |
 |---|---|
-| `navigation/router.dart` | `createAppRouter()` — assembles the GoRouter tree and wires pages |
-| `navigation/routes/*.dart` | Typed route ports (`PostsRoute`, `SignInRoute`, …), GetIt lazy singletons |
+| `navigation/create_router.dart` | `createAppRouter()` — assembles the GoRouter tree and wires pages |
+| `navigation/router.dart` | `AppRouter` — `GoRouter` subclass (`initialLocation`, `refreshListenable`, `overridePlatformDefaultLocation`, no-op `RouteExtraCodec`) |
+| `navigation/routes/*.dart` | Typed route ports (`PostsRoute`, `SignInRoute`, …), GetIt lazy singletons. `*+riverpod.dart` is the comparison counterpart |
 | `navigation/auth_router_gate.dart` | Top-level auth redirect + `refreshListenable`; `completeLaunch` leaves splash |
 | `navigation/deep_links.dart` | `mk-app://` → location; holds pending links until `completeLaunch` |
-| `navigation/my_route.dart` (+ extras / transitions) | Typed `go` / `push`, presentation via `MyRouteExtra` / `MyRoutePresentation` |
+| `navigation/route.dart` | `AppRoute`: typed `performGo` / `performPush`. `ParameterlessRoute` adds `go()` |
+| `navigation/route_extra.dart` | `RouteExtra` — optional transition, `fullscreenDialog`, and data on `state.extra` |
+| `navigation/route_presentation.dart` | `AppRoutePresentation` / `AppRouteTransition` defaults when a redirect cannot pass `RouteExtra` |
+| `navigation/transition_page.dart` | `AppTransitionPage` |
+| `navigation/analytics_navigation_tracker.dart` | `Analytics.screen` for `AppRoute`s with `trackAnalytics` (launch and home are off) |
 
 ## Rules
 
-- Route classes instantiate pages (import `*_ui.dart`). Presentation imports only the **route port** it needs, not `router.dart`.
+- Route classes instantiate pages (import `*_ui.dart`). Presentation imports only the **route port** it needs, not `create_router.dart`.
 - Do not put routes on `*_ui.dart`.
 - Auth destinations (sign-in vs home vs pending deep link) are owned by `AuthRouterGate`, not by page blocs after login/logout.
 - `HomeRoute` (`path: '/'`) is a **redirect-only** alias to the first tab (`PostsRoute`). Its builder must never run; `HomeRoute.go()` calls `PostsRoute.go()` directly. The real chrome is `StatefulShellRoute` → `HomePage`.
 - DeepLinks starts in `main` and holds until `AuthRouterGate.completeLaunch`; the gate owns post-launch redirects.
+- `performPush` refuses a shell route when that shell is already underneath another pushed page (`pushReentersShell`). That navigation goes to the bad-route handler instead of building a second shell page with the same key.
+- Riverpod comparison routes (`/sign-in-riverpod`, `/posts-riverpod`, `/settings-riverpod`) sit beside the BLoC routes. `ComparisonAppBar` shows the jump when `--dart-define=RIVERPOD_PAGES=true`.
 
 ## Deep links
 
@@ -52,7 +59,7 @@ test_runners/run.sh <device-id> deep_link_warm   # same suite, via suites.list
 
 The script starts the integration test with `--dart-define=DEEP_LINK_FROM_HOST=true`, waits for the `DEEP_LINK_WARM_TEST_READY` log line, then opens `mk-app://posts/12/comments` via `adb` (Android) or `simctl openurl` (iOS Simulator). No MethodChannel / test hook in the app. No backend — auth/comments use test fakes.
 
-Host helpers (platform detection, `adb` / `simctl`, marker wait) live in `test_runners/lib/common.sh`. Another suite is a line in `test_runners/suites.list` (`integration_test/*.dart`, or a short `*.sh` that sources the lib). Manual GitHub run on an Android emulator: `docs/github-android-integration.md`.
+Host helpers (platform detection, `adb` / `simctl`, marker wait) live in `test_runners/common.sh`. Another suite is a line in `test_runners/suites.list` (`integration_test/*.dart`, or a short `*.sh` that sources `common.sh`). Manual GitHub run on an Android emulator: `docs/github-android-integration.md`.
 
 Optional env: `FLAVOR=dev` (default), `DEEP_LINK_URI=mk-app://…`.
 

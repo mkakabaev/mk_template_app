@@ -1,11 +1,12 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:equatable/equatable.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/navigation/auth_router_gate.dart';
 import 'package:app/ui/ui.dart';
-import 'package:flutter/foundation.dart';
 
 @immutable
 final class LaunchPageBlocState extends Equatable {
