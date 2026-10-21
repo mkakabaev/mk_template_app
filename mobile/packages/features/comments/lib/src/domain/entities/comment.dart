@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+
 import 'package:posts/posts.dart';
 import 'package:users/users.dart';
 

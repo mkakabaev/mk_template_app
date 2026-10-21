@@ -1,6 +1,5 @@
-import 'package:posts/posts.dart';
-
 import 'package:core/core.dart';
+import 'package:posts/posts.dart';
 
 import '../entities/comment_id.dart';
 import '../entities/comments.dart';

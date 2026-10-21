@@ -2,12 +2,11 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
-
-import 'package:backend_client/backend_client.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:http/http.dart' as http;
 
 import 'package:app/di/di.dart';
+import 'package:backend_client/backend_client.dart';
 import 'package:core/core.dart';
 
 import 'image_service.dart';

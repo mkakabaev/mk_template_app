@@ -1,4 +1,5 @@
 import 'package:injectable/injectable.dart';
+
 import 'package:users/users.dart';
 
 import '../repositories/posts_repository.dart';

@@ -1,8 +1,7 @@
+import 'package:core/core.dart';
 import 'package:posts/di.dart';
 import 'package:posts/posts.dart';
 import 'package:users/users.dart';
-
-import 'package:core/core.dart';
 
 class FakeObservePostsForUserUseCase implements ObservePostsForUserUseCase {
   FakeObservePostsForUserUseCase(this.posts);

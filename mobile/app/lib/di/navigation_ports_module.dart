@@ -1,8 +1,3 @@
-import 'package:auth/auth.dart';
-import 'package:posts/posts.dart';
-import 'package:settings/settings.dart';
-import 'package:users/users.dart';
-
 import 'package:app/di/di.dart';
 import 'package:app/navigation/routes/post_comments.dart';
 import 'package:app/navigation/routes/post_comments_riverpod.dart';
@@ -13,6 +8,10 @@ import 'package:app/navigation/routes/sign_in.dart';
 import 'package:app/navigation/routes/sign_in_riverpod.dart';
 import 'package:app/navigation/routes/sign_up.dart';
 import 'package:app/navigation/routes/user_posts.dart';
+import 'package:auth/auth.dart';
+import 'package:posts/posts.dart';
+import 'package:settings/settings.dart';
+import 'package:users/users.dart';
 
 @module
 abstract class NavigationPortsModule {

@@ -1,13 +1,13 @@
 import 'dart:async';
 
+import 'package:flutter_test/flutter_test.dart';
+
 import 'package:auth/auth.dart';
 import 'package:auth/di.dart';
 import 'package:auth/src/presentation/pages/sign_in/bloc.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:core/core.dart';
 import 'package:ui/testing.dart';
 import 'package:ui/ui.dart';
-
-import 'package:core/core.dart';
 
 import '../../../support/fakes/auth_fakes.dart';
 import '../../../support/test_get_it.dart';

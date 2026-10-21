@@ -1,6 +1,7 @@
+import 'package:injectable/injectable.dart';
+
 import 'package:auth/injectable.module.dart';
 import 'package:comments/injectable.module.dart';
-import 'package:injectable/injectable.dart';
 import 'package:posts/injectable.module.dart';
 import 'package:reachability/injectable.module.dart';
 import 'package:settings/injectable.module.dart';

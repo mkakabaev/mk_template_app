@@ -1,8 +1,7 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart' as foundation;
-
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' as foundation;
 
 import 'package:core/core.dart';
 

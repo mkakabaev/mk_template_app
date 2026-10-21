@@ -68,17 +68,17 @@
                     "m"
                 ]
             },
-            {
-                "label": "Flutter",
-                "regex": "^package:(?:flutter|flutter_test|integration_test)/.*$",
-                "order": 10,
-                "regexFlags": [
-                    "m"
-                ]
-            },
+            // {
+            //     "label": "Flutter",
+            //     "regex": "^package:(?:flutter|flutter_test|integration_test)/.*$",
+            //     "order": 10,
+            //     "regexFlags": [
+            //         "m"
+            //     ]
+            // },
             {
                 "label": "Package imports that are NOT app/core",
-                "regex": "^package:(?!(?:app|core|auth|backend|backend_client|app_storage|posts|users|comments|reachability|settings)/).*$",
+                "regex": "^package:(?!(?:app|l10n|ui|core|local_store|auth|backend_client|app_storage|posts|users|comments|reachability|settings)/).*$",
                 "order": 100,
                 "regexFlags": [
                     "m"
@@ -86,7 +86,7 @@
             },
             {
                 "label": "Package imports that ARE app/core",
-                "regex": "^package:(?:app|core|auth|backend|backend_client|app_storage|posts|users|comments|reachability|settings)/.*$",
+                "regex": "^package:(?:app|l10n|ui|core|local_store|auth|backend_client|app_storage|posts|users|comments|reachability|settings)/.*$",
                 "order": 101,
                 "regexFlags": [
                     "m"
@@ -110,7 +110,7 @@
                 "excludeFiles": [
                     { "regex": "/\\.fvm/" },
                     { "regex": "/l10n/generated/" },
-                    { "regex": "injectable\\.config\\.dart$" },
+                    { "regex": "injectable\\.(config|module)\\.dart$" },
                     { "regex": "\\.graphql\\.dart$" },
                     { "regex": "\\.g\\.dart$" }
                 ]

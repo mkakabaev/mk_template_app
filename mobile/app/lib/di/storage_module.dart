@@ -1,6 +1,5 @@
-import 'package:app_storage/app_storage.dart';
-
 import 'package:app/di/di.dart';
+import 'package:app_storage/app_storage.dart';
 
 @module
 abstract class StorageModule {

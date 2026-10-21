@@ -2,6 +2,7 @@ import 'package:core/core.dart';
 
 import '../src/api_client/api_client.dart';
 import '../src/backend_session.dart';
+
 import 'fake_backend_session.dart';
 
 class FakeApiClient extends ApiClient {

@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:app_storage/app_storage.dart';
-import 'package:backend_client/backend_client.dart';
 import 'package:injectable/injectable.dart';
 import 'package:mk_kit/mk_kit.dart';
 
+import 'package:app_storage/app_storage.dart';
+import 'package:backend_client/backend_client.dart';
 import 'package:core/core.dart';
 
 import '../../domain/entities/auth_session.dart';

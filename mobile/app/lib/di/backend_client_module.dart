@@ -1,6 +1,5 @@
-import 'package:backend_client/backend_client.dart';
-
 import 'package:app/di/di.dart';
+import 'package:backend_client/backend_client.dart';
 
 @module
 abstract class BackendClientModule {

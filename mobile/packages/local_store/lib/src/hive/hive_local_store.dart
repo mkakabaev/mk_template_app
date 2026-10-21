@@ -3,7 +3,6 @@ import 'dart:isolate';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
-
 import 'package:hive_ce/hive_ce.dart';
 import 'package:local_store/src/local_store.dart';
 import 'package:path/path.dart' as p;

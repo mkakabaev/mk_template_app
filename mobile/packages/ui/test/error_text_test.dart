@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-
 import 'package:flutter_test/flutter_test.dart';
-import 'package:l10n/l10n.dart';
-import 'package:ui/ui.dart';
 
 import 'package:core/core.dart';
+import 'package:l10n/l10n.dart';
+import 'package:ui/ui.dart';
 
 void main() {
   testWidgets('offline display text is the no-internet message', (tester) async {

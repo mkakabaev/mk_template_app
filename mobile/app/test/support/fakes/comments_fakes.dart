@@ -1,8 +1,7 @@
-import 'package:comments/comments.dart';
-import 'package:posts/posts.dart';
-
 import 'package:app/di/di.dart';
+import 'package:comments/comments.dart';
 import 'package:core/core.dart';
+import 'package:posts/posts.dart';
 
 class FakeObserveCommentsForPostUseCase implements ObserveCommentsForPostUseCase {
   FakeObserveCommentsForPostUseCase([ValueState<Comments>? initial])

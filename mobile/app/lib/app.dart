@@ -1,13 +1,12 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
-import 'package:l10n/l10n.dart';
-import 'package:settings/settings.dart';
-import 'package:ui/ui.dart';
-
 import 'package:app/app_config.dart';
 import 'package:app/di/di.dart';
 import 'package:app/navigation/create_router.dart';
+import 'package:l10n/l10n.dart';
+import 'package:settings/settings.dart';
+import 'package:ui/ui.dart';
 
 class App extends StatelessWidget {
   App({super.key});

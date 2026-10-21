@@ -2,14 +2,13 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:image_processor/image_processor.dart';
 
 import 'package:auth/auth.dart';
-import 'package:image_processor/image_processor.dart';
+import 'package:core/core.dart';
 import 'package:l10n/l10n.dart';
 import 'package:ui/ui.dart';
 import 'package:users/di.dart';
-
-import 'package:core/core.dart';
 
 import '../../../domain/entities/user.dart';
 import '../../../domain/use_cases/observe_my_user.dart';

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import 'package:reachability/src/data/data_sources/reachability_data_source_impl.dart';
 
 void main() {

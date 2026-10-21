@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 
+import 'package:core/core.dart';
 import 'package:l10n/l10n.dart';
 import 'package:ui/ui.dart';
 import 'package:users/di.dart';
-
-import 'package:core/core.dart';
 
 import '../../../domain/entities/user.dart';
 import '../../../domain/entities/users.dart';

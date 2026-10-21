@@ -1,7 +1,6 @@
+import 'package:app/di/di.dart';
 import 'package:auth/auth.dart';
 import 'package:auth/auth_ui.dart';
-
-import 'package:app/di/di.dart';
 
 import '../route.dart';
 

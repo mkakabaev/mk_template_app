@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
+
+import 'package:core/core.dart';
+import 'package:ui/testing.dart';
 import 'package:users/di.dart';
 import 'package:users/src/presentation/pages/users/bloc.dart';
 import 'package:users/users.dart';
 
-import 'package:core/core.dart';
-
 import '../../../support/fakes/users_fakes.dart';
-import 'package:ui/testing.dart';
 import '../../../support/test_get_it.dart';
 
 void main() {

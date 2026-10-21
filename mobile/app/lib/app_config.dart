@@ -1,10 +1,9 @@
 import 'package:flutter/services.dart';
-
-import 'package:backend_client/backend_client.dart';
 import 'package:local_store/local_store.dart';
-import 'package:ui/ui.dart';
 
 import 'package:app/di/di.dart';
+import 'package:backend_client/backend_client.dart';
+import 'package:ui/ui.dart';
 
 enum Flavor { dev, stage, prod }
 

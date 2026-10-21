@@ -1,6 +1,5 @@
-import 'package:users/users.dart';
-
 import 'package:core/core.dart';
+import 'package:users/users.dart';
 
 class FakeGetMyUserUseCase implements GetMyUserUseCase {
   final User? user;

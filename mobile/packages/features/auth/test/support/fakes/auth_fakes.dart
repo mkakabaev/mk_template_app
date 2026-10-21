@@ -1,9 +1,8 @@
 import 'dart:async';
 
 import 'package:auth/auth.dart';
-import 'package:ui/ui.dart';
-
 import 'package:core/core.dart';
+import 'package:ui/ui.dart';
 
 class FakeObserveAuthSessionUseCase implements ObserveAuthSessionUseCase {
   FakeObserveAuthSessionUseCase(this.sessions);

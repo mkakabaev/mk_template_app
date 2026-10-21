@@ -1,15 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 import 'package:auth/auth.dart';
 import 'package:auth/auth_ui.dart';
 import 'package:auth/di.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:ui/testing.dart';
-
 import 'package:core/core.dart';
+import 'package:ui/testing.dart';
 
 import '../../../support/fakes/auth_fakes.dart';
 import '../../../support/pump_page.dart';

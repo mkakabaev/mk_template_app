@@ -1,9 +1,8 @@
-import 'package:flutter/foundation.dart';
-
-import 'package:auth/di.dart';
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import 'package:auth/di.dart';
 import 'package:core/core.dart';
 
 import '../../../domain/entities/credentials_hint.dart';

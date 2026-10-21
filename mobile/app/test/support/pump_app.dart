@@ -1,11 +1,5 @@
-import 'package:auth/auth.dart';
-import 'package:comments/comments.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:posts/posts.dart';
-import 'package:settings/settings.dart';
-import 'package:ui/ui.dart';
-import 'package:users/users.dart';
 
 import 'package:app/app.dart';
 import 'package:app/app_config.dart';
@@ -30,7 +24,13 @@ import 'package:app/navigation/routes/sign_up.dart';
 import 'package:app/navigation/routes/user_posts.dart';
 import 'package:app/navigation/routes/user_profile.dart';
 import 'package:app/navigation/routes/users.dart';
+import 'package:auth/auth.dart';
+import 'package:comments/comments.dart';
 import 'package:core/core.dart';
+import 'package:posts/posts.dart';
+import 'package:settings/settings.dart';
+import 'package:ui/ui.dart';
+import 'package:users/users.dart';
 
 import 'fakes/auth_fakes.dart';
 import 'fakes/comments_fakes.dart';

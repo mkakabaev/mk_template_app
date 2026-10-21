@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:backend_client/src/api_client/dtos/dtos.dart';
-import 'package:backend_client/src/backend_session.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:backend_client/src/api_client/dtos/dtos.dart';
+import 'package:backend_client/src/backend_session.dart';
 import 'package:core/core.dart';
 
 void main() {
