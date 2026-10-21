@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:core/core.dart';
 
-import '../support/fake_backend_session.dart';
+import 'package:backend_client/testing.dart';
 import '../support/refresh_credentials_stub.dart';
 
 void main() {

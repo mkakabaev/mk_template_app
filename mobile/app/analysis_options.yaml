@@ -12,4 +12,4 @@ analyzer:
     - build/**
     - android/**
     - ios/**
-    - test_runners/**
+    - integration_runners/**

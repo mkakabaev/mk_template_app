@@ -129,7 +129,7 @@
         {
             // Testing panel "Run Tests" launches integration_test/ before skip is
             // evaluated. iOS needs a scheme or the file fails to load. Do not set
-            // DEEP_LINK_FROM_HOST here; test_runners/deep_link_warm.sh sets that.
+            // DEEP_LINK_FROM_HOST here; integration_runners/suites/deep_link_warm.sh sets that.
             // !!! Dart uses templateFor when the Testing panel runs that folder, 
             "name": "Integration tests",
             "type": "dart",

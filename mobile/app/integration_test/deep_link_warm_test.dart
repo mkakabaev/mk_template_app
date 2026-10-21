@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
-
-import 'package:auth/auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/navigation/deep_link_source.dart';
 import 'package:app/navigation/deep_links.dart';
+import 'package:auth/auth.dart';
 
 import '../test/support/pump_app.dart';
 
-/// Printed to the host `flutter test` log so [test_runners/deep_link_warm.sh] can fire adb/simctl.
+/// Printed to the host `flutter test` log so [integration_runners/suites/deep_link_warm.sh] can fire adb/simctl.
 const _deepLinkWarmReadyMarker = 'DEEP_LINK_WARM_TEST_READY';
 
 /// Set by the host script (`--dart-define=DEEP_LINK_FROM_HOST=true`).
@@ -47,7 +46,7 @@ void main() {
       deepLinks.pending,
       expectedPending,
       reason:
-          'No deep link within 60s. Run via test_runners/deep_link_warm.sh <device-id>, '
+          'No deep link within 60s. Run via integration_runners/suites/deep_link_warm.sh <device-id>, '
           'not flutter test alone.',
     );
 

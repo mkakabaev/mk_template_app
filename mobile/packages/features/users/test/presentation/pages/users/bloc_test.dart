@@ -6,7 +6,7 @@ import 'package:users/users.dart';
 import 'package:core/core.dart';
 
 import '../../../support/fakes/users_fakes.dart';
-import '../../../support/recording_page_host.dart';
+import 'package:ui/testing.dart';
 import '../../../support/test_get_it.dart';
 
 void main() {

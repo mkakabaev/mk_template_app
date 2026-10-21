@@ -7,6 +7,7 @@ import 'package:comments/src/presentation/pages/post_comments_riverpod/provider.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:posts/posts.dart';
+import 'package:ui/testing.dart';
 import 'package:users/users.dart';
 
 import 'package:core/core.dart';
@@ -14,7 +15,6 @@ import 'package:core/core.dart';
 import '../../../support/fakes/comments_fakes.dart';
 import '../../../support/fakes/users_fakes.dart';
 import '../../../support/pump_page.dart';
-import '../../../support/recording_page_host.dart';
 import '../../../support/test_get_it.dart';
 
 void main() {
