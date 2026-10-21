@@ -18,4 +18,3 @@ Future<void> pumpPage(WidgetTester tester, Widget page, {Locale? locale}) {
     ),
   );
 }
-
