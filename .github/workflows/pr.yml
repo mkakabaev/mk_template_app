@@ -235,6 +235,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # users depends on image_processor, which needs the stb submodule.
+          submodules: ${{ matrix.package == 'users' && 'recursive' || '' }}
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
