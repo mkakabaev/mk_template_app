@@ -3,13 +3,11 @@ import 'package:auth/auth.dart';
 import 'package:auth/src/data/dtos/saved_credentials_dto.dart';
 import 'package:auth/src/data/repositories/auth_repository_impl.dart';
 import 'package:backend_client/src/api_client/api_client.dart';
+import 'package:backend_client/testing.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mk_kit/mk_kit.dart' hide isEmpty;
 
 import 'package:core/core.dart';
-
-import '../../support/fakes/api_client_fake.dart';
-import '../../support/fakes/fake_backend_session.dart';
 
 void main() {
   const savedKey = 'auth';

@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       suite:
-        description: Suite from mobile/app/test_runners/suites.list, or all
+        description: Suite from mobile/app/integration_runners/suites.list, or all
         type: string
         required: true
         default: all
@@ -42,7 +42,7 @@ jobs:
           submodules: recursive
 
       - name: Validate suite
-        run: test_runners/run.sh --check "$SUITE"
+        run: integration_runners/run_suites.sh --check "$SUITE"
 
       # ubuntu-latest is already fairly full. The Pixel 6 profile's default
       # userdata image needs ~7.4GB, which failed this job with ~5.1GB free.
@@ -135,4 +135,4 @@ jobs:
           working-directory: ${{ github.workspace }}/mobile/app
           # This action runs each line with /bin/sh, so this stays one bash -c line.
           script: |
-            bash -euo pipefail -c 'sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"; if [ -n "$sdk" ]; then flutter config --android-sdk "$sdk"; fi; exec test_runners/run.sh "emulator-${EMULATOR_PORT:-5554}" "${SUITE:-all}"'
+            bash -euo pipefail -c 'sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"; if [ -n "$sdk" ]; then flutter config --android-sdk "$sdk"; fi; exec integration_runners/run_suites.sh "emulator-${EMULATOR_PORT:-5554}" "${SUITE:-all}"'

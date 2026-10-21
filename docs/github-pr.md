@@ -174,16 +174,16 @@ Sign In **golden** tests live in `mobile/packages/features/auth` (PR job `packag
 To refresh goldens after a deliberate UI change:
 
 ```bash
-./mobile/app/test_runners/goldens.sh update
+./mobile/scripts/linux_goldens.sh update packages/features/auth
 ```
 
 To verify committed Linux PNGs from macOS (Docker):
 
 ```bash
-./mobile/app/test_runners/goldens.sh verify
+./mobile/scripts/linux_goldens.sh verify packages/features/auth
 ```
 
-Requires Docker. After `update`, commit the PNG(s) under `packages/features/auth/.../goldens/` with the test/UI change.
+Requires Docker. After `update`, commit the PNG(s) under the package’s `goldens/` dirs with the test/UI change.
 
 ### Local `mk_kit` override
 
@@ -221,7 +221,7 @@ Workflow: [`.github/workflows/pr.yml`](../.github/workflows/pr.yml)
 - **Status checks missing in ruleset UI** — run the workflow once on a PR, then re-add the checks.
 - **CI cannot find Flutter 3.x** — confirm `mobile/.fvmrc` matches a published Flutter release; Actions uses `subosito/flutter-action` with that file.
 - **`mk_kit` clone fails on CI** — repo is private or URL wrong; add `GH_PAT` or make the dependency reachable.
-- **Golden test failed on CI** — UI changed, or PNG was regenerated on macOS. Run `./mobile/app/test_runners/goldens.sh update` (Docker/Linux), confirm with `./mobile/app/test_runners/goldens.sh verify`, and commit the PNG under `packages/features/auth`.
+- **Golden test failed on CI** — UI changed, or PNG was regenerated on macOS. Run `./mobile/scripts/linux_goldens.sh update packages/features/auth` (Docker/Linux), confirm with `verify`, and commit the PNG under that package.
 - **Need an emergency fix on main** — temporarily add yourself to the ruleset bypass list, push, then remove bypass. Prefer a hot-fix PR when possible.
 
 ## Current repo note

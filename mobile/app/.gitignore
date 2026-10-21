@@ -41,5 +41,3 @@ app.*.map.json
 # Flutter golden comparison output, next to any test file
 **/test/**/failures/
 
-# Downloaded GitHub Actions runner (credentials). See test_runners/external_runner.zsh
-/test_runners/.github-runner/

@@ -17,29 +17,29 @@ gh workflow run "Android integration" -f suite=all
 gh workflow run "Android integration" -f suite=deep_link_warm
 ```
 
-`suite` is `all` or a name from [`mobile/app/test_runners/suites.list`](../mobile/app/test_runners/suites.list).
+`suite` is `all` or a name from [`mobile/app/integration_runners/suites.list`](../mobile/app/integration_runners/suites.list).
 
 The job uses `ubuntu-latest` (KVM) and an API 34 `google_apis` / `x86_64` emulator (Nexus 4). Flavor is `dev`. No backend: the current smoke uses test fakes. Debug builds use the SDK debug keystore, so this workflow does not need Android signing secrets. The debug APK is compiled before the emulator starts, so the NDK download does not run on the same CPUs as QEMU.
 
-A self-hosted alternative runs the same `test_runners/run.sh` on this Mac, against the Android Studio emulator: [External Android runner](./github-external-runner.md).
+A self-hosted alternative runs the same `integration_runners/run_suites.sh` on this Mac, against the Android Studio emulator: [External Android runner](./github-external-runner.md).
 
 ## Suites
 
 | Kind | How to add it |
 |---|---|
 | Plain `integration_test` | One line in `suites.list`: `my_flow  integration_test/my_flow_test.dart` |
-| Host opens a link (or similar) after the app is ready | A short script that sources `test_runners/common.sh`, plus a `suites.list` line pointing at that script. Copy `test_runners/deep_link_warm.sh`. |
+| Host opens a link (or similar) after the app is ready | A short script under `integration_runners/suites/` that sources `integration_lib.sh`, plus a `suites.list` line pointing at that script. Copy `suites/deep_link_warm.sh`. |
 
-Shared helpers (device platform, `adb` / `simctl`, background `flutter test`, ready-marker wait) live in `test_runners/common.sh`. Every suite gets `--dart-define=RIVERPOD_PAGES=true` and `--flavor` (`FLAVOR`, default `dev`).
+Shared helpers (device platform, `adb` / `simctl`, background `flutter test`, ready-marker wait) live in `integration_runners/integration_lib.sh`. Every suite gets `--dart-define=RIVERPOD_PAGES=true` and `--flavor` (`FLAVOR`, default `dev`).
 
 Locally, from `mobile/app`:
 
 ```bash
 flutter devices
-test_runners/run.sh <device-id>              # all suites
-test_runners/run.sh <device-id> deep_link_warm
-test_runners/deep_link_warm.sh <device-id>   # same warm deep-link smoke
-test_runners/run.sh --list
+integration_runners/run_suites.sh <device-id>              # all suites
+integration_runners/run_suites.sh <device-id> deep_link_warm
+integration_runners/suites/deep_link_warm.sh <device-id>   # same warm deep-link smoke
+integration_runners/run_suites.sh --list
 ```
 
 `deep_link_warm` starts the on-device test, waits for `DEEP_LINK_WARM_TEST_READY`, then opens `mk-app://posts/12/comments`. See [Navigation](../mobile/app/docs/navigation.md).

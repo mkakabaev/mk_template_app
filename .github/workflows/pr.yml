@@ -248,7 +248,7 @@ jobs:
         run: dart pub get
       - name: Analyze
         run: flutter analyze --fatal-infos
-      # auth includes Linux golden pixel compares (see test_runners/goldens.sh).
+      # auth includes Linux golden pixel compares (see mobile/scripts/linux_goldens.sh).
       - name: Test
         run: flutter test
 
@@ -310,6 +310,6 @@ jobs:
         run: flutter analyze --fatal-infos
 
       # App unit/widget tests. Sign In Linux goldens live in packages/features/auth
-      # (matrix job above). Refresh: ./mobile/app/test_runners/goldens.sh update|verify
+      # (matrix job above). Refresh: ./mobile/scripts/linux_goldens.sh update|verify <pkg>
       - name: Test
         run: flutter test --dart-define=RIVERPOD_PAGES=true

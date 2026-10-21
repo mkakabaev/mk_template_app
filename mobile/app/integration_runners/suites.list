@@ -1,0 +1,8 @@
+# Integration suites for integration_runners/run_suites.sh and the Android
+# integration workflow.
+# name  target
+#
+# target is either:
+#   integration_test/foo_test.dart   plain flutter test (shared defines)
+#   suites/some_runner.sh            host-assisted script under suites/
+deep_link_warm  suites/deep_link_warm.sh

@@ -7,12 +7,12 @@ import 'package:auth/auth_ui.dart';
 import 'package:auth/di.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/l10n.dart';
+import 'package:ui/testing.dart';
 import 'package:ui/ui.dart';
 
 import 'package:core/core.dart';
 
 import '../../../support/fakes/auth_fakes.dart';
-import '../../../support/load_fonts.dart';
 import '../../../support/test_get_it.dart';
 
 /// Committed PNG is produced on Linux (same as PR CI). On macOS/Windows the

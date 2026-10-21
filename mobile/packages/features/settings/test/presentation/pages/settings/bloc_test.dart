@@ -5,7 +5,7 @@ import 'package:settings/src/presentation/pages/settings/bloc.dart';
 import 'package:core/core.dart';
 
 import '../../../support/fakes/settings_fakes.dart';
-import '../../../support/recording_page_host.dart';
+import 'package:ui/testing.dart';
 
 void main() {
   late BehaviorSubject<AppSettings> settings;

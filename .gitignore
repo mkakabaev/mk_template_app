@@ -15,5 +15,8 @@
 ## Testing cloning:
 /scripts/_clone_test.zsh
 
+# Downloaded GitHub Actions runner (credentials). See scripts/external_android_runner.zsh
+/scripts/.github-runner-android/
+
 # Builds
 /mobile/builds/out

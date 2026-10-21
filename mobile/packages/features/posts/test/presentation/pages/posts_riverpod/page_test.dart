@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:posts/di.dart';
 import 'package:posts/posts.dart';
 import 'package:posts/posts_ui.dart';
+import 'package:ui/testing.dart';
 import 'package:ui/ui.dart';
 import 'package:users/users.dart';
 
@@ -17,7 +18,6 @@ import 'package:core/core.dart';
 import '../../../support/fakes/posts_fakes.dart';
 import '../../../support/fakes/users_fakes.dart';
 import '../../../support/pump_page.dart';
-import '../../../support/recording_page_host.dart';
 import '../../../support/test_get_it.dart';
 
 void main() {
