@@ -29,10 +29,10 @@
         "terminal.integrated.cwd": "${workspaceFolder}/mobile/app",
         "search.followSymlinks": false,
         "search.exclude": {
-            ".venv/lib": true,
+            "**/.venv": true,
             "**/backend/.venv": true,
-            "**/mobile/app/build": true,
-            "**/mobile/app/ios": true,
+            "**/mobile/**/build": true,
+            "**/mobile/**/ios": true,
             "**/.dart_tool": true,
             "**/.github-runner": true,
             "**/image_processor/third_party": true,
@@ -45,7 +45,8 @@
             "codegen",
             "closables",
             "fvmrc",
-            "dedupe"
+            "dedupe",
+            "pubspec"
         ],
         "cSpell.ignorePaths": [
             "*apple-app-site-association*",
@@ -107,6 +108,7 @@
                     ".dart"
                 ],
                 "excludeFiles": [
+                    { "regex": "/\\.fvm/" },
                     { "regex": "/l10n/generated/" },
                     { "regex": "injectable\\.config\\.dart$" },
                     { "regex": "\\.graphql\\.dart$" },

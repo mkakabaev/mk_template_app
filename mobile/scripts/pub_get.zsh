@@ -26,8 +26,8 @@ else
     flutter_cmd=(flutter)
 fi
 
-# Run from the app directory so FVM resolves app/.fvmrc.
-cd "$app_directory"
+# Run from mobile/ so FVM resolves mobile/.fvmrc.
+cd "$mobile_directory"
 
 print_header "Running pub get in ${#pubspec_dirs[@]} packages..."
 

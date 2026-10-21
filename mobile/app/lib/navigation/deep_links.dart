@@ -2,8 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import 'package:auth/auth.dart';
+
 import 'package:app/di/di.dart';
-import 'package:app/features/auth/auth.dart';
 
 import 'deep_link_source.dart';
 import 'router.dart';

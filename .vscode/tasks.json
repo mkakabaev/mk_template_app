@@ -42,10 +42,14 @@
             "args": [
                 "run",
                 "build_runner",
-                "build"
+                "build",
+                "--workspace"
             ],
             "options": {
-                "cwd": "${workspaceFolder}/mobile/app"
+                // hive_ce_generator writes hive_registrar.g.dart and hive_adapters.g.yaml
+                // relative to this directory. local_store owns those files; the workspace
+                // root would receive a stray mobile/lib/src/hive copy.
+                "cwd": "${workspaceFolder}/mobile/packages/local_store"
             },
             "presentation": {
                 "panel": "dedicated",
@@ -59,10 +63,11 @@
             "args": [
                 "run",
                 "build_runner",
-                "clean"
+                "clean",
+                "--workspace"
             ],
             "options": {
-                "cwd": "${workspaceFolder}/mobile/app"
+                "cwd": "${workspaceFolder}/mobile/packages/local_store"
             },
             "presentation": {
                 "panel": "dedicated",
@@ -126,7 +131,7 @@
                 "gen-l10n"
             ],
             "options": {
-                "cwd": "${workspaceFolder}/mobile/app"
+                "cwd": "${workspaceFolder}/mobile/packages/l10n"
             },
             "presentation": {
                 "panel": "dedicated",

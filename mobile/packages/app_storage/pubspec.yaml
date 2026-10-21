@@ -1,0 +1,23 @@
+name: app_storage
+description: Secure and preferences key-value storage facades.
+publish_to: none
+
+environment:
+  sdk: ^3.10.0
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  mk_kit_storage:
+    git:
+      url: https://github.com/mkakabaev/mk_kit.git
+      ref: main
+      path: storage
+  core: any
+
+dev_dependencies:
+  analysis_options: any
+  flutter_test:
+    sdk: flutter
+

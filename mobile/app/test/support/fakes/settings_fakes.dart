@@ -1,4 +1,5 @@
-import 'package:app/features/settings/settings.dart';
+import 'package:settings/settings.dart';
+
 import 'package:core/core.dart';
 
 class FakeObserveSettingsUseCase implements ObserveSettingsUseCase {

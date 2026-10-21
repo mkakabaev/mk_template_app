@@ -1,24 +1,24 @@
 # Backend client
 
-HTTP and realtime under `lib/services/backend_client/`. Repositories depend on `ApiClient` and `RealtimeClient`. Two stacks share one session and one refresh path.
+HTTP and realtime under `packages/backend_client/`. Repositories depend on `ApiClient` and `RealtimeClient`. Two stacks share one session and one refresh path.
 
 ## Layout
 
-| Place                                                   | Role                                                                               |
-| ------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `backend_session.dart`                                  | Live access token, refresh token, and `userId`. Shared by HTTP and sockets         |
-| `backend_client_config.dart`                            | `RestAndWinSocketClientConfig` or `GraphqlClientConfig` (`baseUrl`, `realtimeUrl`) |
-| `api_client/api_client.dart`                            | HTTP port. Constructor attaches `refreshCredentials` onto the session              |
-| `api_client/rest/`                                      | Dio + Retrofit. Bearer interceptor. `@Auth()` marks protected calls                |
-| `api_client/graphql/`                                   | `graphql` client. Generated operations under `graphql_dtos/`, plus two raw queries |
-| `api_client/dtos/`                                      | Wire DTOs. Not feature entities                                                    |
-| `lib/services/networking/error_mappers.dart`            | `fromApiCode` / `fromHttpResponse` → `AppError`. Shared with image loading          |
-| `realtime/realtime_client.dart`                         | Like-subscription port (`likeChanges`, subscribe / unsubscribe)                    |
-| `realtime/web_socket/`                                  | Custom `/ws` JSON protocol                                                         |
-| `realtime/graphql/`                                     | `graphql-transport-ws` subscriptions                                               |
-| `api_client_module.dart`, `realtime_client_module.dart` | Pick the stack from `AppConfig.backendClient`                                      |
+| Place | Role |
+| --- | --- |
+| `backend_session.dart` | Live access token, refresh token, and `userId`. Shared by HTTP and sockets |
+| `backend_client_config.dart` | `RestAndWinSocketClientConfig` or `GraphqlClientConfig` (`baseUrl`, `realtimeUrl`) |
+| `api_client/api_client.dart` | HTTP port. Constructor attaches `refreshCredentials` onto the session |
+| `api_client/rest/` | Dio + Retrofit. Bearer interceptor. `@Auth()` marks protected calls |
+| `api_client/graphql/` | `graphql` client. Generated operations under `graphql_dtos/`, plus two raw queries |
+| `api_client/dtos/` | Wire DTOs. Not feature entities |
+| `networking/error_mappers.dart` | `fromApiCode` / `fromHttpResponse` → `AppError` |
+| `realtime/realtime_client.dart` | Like-subscription port (`likeChanges`, subscribe / unsubscribe) |
+| `realtime/web_socket/` | Custom `/ws` JSON protocol |
+| `realtime/graphql/` | `graphql-transport-ws` subscriptions |
+| `app/lib/di/backend_client_module.dart` | App DI: picks REST vs GraphQL from `AppConfig.backendClient` |
 
-`ApiClientModule` and `RealtimeClientModule` are the only switch points. Features do not branch on REST vs GraphQL.
+`BackendClientModule` (in the app) is the only stack switch point. Features do not branch on REST vs GraphQL.
 
 ## Which stack
 
@@ -85,7 +85,7 @@ Client messages are `likes.subscribe` and `likes.unsubscribe` (`scope` plus `use
 
 ## GraphQL documents
 
-Most operations are `.graphql` files under `api_client/graphql/graphql_dtos/`. `build_runner` (`graphql_codegen` in `build.yaml`) writes the matching `.graphql.dart`. `me` and `userPosts` are raw documents inside `GraphqlApi` — samples of a call without codegen. Their `.graphql` files stay so the generated alternative is still produced.
+Most operations are `.graphql` files under `api_client/graphql/graphql_dtos/`. `build_runner` in `packages/backend_client` (`graphql_codegen` in its `build.yaml`) writes the matching `.graphql.dart`. `me` and `userPosts` are raw documents inside `GraphqlApi` — samples of a call without codegen. Their `.graphql` files stay so the generated alternative is still produced.
 
 REST DTOs are json_serializable. Retrofit uses `Parser.FlutterCompute`; `retrofit_workers.dart` decodes on a worker isolate.
 
@@ -95,12 +95,14 @@ REST DTOs are json_serializable. Retrofit uses `Parser.FlutterCompute`; `retrofi
 - A feature does not refresh, attach headers, or persist tokens. Call `ApiClient`; expired access tokens retry inside the client.
 - A new HTTP method is added to `ApiClient` and both implementations. Protected REST methods get `@Auth()`. GraphQL operations get a `.graphql` document (or a raw document, following `me` / `userPosts`).
 - A new like scope is added to `RealtimeClient` and both socket implementations.
-- Error `code` values go through `fromApiCode`, HTTP statuses through `fromHttpResponse`. Both live in `services/networking/error_mappers.dart`.
+- Error `code` values go through `fromApiCode`, HTTP statuses through `fromHttpResponse`. Both live in `networking/error_mappers.dart` (exported from `backend_client`).
 
 ## Tests
 
-| Test                                                                      | What it covers                                                                                                                    |
-| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `test/services/backend_client/backend_session_test.dart`                  | One refused refresh signs out once; a late refresh does not restore sign-out or overwrite a newer sign-in                         |
-| `test/services/backend_client/realtime/realtime_client_test.dart`         | `/ws` auth rejection refreshes and replays; a drop reconnects without refresh; a `1008` retries refresh while the network is down |
-| `test/services/backend_client/realtime/graphql_realtime_client_test.dart` | Same for the GraphQL socket                                                                                                       |
+Under `packages/backend_client/test/`:
+
+| Test | What it covers |
+| --- | --- |
+| `backend_session_test.dart` | One refused refresh signs out once; a late refresh does not restore sign-out or overwrite a newer sign-in |
+| `realtime/realtime_client_test.dart` | `/ws` auth rejection refreshes and replays; a drop reconnects without refresh; a `1008` retries refresh while the network is down |
+| `realtime/graphql_realtime_client_test.dart` | Same for the GraphQL socket |

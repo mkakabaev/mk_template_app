@@ -1,0 +1,14 @@
+# Copy to pubspec_overrides.yaml (gitignored) for local mk_kit path development.
+# Paths are relative to mobile/. Default assumes mk_kit is a sibling of this repo:
+#   …/GitHub/mk_template_app/mobile/
+#   …/GitHub/mk_kit/
+#
+# This file replaces dependency_overrides from pubspec.yaml entirely — restate
+# any root overrides you still need (analyzer + mk_kit).
+
+dependency_overrides:
+  analyzer: 13.3.0
+  mk_kit:
+    path: ../../mk_kit
+  mk_kit_storage:
+    path: ../../mk_kit/storage

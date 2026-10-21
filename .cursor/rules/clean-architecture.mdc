@@ -1,7 +1,9 @@
 ---
 description: Feature-module Clean Architecture for this app. Use when editing features, use cases, repositories, services, barrels, or reviewing architecture / CA / layering.
-globs: mobile/app/lib/**/*.dart
+globs: mobile/app/lib/**/*.dart,mobile/packages/core/**/*.dart,mobile/packages/ui/**/*.dart,mobile/packages/l10n/**/*.dart,mobile/packages/backend_client/**/*.dart,mobile/packages/local_store/**/*.dart,mobile/packages/app_storage/**/*.dart,mobile/packages/features/**/*.dart
 alwaysApply: false
 ---
 
 Follow [Clean architecture](/mobile/app/docs/clean-architecture.md). Do not invent a second CA model.
+
+Product features live under `mobile/packages/features/`. The app is the composition root (`lib/di`, `lib/navigation`, `lib/features/app` only). Feature packages must not import `package:app/...`.

@@ -1,0 +1,22 @@
+name: reachability
+description: Reachability feature (online/offline status).
+publish_to: none
+
+environment:
+  sdk: ^3.10.0
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  connectivity_plus: ^7.3.2
+  injectable: ^3.0.0
+  core: any
+
+dev_dependencies:
+  analysis_options: any
+  build_runner: 2.16.1
+  flutter_test:
+    sdk: flutter
+  injectable_generator: ^3.1.3
+

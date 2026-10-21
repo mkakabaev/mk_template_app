@@ -1,8 +1,8 @@
 import 'dart:async';
 
+import 'package:auth/auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:app/features/auth/domain/entities/auth_session.dart';
 import 'package:app/navigation/deep_links.dart';
 import 'package:core/core.dart';
 

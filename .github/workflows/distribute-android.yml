@@ -132,14 +132,15 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version-file: mobile/app/.fvmrc
+          flutter-version-file: mobile/.fvmrc
           cache: true
 
-      - name: Resolve dependencies
-        # pubspec.yaml uses git mk_kit (pubspec_overrides.yaml is gitignored).
+      - name: Resolve workspace dependencies
+        working-directory: mobile
+        # mobile/pubspec.yaml pins mk_kit via git (pubspec_overrides.yaml is gitignored).
         # If mk_kit is private, add secret GH_PAT and:
         #   git config --global url."https://x-access-token:${{ secrets.GH_PAT }}@github.com/".insteadOf "https://github.com/"
-        run: flutter pub get
+        run: dart pub get
 
       - name: Restore signing and Firebase credentials
         id: creds

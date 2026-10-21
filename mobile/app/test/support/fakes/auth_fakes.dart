@@ -1,15 +1,8 @@
 import 'dart:async';
 
+import 'package:auth/auth.dart';
+
 import 'package:app/features/app/domain/use_cases/wait_for_app_bootstrap.dart';
-import 'package:app/features/auth/domain/entities/auth_session.dart';
-import 'package:app/features/auth/domain/entities/credentials_hint.dart';
-import 'package:app/features/auth/domain/entities/sign_in_request.dart';
-import 'package:app/features/auth/domain/entities/sign_up_request.dart';
-import 'package:app/features/auth/domain/use_cases/get_credentials_hint.dart';
-import 'package:app/features/auth/domain/use_cases/observe_auth_session.dart';
-import 'package:app/features/auth/domain/use_cases/sign_in.dart';
-import 'package:app/features/auth/domain/use_cases/sign_out.dart';
-import 'package:app/features/auth/domain/use_cases/sign_up.dart';
 import 'package:app/navigation/routes/sign_in.dart';
 import 'package:app/navigation/routes/sign_up.dart';
 import 'package:core/core.dart';

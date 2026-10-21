@@ -1,11 +1,12 @@
+import 'package:comments/comments_ui.dart';
+import 'package:posts/posts.dart';
+
 import 'package:app/di/di.dart';
-import 'package:app/features/comments/comments_ui.dart';
-import 'package:app/features/posts/posts.dart';
 
 import '../route.dart';
 
 @lazySingleton
-class PostCommentsRoute extends AppRoute {
+class PostCommentsRoute extends AppRoute implements OpenPostComments {
   PostCommentsRoute()
     : super(
         name: 'PostCommentsRoute',
@@ -15,6 +16,7 @@ class PostCommentsRoute extends AppRoute {
 
   void go({required PostId postId}) => performGo(pathParameters: {_postIdKey: postId.toWire});
 
+  @override
   void push({required PostId postId}) => performPush(pathParameters: {_postIdKey: postId.toWire});
 }
 

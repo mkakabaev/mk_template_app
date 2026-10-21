@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
+import 'package:auth/auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
 import 'package:app/di/di.dart';
-import 'package:app/features/auth/domain/entities/auth_session.dart';
 import 'package:app/navigation/deep_link_source.dart';
 import 'package:app/navigation/deep_links.dart';
 

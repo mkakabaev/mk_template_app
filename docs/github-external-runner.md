@@ -35,6 +35,8 @@ Ctrl-C stops the listener and removes the registration. If removal fails, delete
 test_runners/external_runner.zsh remove
 ```
 
-The script uses `fvm` and the Flutter version in `mobile/app/.fvmrc`, and `~/Library/Android/sdk/platform-tools/adb`. It puts both on the runner `PATH` (via the runner `.env`) so the job's `flutter` and `adb` commands hit those binaries. The workflow always targets `emulator-5554`.
+The script uses `fvm` and the Flutter version in `mobile/.fvmrc`, and `~/Library/Android/sdk/platform-tools/adb`. It puts both on the runner `PATH` (via the runner `.env`) so the job's `flutter` and `adb` commands hit those binaries. The workflow always targets `emulator-5554`.
+
+The Actions runner bundle version is pinned in `external_runner.zsh`. If that pin moves while this machine is still registered, run `test_runners/external_runner.zsh remove`, then start again so the new tarball can replace `test_runners/.github-runner/`.
 
 This workflow is `workflow_dispatch` only. Do not point `pull_request` from a public repo at this runner: a fork would execute code on this Mac.

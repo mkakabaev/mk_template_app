@@ -1,0 +1,27 @@
+name: ui
+description: Shared Flutter UI kit (PageState, plates, theme).
+publish_to: none
+
+environment:
+  sdk: ^3.10.0
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^9.1.1
+  flutter_riverpod: ^3.4.3
+  cached_network_image: ^4.0.4
+  flutter_cache_manager: ^3.4.5
+  mk_kit: any
+  core: any
+  l10n: any
+
+dev_dependencies:
+  analysis_options: any
+  file: ^7.0.1
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

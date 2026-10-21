@@ -5,11 +5,11 @@ import 'package:flutter/material.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_processor/image_processor.dart';
+import 'package:settings/settings.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/di/injectable.dart';
 import 'package:app/features/app/app.dart';
-import 'package:app/features/settings/settings.dart';
 import 'package:app/navigation/deep_links.dart';
 import 'package:core/core.dart';
 
@@ -19,7 +19,7 @@ import 'app_runtime.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  configureDependencies();
+  await configureDependencies();
 
   LoggerObject.outputs = [const DeveloperLogOutput()];
   _installErrorLogging();

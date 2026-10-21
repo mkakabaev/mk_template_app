@@ -1,38 +1,60 @@
 # Clean Architecture — this app
 
-This app uses **one** architecture: features are modules. A feature’s public API is the entities + use cases other modules need. Repositories are private to the module.
+This app uses **one** architecture: features are modules. A feature’s public API is the entities + use cases (+ navigation ports) other modules need. Repositories are private to the module.
+
+Product features live as **one package per feature** under `mobile/packages/features/`. Shared kits live at `mobile/packages/` root. The app-only bootstrap/shell feature stays under `lib/features/app/`.
 
 ```txt
-feature public API  =  exported entities + use cases  (foo.dart)   // selective
-feature UI          =  pages + optional widgets       (foo_ui.dart)
+feature public API  =  exported entities + use cases + navigation ports  (foo.dart)   // selective
+feature UI          =  pages + optional feature widgets                   (foo_ui.dart)
 feature private     =  repository interfaces, impls, feature DTOs, unexported domain
 ```
 
-Inside a feature the folders are still `presentation` → use cases → own repository → `data` → `services`. That is how the module is built, not a second set of cross-feature rules.
+Inside a feature the folders are still `presentation` → use cases → own repository → `data` → shared service packages. That is how the module is built, not a second set of cross-feature rules.
+
+## Layout
+
+```txt
+mobile/
+  app/                          # main, flavors, DI, navigation, deep links
+    lib/features/app/           # bootstrap / shell only
+  packages/
+    core/                       # Dart kernel
+    ui/                         # PageState, plates, theme, shared widgets (e.g. UserAvatar)
+    l10n/                       # ARBs + AppLocalizations
+    backend_client/             # ApiClient, realtime, wire DTOs
+    local_store/                # LocalStore facade
+    app_storage/                # Secure + preferences key-value storage
+    features/                   # one package per product feature
+      auth/ users/ posts/ comments/ settings/ reachability/
+    analysis_options/ image_processor/ platform_monitor/
+```
+
+Nothing depends on `app`. Feature packages do not import each other’s pages or repositories.
 
 ## Folders
 
 | Place | Role |
 |---|---|
-| `lib/features/{name}/domain/` | Entities, repository **interfaces**, use cases |
-| `lib/features/{name}/data/` | Repository impls, feature-local DTOs |
-| `lib/features/{name}/presentation/` | `Page` + `PageBloc` (Cubit). Some screens also have a Riverpod page (`RiverpodPage` + notifier) |
-| `lib/features/{name}/{name}.dart` | Public API: entities + use cases other modules need (selective; not “export everything”) |
-| `lib/features/{name}/{name}_ui.dart` | Pages, and optionally that feature’s shared widgets. Not blocs or routes |
-| `lib/ui/` | Shared widgets (`ErrorPlate`, `LoadingPlate`, `AppImage`, theme), `PageState` / `PageBloc` / `PageHost` / `RiverpodPage` |
-| `lib/navigation/` | GoRouter composition: `createAppRouter`, `AppRoute` ports, auth gate, deep links, transitions |
-| `lib/services/` | HTTP, sockets, storage, images, reachability. DTOs and primitives, not domain entities |
-| `lib/di/` | GetIt + injectable. Composition root |
-| Packages workspace `core/` | Dart kernel: `Result`, `AppError`, `ValueState`, `Worker`. No Flutter |
+| `packages/features/{name}/` | Feature module: `domain/`, `data/`, `presentation/`, `{name}.dart`, `{name}_ui.dart` |
+| `lib/features/app/` | App bootstrap / shell (composition root feature; not a package) |
+| `packages/ui/` | Shared widgets (`ErrorPlate`, `LoadingPlate`, `UserAvatar`, theme), `PageState` / `PageBloc` / `PageHost` / `RiverpodPage` |
+| `packages/l10n/` | ARBs and generated `AppLocalizations` |
+| `packages/backend_client/` | HTTP, sockets, wire DTOs and primitives — not domain entities |
+| `packages/local_store/` | Local persistence facade used by feature data |
+| `packages/app_storage/` | Secure + preferences key-value storage facades |
+| `lib/navigation/` | GoRouter composition: `createAppRouter`, route classes, auth gate, deep links (stays in app) |
+| `lib/di/` | GetIt + injectable. Composition root (stays in app) |
+| `packages/core/` | Dart kernel: `Result`, `AppError`, `ValueState`, `Worker`. No Flutter |
 
 ## Allowed dependencies
 
 | From | May use | Must not use |
 |---|---|---|
-| Presentation | Own use cases + entities, other features’ **public barrels**, other features’ `*_ui.dart` **widgets**, `lib/ui`, `core` | `data/`, `services/` internals, other features’ **pages** |
-| Domain | `core`, `mk_kit`, Flutter, other features’ **entities** (e.g. `UserId`) | `data/`, `services/`, GetIt lookups, pages, other features’ repositories |
-| Data | Own domain, `services`, other features’ **use cases + entities** | Other features’ repositories, other features’ `*_ui.dart`, GetIt **lookups** in the constructor body |
-| Services | `core`, DTO types | Feature entities (`User`, `Post`, `UserId`), use cases, pages |
+| Presentation | Own use cases + entities, other features’ **public barrels**, other features’ `*_ui.dart` **widgets**, `ui`, `l10n`, `core`, navigation **ports** | `data/`, service package internals, other features’ **pages**, `package:app/...` |
+| Domain | `core`, `mk_kit`, Flutter, other features’ **entities** (e.g. `UserId`) | `data/`, services, GetIt lookups, pages, other features’ repositories |
+| Data | Own domain, `backend_client` / `local_store` / `app_storage` (and similar), other features’ **use cases + entities** | Other features’ repositories, other features’ `*_ui.dart`, GetIt **lookups** in the constructor body |
+| Service packages | `core`, DTO types | Feature entities (`User`, `Post`, `UserId`), use cases, pages |
 | `core` package | Dart + async/rxdart/equatable | Flutter, `app/`, GetIt |
 
 Cross-feature **yes**: `PostsRepositoryImpl(ObserveMyUserUseCase)`.  
@@ -57,24 +79,31 @@ over one observer per field. Mutations remain explicit operations, such as
 
 Pages live in the feature (`presentation/pages/`). That colocation is the structure; the second barrel is a Dart visibility workaround, not a second module.
 
-- `{name}.dart` — module API: export only entities/use cases other modules import. Intra-feature types stay unexported. No widgets.
+- `{name}.dart` — module API: export only entities / use cases / navigation ports other modules import. Intra-feature types stay unexported. No widgets, repositories, or service interfaces.
 - `{name}_ui.dart` — pages, and optionally widgets that belong to this feature. Do not export `PageBloc`s or routes.
 - Other features’ presentation may import `*_ui.dart` for **widgets**, not to construct or navigate to another feature’s page.
-- Pages do not import other features’ **pages**. Navigate with GetIt route objects (`lib/navigation/routes/…`).
-- App-wide kit (`PageState`, buttons, …) stays in `lib/ui/`. Feature-specific widgets may live on `*_ui.dart`.
+- Pages do not import other features’ **pages**. Navigate via **navigation ports**. Feature packages must not import `package:app/navigation/...`.
+- App-wide kit stays in `packages/ui/`. Prefer that for widgets shared across many features; a feature’s own widgets may live on `*_ui.dart`.
 
 The barrel is a convention. The real rule is pages don’t import pages.
 
+## Navigation ports
+
+- The **caller** feature declares the port (`OpenSettings`, `OpenPostComments`, …) on its public barrel.
+- The app’s route classes implement those ports; `NavigationPortsModule` binds port → route in GetIt.
+- Presentation calls `getIt<OpenX>()…` (or constructor-injected ports). It must not depend on concrete `*Route` types from the app.
+
 ## DI
 
-- GetIt lives at the **composition root**: `main`, `navigation/create_router.dart`, `createBloc()`, injectable constructors.
+- GetIt lives at the **composition root**: `main`, `navigation/create_router.dart`, `createBloc()`, injectable constructors in the **app**.
+- Feature packages use injectable **micro-packages**; the app loads them via `externalPackageModulesBefore` and registers app-owned modules (backend, storage, local store, navigation ports).
 - Repositories and use cases: constructor injection. Do not `getIt<T>()` inside a repository body.
 - Page blocs are **not** registered; `PageState.createBloc()` constructs them (page-scoped). Injecting use cases into that factory is preferred over `getIt` inside the cubit; either is style, not a module-boundary break.
-- Routes as GetIt lazy singletons are the navigation port for now.
+- Routes as GetIt lazy singletons are the navigation adapters for now (owned by the app).
 
 ## Mapping
 
-Map HTTP DTOs to entities in **feature data**, not in `lib/services/backend_client/api_client`. `UserIdDto` stays an `int` wrapper with no import of `users.dart`.
+Map HTTP DTOs to entities in **feature data**, not in `backend_client`. Wire DTOs stay in `backend_client`. `UserIdDto` stays a wire wrapper with no import of `users.dart`.
 
 ## Result
 
@@ -85,10 +114,12 @@ Map HTTP DTOs to entities in **feature data**, not in `lib/services/backend_clie
 1. Does a domain/data file import `*_ui.dart` or a barrel that exports pages?
 2. Does feature P import feature Q’s **repository**? (illegal)
 3. Does feature P import feature Q’s **use case**? (legal; prefer constructor injection)
-4. Does `lib/services/` import feature entities or mapping extensions onto them?
+4. Does a service package import feature entities or mapping extensions onto them?
 5. Is GetIt used inside a repository body instead of a constructor parameter?
 6. Leftovers (stub / commented-out use cases, etc) may be hygiene warnings only — not CA.
 7. Does `*_ui.dart` export blocs or routes? (pages and feature widgets are fine)
-8. Does a page import another feature’s **page**? (illegal; navigate via routes. Importing `*_ui.dart` for widgets is fine)
+8. Does a page import another feature’s **page**? (illegal; navigate via ports. Importing `*_ui.dart` for widgets is fine)
+9. Does a feature package import `package:app/...`? (illegal)
+10. Does `{name}.dart` export repositories or infra/service types that only the package’s data layer needs? (prefer keep private)
 
-These are **not** violations: data or presentation calling another feature’s use case; 1-line use cases; `PageBloc` navigating via GetIt routes; domain use cases importing `di.dart` only for `@injectable`; domain importing Flutter or `mk_kit`; a public barrel that omits entities/use cases only used inside the feature.
+These are **not** violations: data or presentation calling another feature’s use case; 1-line use cases; `PageBloc` navigating via GetIt navigation ports registered in the app; domain use cases using injectable annotations; domain importing Flutter or `mk_kit`; a public barrel that omits entities/use cases only used inside the feature; caller-owned navigation ports (e.g. `OpenSettings` declared by `users` because profile opens settings).

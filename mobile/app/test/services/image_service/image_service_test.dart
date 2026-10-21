@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-import 'package:app/services/image_service/image_service+impl.dart';
+import 'package:app/services/image_service/image_service_impl.dart';
 
 void main() {
   test('retries a busy server and returns the first successful response', () async {

@@ -169,7 +169,7 @@ With **0 required approvals**, “self-approve” means: open PR → CI green �
 
 Runs `dart analyze` / `dart test` in `mobile/packages/core` and `mobile/packages/image_processor` (initializes the stb submodule for FFI), plus `flutter analyze` / `flutter test` in `mobile/app` (via FVM).
 
-`flutter test` also runs **golden** tests (pixel compares). Committed PNGs are generated on **Linux** to match PR CI (`ubuntu-latest`). On macOS the golden tests still pump the UI but skip the pixel compare unless you pass `--update-goldens`.
+Sign In **golden** tests live in `mobile/packages/features/auth` (PR job `packages/features` / matrix `auth`). Committed PNGs are generated on **Linux** to match CI. On macOS the golden tests still pump the UI but skip the pixel compare unless you pass `--update-goldens`.
 
 To refresh goldens after a deliberate UI change:
 
@@ -183,21 +183,26 @@ To verify committed Linux PNGs from macOS (Docker):
 ./mobile/app/test_runners/goldens.sh verify
 ```
 
-Requires Docker. After `update`, commit the PNG(s) with the test/UI change.
+Requires Docker. After `update`, commit the PNG(s) under `packages/features/auth/.../goldens/` with the test/UI change.
 
 ### Local `mk_kit` override
 
-`mobile/app/pubspec.yaml` depends on `mk_kit` via git. For local path development, keep a **gitignored** `mobile/app/pubspec_overrides.yaml`:
+The mobile tree is a [pub workspace](https://dart.dev/tools/pub/workspaces) (`mobile/pubspec.yaml`). Workspace members declare `mk_kit: any`; the **root** pins the git source once via `dependency_overrides`.
+
+For local path development, copy `mobile/pubspec_overrides.yaml.example` to a **gitignored** `mobile/pubspec_overrides.yaml` (paths relative to `mobile/`):
 
 ```yaml
 dependency_overrides:
+  analyzer: 13.3.0
   mk_kit:
-    path: ../../../mk_kit
+    path: ../../mk_kit
+  mk_kit_storage:
+    path: ../../mk_kit/storage
 ```
 
-Do not put path overrides in `pubspec.yaml` — CI has no sibling `mk_kit` checkout.
+Do not put path overrides in committed pubspecs — CI has no sibling `mk_kit` checkout.
 
-`./scripts/pr_checks.sh` re-locks `mk_kit` to git at the end so `pubspec.lock` stays CI-safe. After that, run `cd mobile/app && fvm flutter pub get` if you need the path override active again in the IDE.
+`./scripts/pr_checks.sh` parks the overrides file while resolving so `mobile/pubspec.lock` stays on the git dependency. After that, run `cd mobile && fvm dart pub get` if you need the path override active again in the IDE.
 
 If `mk_kit` is a **private** GitHub repo, add a PAT with `contents:read` as secret `GH_PAT` and enable the commented `git config` lines in `.github/workflows/pr.yml`. Public `mk_kit` needs nothing extra.
 
@@ -206,16 +211,17 @@ If `mk_kit` is a **private** GitHub repo, add a PAT with `contents:read` as secr
 Workflow: [`.github/workflows/pr.yml`](../.github/workflows/pr.yml)
 
 - Triggers on every PR into `main`
-- Flutter version comes from `mobile/app/.fvmrc` (keep that file accurate)
+- Flutter version comes from `mobile/.fvmrc` (keep that file accurate)
 - Job names `packages/core`, `packages/image_processor`, and `app` are the status-check names used by the ruleset
+- Job `generated` runs `dart run build_runner build --workspace --delete-conflicting-outputs` from `mobile/packages/local_store` and fails if `mobile/app`, `mobile/packages`, or a stray `mobile/lib` changes. That directory is required: Hive CE writes its registrar and schema next to the process working directory, while `--workspace` still regenerates every workspace member. Add `generated` to the ruleset status checks alongside the other job names.
 - `packages/image_processor` checks out git submodules (stb) and runs host build hooks during `dart test`
 
 ## Troubleshooting
 
 - **Status checks missing in ruleset UI** — run the workflow once on a PR, then re-add the checks.
-- **CI cannot find Flutter 3.x** — confirm `mobile/app/.fvmrc` matches a published Flutter release; Actions uses `subosito/flutter-action` with that file.
+- **CI cannot find Flutter 3.x** — confirm `mobile/.fvmrc` matches a published Flutter release; Actions uses `subosito/flutter-action` with that file.
 - **`mk_kit` clone fails on CI** — repo is private or URL wrong; add `GH_PAT` or make the dependency reachable.
-- **Golden test failed on CI** — UI changed, or PNG was regenerated on macOS. Run `./mobile/app/test_runners/goldens.sh update` (Docker/Linux), confirm with `./mobile/app/test_runners/goldens.sh verify`, and commit the PNG.
+- **Golden test failed on CI** — UI changed, or PNG was regenerated on macOS. Run `./mobile/app/test_runners/goldens.sh update` (Docker/Linux), confirm with `./mobile/app/test_runners/goldens.sh verify`, and commit the PNG under `packages/features/auth`.
 - **Need an emergency fix on main** — temporarily add yourself to the ruleset bypass list, push, then remove bypass. Prefer a hot-fix PR when possible.
 
 ## Current repo note

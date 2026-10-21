@@ -1,5 +1,6 @@
+import 'package:users/users_ui.dart';
+
 import 'package:app/di/di.dart';
-import 'package:app/features/users/users_ui.dart';
 
 import '../route.dart';
 

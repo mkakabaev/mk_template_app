@@ -9,7 +9,10 @@ while IFS= read -r -d $'\0' file; do
   relative_path="${file#"$mobile_directory"/}"
 
   case "$relative_path" in
-    */generated/* | *.g.dart | *.gen.dart | *.graphql.dart | *_generated.dart | *.freezed.dart | *.mocks.dart | */injectable.config.dart)
+    */generated/*                                        | \
+    *.g.dart | *.gen.dart | *.graphql.dart | *_generated.dart | \
+    *.freezed.dart | *.mocks.dart | \
+    */injectable.config.dart | */injectable.module.dart)
       continue
       ;;
   esac
@@ -27,8 +30,8 @@ fi
 
 print_header "Formatting ${#dart_files[@]} Dart files..."
 
-# Run from the app directory so FVM resolves app/.fvmrc.
-cd "$app_directory"
+# Run from mobile/ so FVM resolves mobile/.fvmrc.
+cd "$mobile_directory"
 if command -v fvm >/dev/null 2>&1; then
   fvm dart format "${dart_files[@]}"
 else

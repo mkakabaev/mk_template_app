@@ -1,0 +1,40 @@
+name: mobile_workspace
+description: Pub workspace for the Flutter app and shared/feature packages.
+publish_to: none
+
+environment:
+  sdk: ^3.10.0
+
+workspace:
+  - app
+  - packages/analysis_options
+  - packages/app_storage
+  - packages/backend_client
+  - packages/core
+  - packages/l10n
+  - packages/local_store
+  - packages/ui
+  - packages/features/auth
+  - packages/features/comments
+  - packages/features/posts
+  - packages/features/reachability
+  - packages/features/settings
+  - packages/features/users
+
+# image_processor and platform_monitor stay outside this workspace.
+
+# Official consumer-side fix (https://dart.dev/tools/pub/workspaces):
+# mk_kit_storage depends on `mk_kit: any`, which Pub treats as hosted.
+# Pin once here for the whole workspace. Remove when storage declares the same git source.
+# Local path pins: gitignored mobile/pubspec_overrides.yaml (see docs/github-pr.md).
+dependency_overrides:
+  # hive_ce_generator 1.11.2 needs analyzer ^12; 1.12+ needs analyzer 14.
+  # graphql_codegen → gql_code_builder still requires analyzer <14, so stay on 1.11.2 + pin 13.3.0
+  # (compatible with riverpod_generator's >=13 <15).
+  analyzer: 13.3.0
+  # build_runner 2.16.2 requires analyzer >=14.3; stay on 2.16.1 with the analyzer pin above.
+  build_runner: 2.16.1
+  mk_kit:
+    git:
+      url: https://github.com/mkakabaev/mk_kit.git
+      ref: main

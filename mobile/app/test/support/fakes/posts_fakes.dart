@@ -1,17 +1,8 @@
-import 'package:app/di/di.dart';
-import 'package:app/features/posts/domain/entities/post_id.dart';
-import 'package:app/features/posts/domain/entities/posts.dart';
-import 'package:app/features/posts/domain/use_cases/observe_posts_for_user.dart';
-import 'package:app/features/posts/domain/use_cases/reload_posts_for_user.dart';
-import 'package:app/features/posts/domain/use_cases/subscribe_to_user_post_likes.dart';
-import 'package:app/features/posts/domain/use_cases/toggle_post_like.dart';
-import 'package:app/features/posts/domain/use_cases/unsubscribe_from_user_post_likes.dart';
-import 'package:app/features/users/users.dart';
-import 'package:app/navigation/routes/post_comments+riverpod.dart';
-import 'package:app/navigation/routes/post_comments.dart';
-import 'package:core/core.dart';
+import 'package:posts/posts.dart';
+import 'package:users/users.dart';
 
-import '../recording_navigation.dart';
+import 'package:app/di/di.dart';
+import 'package:core/core.dart';
 
 class FakeObservePostsForUserUseCase implements ObservePostsForUserUseCase {
   FakeObservePostsForUserUseCase(this.posts);
@@ -70,7 +61,3 @@ void registerIdlePostLikeUseCases() {
     ..registerSingleton<UnsubscribeFromUserPostLikesUseCase>(FakeUnsubscribeFromUserPostLikesUseCase())
     ..registerSingleton<TogglePostLikeUseCase>(FakeTogglePostLikeUseCase());
 }
-
-class RecordingPostCommentsRoute extends PostCommentsRoute with RecordingNavigation {}
-
-class RecordingPostCommentsRiverpodRoute extends PostCommentsRiverpodRoute with RecordingNavigation {}

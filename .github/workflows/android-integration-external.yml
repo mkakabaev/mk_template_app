@@ -42,11 +42,12 @@ jobs:
       - name: Validate suite
         run: test_runners/run.sh --check "$SUITE"
 
-      - name: Resolve dependencies
-        # pubspec.yaml uses git mk_kit (pubspec_overrides.yaml is gitignored).
+      - name: Resolve workspace dependencies
+        working-directory: mobile
+        # mobile/pubspec.yaml pins mk_kit via git (pubspec_overrides.yaml is gitignored).
         # If mk_kit is private, add secret GH_PAT and:
         #   git config --global url."https://x-access-token:${{ secrets.GH_PAT }}@github.com/".insteadOf "https://github.com/"
-        run: flutter pub get
+        run: dart pub get
 
       - name: Run integration tests
         # emulator-5554 is the Android Studio emulator already running on this Mac.

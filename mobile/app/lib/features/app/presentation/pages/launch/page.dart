@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'package:ui/ui.dart';
+
 import 'package:app/assets/assets.dart';
-import 'package:app/ui/ui.dart';
 
 import 'bloc.dart';
 

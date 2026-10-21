@@ -7,7 +7,7 @@
 #
 #   test_runners/external_runner.zsh
 #
-# Flutter comes from fvm, using mobile/app/.fvmrc.
+# Flutter comes from fvm, using mobile/.fvmrc.
 # adb is ~/Library/Android/sdk/platform-tools/adb.
 # Ctrl-C stops the listener and removes the GitHub registration.
 # The one-hour token is used only the first time config.sh runs.
@@ -16,8 +16,9 @@
 set -e
 source "${0:A:h}/../../../scripts/script_lib.zsh"
 
-typeset -r runner_version="2.337.0"
+typeset -r runner_version="2.338.0"
 typeset -r runner_dir="${0:A:h}/.github-runner"
+typeset -r runner_bundle_stamp="${runner_dir}/.runner_bundle_version"
 typeset -r script_name="${0:t}"
 typeset -r expected_device="emulator-5554"
 typeset -r android_sdk="${HOME}/Library/Android/sdk"
@@ -29,8 +30,9 @@ print_usage() {
     print_bold "  run      Download the runner if needed, register, and listen (default)."
     print_bold "  remove   Delete this machine's registration from GitHub."
     print_bold ""
-    print_bold "Uses fvm (mobile/app/.fvmrc) and ~/Library/Android/sdk/platform-tools/adb."
+    print_bold "Uses fvm (mobile/.fvmrc) and ~/Library/Android/sdk/platform-tools/adb."
     print_bold "The listener stays in the foreground."
+    print_bold "Pinned Actions runner: ${runner_version}."
 }
 
 typeset -A OPTS
@@ -76,23 +78,50 @@ current_repo() {
         print -r -- "${OPTS[repo]}"
         return
     fi
-    require_cmd gh
-    gh repo view --json nameWithOwner --jq .nameWithOwner
+    github_repo
+}
+
+installed_runner_version() {
+    if [[ -f "$runner_bundle_stamp" ]]; then
+        print -r -- "$(<"$runner_bundle_stamp")"
+        return
+    fi
+    print -r -- ""
 }
 
 ensure_runner_downloaded() {
-    if [[ -x "${runner_dir}/config.sh" && -x "${runner_dir}/run.sh" ]]; then
+    local have
+    have="$(installed_runner_version)"
+    if [[ -x "${runner_dir}/config.sh" && -x "${runner_dir}/run.sh" && "$have" == "$runner_version" ]]; then
         return
     fi
+
+    if [[ -f "${runner_dir}/.runner" ]]; then
+        if [[ ! -x "${runner_dir}/config.sh" || ! -x "${runner_dir}/run.sh" ]]; then
+            die "Registration exists but runner binaries are missing under ${runner_dir}. Delete the offline runner under Settings → Actions → Runners, remove that directory, and run again."
+        fi
+        if [[ "$have" != "$runner_version" ]]; then
+            print_bold "Registered runner bundle is ${have:-unknown}; this script pins ${runner_version}."
+            print_bold "Run '${script_name} remove', then start again to upgrade."
+        fi
+        return
+    fi
+
     require_cmd curl
     local arch url
     arch="$(runner_arch)"
     url="https://github.com/actions/runner/releases/download/v${runner_version}/actions-runner-${arch}-${runner_version}.tar.gz"
-    print_header "Downloading Actions runner ${runner_version} (${arch})"
+    if [[ -d "$runner_dir" ]]; then
+        print_header "Replacing Actions runner bundle (${have:-none} → ${runner_version})"
+        rm -rf "$runner_dir"
+    else
+        print_header "Downloading Actions runner ${runner_version} (${arch})"
+    fi
     mkdir -p "$runner_dir"
     curl -fL --retry 3 -o "${runner_dir}/runner.tgz" "$url"
     tar -xzf "${runner_dir}/runner.tgz" -C "$runner_dir"
     rm -f "${runner_dir}/runner.tgz"
+    print -r -- "$runner_version" >"$runner_bundle_stamp"
 }
 
 configure_if_needed() {
@@ -125,6 +154,7 @@ remove_registration() {
         return 0
     fi
     require_cmd gh
+    ensure_runner_downloaded
     local repo token
     repo="$(current_repo)"
     print_header "Removing GitHub registration for ${repo}."
@@ -139,6 +169,10 @@ remove_registration() {
 
 warn_if_emulator_missing() {
     local online
+    if [[ ! -x "$adb_bin" ]]; then
+        print_bold "adb not found at ${adb_bin}. Boot an emulator after installing the Android SDK."
+        return
+    fi
     online="$("$adb_bin" devices | awk 'NR>1 && $2=="device" {print $1}')"
     if print -r -- "$online" | grep -qx "$expected_device"; then
         print_bold "Device ${expected_device} is online."
@@ -156,10 +190,10 @@ prepare_toolchain() {
         die "adb not found at ${adb_bin}"
     fi
     local flutter_sdk
-    print_header "Installing Flutter from mobile/app/.fvmrc"
-    (cd "$app_directory" && fvm install)
+    print_header "Installing Flutter from mobile/.fvmrc"
+    (cd "$mobile_directory" && fvm install)
     local flutter_bin
-    flutter_bin="$(cd "$app_directory" && fvm exec which flutter)"
+    flutter_bin="$(cd "$mobile_directory" && fvm exec which flutter)"
     flutter_sdk="${flutter_bin:h:h}"
     if [[ ! -x "$flutter_bin" ]]; then
         die "fvm did not provide Flutter at ${flutter_bin}"

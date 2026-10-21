@@ -1,11 +1,9 @@
 # Packages
 
-`core/` is the Dart kernel (`Result`, `MyError`, `ValueState`, `Worker`). No Flutter.
+`mobile/` is a pub workspace (`mobile/pubspec.yaml`). Shared kits + `packages/features/*` + `app/` are members. `image_processor/` and `platform_monitor/` stay outside it.
 
-`image_processor/` is a pure-FFI learning package (`package_ffi` + build hooks, stb operations + a shared isolate job queue). See its README.
+- Features: one package each under `features/` — public `{name}.dart` (entities, use cases, navigation ports); `{name}_ui.dart` (pages + optional feature widgets; not blocs/routes). No `package:app/...`.
+- Shared kits (`core`, `ui`, `l10n`, `backend_client`, `local_store`, `app_storage`): no feature entities. DI registration stays in the app.
+- `core/` is Dart-only. Cross-feature kit widgets go in `ui/`.
 
-`platform_monitor/` is a learning Flutter plugin demonstrating Pigeon `HostApi`, `FlutterApi`, and `EventChannelApi`.
-
-Regenerate Pigeon and ffigen bindings from their configurations; do not edit generated files manually.
-
-App architecture lives under `mobile/app/`: [Clean architecture](/mobile/app/docs/clean-architecture.md).
+Contract: [Clean architecture](/mobile/app/docs/clean-architecture.md).

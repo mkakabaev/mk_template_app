@@ -2,18 +2,18 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 
+import 'package:auth/auth.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/features/app/app.dart';
-import 'package:app/features/auth/auth.dart';
 
 import 'deep_links.dart';
 import 'routes/bad_route_page.dart';
 import 'routes/launch.dart';
 import 'routes/posts.dart';
-import 'routes/sign_in+riverpod.dart';
 import 'routes/sign_in.dart';
+import 'routes/sign_in_riverpod.dart';
 import 'routes/sign_up.dart';
 
 /// Single auth gate for GoRouter: top-level [redirect] + [ChangeNotifier] for [GoRouter.refreshListenable].

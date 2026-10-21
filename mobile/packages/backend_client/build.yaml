@@ -1,0 +1,16 @@
+targets:
+  $default:
+    builders:
+      graphql_codegen:
+        options:
+          clients:
+            - graphql
+          # Subscriptions must select a single root field (no top-level __typename).
+          addTypenameExcludedPaths:
+            - subscription
+          scalars:
+            DateTime:
+              type: DateTime
+              fromJsonFunctionName: dateTimeFromJson
+              toJsonFunctionName: dateTimeToJson
+              import: package:backend_client/src/api_client/graphql/scalars.dart

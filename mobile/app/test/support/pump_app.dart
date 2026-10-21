@@ -1,33 +1,16 @@
+import 'package:auth/auth.dart';
+import 'package:comments/comments.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:posts/posts.dart';
+import 'package:settings/settings.dart';
+import 'package:ui/ui.dart';
+import 'package:users/users.dart';
 
 import 'package:app/app.dart';
 import 'package:app/app_config.dart';
 import 'package:app/di/di.dart';
 import 'package:app/features/app/domain/use_cases/wait_for_app_bootstrap.dart';
-import 'package:app/features/auth/domain/entities/auth_session.dart';
-import 'package:app/features/auth/domain/use_cases/get_credentials_hint.dart';
-import 'package:app/features/auth/domain/use_cases/observe_auth_session.dart';
-import 'package:app/features/auth/domain/use_cases/sign_in.dart';
-import 'package:app/features/auth/domain/use_cases/sign_out.dart';
-import 'package:app/features/auth/domain/use_cases/sign_up.dart';
-import 'package:app/features/comments/domain/use_cases/observe_comments_for_post.dart';
-import 'package:app/features/comments/domain/use_cases/reload_comments_for_post.dart';
-import 'package:app/features/posts/domain/entities/post.dart';
-import 'package:app/features/posts/domain/entities/post_id.dart';
-import 'package:app/features/posts/domain/entities/posts.dart';
-import 'package:app/features/posts/domain/use_cases/observe_posts_for_user.dart';
-import 'package:app/features/posts/domain/use_cases/reload_posts_for_user.dart';
-import 'package:app/features/settings/settings.dart';
-import 'package:app/features/users/domain/entities/user.dart';
-import 'package:app/features/users/domain/entities/user_id.dart';
-import 'package:app/features/users/domain/entities/users.dart';
-import 'package:app/features/users/domain/use_cases/get_my_user.dart';
-import 'package:app/features/users/domain/use_cases/observe_my_user.dart';
-import 'package:app/features/users/domain/use_cases/observe_user.dart';
-import 'package:app/features/users/domain/use_cases/observe_users.dart';
-import 'package:app/features/users/domain/use_cases/reload_my_user.dart';
-import 'package:app/features/users/domain/use_cases/reload_users.dart';
 import 'package:app/navigation/auth_router_gate.dart';
 import 'package:app/navigation/deep_link_source.dart';
 import 'package:app/navigation/deep_links.dart';
@@ -35,14 +18,14 @@ import 'package:app/navigation/router.dart';
 import 'package:app/navigation/routes/bad_route_page.dart';
 import 'package:app/navigation/routes/home.dart';
 import 'package:app/navigation/routes/launch.dart';
-import 'package:app/navigation/routes/post_comments+riverpod.dart';
 import 'package:app/navigation/routes/post_comments.dart';
-import 'package:app/navigation/routes/posts+riverpod.dart';
+import 'package:app/navigation/routes/post_comments_riverpod.dart';
 import 'package:app/navigation/routes/posts.dart';
-import 'package:app/navigation/routes/settings+riverpod.dart';
+import 'package:app/navigation/routes/posts_riverpod.dart';
 import 'package:app/navigation/routes/settings.dart';
-import 'package:app/navigation/routes/sign_in+riverpod.dart';
+import 'package:app/navigation/routes/settings_riverpod.dart';
 import 'package:app/navigation/routes/sign_in.dart';
+import 'package:app/navigation/routes/sign_in_riverpod.dart';
 import 'package:app/navigation/routes/sign_up.dart';
 import 'package:app/navigation/routes/user_posts.dart';
 import 'package:app/navigation/routes/user_profile.dart';
@@ -174,6 +157,16 @@ Future<AppTestHarness> registerAppTestDependencies({
     ..registerSingleton<UsersRoute>(usersRoute)
     ..registerSingleton<SettingsRoute>(settingsRoute)
     ..registerSingleton<SettingsRiverpodRoute>(settingsRiverpodRoute)
+    ..registerSingleton<OpenSignIn>(signInRoute)
+    ..registerSingleton<SwitchToSignInRiverpod>(signInRiverpodRoute)
+    ..registerSingleton<OpenSignUp>(signUpRoute)
+    ..registerSingleton<OpenPostComments>(commentsRoute)
+    ..registerSingleton<SwitchToPostCommentsRiverpod>(commentsRiverpodRoute)
+    ..registerSingleton<SwitchToPostsRiverpod>(postsRiverpodRoute)
+    ..registerSingleton<OpenUserPosts>(userPostsRoute)
+    ..registerSingleton<OpenSettings>(settingsRoute)
+    ..registerSingleton<SwitchToSettingsRiverpod>(settingsRiverpodRoute)
+    ..registerSingleton<RiverpodPagesGate>(testAppConfig)
     ..registerSingleton<AuthRouterGate>(authGate, dispose: (gate) => gate.dispose())
     ..registerSingleton<ObserveSettingsUseCase>(FakeObserveSettingsUseCase(settingsState))
     ..registerSingleton<SetThemeModeUseCase>(
