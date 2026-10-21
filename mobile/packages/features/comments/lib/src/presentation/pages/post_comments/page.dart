@@ -3,12 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'package:comments/di.dart';
+import 'package:core/core.dart';
 import 'package:l10n/l10n.dart';
 import 'package:posts/posts.dart';
 import 'package:ui/ui.dart';
 import 'package:users/users.dart';
-
-import 'package:core/core.dart';
 
 import '../../../domain/entities/comments.dart';
 import '../../../domain/use_cases/observe_comments_for_post.dart';

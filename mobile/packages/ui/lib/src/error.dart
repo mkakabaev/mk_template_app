@@ -2,9 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import 'package:l10n/l10n.dart';
-
 import 'package:core/core.dart';
+import 'package:l10n/l10n.dart';
 
 import 'buttons.dart';
 import 'error_localization.dart';

@@ -1,6 +1,5 @@
-import 'package:ui/ui.dart';
-
 import 'package:core/core.dart';
+import 'package:ui/ui.dart';
 
 import '../../../domain/entities/app_settings.dart';
 import '../../../domain/entities/app_theme_mode.dart';

@@ -1,7 +1,7 @@
 import 'package:injectable/injectable.dart';
-import 'package:users/users.dart';
 
 import 'package:core/core.dart';
+import 'package:users/users.dart';
 
 import '../entities/posts.dart';
 import '../repositories/posts_repository.dart';

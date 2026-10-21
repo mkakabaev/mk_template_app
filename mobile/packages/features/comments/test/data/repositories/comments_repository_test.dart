@@ -1,14 +1,14 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:local_store/local_store.dart';
+import 'package:local_store/testing.dart';
+
 import 'package:backend_client/src/api_client/api_client.dart';
 import 'package:backend_client/testing.dart';
 import 'package:comments/comments.dart';
 import 'package:comments/src/data/repositories/comments_repository_impl.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:local_store/local_store.dart';
-import 'package:local_store/testing.dart';
+import 'package:core/core.dart';
 import 'package:posts/posts.dart';
 import 'package:users/users.dart';
-
-import 'package:core/core.dart';
 
 void main() {
   late FakeApiClient api;

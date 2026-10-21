@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:backend_client/backend_client.dart';
 import 'package:injectable/injectable.dart';
 import 'package:local_store/local_store.dart';
 import 'package:mk_kit/mk_kit.dart';
-import 'package:users/users.dart';
 
+import 'package:backend_client/backend_client.dart';
 import 'package:core/core.dart';
+import 'package:users/users.dart';
 
 import '../../domain/entities/post.dart';
 import '../../domain/entities/post_id.dart';

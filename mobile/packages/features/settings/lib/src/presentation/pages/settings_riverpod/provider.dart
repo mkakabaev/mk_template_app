@@ -1,4 +1,5 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+
 import 'package:settings/di.dart';
 
 import '../../../domain/entities/app_settings.dart';

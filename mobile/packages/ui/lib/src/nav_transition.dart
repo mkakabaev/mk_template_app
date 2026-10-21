@@ -6,7 +6,7 @@ class AppRoutePresentation {
   final AppRouteTransition transition;
   final bool fullscreenDialog;
 
-  const AppRoutePresentation({this.transition = AppRouteTransition.defaultTransition, this.fullscreenDialog = false});
+  const AppRoutePresentation({this.transition = .defaultTransition, this.fullscreenDialog = false});
 
   AppRoutePresentation copyWith({AppRouteTransition? transition, bool? fullscreenDialog}) => AppRoutePresentation(
     transition: transition ?? this.transition,

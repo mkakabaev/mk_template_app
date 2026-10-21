@@ -1,10 +1,9 @@
-import 'package:flutter/foundation.dart';
-
 import 'package:equatable/equatable.dart';
-import 'package:ui/ui.dart';
+import 'package:flutter/foundation.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/navigation/routes/home.dart';
+import 'package:ui/ui.dart';
 
 @immutable
 final class BadRoutePageBlocState extends Equatable {

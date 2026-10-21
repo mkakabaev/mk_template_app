@@ -1,14 +1,13 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
-
 import 'package:equatable/equatable.dart';
+import 'package:flutter/foundation.dart';
 import 'package:mk_kit/mk_kit.dart';
+
+import 'package:core/core.dart';
 import 'package:posts/di.dart';
 import 'package:ui/ui.dart';
 import 'package:users/users.dart';
-
-import 'package:core/core.dart';
 
 import '../../../domain/entities/post.dart';
 import '../../../domain/entities/posts.dart';

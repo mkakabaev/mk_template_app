@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-
 import 'package:flutter_test/flutter_test.dart';
+
+import 'package:core/core.dart';
 import 'package:settings/di.dart';
 import 'package:settings/settings.dart';
 import 'package:settings/settings_ui.dart';
 import 'package:ui/ui.dart';
-
-import 'package:core/core.dart';
 
 import '../../../support/fakes/settings_fakes.dart';
 import '../../../support/pump_page.dart';

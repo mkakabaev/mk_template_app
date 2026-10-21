@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'package:l10n/l10n.dart';
 import 'package:settings/di.dart';
 import 'package:ui/ui.dart';

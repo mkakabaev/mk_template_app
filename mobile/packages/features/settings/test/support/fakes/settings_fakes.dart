@@ -1,7 +1,6 @@
+import 'package:core/core.dart';
 import 'package:settings/settings.dart';
 import 'package:ui/ui.dart';
-
-import 'package:core/core.dart';
 
 class FakeRiverpodPagesGate implements RiverpodPagesGate {
   FakeRiverpodPagesGate({this.enabled = true});

@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
-import 'package:l10n/l10n.dart';
-
 import 'package:core/core.dart';
+import 'package:l10n/l10n.dart';
 
 import '../error_localization.dart';
 

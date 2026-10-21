@@ -1,6 +1,5 @@
-import 'package:l10n/l10n.dart';
-
 import 'package:core/core.dart';
+import 'package:l10n/l10n.dart';
 
 extension ErrorLocalization on AppError {
   String text({required bool isOffline, required AppLocalizations l10n}) {

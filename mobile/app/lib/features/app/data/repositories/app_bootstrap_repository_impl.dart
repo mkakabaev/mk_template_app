@@ -1,11 +1,10 @@
 import 'dart:async';
 
+import 'package:app/di/di.dart';
 import 'package:auth/auth.dart';
+import 'package:core/core.dart';
 import 'package:reachability/reachability.dart';
 import 'package:users/users.dart';
-
-import 'package:app/di/di.dart';
-import 'package:core/core.dart';
 
 import '../../domain/repositories/app_bootstrap_repository.dart';
 

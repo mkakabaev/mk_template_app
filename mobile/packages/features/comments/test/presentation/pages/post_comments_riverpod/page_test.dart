@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 import 'package:comments/comments.dart';
 import 'package:comments/comments_ui.dart';
 import 'package:comments/di.dart';
 import 'package:comments/src/presentation/pages/post_comments_riverpod/provider.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:core/core.dart';
 import 'package:posts/posts.dart';
 import 'package:ui/testing.dart';
 import 'package:users/users.dart';
-
-import 'package:core/core.dart';
 
 import '../../../support/fakes/comments_fakes.dart';
 import '../../../support/fakes/users_fakes.dart';

@@ -2,16 +2,15 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_processor/image_processor.dart';
-import 'package:settings/settings.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/di/injectable.dart';
 import 'package:app/features/app/app.dart';
 import 'package:app/navigation/deep_links.dart';
 import 'package:core/core.dart';
+import 'package:settings/settings.dart';
 
 import 'app.dart';
 import 'app_runtime.dart';

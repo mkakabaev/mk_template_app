@@ -1,9 +1,10 @@
 import 'dart:async';
 
-import 'package:app_storage/app_storage.dart';
-import 'package:backend_client/src/client_device_tag.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mk_kit/mk_kit.dart';
+
+import 'package:app_storage/app_storage.dart';
+import 'package:backend_client/src/client_device_tag.dart';
 import 'package:settings/settings.dart';
 import 'package:settings/src/data/repositories/settings_repository_impl.dart';
 

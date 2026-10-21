@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:settings/settings.dart';
-import 'package:settings/src/presentation/pages/settings/bloc.dart';
 
 import 'package:core/core.dart';
+import 'package:settings/settings.dart';
+import 'package:settings/src/presentation/pages/settings/bloc.dart';
+import 'package:ui/testing.dart';
 
 import '../../../support/fakes/settings_fakes.dart';
-import 'package:ui/testing.dart';
 
 void main() {
   late BehaviorSubject<AppSettings> settings;

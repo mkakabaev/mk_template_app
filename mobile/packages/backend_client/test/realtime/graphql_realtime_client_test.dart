@@ -2,13 +2,13 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:backend_client/src/api_client/dtos/dtos.dart';
-import 'package:backend_client/src/realtime/graphql/graphql_realtime_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:backend_client/src/api_client/dtos/dtos.dart';
+import 'package:backend_client/src/realtime/graphql/graphql_realtime_client.dart';
+import 'package:backend_client/testing.dart';
 import 'package:core/core.dart';
 
-import 'package:backend_client/testing.dart';
 import '../support/refresh_credentials_stub.dart';
 
 void main() {

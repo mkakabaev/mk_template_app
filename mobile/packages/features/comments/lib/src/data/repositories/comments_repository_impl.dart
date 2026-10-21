@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:backend_client/backend_client.dart';
 import 'package:injectable/injectable.dart';
 import 'package:local_store/local_store.dart';
 import 'package:mk_kit/mk_kit.dart';
+
+import 'package:backend_client/backend_client.dart';
+import 'package:core/core.dart';
 import 'package:posts/posts.dart';
 import 'package:users/users.dart';
-
-import 'package:core/core.dart';
 
 import '../../domain/entities/comment.dart';
 import '../../domain/entities/comment_id.dart';

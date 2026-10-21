@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-
 import 'package:intl/intl.dart';
+
 import 'package:l10n/l10n.dart';
 
 import '../../domain/entities/post.dart';

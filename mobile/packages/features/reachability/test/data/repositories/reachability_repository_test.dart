@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+
+import 'package:core/core.dart';
 import 'package:reachability/reachability.dart';
 import 'package:reachability/src/data/data_sources/reachability_data_source.dart';
 import 'package:reachability/src/data/repositories/reachability_repository_impl.dart';
-
-import 'package:core/core.dart';
 
 void main() {
   test('maps the current service status and later changes', () async {

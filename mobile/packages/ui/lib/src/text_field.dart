@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'package:l10n/l10n.dart';
-
 import 'package:core/core.dart';
+import 'package:l10n/l10n.dart';
 
 enum AppTextFieldRole { username, password }
 

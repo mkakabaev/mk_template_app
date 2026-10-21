@@ -1,14 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:core/core.dart';
 import 'package:l10n/l10n.dart';
 import 'package:posts/di.dart';
 import 'package:ui/ui.dart';
 import 'package:users/users.dart';
-
-import 'package:core/core.dart';
 
 import '../../../domain/entities/post.dart';
 import '../../../domain/entities/posts.dart';

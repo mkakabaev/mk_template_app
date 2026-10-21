@@ -1,10 +1,9 @@
 import 'dart:async';
 
-import 'package:auth/auth.dart';
-
 import 'package:app/features/app/domain/use_cases/wait_for_app_bootstrap.dart';
 import 'package:app/navigation/routes/sign_in.dart';
 import 'package:app/navigation/routes/sign_up.dart';
+import 'package:auth/auth.dart';
 import 'package:core/core.dart';
 
 import '../recording_navigation.dart';
