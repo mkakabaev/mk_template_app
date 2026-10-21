@@ -1,0 +1,13 @@
+# Local-only path overrides (CI uses git pins in pubspec.yaml).
+pubspec_overrides.yaml
+.pubspec_overrides.yaml.tmp
+
+# Dart/Flutter artifacts (workspace root and all packages beneath).
+# Workspace lockfile mobile/pubspec.lock is committed.
+.dart_tool/
+.flutter-plugins-dependencies
+build/
+coverage/
+
+# FVM Version Cache
+.fvm/

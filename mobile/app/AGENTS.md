@@ -1,15 +1,9 @@
 # App
 
-Architecture: features are modules. Public API = entities + use cases (`lib/features/foo/foo.dart`). Repositories are private.
+Composition root only: `main`, flavors, DI, GoRouter / auth gate / deep links, bootstrap/shell under `lib/features/app/`.
 
-- Cross-feature code depends on use cases, never on another feature’s repository. Data may constructor-inject those use cases.
-- `foo_ui.dart` is pages, and optionally that feature’s shared widgets — not blocs or routes. `lib/navigation/` instantiates pages and owns auth redirects; presentation imports route ports under `navigation/routes/`, not other features’ pages.
-- Kernel primitives live in `packages/core/` (Dart-only, sibling under `mobile/`). Shared widgets live in `lib/ui/`.
+Product features: `mobile/packages/features/`. Shared kits: `mobile/packages/` (`core`, `ui`, `l10n`, `backend_client`, `local_store`, `app_storage`).
 
-Docs:
+Navigation owns page wiring and auth redirects. Features navigate via **ports** implemented here — not via other features’ pages.
 
-- Contract and review checklist: [Clean architecture](/mobile/app/docs/clean-architecture.md)
-- Navigation: [Navigation](/mobile/app/docs/navigation.md)
-- Startup: [Startup](/mobile/app/docs/startup.md)
-- Backend client: [Backend client](/mobile/app/docs/backend-client.md)
-- Repo CI: [GitHub workflows](/docs/github-workflow.md) — [PRs](/docs/github-pr.md), [Distribute Android](/docs/github-distribute-android.md)
+Docs: [Clean architecture](/mobile/app/docs/clean-architecture.md) · [Navigation](/mobile/app/docs/navigation.md) · [Startup](/mobile/app/docs/startup.md) · [Backend client](/mobile/app/docs/backend-client.md)

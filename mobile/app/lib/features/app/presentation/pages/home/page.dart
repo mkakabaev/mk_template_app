@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'package:go_router/go_router.dart';
-
-import 'package:app/l10n/l10n.dart';
-import 'package:app/ui/ui.dart';
+import 'package:l10n/l10n.dart';
+import 'package:ui/ui.dart';
 
 import './bloc.dart';
 

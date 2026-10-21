@@ -1,16 +1,21 @@
 import 'package:flutter/services.dart';
 
+import 'package:backend_client/backend_client.dart';
+import 'package:local_store/local_store.dart';
+import 'package:ui/ui.dart';
+
 import 'package:app/di/di.dart';
-import 'package:app/services/backend_client/backend_client_config.dart';
-import 'package:app/services/local_store/local_store.dart';
 
 enum Flavor { dev, stage, prod }
 
-class AppConfig {
+class AppConfig implements RiverpodPagesGate {
   final Flavor flavor;
   final String title;
   final LocalStoreEngine localStoreEngine;
   final bool riverpodPages;
+
+  @override
+  bool get enabled => riverpodPages;
   final BackendClientConfig backendClient;
 
   const AppConfig({
@@ -81,4 +86,10 @@ class AppConfig {
 abstract class AppConfigModule {
   @lazySingleton
   AppConfig appConfig() => AppConfig.fromFlavor(Flavor.values.byName(appFlavor ?? "?"));
+
+  @lazySingleton
+  BackendClientConfig backendClientConfig(AppConfig config) => config.backendClient;
+
+  @lazySingleton
+  RiverpodPagesGate riverpodPagesGate(AppConfig config) => config;
 }

@@ -19,8 +19,9 @@ GoRouter composition under `lib/navigation/`.
 
 ## Rules
 
-- Route classes instantiate pages (import `*_ui.dart`). Presentation imports only the **route port** it needs, not `create_router.dart`.
-- Do not put routes on `*_ui.dart`.
+- Route classes instantiate pages (import feature `*_ui.dart`) and **implement** navigation ports declared by feature packages (`OpenSignIn`, `OpenPostComments`, …). `NavigationPortsModule` binds port → route in GetIt.
+- Feature presentation navigates via those **ports** (`getIt<OpenX>()…`), not via concrete `*Route` types or `create_router.dart`. Feature packages must not import `package:app/navigation/...`.
+- Do not put routes on `*_ui.dart`. Ports live on the feature’s public `{name}.dart` barrel (caller-owned).
 - Auth destinations (sign-in vs home vs pending deep link) are owned by `AuthRouterGate`, not by page blocs after login/logout.
 - `HomeRoute` (`path: '/'`) is a **redirect-only** alias to the first tab (`PostsRoute`). Its builder must never run; `HomeRoute.go()` calls `PostsRoute.go()` directly. The real chrome is `StatefulShellRoute` → `HomePage`.
 - DeepLinks starts in `main` and holds until `AuthRouterGate.completeLaunch`; the gate owns post-launch redirects.

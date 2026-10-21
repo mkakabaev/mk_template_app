@@ -1,12 +1,7 @@
+import 'package:comments/comments.dart';
+import 'package:posts/posts.dart';
+
 import 'package:app/di/di.dart';
-import 'package:app/features/comments/domain/entities/comment_id.dart';
-import 'package:app/features/comments/domain/entities/comments.dart';
-import 'package:app/features/comments/domain/use_cases/observe_comments_for_post.dart';
-import 'package:app/features/comments/domain/use_cases/reload_comments_for_post.dart';
-import 'package:app/features/comments/domain/use_cases/subscribe_to_post_comment_likes.dart';
-import 'package:app/features/comments/domain/use_cases/toggle_comment_like.dart';
-import 'package:app/features/comments/domain/use_cases/unsubscribe_from_post_comment_likes.dart';
-import 'package:app/features/posts/posts.dart';
 import 'package:core/core.dart';
 
 class FakeObserveCommentsForPostUseCase implements ObserveCommentsForPostUseCase {

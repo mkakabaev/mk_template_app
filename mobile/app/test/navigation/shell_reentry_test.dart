@@ -1,10 +1,10 @@
+import 'package:auth/auth.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:posts/posts.dart';
 
 import 'package:app/di/di.dart';
-import 'package:app/features/auth/domain/entities/auth_session.dart';
-import 'package:app/features/posts/posts.dart';
 import 'package:app/navigation/routes/post_comments.dart';
-import 'package:app/navigation/routes/posts+riverpod.dart';
+import 'package:app/navigation/routes/posts_riverpod.dart';
 
 import '../support/pump_app.dart';
 

@@ -1,6 +1,6 @@
+import 'package:auth/auth.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:app/features/auth/auth.dart';
 import 'package:app/navigation/auth_router_gate.dart';
 
 void main() {

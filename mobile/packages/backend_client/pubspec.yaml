@@ -1,0 +1,29 @@
+name: backend_client
+description: HTTP and realtime backend client with wire DTOs.
+publish_to: none
+
+environment:
+  sdk: ^3.10.0
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  dio: ^5.9.0
+  graphql: ^5.2.4
+  gql: any
+  http: ^1.6.0
+  json_annotation: ^4.12.0
+  retrofit: ^4.7.3
+  web_socket_channel: ^3.0.3
+  core: any
+
+dev_dependencies:
+  analysis_options: any
+  build_runner: 2.16.1
+  flutter_test:
+    sdk: flutter
+  json_serializable: ^6.11.1
+  retrofit_generator: ^10.2.10
+  graphql_codegen: ^3.0.2
+

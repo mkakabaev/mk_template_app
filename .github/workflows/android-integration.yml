@@ -82,7 +82,7 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version-file: mobile/app/.fvmrc
+          flutter-version-file: mobile/.fvmrc
           cache: true
 
       - name: Restore Gradle cache
@@ -91,15 +91,16 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-android-integration-${{ runner.os }}-${{ hashFiles('mobile/app/android/**/*.gradle*', 'mobile/app/android/**/gradle-wrapper.properties', 'mobile/app/pubspec.lock') }}
+          key: gradle-android-integration-${{ runner.os }}-${{ hashFiles('mobile/app/android/**/*.gradle*', 'mobile/app/android/**/gradle-wrapper.properties', 'mobile/pubspec.lock') }}
           restore-keys: |
             gradle-android-integration-${{ runner.os }}-
 
-      - name: Resolve dependencies
-        # pubspec.yaml uses git mk_kit (pubspec_overrides.yaml is gitignored).
+      - name: Resolve workspace dependencies
+        working-directory: mobile
+        # mobile/pubspec.yaml pins mk_kit via git (pubspec_overrides.yaml is gitignored).
         # If mk_kit is private, add secret GH_PAT and:
         #   git config --global url."https://x-access-token:${{ secrets.GH_PAT }}@github.com/".insteadOf "https://github.com/"
-        run: flutter pub get
+        run: dart pub get
 
       # NDK download + native compile saturate the runner. Doing that while the
       # emulator is up makes QEMU report hanging CPU threads and the test dies.

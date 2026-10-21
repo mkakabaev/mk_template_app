@@ -1,0 +1,37 @@
+name: posts
+description: posts feature package.
+publish_to: none
+
+environment:
+  sdk: ^3.10.0
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  injectable: ^3.0.0
+  get_it: ^9.2.1
+  equatable: ^2.0.7
+  flutter_riverpod: ^3.4.3
+  riverpod_annotation: ^4.0.7
+  intl: any
+  mk_kit: any
+  core: any
+  ui: any
+  l10n: any
+  backend_client: any
+  local_store: any
+  users: any
+
+dev_dependencies:
+  analysis_options: any
+  build_runner: 2.16.1
+  fake_async: ^1.3.3
+  flutter_test:
+    sdk: flutter
+  injectable_generator: ^3.1.3
+  riverpod_generator: ^4.0.9
+
+flutter:
+  uses-material-design: true
+

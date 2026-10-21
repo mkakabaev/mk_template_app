@@ -1,0 +1,44 @@
+import 'package:backend_client/backend_client.dart';
+
+import 'package:app/di/di.dart';
+
+@module
+abstract class BackendClientModule {
+  @lazySingleton
+  BackendSession backendSession() => BackendSession();
+
+  @lazySingleton
+  ClientDeviceTag clientDeviceTag() => ClientDeviceTag();
+
+  @lazySingleton
+  ApiClient apiClient(BackendClientConfig config, BackendSession session, ClientDeviceTag deviceTag) {
+    return switch (config) {
+      RestAndWinSocketClientConfig(:final baseUrl) => RestApiClient(
+        endpoint: baseUrl,
+        session: session,
+        deviceTag: deviceTag,
+      ),
+      GraphqlClientConfig(:final baseUrl) => GraphqlApiClient(
+        endpoint: baseUrl,
+        session: session,
+        deviceTag: deviceTag,
+      ),
+    };
+  }
+
+  @lazySingleton
+  RealtimeClient realtimeClient(BackendClientConfig config, BackendSession session, ClientDeviceTag deviceTag) {
+    return switch (config) {
+      RestAndWinSocketClientConfig(:final realtimeUrl) => WebSocketRealtimeClient(
+        realtimeUrlString: realtimeUrl,
+        session: session,
+        deviceTag: deviceTag,
+      ),
+      GraphqlClientConfig(:final realtimeUrl) => GraphqlRealtimeClient(
+        realtimeUrlString: realtimeUrl,
+        session: session,
+        deviceTag: deviceTag,
+      ),
+    };
+  }
+}

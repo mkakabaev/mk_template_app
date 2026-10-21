@@ -23,10 +23,14 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version-file: mobile/app/.fvmrc
+          flutter-version-file: mobile/.fvmrc
           cache: true
 
-      - name: Resolve dependencies
+      - name: Resolve workspace dependencies
+        working-directory: mobile
+        # mobile/pubspec.yaml pins mk_kit via git (pubspec_overrides.yaml is gitignored).
+        # If mk_kit is private, add secret GH_PAT and:
+        #   git config --global url."https://x-access-token:${{ secrets.GH_PAT }}@github.com/".insteadOf "https://github.com/"
         run: dart pub get
 
       - name: Analyze
@@ -51,7 +55,7 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version-file: mobile/app/.fvmrc
+          flutter-version-file: mobile/.fvmrc
           cache: true
 
       - name: Resolve dependencies
@@ -86,7 +90,7 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version-file: mobile/app/.fvmrc
+          flutter-version-file: mobile/.fvmrc
           cache: true
 
       - name: Resolve dependencies
@@ -106,6 +110,179 @@ jobs:
       - name: Test
         run: flutter test
 
+  packages-l10n:
+    name: packages/l10n
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile/packages/l10n
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: mobile/.fvmrc
+          cache: true
+      - name: Resolve workspace dependencies
+        working-directory: mobile
+        run: dart pub get
+      - name: Analyze
+        run: flutter analyze --fatal-infos
+
+  packages-ui:
+    name: packages/ui
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile/packages/ui
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: mobile/.fvmrc
+          cache: true
+      - name: Resolve workspace dependencies
+        working-directory: mobile
+        run: dart pub get
+      - name: Analyze
+        run: flutter analyze --fatal-infos
+      - name: Test
+        run: flutter test
+
+  packages-backend-client:
+    name: packages/backend_client
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile/packages/backend_client
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: mobile/.fvmrc
+          cache: true
+      - name: Resolve workspace dependencies
+        working-directory: mobile
+        run: dart pub get
+      - name: Analyze
+        run: flutter analyze --fatal-infos
+      - name: Test
+        run: flutter test
+
+  packages-local-store:
+    name: packages/local_store
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile/packages/local_store
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: mobile/.fvmrc
+          cache: true
+      - name: Resolve workspace dependencies
+        working-directory: mobile
+        run: dart pub get
+      - name: Analyze
+        run: flutter analyze --fatal-infos
+      - name: Test
+        run: flutter test
+
+  packages-app-storage:
+    name: packages/app_storage
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile/packages/app_storage
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: mobile/.fvmrc
+          cache: true
+      - name: Resolve workspace dependencies
+        working-directory: mobile
+        run: dart pub get
+      - name: Analyze
+        run: flutter analyze --fatal-infos
+
+  packages-features:
+    name: packages/features
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package:
+          - reachability
+          - auth
+          - settings
+          - users
+          - posts
+          - comments
+    defaults:
+      run:
+        working-directory: mobile/packages/features/${{ matrix.package }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # users (and posts/comments via users) need image_processor → stb.
+          submodules: ${{ contains(fromJSON('["users","posts","comments"]'), matrix.package) && 'recursive' || '' }}
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: mobile/.fvmrc
+          cache: true
+      - name: Resolve workspace dependencies
+        working-directory: mobile
+        run: dart pub get
+      - name: Analyze
+        run: flutter analyze --fatal-infos
+      # auth includes Linux golden pixel compares (see test_runners/goldens.sh).
+      - name: Test
+        run: flutter test
+
+  generated:
+    name: generated
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: mobile/.fvmrc
+          cache: true
+
+      - name: Resolve workspace dependencies
+        working-directory: mobile
+        run: dart pub get
+
+      # hive_ce_generator writes hive_registrar.g.dart and hive_adapters.g.yaml
+      # relative to the process directory. Start in local_store so those files
+      # land in that package. --workspace still builds every workspace member.
+      - name: Verify generated sources
+        working-directory: mobile/packages/local_store
+        run: |
+          dart run build_runner build --workspace --delete-conflicting-outputs
+          cd "${GITHUB_WORKSPACE}"
+          if [[ -n "$(git status --porcelain --untracked-files=all -- mobile/app mobile/packages mobile/lib)" ]]; then
+            git diff -- mobile/app mobile/packages mobile/lib
+            git status --short --untracked-files=all -- mobile/app mobile/packages mobile/lib
+            exit 1
+          fi
+
   app:
     name: app
     runs-on: ubuntu-latest
@@ -122,29 +299,17 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version-file: mobile/app/.fvmrc
+          flutter-version-file: mobile/.fvmrc
           cache: true
 
-      - name: Resolve dependencies
-        # pubspec.yaml uses git mk_kit (pubspec_overrides.yaml is gitignored).
-        # If mk_kit is private, add secret GH_PAT and:
-        #   git config --global url."https://x-access-token:${{ secrets.GH_PAT }}@github.com/".insteadOf "https://github.com/"
-        run: flutter pub get
-
-      - name: Verify generated app sources
-        run: |
-          dart run build_runner build --delete-conflicting-outputs
-          flutter gen-l10n
-          if [[ -n "$(git status --porcelain --untracked-files=all -- lib)" ]]; then
-            git diff -- lib
-            git status --short -- lib
-            exit 1
-          fi
+      - name: Resolve workspace dependencies
+        working-directory: mobile
+        run: dart pub get
 
       - name: Analyze
         run: flutter analyze --fatal-infos
 
-      # Includes unit/widget tests and Linux goldens (e.g. Sign In).
-      # Goldens: ./mobile/app/test_runners/goldens.sh update|verify
+      # App unit/widget tests. Sign In Linux goldens live in packages/features/auth
+      # (matrix job above). Refresh: ./mobile/app/test_runners/goldens.sh update|verify
       - name: Test
         run: flutter test --dart-define=RIVERPOD_PAGES=true

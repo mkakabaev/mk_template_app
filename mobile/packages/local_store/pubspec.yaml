@@ -1,0 +1,27 @@
+name: local_store
+description: Disk-backed cache for feed entities (Drift / Hive).
+publish_to: none
+
+environment:
+  sdk: ^3.10.0
+resolution: workspace
+
+dependencies:
+  flutter:
+    sdk: flutter
+  drift: ^2.32.0
+  drift_flutter: ^0.3.0
+  equatable: ^2.0.7
+  hive_ce: ^2.20.0
+  path: ^1.9.1
+  core: any
+
+dev_dependencies:
+  analysis_options: any
+  build_runner: 2.16.1
+  drift_dev: ^2.32.0
+  flutter_test:
+    sdk: flutter
+  # Keep 1.11.2 until graphql_codegen/gql_code_builder support analyzer 14.
+  hive_ce_generator: 1.11.2
+

@@ -9,6 +9,6 @@ Human runbooks for GitHub Actions and day-to-day GitHub usage (not agent guidanc
 | Android emulator integration tests (manual) | [Android integration](./github-android-integration.md) | [`.github/workflows/android-integration.yml`](../.github/workflows/android-integration.yml) |
 | Self-hosted Android runner on your Mac (manual, foreground) | [External Android runner](./github-external-runner.md) | [`.github/workflows/android-integration-external.yml`](../.github/workflows/android-integration-external.yml) |
 
-Shared tooling: `gh` CLI (`brew install gh && gh auth login`), Flutter version from `mobile/app/.fvmrc`.
+Shared tooling: `gh` CLI (`brew install gh && gh auth login`), Flutter version from `mobile/.fvmrc`.
 
-Goldens (Sign In, etc.): committed PNGs are Linux-generated. Refresh with `./mobile/app/test_runners/goldens.sh update` (Docker); check locally with `./mobile/app/test_runners/goldens.sh verify`. See [Pull requests](./github-pr.md#local-checks-same-as-ci).
+Goldens (Sign In in `packages/features/auth`): committed PNGs are Linux-generated. Refresh with `./mobile/app/test_runners/goldens.sh update` (Docker); check locally with `./mobile/app/test_runners/goldens.sh verify`. See [Pull requests](./github-pr.md#local-checks-same-as-ci).
