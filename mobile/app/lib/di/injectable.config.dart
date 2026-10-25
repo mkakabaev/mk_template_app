@@ -47,20 +47,20 @@ import 'package:app/services/image_service/image_service.dart' as _i666;
 import 'package:app/services/image_service/image_service_impl.dart' as _i970;
 import 'package:app_storage/app_storage.dart' as _i646;
 import 'package:auth/auth.dart' as _i662;
-import 'package:auth/injectable.module.dart' as _i647;
+import 'package:auth/di/injectable.module.dart' as _i647;
 import 'package:backend_client/backend_client.dart' as _i18;
-import 'package:comments/injectable.module.dart' as _i14;
+import 'package:comments/di/injectable.module.dart' as _i14;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:local_store/local_store.dart' as _i127;
-import 'package:posts/injectable.module.dart' as _i217;
+import 'package:posts/di/injectable.module.dart' as _i217;
 import 'package:posts/posts.dart' as _i525;
-import 'package:reachability/injectable.module.dart' as _i42;
+import 'package:reachability/di/injectable.module.dart' as _i42;
 import 'package:reachability/reachability.dart' as _i657;
-import 'package:settings/injectable.module.dart' as _i337;
+import 'package:settings/di/injectable.module.dart' as _i337;
 import 'package:settings/settings.dart' as _i134;
 import 'package:ui/ui.dart' as _i680;
-import 'package:users/injectable.module.dart' as _i203;
+import 'package:users/di/injectable.module.dart' as _i203;
 import 'package:users/users.dart' as _i378;
 
 extension GetItInjectableX on _i174.GetIt {

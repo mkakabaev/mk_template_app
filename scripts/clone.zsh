@@ -10,6 +10,7 @@ typeset -r old_project_name="mk_template_app"
 typeset -r old_bundle_id="com.kakabaev.mk_template_app"
 typeset -r old_ios_team="SCLWX5B849"
 typeset -r old_deep_link_scheme="mk-app"
+typeset -r old_backend_host="mk-template-app-backend"
 typeset -r arrow=">>"
 
 _make_output_path() {
@@ -206,6 +207,7 @@ patch_files() {
     _patch_files "$old_project_name" "$project_name"
     _patch_files "$old_ios_team" "$ios_team"
     _patch_files "$old_deep_link_scheme" "$deep_link_scheme"
+    _patch_files "$old_backend_host" "$backend_host"
 }
 
 # ------------------------------------------------------------------------------------------------
@@ -249,6 +251,12 @@ _check_deep_link_scheme() {
     fi
 }
 
+_check_backend_host() {
+    if [[ ! $backend_host =~ '^[a-z0-9.-]+$' ]]; then
+        die "Backend host must contain only lowercase letters, digits, and '-' and '.'"
+    fi
+}
+
 _parse_bundle_id() {
     typeset -g bundle_id_parts=(${(s:.:)bundle_id})
 }
@@ -265,6 +273,7 @@ print_usage() {
     print_bold "    --bundle_id: the base bundle id for the new app, like com.domain.app"
     print_bold "    --ios_team: the iOS team id for the new app"
     print_bold "    --deep_link_scheme: the custom URL scheme for deep links, like my-app"
+    print_bold "    --backend_host: the host of the backend, like my-app-backend"
     print_bold "" 
 }
 
@@ -278,8 +287,10 @@ load_required_arg app_name
 load_required_arg bundle_id
 load_required_arg ios_team
 load_required_arg deep_link_scheme
+load_required_arg backend_host
 _check_project_name
 _check_deep_link_scheme
+_check_backend_host
 _parse_bundle_id
 
 # ------------------------------------------------------------------------------------------------

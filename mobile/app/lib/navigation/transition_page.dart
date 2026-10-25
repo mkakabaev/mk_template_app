@@ -1,21 +1,23 @@
 import 'dart:math';
 import 'dart:ui';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import 'route_extra.dart';
-import 'route_presentation.dart';
+import 'package:ui/ui.dart' show NavPresentation, NavTransition;
 
-class AppTransitionPage<T> extends Page<T> {
+import 'route_extra.dart';
+
+class NavTransitionPage<T> extends Page<T> {
   /// Builds a page using [routePresentation] defaults, overridden by [RouteExtra] on [state.extra].
-  factory AppTransitionPage(GoRouterState state, Widget child, AppRoutePresentation routePresentation) {
+  factory NavTransitionPage(GoRouterState state, Widget child, NavPresentation routePresentation) {
     final extra = RouteExtra.from(state.extra);
     final effectivePresentation = routePresentation.copyWith(
       transition: extra?.transition,
       fullscreenDialog: extra?.fullscreenDialog,
     );
-    return AppTransitionPage._(
+    return NavTransitionPage._(
       key: state.pageKey,
       child: child,
       transition: effectivePresentation.transition,
@@ -23,10 +25,10 @@ class AppTransitionPage<T> extends Page<T> {
     );
   }
 
-  const AppTransitionPage._({required this.child, required this.transition, required this.fullscreenDialog, super.key});
+  const NavTransitionPage._({required this.child, required this.transition, required this.fullscreenDialog, super.key});
 
   final Widget child;
-  final AppRouteTransition transition;
+  final NavTransition transition;
   final bool fullscreenDialog;
 
   @override
@@ -37,17 +39,30 @@ class AppTransitionPage<T> extends Page<T> {
 /// mixed with MaterialRouteTransitionMixin for 1) the default transition2, 2) be supported by native Material routes
 ///
 class _TransitionPageRoute<T> extends PageRoute<T> with MaterialRouteTransitionMixin<T> {
-  _TransitionPageRoute(AppTransitionPage<T> page) : super(settings: page, fullscreenDialog: page.fullscreenDialog);
+  _TransitionPageRoute(NavTransitionPage<T> page) : super(settings: page, fullscreenDialog: page.fullscreenDialog);
 
-  AppRouteTransition? _effectiveBackTransition;
-  AppRouteTransition get _transition => _page.transition;
-  AppTransitionPage<T> get _page => settings as AppTransitionPage<T>;
+  NavTransition? _effectiveBackTransition;
+  NavTransition get _transition => _page.transition;
+  NavTransitionPage<T> get _page => settings as NavTransitionPage<T>;
 
   @override
   bool get barrierDismissible => false;
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 300);
+  Duration get transitionDuration => switch (_transition) {
+    .defaultTransition => super.transitionDuration,
+    .fade || .flip => const Duration(milliseconds: 300),
+    .launchFade => const Duration(milliseconds: 600),
+    .modal => CupertinoRouteTransitionMixin.kTransitionDuration,
+  };
+
+  @override
+  Duration get reverseTransitionDuration => switch (_transition) {
+    .defaultTransition => super.reverseTransitionDuration,
+    .fade || .flip => const Duration(milliseconds: 300),
+    .launchFade => const Duration(milliseconds: 600),
+    .modal => CupertinoRouteTransitionMixin.kTransitionDuration,
+  };
 
   @override
   bool get maintainState => true;
@@ -65,11 +80,11 @@ class _TransitionPageRoute<T> extends PageRoute<T> with MaterialRouteTransitionM
   bool canTransitionTo(TransitionRoute<dynamic> nextRoute) {
     if (nextRoute is _TransitionPageRoute) {
       switch (nextRoute._transition) {
-        case .flip || .fade:
+        case .flip || .fade || .launchFade:
           _effectiveBackTransition = nextRoute._transition;
           return true;
 
-        case .defaultTransition:
+        case .modal || .defaultTransition:
           break;
       }
       return !nextRoute.fullscreenDialog;
@@ -144,30 +159,27 @@ class _TransitionPageRoute<T> extends PageRoute<T> with MaterialRouteTransitionM
       case .fade:
         return _buildFadeTransition(secondaryAnimation, child, true);
 
-      case null || .defaultTransition:
+      case .launchFade:
+        return child;
+
+      case null || .modal || .defaultTransition:
         break;
     }
 
     switch (_transition) {
-      // return SlideTransition(
-      //     position: Tween<Offset>(
-      //         end: Offset(_transitionType == AppRouteTransition.slideRight ? 1 : -1, 0),
-      //         begin: Offset.zero,
-      //     ).animate(secondaryAnimation),
-      //     child: SlideTransition(
-      //         position: Tween<Offset>(
-      //             begin: Offset(_transitionType == AppRouteTransition.slideRight ? -1 : 1, 0),
-      //             end: Offset.zero,
-      //         ).animate(animation),
-      //         child: child,
-      //     ),
-      // );
-
       case .flip:
         return _buildFlipTransition(context, animation, child);
 
-      case .fade:
+      case .fade || .launchFade:
         return _buildFadeTransition(animation, child);
+
+      case .modal:
+        return CupertinoFullscreenDialogTransition(
+          primaryRouteAnimation: animation,
+          secondaryRouteAnimation: secondaryAnimation,
+          linearTransition: false,
+          child: child,
+        );
 
       case .defaultTransition:
         return super.buildTransitions(context, animation, secondaryAnimation, child);

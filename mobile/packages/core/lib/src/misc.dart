@@ -1,4 +1,5 @@
 import 'logging.dart';
+import 'tags.dart';
 
 extension AppEnumByName<T extends Enum> on Iterable<T> {
   /// Like [EnumByName.byName], but returns `null` when [name] is null or unknown.
@@ -18,8 +19,10 @@ extension AppEnumByName<T extends Enum> on Iterable<T> {
 class AppStopwatch with LoggerObject {
   final _sw = Stopwatch()..start();
 
+  AppStopwatch({required Tags parentTags}) : logTags = parentTags + '⏱️';
+
   @override
-  String get logName => '⏱️';
+  final Tags logTags;
 
   void stop(String label) {
     _sw.stop();

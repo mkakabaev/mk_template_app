@@ -4,10 +4,10 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:hive_ce/hive_ce.dart';
-import 'package:local_store/src/local_store.dart';
 import 'package:path/path.dart' as p;
 
 import 'package:core/core.dart';
+import 'package:local_store/src/local_store.dart';
 
 import 'hive_adapters.dart';
 import 'hive_registrar.g.dart';
@@ -16,29 +16,49 @@ class HiveLocalStore with LoggerObject implements LocalStore {
   static var _hiveInitialized = false;
 
   final String? _documentsDirectoryPath;
-  final _usersBox = _Box<LocalUserDto>('users');
-  final _postsBox = _Box<LocalPostsByUser>('posts_by_user');
-  final _commentsBox = _Box<LocalCommentsByPost>('comments_by_post');
+  final _Box<LocalUserDto> _usersBox;
+  final _Box<LocalPostsByUser> _postsBox;
+  final _Box<LocalCommentsByPost> _commentsBox;
   Future<void>? _openFuture;
 
   @override
-  String get logName => 'HiveLocalStore';
+  final Tags logTags;
 
-  HiveLocalStore({required String documentsDirectoryPath}) : _documentsDirectoryPath = documentsDirectoryPath {
-    unawaited(_ensureOpen());
+  HiveLocalStore._({
+    required this.logTags,
+    required String? documentsDirectoryPath,
+    bool openOnConstruct = true,
+  }) : _documentsDirectoryPath = documentsDirectoryPath,
+       _usersBox = .new(logTags, 'users'),
+       _postsBox = .new(logTags, 'posts_by_user'),
+       _commentsBox = .new(logTags, 'comments_by_post') {
+    if (openOnConstruct) {
+      unawaited(_ensureOpen());
+    }
+  }
+
+  factory HiveLocalStore({required String documentsDirectoryPath}) {
+    return ._(logTags: const Tags('HiveLocalStore'), documentsDirectoryPath: documentsDirectoryPath);
   }
 
   /// Pre-opened boxes for unit tests (skips [IsolatedHive.init] / path logging).
   @visibleForTesting
-  HiveLocalStore.forTesting({
+  factory HiveLocalStore.forTesting({
     required IsolatedBox<LocalUserDto> usersBox,
     required IsolatedBox<LocalPostsByUser> postsBox,
     required IsolatedBox<LocalCommentsByPost> commentsBox,
-  }) : _documentsDirectoryPath = null,
-       _openFuture = Future.value() {
-    _usersBox.value = usersBox;
-    _postsBox.value = postsBox;
-    _commentsBox.value = commentsBox;
+  }) {
+    final HiveLocalStore result;
+    result = ._(
+      logTags: const Tags.fromList(['Testing', 'HiveLocalStore']),
+      documentsDirectoryPath: null,
+      openOnConstruct: false,
+    );
+    result._usersBox.value = usersBox;
+    result._postsBox.value = postsBox;
+    result._commentsBox.value = commentsBox;
+    result._openFuture = Future.value();
+    return result;
   }
 
   @override
@@ -241,15 +261,14 @@ final class _FlutterIsolateNameServer implements IsolateNameServer {
 
 class _Box<T> with LoggerObject {
   IsolatedBox<T>? _value;
-
   final String name;
 
-  _Box(this.name);
+  @override
+  final Tags logTags;
+
+  _Box(Tags parentTags, this.name) : logTags = parentTags + 'Box($name)';
 
   bool get isInitialized => _value != null;
-
-  @override
-  String get logName => 'HiveLocalStore.Box($name)';
 
   IsolatedBox<T> get value {
     final box = _value;

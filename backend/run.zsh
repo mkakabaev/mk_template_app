@@ -3,11 +3,5 @@
 set -euo pipefail
 cd "${0:A:h}"
 
-pwd
-
-if [[ ! -x .venv/bin/uvicorn ]]; then
-  python3 -m venv .venv
-  .venv/bin/pip install -e ".[dev]"
-fi
-
-exec .venv/bin/uvicorn mk_backend.main:app --reload --host 127.0.0.1 --port 8000 --log-config log_config.json "$@"
+uv sync --extra dev
+exec uv run uvicorn mk_backend.main:app --reload --host 0.0.0.0 --port 8000 --log-config log_config.json "$@"

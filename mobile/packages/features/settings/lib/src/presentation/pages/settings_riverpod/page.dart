@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:l10n/l10n.dart';
-import 'package:settings/di.dart';
 import 'package:ui/ui.dart';
 
+import '../../../../di/di.dart';
 import '../../../domain/entities/app_theme_mode.dart';
 import '../../../domain/use_cases/set_device_tag.dart';
 import '../../../domain/use_cases/set_theme_mode.dart';

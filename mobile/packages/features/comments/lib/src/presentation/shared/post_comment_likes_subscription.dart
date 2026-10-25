@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 
-import 'package:comments/di.dart';
 import 'package:posts/posts.dart';
 
+import '../../../di/di.dart';
 import '../../domain/use_cases/subscribe_to_post_comment_likes.dart';
 import '../../domain/use_cases/unsubscribe_from_post_comment_likes.dart';
 

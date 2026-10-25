@@ -6,8 +6,8 @@ import 'package:flutter/foundation.dart';
 import 'package:auth/auth.dart';
 import 'package:core/core.dart';
 import 'package:ui/ui.dart';
-import 'package:users/di.dart';
 
+import '../../../../di/di.dart';
 import '../../../domain/entities/user.dart';
 import '../../../domain/use_cases/observe_my_user.dart';
 import '../../../domain/use_cases/reload_my_user.dart';

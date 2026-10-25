@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 'package:l10n/l10n.dart';
-import 'package:settings/di.dart';
 import 'package:ui/ui.dart';
 
+import '../../../../di/di.dart';
 import '../../../domain/entities/app_settings.dart';
 import '../../../domain/entities/app_theme_mode.dart';
 import '../../../domain/use_cases/observe_settings.dart';

@@ -4,7 +4,7 @@ import 'package:core/core.dart';
 
 final class PreferencesStorage extends KeyValueStorage with LoggerObject {
   @override
-  String get logName => 'PreferencesStorage';
+  Tags get logTags => const Tags('PreferencesStorage');
 
   /// [provider] defaults to the platform preferences store. Tests pass a memory provider.
   PreferencesStorage({KeyValueStorageProvider? provider}) : super(provider: provider ?? PreferencesStorageProvider()) {

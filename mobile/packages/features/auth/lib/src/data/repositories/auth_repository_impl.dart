@@ -24,7 +24,7 @@ class AuthRepositoryImpl with LoggerObject, DescriptionProvider implements AuthR
   final _sessionSubject = BehaviorSubject<AuthSession>.seeded(const AuthSession.initial());
 
   @override
-  String get logName => 'AuthRepositoryImpl';
+  Tags get logTags => const Tags('AuthRepositoryImpl');
 
   // Set once via initialize(); reused by every subsequent signIn().
   List<AuthSessionGate> _gates = const [];

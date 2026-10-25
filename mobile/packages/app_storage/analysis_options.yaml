@@ -1,4 +1,1 @@
-analyzer:
-  exclude:
-    - build/**
 include: package:analysis_options/flutter.yaml

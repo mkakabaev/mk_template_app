@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:auth/di.dart';
 import 'package:l10n/l10n.dart';
 import 'package:ui/ui.dart';
 
+import '../../../../di/di.dart';
 import '../../../navigation_ports.dart';
 import '../../shared/credentials_hint_view.dart';
 

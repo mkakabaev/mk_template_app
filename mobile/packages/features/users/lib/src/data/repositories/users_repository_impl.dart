@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:collection/collection.dart';
 import 'package:injectable/injectable.dart';
-import 'package:local_store/local_store.dart';
 import 'package:mk_kit/mk_kit.dart';
 import 'package:rxdart/rxdart.dart' show ConnectableStreamExtensions;
 
 import 'package:auth/auth.dart';
 import 'package:backend_client/backend_client.dart';
 import 'package:core/core.dart';
+import 'package:local_store/local_store.dart';
 
 import '../../domain/entities/user.dart';
 import '../../domain/entities/user_id.dart';
@@ -63,7 +63,6 @@ class UsersRepositoryImpl implements UsersRepository {
   ValueStream<ValueState<User>> user(UserId userId) {
     final users = _usersHost.valueStream;
 
-    // TODO: Optimize?
     ValueState<User> select(ValueState<Users> state) {
       final user = state.value?.items.where((item) => item.id == userId).firstOrNull;
       return switch (state) {

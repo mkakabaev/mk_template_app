@@ -2,10 +2,10 @@ import 'package:go_router/go_router.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/features/app/app_ui.dart';
+import 'package:ui/ui.dart' show NavPresentation;
 
 import 'analytics_navigation_tracker.dart';
 import 'auth_router_gate.dart';
-import 'route_presentation.dart';
 import 'router.dart';
 import 'routes/bad_route_page.dart';
 import 'routes/home.dart';
@@ -42,10 +42,10 @@ AppRouter createAppRouter() {
       getIt<SettingsRiverpodRoute>(),
       getIt<PostsRiverpodRoute>(),
       StatefulShellRoute.indexedStack(
-        pageBuilder: (context, state, navigationShell) => AppTransitionPage(
+        pageBuilder: (context, state, navigationShell) => NavTransitionPage(
           state,
           HomePage(navigationShell: navigationShell),
-          const AppRoutePresentation(transition: .flip),
+          const NavPresentation(transition: .launchFade),
         ),
         branches: [
           StatefulShellBranch(routes: [getIt<PostsRoute>()]),

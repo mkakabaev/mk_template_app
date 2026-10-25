@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:auth/auth.dart';
-import 'package:auth/di.dart';
+import 'package:auth/di/di.dart';
 import 'package:auth/src/presentation/pages/sign_in/bloc.dart';
 import 'package:core/core.dart';
 import 'package:ui/testing.dart';
@@ -203,7 +203,7 @@ void main() {
     expect(bloc.state.username, isEmpty);
     expect(bloc.state.password, isEmpty);
     expect(openSignUp.goCount, 1);
-    expect(openSignUp.lastTransition, AppRouteTransition.flip);
+    expect(openSignUp.lastTransition, NavTransition.flip);
     expect(host.dropFocusCount, 1);
     expect(host.hideErrorCount, 1);
   });

@@ -1,9 +1,9 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import 'package:comments/di.dart';
 import 'package:core/core.dart';
 import 'package:posts/posts.dart';
 
+import '../../../../di/di.dart';
 import '../../../domain/entities/comments.dart';
 import '../../../domain/use_cases/observe_comments_for_post.dart';
 import '../../../domain/use_cases/reload_comments_for_post.dart';

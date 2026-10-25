@@ -15,7 +15,7 @@ import 'retrofit/retrofit_workers.dart';
 
 const _delayZoneKey = #apiClientDelayMilliseconds;
 
-class RestApiClient extends ApiClient {
+class RestApiClient extends ApiClient with LoggerObject {
   late final RestRetrofitClient _client;
   final ClientDeviceTag? _deviceTag;
   final _dio = Dio();
@@ -51,40 +51,43 @@ class RestApiClient extends ApiClient {
   }
 
   @override
-  FutureResult<SignInResponseDto> signIn(SignInRequestDto request) => _send((client) => client.signIn(request));
+  final logTags = const Tags.fromList(['API', 'REST']);
 
   @override
-  FutureResult<SignInResponseDto> signUp(SignUpRequestDto request) => _send((client) => client.register(request));
+  FutureResult<SignInResponseDto> signIn(SignInRequestDto request) => _send('signIn', (rest) => rest.signIn(request));
+
+  @override
+  FutureResult<SignInResponseDto> signUp(SignUpRequestDto request) => _send('signUp', (rest) => rest.register(request));
 
   @override
   FutureResult<CredentialsHintDto> getCredentialsHint() =>
-      _send((client) => client.getCredentialsHint(), delayMilliseconds: 1000);
+      _send('getCredentialsHint', (rest) => rest.getCredentialsHint(), delayMilliseconds: 1000);
 
   @override
-  FutureResult<UsersDto> getUsers() => _send((client) => client.getUsers());
+  FutureResult<UsersDto> getUsers() => _send('getUsers', (rest) => rest.getUsers());
 
   @override
-  FutureResult<UserDto> getMyUser() => _send((client) => client.getMyUser(), delayMilliseconds: 1000);
+  FutureResult<UserDto> getMyUser() => _send('getMyUser', (rest) => rest.getMyUser(), delayMilliseconds: 1000);
 
   @override
   FutureResult<PostsDto> getPostsForUser({required UserIdDto userId}) =>
-      _send((client) => client.getPostsForUser(userId: userId.value));
+      _send('getPostsForUser', (rest) => rest.getPostsForUser(userId: userId.value));
 
   @override
   FutureResult<CommentsDto> getPostComments({required PostIdDto postId}) =>
-      _send((client) => client.getPostComments(postId: postId.value));
+      _send('getPostComments', (rest) => rest.getPostComments(postId: postId.value));
 
   @override
   FutureResult<LikeStateDto> togglePostLike({required PostIdDto postId}) =>
-      _send((client) => client.togglePostLike(postId: postId.value));
+      _send('togglePostLike', (rest) => rest.togglePostLike(postId: postId.value));
 
   @override
   FutureResult<LikeStateDto> toggleCommentLike({required CommentIdDto commentId}) =>
-      _send((client) => client.toggleCommentLike(commentId: commentId.value));
+      _send('toggleCommentLike', (rest) => rest.toggleCommentLike(commentId: commentId.value));
 
   @override
   FutureResult<SignInResponseDto> refreshCredentials(String refreshToken) =>
-      _attempt((client) => client.refresh(RefreshTokenRequestDto(refreshToken: refreshToken)));
+      _attempt('refreshCredentials', (rest) => rest.refresh(RefreshTokenRequestDto(refreshToken: refreshToken)), null);
 
   Object? _parseDioException(DioException e) {
     final DioException(:response, error: underlyingError, message: dioErrorMessage, type: dioErrorType) = e;
@@ -155,8 +158,12 @@ class RestApiClient extends ApiClient {
   ///
   /// Endpoints annotated with `@Auth()` get their header from the interceptor. An expired access
   /// token is refreshed via [BackendSession.refreshSession] and the call is repeated once.
-  FutureResult<T> _send<T>(Future<T> Function(RestRetrofitClient client) requestBody, {int? delayMilliseconds}) async {
-    var result = await _attempt(requestBody, delayMilliseconds: delayMilliseconds);
+  FutureResult<T> _send<T>(
+    String tag,
+    Future<T> Function(RestRetrofitClient client) requestBody, {
+    int? delayMilliseconds,
+  }) async {
+    var result = await _attempt(tag, requestBody, delayMilliseconds);
 
     if (result.isError && result.requiredError.isType(.tokenExpired)) {
       final tokenRefreshingResult = await session.refreshSession();
@@ -164,17 +171,19 @@ class RestApiClient extends ApiClient {
         return Result<T>.error(tokenRefreshingResult.requiredError);
       }
 
-      result = await _attempt(requestBody, delayMilliseconds: delayMilliseconds);
+      result = await _attempt("$tag#afterTokenRefresh", requestBody, delayMilliseconds);
     }
 
     return result;
   }
 
   FutureResult<T> _attempt<T>(
-    Future<T> Function(RestRetrofitClient client) requestBody, {
+    String tag,
+    Future<T> Function(RestRetrofitClient client) requestBody,
     int? delayMilliseconds,
-  }) async {
+  ) async {
     try {
+      log('Request <$tag>...');
       final Future<T> future;
       if (delayMilliseconds != null) {
         future = runZoned(() => requestBody(_client), zoneValues: {_delayZoneKey: delayMilliseconds});
@@ -183,6 +192,7 @@ class RestApiClient extends ApiClient {
       }
       return Result.value(await future);
     } catch (e, st) {
+      log('Request <$tag> failed', error: e, stackTrace: st);
       return Result<T>.error(_parseError(e), st);
     }
   }

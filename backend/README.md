@@ -10,7 +10,7 @@ From `backend/`:
 ./run.zsh
 ```
 
-The script creates `.venv` and installs the package if needed, then starts Uvicorn on `127.0.0.1:8000` with reload. Extra args are passed through, e.g. `./run.zsh --port 8001`.
+The script runs `uv sync --extra dev` (lockfile + `.venv`, Python from `.python-version`) then starts Uvicorn on `127.0.0.1:8000` with reload. Extra args are passed through, e.g. `./run.zsh --port 8001`. Requires [uv](https://docs.astral.sh/uv/).
 
 Copy `.env.example` to `.env` if you want to override defaults. `JWT_SECRET` should be changed before any public deploy. Set `LOG_RESPONSE_BODY=true` to print response payloads to the console while debugging.
 

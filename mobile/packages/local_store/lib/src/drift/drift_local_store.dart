@@ -11,7 +11,7 @@ class DriftLocalStore with LoggerObject implements LocalStore {
   final LocalStoreDatabase _db;
 
   @override
-  String get logName => 'DriftLocalStore';
+  Tags get logTags => const Tags('DriftLocalStore');
 
   DriftLocalStore({String? documentsDirectoryPath, LocalStoreDatabase? database})
     : _documentsDirectoryPath = documentsDirectoryPath,

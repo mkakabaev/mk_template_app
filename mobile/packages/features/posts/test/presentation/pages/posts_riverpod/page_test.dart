@@ -7,7 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:core/core.dart';
-import 'package:posts/di.dart';
+import 'package:posts/di/di.dart';
 import 'package:posts/posts.dart';
 import 'package:posts/posts_ui.dart';
 import 'package:ui/testing.dart';

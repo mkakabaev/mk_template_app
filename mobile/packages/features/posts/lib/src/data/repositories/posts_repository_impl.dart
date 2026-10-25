@@ -24,7 +24,7 @@ class PostsRepositoryImpl with LoggerObject implements PostsRepository {
   UserId? _myUserId;
 
   @override
-  String get logName => 'PostsRepositoryImpl';
+  Tags get logTags => const Tags('PostsRepositoryImpl');
 
   PostsRepositoryImpl(
     this._apiClient,

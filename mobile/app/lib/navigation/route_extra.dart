@@ -1,12 +1,12 @@
 import 'dart:convert';
 
-import 'route_presentation.dart';
+import 'package:ui/ui.dart' show NavPresentation, NavTransition;
 
 /// GoRouter `state.extra` payload: optional presentation overrides + optional data.
 ///
-/// Null [transition] / [fullscreenDialog] mean "keep the route's [AppRoutePresentation]".
+/// Null [transition] / [fullscreenDialog] mean "keep the route's [NavPresentation]".
 class RouteExtra {
-  final AppRouteTransition? transition;
+  final NavTransition? transition;
   final bool? fullscreenDialog;
   final Object? data;
 

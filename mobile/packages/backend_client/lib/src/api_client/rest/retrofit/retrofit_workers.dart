@@ -63,11 +63,14 @@ class DioBackgroundTransformer extends SyncTransformer {
 // We can use different workers for serialization and deserialization. More fine control can be
 // achieved by analyzing the message type.
 
-class _WorkerHolder {
+class _WorkerHolder with LoggerObject {
   final Future<Worker> futureWorker;
   Worker? resolvedWorker;
 
-  _WorkerHolder(String name) : futureWorker = Worker.spawn(name: name);
+  _WorkerHolder(String name) : futureWorker = Worker.spawn(name: name), logTags = Tags(name);
+
+  @override
+  final Tags logTags;
 }
 
 final _decoderWorker = _WorkerHolder('RetrofitDecoderWorker');
@@ -88,12 +91,12 @@ final _encoderWorker = _WorkerHolder('RetrofitEncoderWorker');
 /// @param callback - the original serializeT/deserializeT used by Retrofit
 //
 Future<R> compute<M, R>(foundation.ComputeCallback<M, R> callback, M message) async {
-  // message is either result of _wrapJsonString2Map or _unwrapJsonStringFromMap. So we can detect if the
-  // operation is related to serialization or deserialization
+  // message is either result of _string2Map or _map2String. So we can detect if the
+  // operation is related to serialization or deserialization by the type of the message
 
-  // if the  message if it's a Map<String, dynamic>
+  // if the message is Map then it is a deserialization
   if (message is Map<String, dynamic>) {
-    final stopwatch = AppStopwatch();
+    final stopwatch = AppStopwatch(parentTags: _decoderWorker.logTags);
     final worker = _decoderWorker.resolvedWorker ??= await _decoderWorker.futureWorker;
     final result = await worker.process(_DeserializationRequest(data: message, wrapToDtoFactory: callback));
     stopwatch.stop("RETROFIT DESERIALIZE: ${result.runtimeType}, max active requests: ${worker.maxActiveRequests}");
@@ -102,7 +105,7 @@ Future<R> compute<M, R>(foundation.ComputeCallback<M, R> callback, M message) as
 
   // Serialization otherwise
   {
-    final stopwatch = AppStopwatch();
+    final stopwatch = AppStopwatch(parentTags: _encoderWorker.logTags);
     final worker = _encoderWorker.resolvedWorker ??= await _encoderWorker.futureWorker;
     final result = await worker.process(_SerializeDtoRequest(data: message, dtoToWrapFactory: callback));
     stopwatch.stop("RETROFIT SERIALIZE: ${message.runtimeType}, max active requests: ${worker.maxActiveRequests}");

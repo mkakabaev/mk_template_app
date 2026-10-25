@@ -1,5 +1,5 @@
 import 'package:comments/comments.dart';
-import 'package:comments/di.dart';
+import 'package:comments/di/di.dart';
 import 'package:core/core.dart';
 import 'package:posts/posts.dart';
 

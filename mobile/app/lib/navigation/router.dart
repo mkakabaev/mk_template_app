@@ -9,7 +9,7 @@ class AppRouter extends GoRouter {
   static AppRouter get instance {
     final instance = _instance;
     if (instance == null) {
-      throw Exception('MyGoRouter not initialized');
+      throw Exception('AppRouter not initialized');
     }
     return instance;
   }
