@@ -24,14 +24,11 @@ class HiveLocalStore with LoggerObject implements LocalStore {
   @override
   final Tags logTags;
 
-  HiveLocalStore._({
-    required this.logTags,
-    required String? documentsDirectoryPath,
-    bool openOnConstruct = true,
-  }) : _documentsDirectoryPath = documentsDirectoryPath,
-       _usersBox = .new(logTags, 'users'),
-       _postsBox = .new(logTags, 'posts_by_user'),
-       _commentsBox = .new(logTags, 'comments_by_post') {
+  HiveLocalStore._({required this.logTags, required String? documentsDirectoryPath, bool openOnConstruct = true})
+    : _documentsDirectoryPath = documentsDirectoryPath,
+      _usersBox = .new(logTags, 'users'),
+      _postsBox = .new(logTags, 'posts_by_user'),
+      _commentsBox = .new(logTags, 'comments_by_post') {
     if (openOnConstruct) {
       unawaited(_ensureOpen());
     }

@@ -1,8 +1,7 @@
-import 'package:local_store/local_store.dart';
-
 import 'package:app/app_config.dart';
 import 'package:app/app_runtime.dart';
 import 'package:app/di/di.dart';
+import 'package:local_store/local_store.dart';
 
 @module
 abstract class LocalStoreModule {

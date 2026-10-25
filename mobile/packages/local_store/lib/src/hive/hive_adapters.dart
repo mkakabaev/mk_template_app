@@ -1,4 +1,5 @@
 import 'package:hive_ce/hive_ce.dart';
+
 import 'package:local_store/src/dtos/local_comment_dto.dart';
 import 'package:local_store/src/dtos/local_post_dto.dart';
 import 'package:local_store/src/dtos/local_user_dto.dart';

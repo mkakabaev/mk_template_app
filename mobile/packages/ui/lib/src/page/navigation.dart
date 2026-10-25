@@ -5,6 +5,7 @@ enum NavTransition {
   fade,
   launchFade,
   flip,
+
   /// vertical slide, same for iOS and Android
   modal,
 }

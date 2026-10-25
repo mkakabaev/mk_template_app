@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:local_store/local_store.dart';
-import 'package:local_store/testing.dart';
 
 import 'package:auth/auth.dart';
 import 'package:backend_client/src/api_client/api_client.dart';
 import 'package:backend_client/testing.dart';
 import 'package:core/core.dart';
+import 'package:local_store/local_store.dart';
+import 'package:local_store/testing.dart';
 import 'package:users/src/data/repositories/users_repository_impl.dart';
 import 'package:users/users.dart';
 
