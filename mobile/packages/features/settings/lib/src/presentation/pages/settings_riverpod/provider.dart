@@ -1,7 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import 'package:settings/di.dart';
-
+import '../../../../di/di.dart';
 import '../../../domain/entities/app_settings.dart';
 import '../../../domain/use_cases/observe_settings.dart';
 

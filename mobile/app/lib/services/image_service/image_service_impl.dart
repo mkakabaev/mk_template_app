@@ -13,7 +13,7 @@ import 'image_service.dart';
 
 @LazySingleton(as: ImageService)
 class ImageServiceImpl implements ImageService {
-  static final _cacheManager = _ImageCacheManager();
+  static final _cacheManager = _ImageCacheManager(logTags: const Tags('ImageService'));
 
   @override
   BaseCacheManager get cacheManager => _cacheManager;
@@ -21,11 +21,17 @@ class ImageServiceImpl implements ImageService {
 
 @visibleForTesting
 HttpFileService rateLimitedImageFileServiceForTest({required http.Client httpClient, int pauseSeconds = 0}) {
-  return _RateLimitedHttpFileService(httpClient: httpClient, minPause: pauseSeconds, maxPause: pauseSeconds);
+  return _HttpFileService(
+    parentTags: const Tags('Test'),
+    httpClient: httpClient,
+    minPause: pauseSeconds,
+    maxPause: pauseSeconds,
+  );
 }
 
 class _ImageCacheManager extends CacheManager {
-  _ImageCacheManager() : super(Config('images', fileService: _RateLimitedHttpFileService()));
+  _ImageCacheManager({required Tags logTags})
+    : super(Config('images', fileService: _HttpFileService(parentTags: logTags)));
 
   @override
   Stream<FileResponse> getFileStream(
@@ -57,7 +63,7 @@ class _ImageCacheManager extends CacheManager {
   }
 }
 
-class _RateLimitedHttpFileService extends HttpFileService with LoggerObject {
+class _HttpFileService extends HttpFileService with LoggerObject {
   static const minPauseSeconds = 1;
   static const maxPauseSeconds = 10;
   static const maxAttempts = 5;
@@ -67,10 +73,11 @@ class _RateLimitedHttpFileService extends HttpFileService with LoggerObject {
   final int _maxPauseSeconds;
 
   @override
-  String get logName => 'ImageService.Fetch';
+  final Tags logTags;
 
-  _RateLimitedHttpFileService({super.httpClient, Random? random, int? minPause, int? maxPause})
+  _HttpFileService({required Tags parentTags, super.httpClient, Random? random, int? minPause, int? maxPause})
     : _random = random ?? Random(),
+      logTags = parentTags + 'FileService',
       _minPauseSeconds = minPause ?? minPauseSeconds,
       _maxPauseSeconds = maxPause ?? maxPauseSeconds;
 

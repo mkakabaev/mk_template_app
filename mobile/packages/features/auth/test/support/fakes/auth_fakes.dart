@@ -90,10 +90,10 @@ class FakeSignOutUseCase implements SignOutUseCase {
 
 class RecordingOpenSignUp implements OpenSignUp {
   var goCount = 0;
-  AppRouteTransition? lastTransition;
+  NavTransition? lastTransition;
 
   @override
-  void go({AppRouteTransition? transition}) {
+  void go({NavTransition? transition}) {
     goCount += 1;
     lastTransition = transition;
   }

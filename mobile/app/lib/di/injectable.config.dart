@@ -13,10 +13,10 @@
 import 'package:app/app_config.dart' as _i433;
 import 'package:app/app_runtime.dart' as _i133;
 import 'package:app/di/backend_client_module.dart' as _i400;
-import 'package:app/di/local_store_module.dart' as _i43;
+import 'package:app/di/local_store_module.dart' as _i42;
 import 'package:app/di/navigation_ports_module.dart' as _i585;
 import 'package:app/di/storage_module.dart' as _i399;
-import 'package:app/features/app/app.dart' as _i901;
+import 'package:app/features/app/app.dart' as _i902;
 import 'package:app/features/app/data/repositories/app_bootstrap_repository_impl.dart'
     as _i773;
 import 'package:app/features/app/domain/repositories/app_bootstrap_repository.dart'
@@ -47,20 +47,20 @@ import 'package:app/services/image_service/image_service.dart' as _i666;
 import 'package:app/services/image_service/image_service_impl.dart' as _i970;
 import 'package:app_storage/app_storage.dart' as _i646;
 import 'package:auth/auth.dart' as _i662;
-import 'package:auth/injectable.module.dart' as _i647;
+import 'package:auth/di/injectable.module.dart' as _i76;
 import 'package:backend_client/backend_client.dart' as _i18;
-import 'package:comments/injectable.module.dart' as _i14;
+import 'package:comments/di/injectable.module.dart' as _i899;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:local_store/local_store.dart' as _i127;
-import 'package:posts/injectable.module.dart' as _i217;
+import 'package:posts/di/injectable.module.dart' as _i908;
 import 'package:posts/posts.dart' as _i525;
-import 'package:reachability/injectable.module.dart' as _i42;
+import 'package:reachability/di/injectable.module.dart' as _i889;
 import 'package:reachability/reachability.dart' as _i657;
-import 'package:settings/injectable.module.dart' as _i337;
+import 'package:settings/di/injectable.module.dart' as _i901;
 import 'package:settings/settings.dart' as _i134;
 import 'package:ui/ui.dart' as _i680;
-import 'package:users/injectable.module.dart' as _i203;
+import 'package:users/di/injectable.module.dart' as _i138;
 import 'package:users/users.dart' as _i378;
 
 extension GetItInjectableX on _i174.GetIt {
@@ -70,12 +70,12 @@ extension GetItInjectableX on _i174.GetIt {
     _i526.EnvironmentFilter? environmentFilter,
   }) async {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
-    await _i42.ReachabilityPackageModule().init(gh);
-    await _i647.AuthPackageModule().init(gh);
-    await _i337.SettingsPackageModule().init(gh);
-    await _i203.UsersPackageModule().init(gh);
-    await _i217.PostsPackageModule().init(gh);
-    await _i14.CommentsPackageModule().init(gh);
+    await _i889.ReachabilityPackageModule().init(gh);
+    await _i76.AuthPackageModule().init(gh);
+    await _i901.SettingsPackageModule().init(gh);
+    await _i138.UsersPackageModule().init(gh);
+    await _i908.PostsPackageModule().init(gh);
+    await _i899.CommentsPackageModule().init(gh);
     final appConfigModule = _$AppConfigModule();
     final backendClientModule = _$BackendClientModule();
     final storageModule = _$StorageModule();
@@ -211,7 +211,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i416.AuthRouterGate>(
       () => _i416.AuthRouterGate(
         gh<_i662.ObserveAuthSessionUseCase>(),
-        gh<_i901.WaitForAppBootstrapUseCase>(),
+        gh<_i902.WaitForAppBootstrapUseCase>(),
         gh<_i637.DeepLinks>(),
         gh<_i95.SignInRoute>(),
         gh<_i232.SignUpRoute>(),
@@ -233,4 +233,4 @@ class _$StorageModule extends _i399.StorageModule {}
 
 class _$NavigationPortsModule extends _i585.NavigationPortsModule {}
 
-class _$LocalStoreModule extends _i43.LocalStoreModule {}
+class _$LocalStoreModule extends _i42.LocalStoreModule {}

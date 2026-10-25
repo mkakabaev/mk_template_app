@@ -14,4 +14,4 @@ export 'src/async_value.dart';
 export 'src/image.dart';
 export 'src/user_avatar.dart';
 export 'src/page/riverpod_pages_gate.dart';
-export 'src/nav_transition.dart';
+export 'src/page/navigation.dart';

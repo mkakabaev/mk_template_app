@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:core/core.dart';
-import 'package:settings/di.dart';
+import 'package:settings/di/di.dart';
 import 'package:settings/settings.dart';
 import 'package:settings/settings_ui.dart';
 

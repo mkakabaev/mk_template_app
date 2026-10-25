@@ -11,6 +11,6 @@ class SignInRoute extends AppRoute with ParameterlessRoute implements OpenSignIn
         name: 'SignInRoute',
         path: '/sign-in',
         builder: (_, _) => const SignInPage(),
-        presentation: const AppRoutePresentation(fullscreenDialog: true),
+        presentation: const NavPresentation(transition: .modal, fullscreenDialog: true),
       );
 }

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import 'package:auth/di.dart';
 import 'package:l10n/l10n.dart';
 import 'package:ui/ui.dart';
 
+import '../../../../di/di.dart';
 import '../../../domain/use_cases/get_credentials_hint.dart';
 import '../../../domain/use_cases/sign_in.dart';
 import '../../../navigation_ports.dart';

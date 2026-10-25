@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:core/core.dart';
 import 'package:ui/testing.dart';
-import 'package:users/di.dart';
+import 'package:users/di/di.dart';
 import 'package:users/src/presentation/pages/users/bloc.dart';
 import 'package:users/users.dart';
 

@@ -3,16 +3,17 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:ui/ui.dart' show NavPresentation, NavTransition;
+
 import 'route_extra.dart';
-import 'route_presentation.dart';
 import 'router.dart';
 import 'transition_page.dart';
 
-export 'route_presentation.dart' show AppRoutePresentation, AppRouteTransition;
+export 'package:ui/ui.dart' show NavPresentation, NavTransition;
 export 'route_extra.dart' show RouteExtra;
 
 class AppRoute extends GoRoute {
-  final AppRoutePresentation presentation;
+  final NavPresentation presentation;
   final bool trackAnalytics;
 
   AppRoute({
@@ -21,19 +22,19 @@ class AppRoute extends GoRoute {
     required GoRouterWidgetBuilder builder,
     super.routes,
     super.redirect,
-    this.presentation = const AppRoutePresentation(),
+    this.presentation = const NavPresentation(),
     this.trackAnalytics = true,
   }) : super(
          name: name,
          builder: builder,
-         pageBuilder: (context, state) => AppTransitionPage(state, builder(context, state), presentation),
+         pageBuilder: (context, state) => NavTransitionPage(state, builder(context, state), presentation),
        );
 
   @override
   String get name {
     final name = super.name;
     if (name == null) {
-      throw Exception('MyRoute name is null');
+      throw Exception('AppRoute name is null');
     }
     return name;
   }
@@ -42,7 +43,7 @@ class AppRoute extends GoRoute {
   void performGo({
     Map<String, String> pathParameters = const <String, String>{},
     Map<String, String> queryParameters = const <String, String>{},
-    AppRouteTransition? transition,
+    NavTransition? transition,
     bool? fullscreenDialog,
     Object? data,
   }) {
@@ -58,7 +59,7 @@ class AppRoute extends GoRoute {
   void performPush({
     Map<String, String> pathParameters = const <String, String>{},
     Map<String, String> queryParameters = const <String, String>{},
-    AppRouteTransition? transition,
+    NavTransition? transition,
     bool? fullscreenDialog,
     Object? data,
   }) {
@@ -81,7 +82,7 @@ class AppRoute extends GoRoute {
     );
   }
 
-  Object? _extra({AppRouteTransition? transition, bool? fullscreenDialog, Object? data}) {
+  Object? _extra({NavTransition? transition, bool? fullscreenDialog, Object? data}) {
     if (transition == null && fullscreenDialog == null && data == null) {
       return null;
     }
@@ -116,6 +117,6 @@ bool pushReentersShell(RouteMatchList current, RouteMatchList target) {
 /// A common way to add direct parameterless go() navigation. Add this mixin to your AppRoute's descendants
 ///
 mixin ParameterlessRoute on AppRoute {
-  void go({AppRouteTransition? transition, bool? fullscreenDialog}) =>
+  void go({NavTransition? transition, bool? fullscreenDialog}) =>
       performGo(transition: transition, fullscreenDialog: fullscreenDialog);
 }

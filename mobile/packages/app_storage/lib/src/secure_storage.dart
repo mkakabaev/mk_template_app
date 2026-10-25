@@ -4,7 +4,7 @@ import 'package:core/core.dart';
 
 final class SecureStorage extends KeyValueStorage with LoggerObject {
   @override
-  String get logName => 'SecureStorage';
+  Tags get logTags => const Tags('SecureStorage');
 
   /// [provider] defaults to the platform store. Tests pass a memory provider.
   SecureStorage({KeyValueStorageProvider? provider}) : super(provider: provider ?? SecureStorageProvider()) {

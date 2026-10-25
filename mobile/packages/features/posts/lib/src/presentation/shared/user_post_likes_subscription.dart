@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 
-import 'package:posts/di.dart';
 import 'package:users/users.dart';
 
+import '../../../di/di.dart';
 import '../../domain/use_cases/subscribe_to_user_post_likes.dart';
 import '../../domain/use_cases/unsubscribe_from_user_post_likes.dart';
 

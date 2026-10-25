@@ -9,13 +9,13 @@ mixin RecordingNavigation on AppRoute {
   final pushes = <RecordedNavigation>[];
 
   int get goCount => goes.length;
-  AppRouteTransition? get lastTransition => goes.lastOrNull?.transition;
+  NavTransition? get lastTransition => goes.lastOrNull?.transition;
 
   @override
   void performGo({
     Map<String, String> pathParameters = const <String, String>{},
     Map<String, String> queryParameters = const <String, String>{},
-    AppRouteTransition? transition,
+    NavTransition? transition,
     bool? fullscreenDialog,
     Object? data,
   }) {
@@ -34,7 +34,7 @@ mixin RecordingNavigation on AppRoute {
   void performPush({
     Map<String, String> pathParameters = const <String, String>{},
     Map<String, String> queryParameters = const <String, String>{},
-    AppRouteTransition? transition,
+    NavTransition? transition,
     bool? fullscreenDialog,
     Object? data,
   }) {
@@ -53,7 +53,7 @@ mixin RecordingNavigation on AppRoute {
 class RecordedNavigation {
   final Map<String, String> pathParameters;
   final Map<String, String> queryParameters;
-  final AppRouteTransition? transition;
+  final NavTransition? transition;
   final bool? fullscreenDialog;
   final Object? data;
 

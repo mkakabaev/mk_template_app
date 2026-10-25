@@ -1,11 +1,11 @@
 import 'package:injectable/injectable.dart';
 
-import 'package:auth/injectable.module.dart';
-import 'package:comments/injectable.module.dart';
-import 'package:posts/injectable.module.dart';
-import 'package:reachability/injectable.module.dart';
-import 'package:settings/injectable.module.dart';
-import 'package:users/injectable.module.dart';
+import 'package:auth/di/injectable.module.dart';
+import 'package:comments/di/injectable.module.dart';
+import 'package:posts/di/injectable.module.dart';
+import 'package:reachability/di/injectable.module.dart';
+import 'package:settings/di/injectable.module.dart';
+import 'package:users/di/injectable.module.dart';
 
 import 'di.dart';
 import 'injectable.config.dart';

@@ -11,10 +11,10 @@ GoRouter composition under `lib/navigation/`.
 | `navigation/routes/*.dart` | Typed route ports (`PostsRoute`, `SignInRoute`, …), GetIt lazy singletons. `*+riverpod.dart` is the comparison counterpart |
 | `navigation/auth_router_gate.dart` | Top-level auth redirect + `refreshListenable`; `completeLaunch` leaves splash |
 | `navigation/deep_links.dart` | `mk-app://` → location; holds pending links until `completeLaunch` |
-| `navigation/route.dart` | `AppRoute`: typed `performGo` / `performPush`. `ParameterlessRoute` adds `go()` |
+| `navigation/route.dart` | `AppRoute`: typed `performGo` / `performPush`. `ParameterlessRoute` adds `go()`. Re-exports `NavPresentation` / `NavTransition` from `ui` |
 | `navigation/route_extra.dart` | `RouteExtra` — optional transition, `fullscreenDialog`, and data on `state.extra` |
-| `navigation/route_presentation.dart` | `AppRoutePresentation` / `AppRouteTransition` defaults when a redirect cannot pass `RouteExtra` |
-| `navigation/transition_page.dart` | `AppTransitionPage` |
+| `navigation/transition_page.dart` | `NavTransitionPage` — builds pages from `NavPresentation`, overridden by `RouteExtra` |
+| `packages/ui/.../navigation.dart` | `NavPresentation` / `NavTransition` — shared with feature navigation ports |
 | `navigation/analytics_navigation_tracker.dart` | `Analytics.screen` for `AppRoute`s with `trackAnalytics` (launch and home are off) |
 
 ## Rules

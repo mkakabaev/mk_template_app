@@ -12,6 +12,7 @@ class HomeRoute extends AppRoute {
         path: '/',
         trackAnalytics: false,
         builder: (_, _) => throw UnimplementedError('Must not be called'),
+        presentation: const NavPresentation(transition: .launchFade),
         redirect: (context, state) => getIt<PostsRoute>().path, // Redirect to the first tab
       );
 

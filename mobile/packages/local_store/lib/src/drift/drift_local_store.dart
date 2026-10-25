@@ -1,8 +1,8 @@
 import 'package:drift/drift.dart';
-import 'package:local_store/src/local_store.dart';
 import 'package:path/path.dart' as p;
 
 import 'package:core/core.dart';
+import 'package:local_store/src/local_store.dart';
 
 import 'database.dart';
 
@@ -11,7 +11,7 @@ class DriftLocalStore with LoggerObject implements LocalStore {
   final LocalStoreDatabase _db;
 
   @override
-  String get logName => 'DriftLocalStore';
+  Tags get logTags => const Tags('DriftLocalStore');
 
   DriftLocalStore({String? documentsDirectoryPath, LocalStoreDatabase? database})
     : _documentsDirectoryPath = documentsDirectoryPath,

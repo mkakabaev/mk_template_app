@@ -1,8 +1,3 @@
-//
-// Public API for the Comments feature (entities + use cases).
-// Pages: comments_ui.dart.
-//
-
 export 'src/domain/entities/comment.dart';
 export 'src/domain/entities/comment_id.dart';
 export 'src/domain/entities/comments.dart';

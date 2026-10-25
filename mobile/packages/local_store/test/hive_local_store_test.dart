@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive.dart';
+
 import 'package:local_store/local_store.dart';
 import 'package:local_store/src/hive/hive_adapters.dart';
 

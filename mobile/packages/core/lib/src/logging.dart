@@ -1,33 +1,33 @@
 import 'dart:developer' as developer;
 
-enum LogLevel { all, errors, nothing }
+import 'tags.dart';
 
-/// [developer.log] level used for records that carry an [error]. Matches `Level.SEVERE`.
-const int logErrorLevel = 1000;
+enum LogLevel { all, errors, nothing }
 
 /// A destination for messages produced by [LoggerObject].
 abstract interface class LogOutput {
   void write(String message, {Object? error, StackTrace? stackTrace});
 }
 
-/// Default output: [developer.log].
 final class DeveloperLogOutput implements LogOutput {
   const DeveloperLogOutput();
 
+  // [developer.log] level used for records that carry an [error]. Matches `Level.SEVERE`.
+  static const int _logErrorLevel = 1000;
+
   @override
   void write(String message, {Object? error, StackTrace? stackTrace}) {
-    developer.log(message, error: error, stackTrace: stackTrace, level: error == null ? 0 : logErrorLevel);
+    developer.log(message, error: error, stackTrace: stackTrace, level: error == null ? 0 : _logErrorLevel);
   }
 }
 
 mixin LoggerObject {
   /// Destinations that every [LoggerObject] writes to. Empty until the app attaches outputs.
-  // ignore: avoid-global-state
-  static List<LogOutput> outputs = [];
+  static List<LogOutput> outputs = []; // ignore: avoid-global-state
 
   LogLevel get logLevel => LogLevel.all;
 
-  String get logName;
+  Tags get logTags;
 
   void log(String s, {Object? error, StackTrace? stackTrace}) {
     if (logLevel == LogLevel.nothing) {
@@ -47,9 +47,15 @@ mixin LoggerObject {
     buffer.write(t.second.toString().padLeft(2, '0'));
     buffer.write('.');
     buffer.write(t.millisecond.toString().padLeft(3, '0'));
-    buffer.write('] ');
-    buffer.write(logName);
-    buffer.write(': ');
+    buffer.write(']');
+
+    final tags = logTags.toString();
+    if (tags.isNotEmpty) {
+      buffer.write(' ');
+      buffer.write(tags);
+    }
+
+    buffer.write(' ');
     buffer.write(s);
     final message = buffer.toString();
     for (final output in LoggerObject.outputs) {
@@ -60,14 +66,13 @@ mixin LoggerObject {
 
 final class _RootLogger with LoggerObject {
   @override
-  String get logName => 'App';
+  Tags get logTags => const Tags('App');
 
   const _RootLogger();
 }
 
 /// Root logger for failures that have no owning [LoggerObject].
 abstract final class AppLog {
-  /// Records [error] and [stackTrace] through [LoggerObject.outputs].
   static void error(Object error, StackTrace stackTrace, {String message = 'Uncaught'}) {
     const _RootLogger().log(message, error: error, stackTrace: stackTrace);
   }

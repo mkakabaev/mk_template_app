@@ -1,10 +1,10 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 
-import 'package:auth/di.dart';
 import 'package:core/core.dart';
 import 'package:ui/ui.dart';
 
+import '../../../../di/di.dart';
 import '../../../domain/entities/credentials_hint.dart';
 import '../../../domain/entities/sign_in_request.dart';
 import '../../../domain/use_cases/get_credentials_hint.dart';
