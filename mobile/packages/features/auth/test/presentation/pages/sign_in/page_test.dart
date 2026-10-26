@@ -16,8 +16,10 @@ import '../../../support/test_get_it.dart';
 void main() {
   setUp(() async {
     await resetTestGetIt();
-    getIt.registerSingleton<RiverpodPagesGate>(FakeRiverpodPagesGate());
-    getIt.registerSingleton<SwitchToSignInRiverpod>(_NoopSwitchToSignInRiverpod());
+    getIt
+      ..registerSingleton<RiverpodPagesGate>(FakeRiverpodPagesGate())
+      ..registerSingleton<SwitchToSignInRiverpod>(_NoopSwitchToSignInRiverpod())
+      ..registerSingleton<OpenSignUp>(RecordingOpenSignUp());
   });
   tearDown(resetTestGetIt);
 

@@ -9,8 +9,6 @@ import 'package:users/users.dart';
 
 import '../../../../di/di.dart';
 import '../../../domain/entities/posts.dart';
-import '../../../domain/use_cases/observe_posts_for_user.dart';
-import '../../../domain/use_cases/reload_posts_for_user.dart';
 import '../../../navigation_ports.dart';
 import '../../shared/post_tile.dart';
 import '../../shared/user_post_likes_subscription.dart';
@@ -31,9 +29,11 @@ class _PostsPageState extends PageState<PostsPage, PostsPageBloc, PostsPageBlocS
   PostsPageBloc createBloc() => .new(
     host,
     userId: widget.userId ?? getIt<GetMyUserUseCase>()()?.id,
-    observePostsForUser: getIt<ObservePostsForUserUseCase>(),
-    reloadPostsForUser: getIt<ReloadPostsForUserUseCase>(),
-    observeUser: getIt<ObserveUserUseCase>(),
+    observePostsForUser: getIt(),
+    reloadPostsForUser: getIt(),
+    observeUser: getIt(),
+    togglePostLike: getIt(),
+    openPostComments: getIt(),
   );
 
   @override
@@ -52,7 +52,7 @@ class _PostsPageState extends PageState<PostsPage, PostsPageBloc, PostsPageBlocS
         appBar: ComparisonAppBar.bloc(
           title: title,
           riverpodPagesEnabled: getIt<RiverpodPagesGate>().enabled,
-          onOpenRiverpod: () => getIt<SwitchToPostsRiverpod>().push(userId: userId),
+          onSwitchToRiverpod: () => getIt<SwitchToPostsRiverpod>().push(userId: userId),
         ),
         body: _buildBody(context, blocState),
       ),

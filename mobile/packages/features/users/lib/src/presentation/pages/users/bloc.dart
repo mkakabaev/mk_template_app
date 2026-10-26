@@ -6,7 +6,6 @@ import 'package:flutter/foundation.dart';
 import 'package:core/core.dart';
 import 'package:ui/ui.dart';
 
-import '../../../../di/di.dart';
 import '../../../domain/entities/user.dart';
 import '../../../domain/entities/users.dart';
 import '../../../domain/use_cases/observe_users.dart';
@@ -29,16 +28,24 @@ final class UsersPageBlocState extends Equatable {
 class UsersPageBloc extends PageBloc<UsersPageBlocState> {
   final ObserveUsersUseCase _observeUsers;
   final ReloadUsersUseCase _reloadUsers;
+  final OpenUserPosts _openUserPosts;
 
   factory UsersPageBloc(
     PageHost pageHost, {
     required ObserveUsersUseCase observeUsers,
     required ReloadUsersUseCase reloadUsers,
+    required OpenUserPosts openUserPosts,
   }) {
-    return UsersPageBloc._(const UsersPageBlocState(users: ValueState.empty()), pageHost, observeUsers, reloadUsers);
+    return UsersPageBloc._(
+      const UsersPageBlocState(users: ValueState.empty()),
+      pageHost,
+      observeUsers,
+      reloadUsers,
+      openUserPosts,
+    );
   }
 
-  UsersPageBloc._(super.initialState, super.pageHost, this._observeUsers, this._reloadUsers) {
+  UsersPageBloc._(super.initialState, super.pageHost, this._observeUsers, this._reloadUsers, this._openUserPosts) {
     final usersStream = _observeUsers();
 
     final users = usersStream.value;
@@ -58,10 +65,10 @@ class UsersPageBloc extends PageBloc<UsersPageBlocState> {
 
   Future<void> reloadUsers() async {
     pageHost.hideErrors();
-    final _ = await _reloadUsers();
+    await _reloadUsers();
   }
 
   void openPosts(User user) {
-    getIt<OpenUserPosts>().push(userId: user.id);
+    _openUserPosts.push(userId: user.id);
   }
 }

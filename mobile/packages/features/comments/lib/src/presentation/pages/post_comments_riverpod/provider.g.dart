@@ -9,6 +9,39 @@ part of 'provider.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
+@ProviderFor(myUserId)
+final myUserIdProvider = MyUserIdProvider._();
+
+final class MyUserIdProvider
+    extends $FunctionalProvider<AsyncValue<UserId?>, UserId?, Stream<UserId?>>
+    with $FutureModifier<UserId?>, $StreamProvider<UserId?> {
+  MyUserIdProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'myUserIdProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$myUserIdHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<UserId?> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<UserId?> create(Ref ref) {
+    return myUserId(ref);
+  }
+}
+
+String _$myUserIdHash() => r'850d5dfef828722cdd87e96aa7fb4980251f410d';
+
 @ProviderFor(CommentsForPost)
 final commentsForPostProvider = CommentsForPostFamily._();
 
@@ -50,7 +83,7 @@ final class CommentsForPostProvider
   }
 }
 
-String _$commentsForPostHash() => r'430ca3b6587ca21e0fe620a459dd6253e1e2f2e2';
+String _$commentsForPostHash() => r'a08d3ba6bc4a9d111189f77d379ae50d43aa5b6f';
 
 final class CommentsForPostFamily extends $Family
     with

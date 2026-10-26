@@ -119,4 +119,6 @@ bool pushReentersShell(RouteMatchList current, RouteMatchList target) {
 mixin ParameterlessRoute on AppRoute {
   void go({NavTransition? transition, bool? fullscreenDialog}) =>
       performGo(transition: transition, fullscreenDialog: fullscreenDialog);
+
+  void push() => performPush();
 }

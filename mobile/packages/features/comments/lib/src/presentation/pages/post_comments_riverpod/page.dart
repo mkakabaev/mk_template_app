@@ -9,10 +9,8 @@ import 'package:posts/posts.dart';
 import 'package:ui/ui.dart';
 import 'package:users/users.dart';
 
-import '../../../../di/di.dart';
 import '../../../domain/entities/comment_id.dart';
 import '../../../domain/entities/comments.dart';
-import '../../../domain/use_cases/toggle_comment_like.dart';
 import '../../shared/comment_tile.dart';
 import '../../shared/post_comment_likes_subscription.dart';
 
@@ -28,23 +26,10 @@ class PostCommentsPageRiverpod extends RiverpodPage {
 }
 
 class _PostCommentsPageRiverpodState extends RiverpodPageState<PostCommentsPageRiverpod> {
-  UserId? _myUserId;
-
-  @override
-  void initState() {
-    super.initState();
-    disposeBag.subscriptions <<
-        getIt<ObserveMyUserUseCase>()().listen((state) {
-          final id = state.value?.id;
-          if (!mounted || id == _myUserId) {
-            return;
-          }
-          setState(() => _myUserId = id);
-        });
-  }
+  CommentsForPost get _notifier => ref.read(commentsForPostProvider(widget.postId).notifier);
 
   Future<void> _toggleLike(CommentId commentId) async {
-    final result = await getIt<ToggleCommentLikeUseCase>()(commentId);
+    final result = await _notifier.toggleLike(commentId);
     if (result.isError) {
       host.showError(result.requiredError);
     }
@@ -59,27 +44,29 @@ class _PostCommentsPageRiverpodState extends RiverpodPageState<PostCommentsPageR
       }
     });
 
-    final asyncComments = ref.watch(provider);
+    final comments = ref.watch(provider);
+    final myUserId = ref.watch(myUserIdProvider).value;
+
     return PostCommentLikesSubscription(
       postId: widget.postId,
       child: Scaffold(
         appBar: ComparisonAppBar.riverpod(title: Text(context.l10n.comments)),
-        body: _buildBody(context, asyncComments),
+        body: _buildBody(context, comments, myUserId),
       ),
     );
   }
 
   Future<void> _reload() async {
     host.hideErrors();
-    await ref.read(commentsForPostProvider(widget.postId).notifier).reload();
+    await _notifier.reload();
   }
 
-  Widget _buildBody(BuildContext context, AsyncValue<ValueState<Comments>> asyncComments) {
+  Widget _buildBody(BuildContext context, AsyncValue<ValueState<Comments>> asyncComments, UserId? myUserId) {
     var error = asyncComments.asError?.appError;
 
     if (asyncComments.value case ValueState(value: final comments, error: final e)) {
       if (comments != null) {
-        return _buildComments(context, comments);
+        return _buildComments(context, comments, myUserId);
       }
       if (e != null) {
         error = e;
@@ -93,7 +80,7 @@ class _PostCommentsPageRiverpodState extends RiverpodPageState<PostCommentsPageR
     return const LoadingPlate();
   }
 
-  Widget _buildComments(BuildContext context, Comments comments) {
+  Widget _buildComments(BuildContext context, Comments comments, UserId? myUserId) {
     return RefreshIndicator(
       strokeWidth: 4.0,
       onRefresh: _reload,
@@ -108,8 +95,7 @@ class _PostCommentsPageRiverpodState extends RiverpodPageState<PostCommentsPageR
               separatorBuilder: (BuildContext context, int index) => const Divider(),
               itemBuilder: (BuildContext context, int index) {
                 final item = comments.items[index];
-                final mine = _myUserId;
-                final canLike = mine != null && item.userId != mine;
+                final canLike = myUserId != null && item.userId != myUserId;
                 return CommentTile(comment: item, onLike: canLike ? () => unawaited(_toggleLike(item.id)) : null);
               },
             ),

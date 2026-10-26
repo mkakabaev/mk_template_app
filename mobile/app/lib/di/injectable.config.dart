@@ -12,6 +12,7 @@
 
 import 'package:app/app_config.dart' as _i433;
 import 'package:app/app_runtime.dart' as _i133;
+import 'package:app/di/app_config_module.dart' as _i43;
 import 'package:app/di/backend_client_module.dart' as _i400;
 import 'package:app/di/local_store_module.dart' as _i42;
 import 'package:app/di/navigation_ports_module.dart' as _i585;
@@ -29,10 +30,10 @@ import 'package:app/navigation/auth_router_gate.dart' as _i416;
 import 'package:app/navigation/deep_link_source.dart' as _i824;
 import 'package:app/navigation/deep_links.dart' as _i637;
 import 'package:app/navigation/routes/bad_route_page.dart' as _i328;
+import 'package:app/navigation/routes/comments_riverpod.dart' as _i686;
 import 'package:app/navigation/routes/home.dart' as _i344;
 import 'package:app/navigation/routes/launch.dart' as _i867;
 import 'package:app/navigation/routes/post_comments.dart' as _i945;
-import 'package:app/navigation/routes/post_comments_riverpod.dart' as _i314;
 import 'package:app/navigation/routes/posts.dart' as _i828;
 import 'package:app/navigation/routes/posts_riverpod.dart' as _i81;
 import 'package:app/navigation/routes/settings.dart' as _i829;
@@ -49,6 +50,7 @@ import 'package:app_storage/app_storage.dart' as _i646;
 import 'package:auth/auth.dart' as _i662;
 import 'package:auth/di/injectable.module.dart' as _i76;
 import 'package:backend_client/backend_client.dart' as _i18;
+import 'package:comments/comments.dart' as _i77;
 import 'package:comments/di/injectable.module.dart' as _i899;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
@@ -81,8 +83,8 @@ extension GetItInjectableX on _i174.GetIt {
     final storageModule = _$StorageModule();
     final navigationPortsModule = _$NavigationPortsModule();
     final localStoreModule = _$LocalStoreModule();
-    gh.lazySingleton<_i433.AppConfig>(() => appConfigModule.appConfig());
     gh.lazySingleton<_i133.AppRuntime>(() => _i133.AppRuntime());
+    gh.lazySingleton<_i433.AppConfig>(() => appConfigModule.appConfig());
     gh.lazySingleton<_i18.BackendSession>(
       () => backendClientModule.backendSession(),
     );
@@ -94,12 +96,11 @@ extension GetItInjectableX on _i174.GetIt {
       () => storageModule.preferencesStorage(),
     );
     gh.lazySingleton<_i328.BadRoutePageRoute>(() => _i328.BadRoutePageRoute());
-    gh.lazySingleton<_i344.HomeRoute>(() => _i344.HomeRoute());
+    gh.lazySingleton<_i686.CommentsRiverpodRoute>(
+      () => _i686.CommentsRiverpodRoute(),
+    );
     gh.lazySingleton<_i867.LaunchRoute>(() => _i867.LaunchRoute());
     gh.lazySingleton<_i945.PostCommentsRoute>(() => _i945.PostCommentsRoute());
-    gh.lazySingleton<_i314.PostCommentsRiverpodRoute>(
-      () => _i314.PostCommentsRiverpodRoute(),
-    );
     gh.lazySingleton<_i829.SettingsRoute>(() => _i829.SettingsRoute());
     gh.lazySingleton<_i584.SettingsRiverpodRoute>(
       () => _i584.SettingsRiverpodRoute(),
@@ -122,11 +123,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i662.OpenSignIn>(
       () => navigationPortsModule.openSignIn(gh<_i95.SignInRoute>()),
-    );
-    gh.lazySingleton<_i525.SwitchToPostCommentsRiverpod>(
-      () => navigationPortsModule.switchToPostCommentsRiverpod(
-        gh<_i314.PostCommentsRiverpodRoute>(),
-      ),
     );
     gh.lazySingleton<_i666.ImageService>(() => _i970.ImageServiceImpl());
     gh.lazySingleton<_i828.PostsRoute>(
@@ -162,13 +158,26 @@ extension GetItInjectableX on _i174.GetIt {
           navigationPortsModule.openPostComments(gh<_i945.PostCommentsRoute>()),
     );
     gh.lazySingleton<_i81.PostsRiverpodRoute>(
-      () => _i81.PostsRiverpodRoute(gh<_i314.PostCommentsRiverpodRoute>()),
+      () => _i81.PostsRiverpodRoute(gh<_i686.CommentsRiverpodRoute>()),
+    );
+    gh.lazySingleton<_i525.OpenPostCommentsRiverpod>(
+      () => navigationPortsModule.openPostCommentsRiverpod(
+        gh<_i686.CommentsRiverpodRoute>(),
+      ),
+    );
+    gh.lazySingleton<_i77.SwitchToCommentsRiverpod>(
+      () => navigationPortsModule.switchToCommentsRiverpod(
+        gh<_i686.CommentsRiverpodRoute>(),
+      ),
     );
     gh.lazySingleton<_i18.BackendClientConfig>(
       () => appConfigModule.backendClientConfig(gh<_i433.AppConfig>()),
     );
     gh.lazySingleton<_i680.RiverpodPagesGate>(
       () => appConfigModule.riverpodPagesGate(gh<_i433.AppConfig>()),
+    );
+    gh.lazySingleton<_i344.HomeRoute>(
+      () => _i344.HomeRoute(gh<_i828.PostsRoute>()),
     );
     gh.lazySingleton<_i134.SwitchToSettingsRiverpod>(
       () => navigationPortsModule.switchToSettingsRiverpod(
@@ -225,7 +234,7 @@ extension GetItInjectableX on _i174.GetIt {
   }
 }
 
-class _$AppConfigModule extends _i433.AppConfigModule {}
+class _$AppConfigModule extends _i43.AppConfigModule {}
 
 class _$BackendClientModule extends _i400.BackendClientModule {}
 

@@ -1,7 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 
-import 'package:app/di/di.dart';
 import 'package:app/navigation/routes/home.dart';
 import 'package:ui/ui.dart';
 
@@ -14,14 +13,16 @@ final class BadRoutePageBlocState extends Equatable {
 }
 
 class BadRoutePageBloc extends PageBloc<BadRoutePageBlocState> {
-  factory BadRoutePageBloc(PageHost pageHost) {
-    return BadRoutePageBloc._(const BadRoutePageBlocState(), pageHost);
+  final HomeRoute _homeRoute;
+
+  factory BadRoutePageBloc(PageHost pageHost, {required HomeRoute homeRoute}) {
+    return BadRoutePageBloc._(const BadRoutePageBlocState(), pageHost, homeRoute);
   }
 
-  BadRoutePageBloc._(super.initialState, super.pageHost);
+  BadRoutePageBloc._(super.initialState, super.pageHost, this._homeRoute);
 
   void goHome() {
     // AuthRouterGate redirects signed-out users to sign-in.
-    getIt<HomeRoute>().go();
+    _homeRoute.go();
   }
 }

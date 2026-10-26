@@ -4,8 +4,6 @@ import 'package:l10n/l10n.dart';
 import 'package:ui/ui.dart';
 
 import '../../../../di/di.dart';
-import '../../../domain/use_cases/get_credentials_hint.dart';
-import '../../../domain/use_cases/sign_in.dart';
 import '../../../navigation_ports.dart';
 import '../../shared/credentials_hint_view.dart';
 
@@ -26,8 +24,7 @@ class _SignInPageState extends PageState<SignInPage, SignInBloc, SignInBlocState
   bool get useBlocSelectors => true;
 
   @override
-  SignInBloc createBloc() =>
-      .new(host, getCredentialsHint: getIt<GetCredentialsHintUseCase>(), signIn: getIt<SignInUseCase>());
+  SignInBloc createBloc() => .new(host, getCredentialsHint: getIt(), signIn: getIt(), openSignUp: getIt());
 
   @override
   void initState() {
@@ -70,7 +67,7 @@ class _SignInPageState extends PageState<SignInPage, SignInBloc, SignInBlocState
         appBar: ComparisonAppBar.bloc(
           title: Text(l10n.signIn),
           riverpodPagesEnabled: getIt<RiverpodPagesGate>().enabled,
-          onOpenRiverpod: () => getIt<SwitchToSignInRiverpod>().push(),
+          onSwitchToRiverpod: () => getIt<SwitchToSignInRiverpod>().push(),
         ),
         body: SingleChildScrollView(
           child: Padding(

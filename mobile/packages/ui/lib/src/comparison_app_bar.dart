@@ -17,9 +17,9 @@ class ComparisonAppBar extends StatelessWidget implements PreferredSizeWidget {
   const ComparisonAppBar.bloc({
     super.key,
     required this.title,
-    required VoidCallback onOpenRiverpod,
+    required VoidCallback onSwitchToRiverpod,
     this.riverpodPagesEnabled = false,
-  }) : _onOpenRiverpod = onOpenRiverpod,
+  }) : _onOpenRiverpod = onSwitchToRiverpod,
        _isRiverpod = false;
 
   const ComparisonAppBar.riverpod({super.key, required this.title})

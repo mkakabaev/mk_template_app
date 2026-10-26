@@ -10,10 +10,10 @@ import 'package:app/navigation/deep_link_source.dart';
 import 'package:app/navigation/deep_links.dart';
 import 'package:app/navigation/router.dart';
 import 'package:app/navigation/routes/bad_route_page.dart';
+import 'package:app/navigation/routes/comments_riverpod.dart';
 import 'package:app/navigation/routes/home.dart';
 import 'package:app/navigation/routes/launch.dart';
 import 'package:app/navigation/routes/post_comments.dart';
-import 'package:app/navigation/routes/post_comments_riverpod.dart';
 import 'package:app/navigation/routes/posts.dart';
 import 'package:app/navigation/routes/posts_riverpod.dart';
 import 'package:app/navigation/routes/settings.dart';
@@ -109,11 +109,11 @@ Future<AppTestHarness> registerAppTestDependencies({
   final signUpRoute = SignUpRoute();
   final launchRoute = LaunchRoute();
   final commentsRoute = PostCommentsRoute();
-  final commentsRiverpodRoute = PostCommentsRiverpodRoute();
+  final commentsRiverpodRoute = CommentsRiverpodRoute();
   final postsRoute = PostsRoute(commentsRoute);
   final postsRiverpodRoute = PostsRiverpodRoute(commentsRiverpodRoute);
   final badRoute = BadRoutePageRoute();
-  final homeRoute = HomeRoute();
+  final homeRoute = HomeRoute(postsRoute);
   final userProfileRoute = UserProfileRoute();
   final userPostsRoute = UserPostsRoute();
   final usersRoute = UsersRoute(userPostsRoute);
@@ -147,7 +147,7 @@ Future<AppTestHarness> registerAppTestDependencies({
     ..registerSingleton<SignUpRoute>(signUpRoute)
     ..registerSingleton<LaunchRoute>(launchRoute)
     ..registerSingleton<PostCommentsRoute>(commentsRoute)
-    ..registerSingleton<PostCommentsRiverpodRoute>(commentsRiverpodRoute)
+    ..registerSingleton<CommentsRiverpodRoute>(commentsRiverpodRoute)
     ..registerSingleton<PostsRoute>(postsRoute)
     ..registerSingleton<PostsRiverpodRoute>(postsRiverpodRoute)
     ..registerSingleton<BadRoutePageRoute>(badRoute)
@@ -161,7 +161,8 @@ Future<AppTestHarness> registerAppTestDependencies({
     ..registerSingleton<SwitchToSignInRiverpod>(signInRiverpodRoute)
     ..registerSingleton<OpenSignUp>(signUpRoute)
     ..registerSingleton<OpenPostComments>(commentsRoute)
-    ..registerSingleton<SwitchToPostCommentsRiverpod>(commentsRiverpodRoute)
+    ..registerSingleton<OpenPostCommentsRiverpod>(commentsRiverpodRoute)
+    ..registerSingleton<SwitchToCommentsRiverpod>(commentsRiverpodRoute)
     ..registerSingleton<SwitchToPostsRiverpod>(postsRiverpodRoute)
     ..registerSingleton<OpenUserPosts>(userPostsRoute)
     ..registerSingleton<OpenSettings>(settingsRoute)

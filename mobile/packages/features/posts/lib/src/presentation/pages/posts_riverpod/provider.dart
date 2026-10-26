@@ -4,20 +4,40 @@ import 'package:core/core.dart';
 import 'package:users/users.dart';
 
 import '../../../../di/di.dart';
+import '../../../domain/entities/post_id.dart';
 import '../../../domain/entities/posts.dart';
 import '../../../domain/use_cases/observe_posts_for_user.dart';
 import '../../../domain/use_cases/reload_posts_for_user.dart';
+import '../../../domain/use_cases/toggle_post_like.dart';
+import '../../../navigation_ports.dart';
 
 part 'provider.g.dart';
 
 @riverpod
+UserId? resolvedPostsUserId(Ref _, UserId? userId) {
+  return userId ?? getIt<GetMyUserUseCase>()()?.id;
+}
+
+@riverpod
+Stream<String?> postsUserAvatarUrl(Ref _, UserId userId) {
+  return getIt<ObserveUserUseCase>()(userId).map((state) => state.value?.imageUrl);
+}
+
+@riverpod
 class PostsForUser extends _$PostsForUser {
+  final ObservePostsForUserUseCase _observePostsForUser = getIt();
+  final ReloadPostsForUserUseCase _reloadPostsForUser = getIt();
+  final TogglePostLikeUseCase _togglePostLike = getIt();
+  final OpenPostCommentsRiverpod _openPostComments = getIt();
+
   @override
   Stream<ValueState<Posts>> build(UserId userId) {
-    return getIt<ObservePostsForUserUseCase>()(userId);
+    return _observePostsForUser(userId);
   }
 
-  Future<void> reload() async {
-    final _ = await getIt<ReloadPostsForUserUseCase>()(userId);
-  }
+  Future<void> reload() => _reloadPostsForUser(userId);
+
+  FutureResult<void> toggleLike(PostId postId) => _togglePostLike(postId);
+
+  void openComments(PostId postId) => _openPostComments.push(postId: postId);
 }

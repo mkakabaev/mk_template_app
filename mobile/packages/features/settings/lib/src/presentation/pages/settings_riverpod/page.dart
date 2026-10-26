@@ -4,10 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/l10n.dart';
 import 'package:ui/ui.dart';
 
-import '../../../../di/di.dart';
 import '../../../domain/entities/app_theme_mode.dart';
-import '../../../domain/use_cases/set_device_tag.dart';
-import '../../../domain/use_cases/set_theme_mode.dart';
 import '../../shared/device_tag_field.dart';
 
 import 'provider.dart';
@@ -17,7 +14,7 @@ class SettingsPageRiverpod extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final settings = ref.watch(appSettingsProvider);
+    final settings = ref.watch(appSettings);
     final l10n = context.l10n;
     return Scaffold(
       appBar: ComparisonAppBar.riverpod(title: Text(l10n.settings)),
@@ -32,7 +29,7 @@ class SettingsPageRiverpod extends ConsumerWidget {
               groupValue: value.themeMode,
               onChanged: (mode) {
                 if (mode != null) {
-                  getIt<SetThemeModeUseCase>()(mode);
+                  ref.read(appSettings.notifier).setThemeMode(mode);
                 }
               },
               child: Column(
@@ -49,7 +46,7 @@ class SettingsPageRiverpod extends ConsumerWidget {
                 value: value.deviceTag,
                 label: l10n.deviceTag,
                 helper: l10n.deviceTagHelper,
-                onSubmitted: getIt<SetDeviceTagUseCase>().call,
+                onSubmitted: ref.read(appSettings.notifier).setDeviceTag,
               ),
             ),
           ],

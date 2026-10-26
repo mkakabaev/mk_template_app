@@ -6,19 +6,20 @@ import 'posts.dart';
 
 @lazySingleton
 class HomeRoute extends AppRoute {
-  HomeRoute()
+  // Redirect to the first tab
+  final PostsRoute _postsRoute;
+
+  HomeRoute(this._postsRoute)
     : super(
         name: 'HomeRoute',
         path: '/',
         trackAnalytics: false,
         builder: (_, _) => throw UnimplementedError('Must not be called'),
         presentation: const NavPresentation(transition: .launchFade),
-        redirect: (context, state) => getIt<PostsRoute>().path, // Redirect to the first tab
+        redirect: (context, state) => _postsRoute.path,
       );
 
   // Pending deep links after sign-in are owned by AuthRouterGate — do not consume them here.
   // Shell pageBuilder defaults to flip when entering home.
-  void go() {
-    getIt<PostsRoute>().go();
-  }
+  void go() => _postsRoute.go();
 }

@@ -22,12 +22,12 @@ HTTP and realtime under `packages/backend_client/`. Repositories depend on `ApiC
 
 ## Which stack
 
-`--dart-define=BACKEND_CLIENT=rest` (default) or `graphql`. `AppConfig.fromFlavor` builds the URLs from `http://127.0.0.1:8000`:
+`--dart-define=BACKEND_CLIENT=rest` (default) or `graphql`. Base and realtime URLs come from `AppConfig` (`AppConfig.fromFlavor`); `BackendClientModule` only picks the stack and path:
 
-| `BACKEND_CLIENT` | HTTP                            | Realtime                      |
-| ---------------- | ------------------------------- | ----------------------------- |
-| `rest`           | `http://127.0.0.1:8000`         | `ws://127.0.0.1:8000/ws`      |
-| `graphql`        | `http://127.0.0.1:8000/graphql` | `ws://127.0.0.1:8000/graphql` |
+| `BACKEND_CLIENT` | HTTP                         | Realtime                         |
+| ---------------- | ---------------------------- | -------------------------------- |
+| `rest`           | config base URL              | same host, path `/ws`            |
+| `graphql`        | config base URL + `/graphql` | same host, path `/graphql`       |
 
 `https` becomes `wss`. Login, register, refresh, and the credentials hint are public. Every other HTTP call sends `Authorization: Bearer <access token>`.
 

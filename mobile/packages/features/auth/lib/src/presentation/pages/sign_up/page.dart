@@ -4,7 +4,6 @@ import 'package:l10n/l10n.dart';
 import 'package:ui/ui.dart';
 
 import '../../../../di/di.dart';
-import '../../../domain/use_cases/sign_up.dart';
 
 import 'bloc.dart';
 
@@ -20,7 +19,7 @@ class _SignUpPageState extends PageState<SignUpPage, SignUpPageBloc, SignUpPageB
   late final TextEditingController _passwordController;
 
   @override
-  SignUpPageBloc createBloc() => .new(host, signUp: getIt<SignUpUseCase>());
+  SignUpPageBloc createBloc() => .new(host, signUp: getIt(), openSignIn: getIt());
 
   @override
   void initState() {

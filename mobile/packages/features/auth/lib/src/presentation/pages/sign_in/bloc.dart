@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:core/core.dart';
 import 'package:ui/ui.dart';
 
-import '../../../../di/di.dart';
 import '../../../domain/entities/credentials_hint.dart';
 import '../../../domain/entities/sign_in_request.dart';
 import '../../../domain/use_cases/get_credentials_hint.dart';
@@ -57,11 +56,13 @@ final class SignInBlocState extends Equatable {
 class SignInBloc extends PageBloc<SignInBlocState> {
   final GetCredentialsHintUseCase _getCredentialsHint;
   final SignInUseCase _signIn;
+  final OpenSignUp _openSignUp;
 
   factory SignInBloc(
     PageHost pageHost, {
     required GetCredentialsHintUseCase getCredentialsHint,
     required SignInUseCase signIn,
+    required OpenSignUp openSignUp,
   }) {
     const initialState = SignInBlocState(
       username: '',
@@ -69,10 +70,10 @@ class SignInBloc extends PageBloc<SignInBlocState> {
       isSubmitting: false,
       hint: ValueState.loading(null),
     );
-    return SignInBloc._(initialState, pageHost, getCredentialsHint, signIn);
+    return SignInBloc._(initialState, pageHost, getCredentialsHint, signIn, openSignUp);
   }
 
-  SignInBloc._(super.initialState, super.pageHost, this._getCredentialsHint, this._signIn) {
+  SignInBloc._(super.initialState, super.pageHost, this._getCredentialsHint, this._signIn, this._openSignUp) {
     _fetchCredentialsHint();
   }
 
@@ -149,6 +150,6 @@ class SignInBloc extends PageBloc<SignInBlocState> {
     pageHost.dropFocus();
     pageHost.hideErrors();
     emit(state.copyWith(password: '', username: ''));
-    getIt<OpenSignUp>().go(transition: .flip);
+    _openSignUp.go(transition: .flip);
   }
 }

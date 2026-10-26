@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import 'package:core/core.dart';
+import 'package:ui/ui.dart';
 
 import '../../../../di/di.dart';
 import '../../../domain/entities/credentials_hint.dart';
@@ -11,6 +12,7 @@ import '../../../domain/use_cases/get_credentials_hint.dart';
 import '../../../domain/use_cases/sign_in.dart';
 import '../../../domain/use_cases/validate_password.dart';
 import '../../../domain/use_cases/validate_username.dart';
+import '../../../navigation_ports.dart';
 
 part 'notifier.g.dart';
 
@@ -47,6 +49,9 @@ final class SignInPageRiverpodState extends Equatable {
 
 @riverpod
 class SignInPageRiverpodNotifier extends _$SignInPageRiverpodNotifier {
+  final SignInUseCase _signIn = getIt();
+  final OpenSignUp _openSignUp = getIt();
+
   @override
   SignInPageRiverpodState build() {
     return const SignInPageRiverpodState(username: '', password: '', isSubmitting: false);
@@ -68,6 +73,10 @@ class SignInPageRiverpodNotifier extends _$SignInPageRiverpodNotifier {
     state = state.copyWith(username: '', password: '');
   }
 
+  void openSignUp({NavTransition? transition}) {
+    _openSignUp.go(transition: transition);
+  }
+
   Future<AppError?> signIn() async {
     if (!state.canSubmit) {
       assert(false);
@@ -76,7 +85,7 @@ class SignInPageRiverpodNotifier extends _$SignInPageRiverpodNotifier {
 
     state = state.copyWith(isSubmitting: true);
     final request = SignInRequest(username: state.username, password: state.password);
-    final result = await getIt<SignInUseCase>()(request);
+    final result = await _signIn(request);
     if (!ref.mounted) {
       return null;
     }

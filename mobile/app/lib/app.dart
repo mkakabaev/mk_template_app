@@ -9,20 +9,19 @@ import 'package:settings/settings.dart';
 import 'package:ui/ui.dart';
 
 class App extends StatelessWidget {
-  App({super.key});
-
   final _router = createAppRouter();
+  final _settings = getIt<ObserveSettingsUseCase>()();
+  final _config = getIt<AppConfig>();
+
+  App({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final settings = getIt<ObserveSettingsUseCase>()();
-    final config = getIt<AppConfig>();
-
     return StreamBuilder<AppThemeMode>(
-      stream: settings.map((value) => value.themeMode).distinct(),
-      initialData: settings.value.themeMode,
+      stream: _settings.map((value) => value.themeMode).distinct(),
+      initialData: _settings.value.themeMode,
       builder: (context, snapshot) => MaterialApp.router(
-        title: config.title,
+        title: _config.title,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: _router,

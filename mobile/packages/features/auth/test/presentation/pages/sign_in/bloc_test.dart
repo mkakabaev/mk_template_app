@@ -3,14 +3,12 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:auth/auth.dart';
-import 'package:auth/di/di.dart';
 import 'package:auth/src/presentation/pages/sign_in/bloc.dart';
 import 'package:core/core.dart';
 import 'package:ui/testing.dart';
 import 'package:ui/ui.dart';
 
 import '../../../support/fakes/auth_fakes.dart';
-import '../../../support/test_get_it.dart';
 
 void main() {
   const hint = CredentialsHint(username: 'ada', password: 'secret');
@@ -18,16 +16,18 @@ void main() {
   late RecordingPageHost host;
   late FakeSignInUseCase signIn;
 
-  setUp(() async {
-    await resetTestGetIt();
+  setUp(() {
     host = RecordingPageHost();
     signIn = FakeSignInUseCase();
   });
 
-  tearDown(resetTestGetIt);
-
-  SignInBloc buildBloc(FakeGetCredentialsHintUseCase credentialsHint) {
-    final bloc = SignInBloc(host, getCredentialsHint: credentialsHint, signIn: signIn);
+  SignInBloc buildBloc(FakeGetCredentialsHintUseCase credentialsHint, {OpenSignUp? openSignUp}) {
+    final bloc = SignInBloc(
+      host,
+      getCredentialsHint: credentialsHint,
+      signIn: signIn,
+      openSignUp: openSignUp ?? RecordingOpenSignUp(),
+    );
     addTearDown(() async {
       if (!bloc.isClosed) await bloc.close();
     });
@@ -193,8 +193,7 @@ void main() {
 
   test('signUp clears the fields and opens the sign-up route', () async {
     final openSignUp = RecordingOpenSignUp();
-    getIt.registerSingleton<OpenSignUp>(openSignUp);
-    final bloc = buildBloc(FakeGetCredentialsHintUseCase.pending());
+    final bloc = buildBloc(FakeGetCredentialsHintUseCase.pending(), openSignUp: openSignUp);
     bloc.setUsername('ada');
     bloc.setPassword('secret');
 

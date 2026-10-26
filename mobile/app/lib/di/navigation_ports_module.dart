@@ -1,6 +1,7 @@
-import 'package:app/di/di.dart';
+import 'package:injectable/injectable.dart';
+
+import 'package:app/navigation/routes/comments_riverpod.dart';
 import 'package:app/navigation/routes/post_comments.dart';
-import 'package:app/navigation/routes/post_comments_riverpod.dart';
 import 'package:app/navigation/routes/posts_riverpod.dart';
 import 'package:app/navigation/routes/settings.dart';
 import 'package:app/navigation/routes/settings_riverpod.dart';
@@ -9,6 +10,7 @@ import 'package:app/navigation/routes/sign_in_riverpod.dart';
 import 'package:app/navigation/routes/sign_up.dart';
 import 'package:app/navigation/routes/user_posts.dart';
 import 'package:auth/auth.dart';
+import 'package:comments/comments.dart';
 import 'package:posts/posts.dart';
 import 'package:settings/settings.dart';
 import 'package:users/users.dart';
@@ -36,8 +38,12 @@ abstract class NavigationPortsModule {
   @lazySingleton
   OpenPostComments openPostComments(PostCommentsRoute route) => route;
 
+  // Same route instance for both ports — intentional (see CommentsRiverpodRoute).
   @lazySingleton
-  SwitchToPostCommentsRiverpod switchToPostCommentsRiverpod(PostCommentsRiverpodRoute route) => route;
+  OpenPostCommentsRiverpod openPostCommentsRiverpod(CommentsRiverpodRoute route) => route;
+
+  @lazySingleton
+  SwitchToCommentsRiverpod switchToCommentsRiverpod(CommentsRiverpodRoute route) => route;
 
   @lazySingleton
   SwitchToPostsRiverpod switchToPostsRiverpod(PostsRiverpodRoute route) => route;

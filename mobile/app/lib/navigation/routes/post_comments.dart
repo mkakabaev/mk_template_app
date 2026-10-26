@@ -13,8 +13,6 @@ class PostCommentsRoute extends AppRoute implements OpenPostComments {
         builder: (_, state) => PostCommentsPage(postId: PostId.fromWire(state.pathParameters[_postIdKey]!)),
       );
 
-  void go({required PostId postId}) => performGo(pathParameters: {_postIdKey: postId.toWire});
-
   @override
   void push({required PostId postId}) => performPush(pathParameters: {_postIdKey: postId.toWire});
 }
