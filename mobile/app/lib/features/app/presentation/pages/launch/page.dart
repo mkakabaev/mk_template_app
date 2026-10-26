@@ -20,8 +20,11 @@ class _LaunchPageState extends PageState<LaunchPage, LaunchPageBloc, LaunchPageB
   @override
   Widget buildPage(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = context.colors;
     final color = theme.colorScheme.onSurface;
+
     return Scaffold(
+      backgroundColor: colors.launchBackground,
       body: Center(
         child: Column(
           mainAxisAlignment: .center,
@@ -34,7 +37,7 @@ class _LaunchPageState extends PageState<LaunchPage, LaunchPageBloc, LaunchPageB
               child: Assets.images.logo.image(color: color),
             ),
 
-            CircularProgressIndicator(valueColor: AlwaysStoppedAnimation(color.withValues(alpha: 0.1))),
+            AppProgressIndicator(valueColor: color.withValues(alpha: 0.1)),
           ],
         ),
       ),

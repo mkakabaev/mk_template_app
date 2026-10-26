@@ -48,55 +48,51 @@ final class CredentialsHintProvider
 
 String _$credentialsHintHash() => r'69e70e1974ec56549a35089620d7608ba0e21fc7';
 
-@ProviderFor(SignInPageRiverpodNotifier)
-final signInPageRiverpodProvider = SignInPageRiverpodNotifierProvider._();
+@ProviderFor(SignInForm)
+final signInFormProvider = SignInFormProvider._();
 
-final class SignInPageRiverpodNotifierProvider
-    extends
-        $NotifierProvider<SignInPageRiverpodNotifier, SignInPageRiverpodState> {
-  SignInPageRiverpodNotifierProvider._()
+final class SignInFormProvider
+    extends $NotifierProvider<SignInForm, SignInFormState> {
+  SignInFormProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'signInPageRiverpodProvider',
+        name: r'signInFormProvider',
         isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$signInPageRiverpodNotifierHash();
+  String debugGetCreateSourceHash() => _$signInFormHash();
 
   @$internal
   @override
-  SignInPageRiverpodNotifier create() => SignInPageRiverpodNotifier();
+  SignInForm create() => SignInForm();
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(SignInPageRiverpodState value) {
+  Override overrideWithValue(SignInFormState value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<SignInPageRiverpodState>(value),
+      providerOverride: $SyncValueProvider<SignInFormState>(value),
     );
   }
 }
 
-String _$signInPageRiverpodNotifierHash() =>
-    r'5225fcf64a6f1b0122ee442dd1c2e68356c060b1';
+String _$signInFormHash() => r'370adb79477db317d4bb4cf7f68a274846b6b4e7';
 
-abstract class _$SignInPageRiverpodNotifier
-    extends $Notifier<SignInPageRiverpodState> {
-  SignInPageRiverpodState build();
+abstract class _$SignInForm extends $Notifier<SignInFormState> {
+  SignInFormState build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref =
-        this.ref as $Ref<SignInPageRiverpodState, SignInPageRiverpodState>;
+    final ref = this.ref as $Ref<SignInFormState, SignInFormState>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<SignInPageRiverpodState, SignInPageRiverpodState>,
-              SignInPageRiverpodState,
+              AnyNotifier<SignInFormState, SignInFormState>,
+              SignInFormState,
               Object?,
               Object?
             >;

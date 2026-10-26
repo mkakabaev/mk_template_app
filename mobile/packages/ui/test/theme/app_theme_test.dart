@@ -9,6 +9,8 @@ void main() {
     expect(AppTheme.dark.colorScheme.brightness, Brightness.dark);
     expect(AppTheme.light.extension<AppColors>()?.success, const Color(0xFF1B7F4E));
     expect(AppTheme.dark.extension<AppColors>()?.success, const Color(0xFF8FD9A8));
+    expect(AppTheme.light.extension<AppColors>()?.launchBackground, const Color(0xFFFFFFFF));
+    expect(AppTheme.dark.extension<AppColors>()?.launchBackground, const Color(0xFF000000));
     expect(
       AppTheme.light.extension<AppColors>()?.disabled,
       AppTheme.light.colorScheme.onSurface.withValues(alpha: 0.38),
@@ -36,5 +38,6 @@ void main() {
     expect(colors.warning, dark.warning);
     expect(colors.info, dark.info);
     expect(colors.disabled, dark.disabled);
+    expect(colors.launchBackground, dark.launchBackground);
   });
 }

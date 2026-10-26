@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'progress_indicator.dart';
 import 'theme/app_colors.dart';
 
 enum ButtonStyle { primary, secondary }
@@ -69,12 +70,7 @@ class Button extends StatelessWidget {
       alignment: Alignment.center,
       children: [
         Text(title, style: effectiveEnabled ? null : TextStyle(color: context.colors.disabled)),
-        if (showProgress)
-          SizedBox(
-            width: progressSize,
-            height: progressSize,
-            child: CircularProgressIndicator(strokeWidth: progressStrokeWidth),
-          ),
+        if (showProgress) AppProgressIndicator(size: progressSize, strokeWidth: progressStrokeWidth),
       ],
     );
   }

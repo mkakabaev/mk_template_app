@@ -14,8 +14,11 @@ class SettingsPageRiverpod extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final settings = ref.watch(appSettings);
+    final settings = ref.watch(appSettingsControllerProvider);
     final l10n = context.l10n;
+
+    final notifier = ref.read(appSettingsControllerProvider.notifier);
+
     return Scaffold(
       appBar: ComparisonAppBar.riverpod(title: Text(l10n.settings)),
       body: switch (settings) {
@@ -29,7 +32,7 @@ class SettingsPageRiverpod extends ConsumerWidget {
               groupValue: value.themeMode,
               onChanged: (mode) {
                 if (mode != null) {
-                  ref.read(appSettings.notifier).setThemeMode(mode);
+                  notifier.setThemeMode(mode);
                 }
               },
               child: Column(
@@ -46,13 +49,13 @@ class SettingsPageRiverpod extends ConsumerWidget {
                 value: value.deviceTag,
                 label: l10n.deviceTag,
                 helper: l10n.deviceTagHelper,
-                onSubmitted: ref.read(appSettings.notifier).setDeviceTag,
+                onSubmitted: notifier.setDeviceTag,
               ),
             ),
           ],
         ),
         AsyncError(:final error) => Center(child: Text('$error')),
-        _ => const SizedBox.shrink(),
+        AsyncLoading() => const Center(child: AppProgressIndicator()),
       },
     );
   }

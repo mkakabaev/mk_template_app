@@ -17,5 +17,5 @@ abstract interface class OpenPostCommentsRiverpod {
 }
 
 abstract interface class SwitchToPostsRiverpod {
-  void push({UserId? userId});
+  void push({required UserId? userId});
 }

@@ -23,7 +23,7 @@ Future<CredentialsHint> credentialsHint(Ref _) async {
 }
 
 @immutable
-final class SignInPageRiverpodState extends Equatable {
+final class SignInFormState extends Equatable {
   final String username;
   final String password;
   final bool isSubmitting;
@@ -34,12 +34,13 @@ final class SignInPageRiverpodState extends Equatable {
   bool get canSubmit => passwordValidation.isValid && usernameValidation.isValid && !isSubmitting;
 
   InputValidation get usernameValidation => const ValidateUsernameUseCase()(username);
+
   InputValidation get passwordValidation => const ValidatePasswordUseCase()(password, forSignUp: false);
 
-  const SignInPageRiverpodState({required this.username, required this.password, required this.isSubmitting});
+  const SignInFormState({required this.username, required this.password, required this.isSubmitting});
 
-  SignInPageRiverpodState copyWith({String? username, String? password, bool? isSubmitting}) {
-    return SignInPageRiverpodState(
+  SignInFormState copyWith({String? username, String? password, bool? isSubmitting}) {
+    return SignInFormState(
       username: username ?? this.username,
       password: password ?? this.password,
       isSubmitting: isSubmitting ?? this.isSubmitting,
@@ -48,13 +49,13 @@ final class SignInPageRiverpodState extends Equatable {
 }
 
 @riverpod
-class SignInPageRiverpodNotifier extends _$SignInPageRiverpodNotifier {
+class SignInForm extends _$SignInForm {
   final SignInUseCase _signIn = getIt();
   final OpenSignUp _openSignUp = getIt();
 
   @override
-  SignInPageRiverpodState build() {
-    return const SignInPageRiverpodState(username: '', password: '', isSubmitting: false);
+  SignInFormState build() {
+    return const SignInFormState(username: '', password: '', isSubmitting: false);
   }
 
   void applyHint(CredentialsHint hint) {

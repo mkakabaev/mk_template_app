@@ -215,7 +215,7 @@ class _UpsideDownAvatarState extends State<_UpsideDownAvatar> {
 
     if (imageFile == null) {
       if (_error == null && widget.imageUrl?.isNotEmpty == true) {
-        child = const CircularProgressIndicator();
+        child = const AppProgressIndicator();
       } else {
         child = const Icon(Icons.person, size: 100);
       }

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'progress_indicator.dart';
+
 class LoadingPlate extends StatelessWidget {
   final bool adjustForAppBar;
 
@@ -10,7 +12,7 @@ class LoadingPlate extends StatelessWidget {
     return Center(
       child: Padding(
         padding: EdgeInsets.only(bottom: adjustForAppBar ? kToolbarHeight : 0),
-        child: const CircularProgressIndicator(),
+        child: const AppProgressIndicator(),
       ),
     );
   }

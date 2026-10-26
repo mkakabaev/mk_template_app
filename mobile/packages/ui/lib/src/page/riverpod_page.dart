@@ -21,6 +21,7 @@ abstract class RiverpodPageState<W extends RiverpodPage> extends ConsumerState<W
   @override
   void initState() {
     super.initState();
+
     host = widget.host ?? DefaultPageHost(context);
     disposeBag.name = "$runtimeType";
   }

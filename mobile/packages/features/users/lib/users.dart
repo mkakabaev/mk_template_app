@@ -1,8 +1,3 @@
-//
-// Public API for the Users feature (entities + use cases + navigation ports).
-// Pages: users_ui.dart.
-//
-
 export 'src/domain/entities/user.dart';
 export 'src/domain/entities/user_id.dart';
 export 'src/domain/entities/users.dart';

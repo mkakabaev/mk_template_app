@@ -123,14 +123,14 @@ void main() {
     });
     await tester.pump();
 
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(AppProgressIndicator), findsNothing);
     expect(find.byIcon(Icons.broken_image_outlined), findsNothing);
 
     await tester.pumpWidget(_app(_image('https://img.test/kept.png', isOffline: true), size: 40));
     await tester.pump();
 
     expect(find.byIcon(Icons.broken_image_outlined), findsNothing);
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(AppProgressIndicator), findsNothing);
     expect(images.calls, 1);
   });
 
@@ -141,7 +141,7 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(AppProgressIndicator), findsOneWidget);
     expect(images.calls, 1);
   });
 
@@ -203,7 +203,7 @@ void main() {
     await tester.pump();
 
     expect(find.text('Loading image'), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(AppProgressIndicator), findsNothing);
   });
 
   testWidgets('uses the error builder', (tester) async {

@@ -1,8 +1,3 @@
-//
-// Public API for the Auth feature (entities + use cases + navigation ports).
-// Pages: auth_ui.dart.
-//
-
 export 'src/domain/entities/auth_session.dart';
 export 'src/domain/entities/auth_session_gate.dart';
 export 'src/domain/entities/credentials_hint.dart';
