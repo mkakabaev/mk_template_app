@@ -124,6 +124,22 @@
             "problemMatcher": []
         },
         {
+            "label": "Build Native Splash",
+            "type": "shell",
+            "command": "zsh",
+            "args": [
+                "scripts/native_splash.zsh"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}/mobile"
+            },
+            "presentation": {
+                "panel": "dedicated",
+                "showReuseMessage": false,
+            },
+            "problemMatcher": []
+        },
+        {
             "label": "Build localizations",
             "type": "shell",
             "command": "flutter",

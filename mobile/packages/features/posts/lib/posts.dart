@@ -1,8 +1,3 @@
-//
-// Public API for the Posts feature (entities + use cases + navigation ports).
-// Pages: posts_ui.dart.
-//
-
 export 'src/domain/entities/post.dart';
 export 'src/domain/entities/post_id.dart';
 export 'src/domain/entities/posts.dart';

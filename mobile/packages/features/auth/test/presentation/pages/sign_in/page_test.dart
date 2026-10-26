@@ -54,12 +54,12 @@ void main() {
     await tester.pump();
 
     expect(signIn.requests, [const SignInRequest(username: 'ada', password: 'secret')]);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(AppProgressIndicator), findsOneWidget);
 
     signInResult.complete(Result.value(null));
     await tester.pump();
 
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(AppProgressIndicator), findsNothing);
   });
 
   testWidgets('shows a credentials hint failure in the widget', (tester) async {

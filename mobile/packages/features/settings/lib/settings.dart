@@ -1,8 +1,3 @@
-//
-// Public API for the Settings feature (entities + use cases + navigation ports).
-// Pages: settings_ui.dart.
-//
-
 export 'src/domain/entities/app_settings.dart';
 export 'src/domain/entities/app_theme_mode.dart';
 export 'src/domain/use_cases/initialize_settings.dart';

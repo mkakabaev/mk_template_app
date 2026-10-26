@@ -9,7 +9,7 @@ import '../../../domain/use_cases/set_theme_mode.dart';
 
 part 'provider.g.dart';
 
-@Riverpod(name: 'appSettings')
+@Riverpod()
 class AppSettingsController extends _$AppSettingsController {
   final ObserveSettingsUseCase _observeSettings = getIt();
   final SetThemeModeUseCase _setThemeMode = getIt();

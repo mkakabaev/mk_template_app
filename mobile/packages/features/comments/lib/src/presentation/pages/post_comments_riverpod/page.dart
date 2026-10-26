@@ -26,7 +26,8 @@ class PostCommentsPageRiverpod extends RiverpodPage {
 }
 
 class _PostCommentsPageRiverpodState extends RiverpodPageState<PostCommentsPageRiverpod> {
-  CommentsForPost get _notifier => ref.read(commentsForPostProvider(widget.postId).notifier);
+  CommentsForPostProvider get _provider => commentsForPostProvider(widget.postId);
+  CommentsForPost get _notifier => ref.read(_provider.notifier);
 
   Future<void> _toggleLike(CommentId commentId) async {
     final result = await _notifier.toggleLike(commentId);
@@ -37,7 +38,8 @@ class _PostCommentsPageRiverpodState extends RiverpodPageState<PostCommentsPageR
 
   @override
   Widget buildPage(BuildContext context) {
-    final provider = commentsForPostProvider(widget.postId);
+    final provider = _provider;
+
     ref.listen(provider, (_, next) {
       if (next case AsyncData(value: ValueStateLoadFailed(:final error, value: final comments)) when comments != null) {
         host.showError(error);
@@ -62,15 +64,10 @@ class _PostCommentsPageRiverpodState extends RiverpodPageState<PostCommentsPageR
   }
 
   Widget _buildBody(BuildContext context, AsyncValue<ValueState<Comments>> asyncComments, UserId? myUserId) {
-    var error = asyncComments.asError?.appError;
+    final (comments, error, _) = asyncComments.unpack();
 
-    if (asyncComments.value case ValueState(value: final comments, error: final e)) {
-      if (comments != null) {
-        return _buildComments(context, comments, myUserId);
-      }
-      if (e != null) {
-        error = e;
-      }
+    if (comments != null) {
+      return _buildComments(context, comments, myUserId);
     }
 
     if (error != null) {

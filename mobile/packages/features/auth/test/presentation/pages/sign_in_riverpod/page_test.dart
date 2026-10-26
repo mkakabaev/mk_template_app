@@ -9,6 +9,7 @@ import 'package:auth/auth_ui.dart';
 import 'package:auth/di/di.dart';
 import 'package:core/core.dart';
 import 'package:ui/testing.dart';
+import 'package:ui/ui.dart';
 
 import '../../../support/fakes/auth_fakes.dart';
 import '../../../support/pump_page.dart';
@@ -51,12 +52,12 @@ void main() {
     await tester.pump();
 
     expect(signIn.requests, [const SignInRequest(username: 'ada', password: 'secret')]);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(AppProgressIndicator), findsOneWidget);
 
     signInResult.complete(Result.value(null));
     await tester.pump();
 
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(AppProgressIndicator), findsNothing);
   });
 
   testWidgets('shows a credentials hint failure in the widget', (tester) async {

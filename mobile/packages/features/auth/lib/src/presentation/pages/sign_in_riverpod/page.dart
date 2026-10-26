@@ -21,7 +21,7 @@ class _SignInPageRiverpodState extends RiverpodPageState<SignInPageRiverpod> {
   late final TextEditingController _usernameController;
   late final TextEditingController _passwordController;
 
-  SignInPageRiverpodNotifier get _notifier => ref.read(signInPageRiverpodProvider.notifier);
+  SignInForm get _notifier => ref.read(signInFormProvider.notifier);
 
   @override
   void initState() {
@@ -43,7 +43,7 @@ class _SignInPageRiverpodState extends RiverpodPageState<SignInPageRiverpod> {
 
   @override
   Widget buildPage(BuildContext context) {
-    ref.listen(signInPageRiverpodProvider, (_, next) {
+    ref.listen(signInFormProvider, (_, next) {
       _syncControllers(next);
     });
 
@@ -61,9 +61,7 @@ class _SignInPageRiverpodState extends RiverpodPageState<SignInPageRiverpod> {
               children: [
                 Consumer(
                   builder: (context, ref, _) {
-                    final validation = ref.watch(
-                      signInPageRiverpodProvider.select((state) => state.usernameValidation),
-                    );
+                    final validation = ref.watch(signInFormProvider.select((state) => state.usernameValidation));
                     return AppTextField(
                       controller: _usernameController,
                       role: .username,
@@ -75,9 +73,7 @@ class _SignInPageRiverpodState extends RiverpodPageState<SignInPageRiverpod> {
                 ),
                 Consumer(
                   builder: (context, ref, _) {
-                    final validation = ref.watch(
-                      signInPageRiverpodProvider.select((state) => state.passwordValidation),
-                    );
+                    final validation = ref.watch(signInFormProvider.select((state) => state.passwordValidation));
                     return AppTextField(
                       controller: _passwordController,
                       role: .password,
@@ -90,7 +86,7 @@ class _SignInPageRiverpodState extends RiverpodPageState<SignInPageRiverpod> {
                 Consumer(
                   builder: (context, ref, _) {
                     final submit = ref.watch(
-                      signInPageRiverpodProvider.select(
+                      signInFormProvider.select(
                         (state) => (canSubmit: state.canSubmit, isSubmitting: state.isSubmitting),
                       ),
                     );
@@ -138,7 +134,7 @@ class _SignInPageRiverpodState extends RiverpodPageState<SignInPageRiverpod> {
     _notifier.openSignUp(transition: .flip);
   }
 
-  void _syncControllers(SignInPageRiverpodState next) {
+  void _syncControllers(SignInFormState next) {
     if (next.username != _usernameController.text) {
       _usernameController.text = next.username;
     }
@@ -153,33 +149,36 @@ class _CredentialsHint extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final hintState = ref.watch(credentialsHintProvider);
+    final hint = ref.watch(credentialsHintProvider);
     final fields = ref.watch(
-      signInPageRiverpodProvider.select(
+      signInFormProvider.select(
         (state) => (username: state.username, password: state.password, isSubmitting: state.isSubmitting),
       ),
     );
-    final hint = hintState.valueState;
-    final value = hint.value;
-    final host = PageHostScope.of(context);
+
+    final hintValueState = hint.asValueState;
+    final hintValue = hintValueState.value;
 
     return CredentialsHintView(
-      hint: hint,
-      visible: value != null && (fields.username != value.username || fields.password != value.password),
+      hint: hintValueState,
+      visible: hintValue != null && (fields.username != hintValue.username || fields.password != hintValue.password),
       isSubmitting: fields.isSubmitting,
-      onInsert: () => _applyHint(host, ref),
+      onInsert: () => _applyHint(ref, context),
       onReload: () => ref.invalidate(credentialsHintProvider),
     );
   }
 
-  void _applyHint(PageHost host, WidgetRef ref) {
+  void _applyHint(WidgetRef ref, BuildContext context) {
     final hint = ref.read(credentialsHintProvider).value;
     if (hint == null) {
       assert(false);
       return;
     }
+
+    final host = PageHostScope.of(context);
     host.dropFocus();
     host.hideErrors();
-    ref.read(signInPageRiverpodProvider.notifier).applyHint(hint);
+
+    ref.read(signInFormProvider.notifier).applyHint(hint);
   }
 }

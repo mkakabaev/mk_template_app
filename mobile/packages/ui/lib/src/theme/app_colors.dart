@@ -7,33 +7,57 @@ class AppColors extends ThemeExtension<AppColors> {
   static const _lightSuccess = Color(0xFF1B7F4E);
   static const _lightWarning = Color(0xFFB86E00);
   static const _lightInfo = Color(0xFF1565C0);
+  static const _lightLaunchBackground = Color(0xFFFFFFFF);
 
   static const _darkSuccess = Color(0xFF8FD9A8);
   static const _darkWarning = Color(0xFFFFCC80);
   static const _darkInfo = Color(0xFF90CAF9);
+  static const _darkLaunchBackground = Color(0xFF000000);
 
   final Color success;
   final Color warning;
   final Color info;
   final Color disabled;
 
-  const AppColors({required this.success, required this.warning, required this.info, required this.disabled});
+  /// Native splash / launch page background (pure white / black).
+  final Color launchBackground;
+
+  const AppColors({
+    required this.success,
+    required this.warning,
+    required this.info,
+    required this.disabled,
+    required this.launchBackground,
+  });
 
   factory AppColors.fromScheme(ColorScheme scheme) {
     final disabled = scheme.onSurface.withValues(alpha: _disabledAlpha);
     return switch (scheme.brightness) {
-      .light => AppColors(success: _lightSuccess, warning: _lightWarning, info: _lightInfo, disabled: disabled),
-      .dark => AppColors(success: _darkSuccess, warning: _darkWarning, info: _darkInfo, disabled: disabled),
+      .light => AppColors(
+        success: _lightSuccess,
+        warning: _lightWarning,
+        info: _lightInfo,
+        disabled: disabled,
+        launchBackground: _lightLaunchBackground,
+      ),
+      .dark => AppColors(
+        success: _darkSuccess,
+        warning: _darkWarning,
+        info: _darkInfo,
+        disabled: disabled,
+        launchBackground: _darkLaunchBackground,
+      ),
     };
   }
 
   @override
-  AppColors copyWith({Color? success, Color? warning, Color? info, Color? disabled}) {
+  AppColors copyWith({Color? success, Color? warning, Color? info, Color? disabled, Color? launchBackground}) {
     return AppColors(
       success: success ?? this.success,
       warning: warning ?? this.warning,
       info: info ?? this.info,
       disabled: disabled ?? this.disabled,
+      launchBackground: launchBackground ?? this.launchBackground,
     );
   }
 
@@ -47,6 +71,7 @@ class AppColors extends ThemeExtension<AppColors> {
       warning: _lerp(warning, other.warning, t),
       info: _lerp(info, other.info, t),
       disabled: _lerp(disabled, other.disabled, t),
+      launchBackground: _lerp(launchBackground, other.launchBackground, t),
     );
   }
 

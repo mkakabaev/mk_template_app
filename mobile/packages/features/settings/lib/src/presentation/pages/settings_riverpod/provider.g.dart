@@ -10,7 +10,7 @@ part of 'provider.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(AppSettingsController)
-final appSettings = AppSettingsControllerProvider._();
+final appSettingsControllerProvider = AppSettingsControllerProvider._();
 
 final class AppSettingsControllerProvider
     extends $StreamNotifierProvider<AppSettingsController, AppSettings> {
@@ -19,7 +19,7 @@ final class AppSettingsControllerProvider
         from: null,
         argument: null,
         retry: null,
-        name: r'appSettings',
+        name: r'appSettingsControllerProvider',
         isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
@@ -34,7 +34,7 @@ final class AppSettingsControllerProvider
 }
 
 String _$appSettingsControllerHash() =>
-    r'36395fb439565ed81d80d10f127757f0c6a7a293';
+    r'525542aea2d7139393c0c11ce35b61d18d069b3e';
 
 abstract class _$AppSettingsController extends $StreamNotifier<AppSettings> {
   Stream<AppSettings> build();

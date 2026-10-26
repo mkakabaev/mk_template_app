@@ -31,9 +31,7 @@ class PostsForUser extends _$PostsForUser {
   final OpenPostCommentsRiverpod _openPostComments = getIt();
 
   @override
-  Stream<ValueState<Posts>> build(UserId userId) {
-    return _observePostsForUser(userId);
-  }
+  Stream<ValueState<Posts>> build(UserId userId) => _observePostsForUser(userId);
 
   Future<void> reload() => _reloadPostsForUser(userId);
 

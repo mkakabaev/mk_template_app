@@ -87,15 +87,10 @@ class _PostsPageRiverpodState extends RiverpodPageState<PostsPageRiverpod> {
   bool _canLike(UserId userId, Post post) => post.userId != userId;
 
   Widget _buildBody(BuildContext context, AsyncValue<ValueState<Posts>> asyncPosts, UserId userId) {
-    var error = asyncPosts.asError?.appError;
+    final (posts, error, _) = asyncPosts.unpack();
 
-    if (asyncPosts.value case ValueState(value: final posts, error: final e)) {
-      if (posts != null) {
-        return _buildPosts(context, posts, userId);
-      }
-      if (e != null) {
-        error = e;
-      }
+    if (posts != null) {
+      return _buildPosts(context, posts, userId);
     }
 
     if (error != null) {

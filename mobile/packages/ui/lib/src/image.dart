@@ -6,6 +6,7 @@ import 'package:core/core.dart';
 import 'package:l10n/l10n.dart';
 
 import 'error_localization.dart';
+import 'progress_indicator.dart';
 
 typedef ImageErrorBuilder = Widget? Function(BuildContext context, AppError error, bool isOffline);
 typedef ImageProgressBuilder = Widget? Function(BuildContext context);
@@ -86,7 +87,7 @@ class _Loading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return builder?.call(context) ?? const Center(child: CircularProgressIndicator());
+    return builder?.call(context) ?? const Center(child: AppProgressIndicator());
   }
 }
 
