@@ -70,7 +70,7 @@ class RecordingOpenPostComments implements OpenPostComments {
   }
 }
 
-class RecordingSwitchToPostCommentsRiverpod implements SwitchToPostCommentsRiverpod {
+class RecordingOpenPostCommentsRiverpod implements OpenPostCommentsRiverpod {
   final postIds = <PostId>[];
 
   @override

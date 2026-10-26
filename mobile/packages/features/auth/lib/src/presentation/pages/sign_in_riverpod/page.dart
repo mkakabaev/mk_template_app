@@ -6,8 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/l10n.dart';
 import 'package:ui/ui.dart';
 
-import '../../../../di/di.dart';
-import '../../../navigation_ports.dart';
 import '../../shared/credentials_hint_view.dart';
 
 import 'notifier.dart';
@@ -23,19 +21,17 @@ class _SignInPageRiverpodState extends RiverpodPageState<SignInPageRiverpod> {
   late final TextEditingController _usernameController;
   late final TextEditingController _passwordController;
 
+  SignInPageRiverpodNotifier get _notifier => ref.read(signInPageRiverpodProvider.notifier);
+
   @override
   void initState() {
     super.initState();
 
     _usernameController = TextEditingController();
-    _usernameController.addListener(() {
-      ref.read(signInPageRiverpodProvider.notifier).setUsername(_usernameController.text);
-    });
+    _usernameController.addListener(() => _notifier.setUsername(_usernameController.text));
 
     _passwordController = TextEditingController();
-    _passwordController.addListener(() {
-      ref.read(signInPageRiverpodProvider.notifier).setPassword(_passwordController.text);
-    });
+    _passwordController.addListener(() => _notifier.setPassword(_passwordController.text));
   }
 
   @override
@@ -128,7 +124,7 @@ class _SignInPageRiverpodState extends RiverpodPageState<SignInPageRiverpod> {
   Future<void> _signIn() async {
     host.dropFocus();
     host.hideErrors();
-    final error = await ref.read(signInPageRiverpodProvider.notifier).signIn();
+    final error = await _notifier.signIn();
     if (!mounted || !host.isTopmost || error == null) {
       return;
     }
@@ -138,8 +134,8 @@ class _SignInPageRiverpodState extends RiverpodPageState<SignInPageRiverpod> {
   void _signUp() {
     host.dropFocus();
     host.hideErrors();
-    ref.read(signInPageRiverpodProvider.notifier).clear();
-    getIt<OpenSignUp>().go(transition: .flip);
+    _notifier.clear();
+    _notifier.openSignUp(transition: .flip);
   }
 
   void _syncControllers(SignInPageRiverpodState next) {

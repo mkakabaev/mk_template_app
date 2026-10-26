@@ -24,15 +24,16 @@ import 'transition_page.dart';
 AppRouter createAppRouter() {
   final authGate = getIt<AuthRouterGate>();
   final badRoute = getIt<BadRoutePageRoute>();
+  final launchRoute = getIt<LaunchRoute>();
 
   final router = AppRouter(
     onException: ({required Uri uri}) => badRoute.go(uri: uri),
     debugLogDiagnostics: true,
-    initialLocation: getIt<LaunchRoute>().path,
+    initialLocation: launchRoute.path,
     refreshListenable: authGate,
     redirect: authGate.redirect,
     routes: [
-      getIt<LaunchRoute>(),
+      launchRoute,
       getIt<SignInRoute>(),
       getIt<SignInRiverpodRoute>(),
       getIt<SignUpRoute>(),

@@ -1,6 +1,3 @@
-import 'package:flutter/services.dart';
-
-import 'package:app/di/di.dart';
 import 'package:backend_client/backend_client.dart';
 import 'package:local_store/local_store.dart';
 import 'package:ui/ui.dart';
@@ -79,16 +76,4 @@ class AppConfig implements RiverpodPagesGate {
     riverpodPages: riverpodPages ?? this.riverpodPages,
     backendClient: backendClient ?? this.backendClient,
   );
-}
-
-@module
-abstract class AppConfigModule {
-  @lazySingleton
-  AppConfig appConfig() => AppConfig.fromFlavor(Flavor.values.byName(appFlavor ?? "?"));
-
-  @lazySingleton
-  BackendClientConfig backendClientConfig(AppConfig config) => config.backendClient;
-
-  @lazySingleton
-  RiverpodPagesGate riverpodPagesGate(AppConfig config) => config;
 }

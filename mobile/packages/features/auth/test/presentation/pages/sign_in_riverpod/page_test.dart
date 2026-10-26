@@ -23,8 +23,10 @@ void main() {
     final hintResult = Completer<Result<CredentialsHint>>();
     final hint = FakeGetCredentialsHintUseCase.future(hintResult.future);
     final signIn = FakeSignInUseCase.future(signInResult.future);
-    getIt.registerSingleton<GetCredentialsHintUseCase>(hint);
-    getIt.registerSingleton<SignInUseCase>(signIn);
+    getIt
+      ..registerSingleton<GetCredentialsHintUseCase>(hint)
+      ..registerSingleton<SignInUseCase>(signIn)
+      ..registerSingleton<OpenSignUp>(RecordingOpenSignUp());
     await pumpPage(tester, const ProviderScope(child: SignInPageRiverpod()));
     expect(find.text('Loading...'), findsOneWidget);
 
@@ -61,7 +63,8 @@ void main() {
     final host = RecordingPageHost();
     getIt
       ..registerSingleton<GetCredentialsHintUseCase>(FakeGetCredentialsHintUseCase(Result.error(AppError('offline'))))
-      ..registerSingleton<SignInUseCase>(FakeSignInUseCase());
+      ..registerSingleton<SignInUseCase>(FakeSignInUseCase())
+      ..registerSingleton<OpenSignUp>(RecordingOpenSignUp());
 
     await pumpPage(tester, ProviderScope(child: SignInPageRiverpod(host: host)));
     await tester.pump();
@@ -75,7 +78,8 @@ void main() {
     final hint = FakeGetCredentialsHintUseCase(Result.error(AppError('offline')));
     getIt
       ..registerSingleton<GetCredentialsHintUseCase>(hint)
-      ..registerSingleton<SignInUseCase>(FakeSignInUseCase());
+      ..registerSingleton<SignInUseCase>(FakeSignInUseCase())
+      ..registerSingleton<OpenSignUp>(RecordingOpenSignUp());
 
     await pumpPage(tester, const ProviderScope(child: SignInPageRiverpod()));
     await tester.pump();
@@ -97,7 +101,8 @@ void main() {
     );
     getIt
       ..registerSingleton<GetCredentialsHintUseCase>(hint)
-      ..registerSingleton<SignInUseCase>(FakeSignInUseCase());
+      ..registerSingleton<SignInUseCase>(FakeSignInUseCase())
+      ..registerSingleton<OpenSignUp>(RecordingOpenSignUp());
 
     await pumpPage(tester, const ProviderScope(child: SignInPageRiverpod()));
     await tester.pump();
@@ -120,7 +125,8 @@ void main() {
       ..registerSingleton<GetCredentialsHintUseCase>(
         FakeGetCredentialsHintUseCase(Result.value(const CredentialsHint(username: 'ada', password: 'secret'))),
       )
-      ..registerSingleton<SignInUseCase>(signIn);
+      ..registerSingleton<SignInUseCase>(signIn)
+      ..registerSingleton<OpenSignUp>(RecordingOpenSignUp());
 
     await pumpPage(tester, ProviderScope(child: SignInPageRiverpod(host: host)));
     await tester.pump();

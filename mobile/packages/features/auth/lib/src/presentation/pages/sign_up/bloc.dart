@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:core/core.dart';
 import 'package:ui/ui.dart';
 
-import '../../../../di/di.dart';
 import '../../../domain/entities/sign_up_request.dart';
 import '../../../domain/use_cases/sign_up.dart';
 import '../../../domain/use_cases/validate_password.dart';
@@ -38,13 +37,14 @@ final class SignUpPageBlocState extends Equatable {
 
 class SignUpPageBloc extends PageBloc<SignUpPageBlocState> {
   final SignUpUseCase _signUp;
+  final OpenSignIn _openSignIn;
 
-  factory SignUpPageBloc(PageHost pageHost, {required SignUpUseCase signUp}) {
+  factory SignUpPageBloc(PageHost pageHost, {required SignUpUseCase signUp, required OpenSignIn openSignIn}) {
     const initialState = SignUpPageBlocState(username: '', password: '', isSubmitting: false);
-    return SignUpPageBloc._(initialState, pageHost, signUp);
+    return SignUpPageBloc._(initialState, pageHost, signUp, openSignIn);
   }
 
-  SignUpPageBloc._(super.initialState, super.pageHost, this._signUp);
+  SignUpPageBloc._(super.initialState, super.pageHost, this._signUp, this._openSignIn);
 
   void setUsername(String value) {
     emit(state.copyWith(username: value.trim()));
@@ -86,6 +86,6 @@ class SignUpPageBloc extends PageBloc<SignUpPageBlocState> {
     pageHost.hideErrors();
     emit(state.copyWith(password: '', username: ''));
 
-    getIt<OpenSignIn>().go(transition: .fade);
+    _openSignIn.go(transition: .fade);
   }
 }

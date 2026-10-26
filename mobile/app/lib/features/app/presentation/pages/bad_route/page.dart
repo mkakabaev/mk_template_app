@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:app/di/di.dart';
 import 'package:l10n/l10n.dart';
 import 'package:ui/ui.dart';
 
@@ -16,7 +17,7 @@ class BadRoutePage extends StatefulWidget {
 
 class _BadRoutePageState extends PageState<BadRoutePage, BadRoutePageBloc, BadRoutePageBlocState> {
   @override
-  BadRoutePageBloc createBloc() => .new(host);
+  BadRoutePageBloc createBloc() => .new(host, homeRoute: getIt());
 
   @override
   Widget buildPage(BuildContext context) {

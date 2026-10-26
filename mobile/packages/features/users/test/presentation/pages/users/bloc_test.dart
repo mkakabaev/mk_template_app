@@ -2,33 +2,28 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:core/core.dart';
 import 'package:ui/testing.dart';
-import 'package:users/di/di.dart';
 import 'package:users/src/presentation/pages/users/bloc.dart';
 import 'package:users/users.dart';
 
 import '../../../support/fakes/users_fakes.dart';
-import '../../../support/test_get_it.dart';
 
 void main() {
   late RecordingPageHost host;
   late BehaviorSubject<ValueState<Users>> users;
 
-  setUp(() async {
-    await resetTestGetIt();
+  setUp(() {
     host = RecordingPageHost();
     users = BehaviorSubject<ValueState<Users>>.seeded(const ValueState.empty(), sync: true);
     addTearDown(users.close);
   });
 
-  tearDown(resetTestGetIt);
-
   test('openPosts pushes the user id', () {
     final openUserPosts = RecordingOpenUserPosts();
-    getIt.registerSingleton<OpenUserPosts>(openUserPosts);
     final bloc = UsersPageBloc(
       host,
       observeUsers: FakeObserveUsersUseCase(users),
       reloadUsers: FakeReloadUsersUseCase(Future.value(const ValueState.empty())),
+      openUserPosts: openUserPosts,
     );
     addTearDown(bloc.close);
 

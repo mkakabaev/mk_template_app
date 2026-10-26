@@ -59,6 +59,15 @@ class FakeToggleCommentLikeUseCase implements ToggleCommentLikeUseCase {
   FutureResult<void> call(CommentId commentId) async => Result.value(null);
 }
 
+class RecordingSwitchToCommentsRiverpod implements SwitchToCommentsRiverpod {
+  final postIds = <PostId>[];
+
+  @override
+  void push({required PostId postId}) {
+    postIds.add(postId);
+  }
+}
+
 void registerIdleCommentLikeUseCases() {
   getIt
     ..registerSingleton<SubscribeToPostCommentLikesUseCase>(FakeSubscribeToPostCommentLikesUseCase())

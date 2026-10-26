@@ -22,11 +22,12 @@ GoRouter composition under `lib/navigation/`.
 - Route classes instantiate pages (import feature `*_ui.dart`) and **implement** navigation ports declared by feature packages (`OpenSignIn`, `OpenPostComments`, …). `NavigationPortsModule` binds port → route in GetIt.
 - Feature presentation navigates via those **ports** (`getIt<OpenX>()…`), not via concrete `*Route` types or `create_router.dart`. Feature packages must not import `package:app/navigation/...`.
 - Do not put routes on `*_ui.dart`. Ports live on the feature’s public `{name}.dart` barrel (caller-owned).
+- One route may implement **multiple** ports when callers need distinct GetIt types but share one destination. Example: `CommentsRiverpodRoute` implements `OpenPostCommentsRiverpod` (from riverpod posts) and `SwitchToCommentsRiverpod` (from BLoC comments). That is OK — keep separate ports so each caller stays typed to its own intent.
 - Auth destinations (sign-in vs home vs pending deep link) are owned by `AuthRouterGate`, not by page blocs after login/logout.
 - `HomeRoute` (`path: '/'`) is a **redirect-only** alias to the first tab (`PostsRoute`). Its builder must never run; `HomeRoute.go()` calls `PostsRoute.go()` directly. The real chrome is `StatefulShellRoute` → `HomePage`.
 - DeepLinks starts in `main` and holds until `AuthRouterGate.completeLaunch`; the gate owns post-launch redirects.
 - `performPush` refuses a shell route when that shell is already underneath another pushed page (`pushReentersShell`). That navigation goes to the bad-route handler instead of building a second shell page with the same key.
-- Riverpod comparison routes (`/sign-in-riverpod`, `/posts-riverpod`, `/settings-riverpod`) sit beside the BLoC routes. `ComparisonAppBar` shows the jump when `--dart-define=RIVERPOD_PAGES=true`.
+- Riverpod comparison routes (`/sign-in-riverpod`, `/posts-riverpod`, `/settings-riverpod`, and nested `…/comments` under posts-riverpod) sit beside the BLoC routes. `ComparisonAppBar` shows the jump when `--dart-define=RIVERPOD_PAGES=true`.
 
 ## Deep links
 
@@ -60,7 +61,7 @@ integration_runners/run_suites.sh <device-id> deep_link_warm   # same suite, via
 
 The script starts the integration test with `--dart-define=DEEP_LINK_FROM_HOST=true`, waits for the `DEEP_LINK_WARM_TEST_READY` log line, then opens `mk-app://posts/12/comments` via `adb` (Android) or `simctl openurl` (iOS Simulator). No MethodChannel / test hook in the app. No backend — auth/comments use test fakes.
 
-Host helpers (platform detection, `adb` / `simctl`, marker wait) live in `integration_runners/integration_lib.sh`. Another suite is a line in `integration_runners/suites.list` (`integration_test/*.dart`, or a short `suites/*.sh` that sources `integration_lib.sh`). Manual GitHub run on an Android emulator: `docs/github-android-integration.md`.
+Host helpers (platform detection, `adb` / `simctl`, marker wait) live in `integration_runners/integration_lib.sh`. Another suite is a line in `integration_runners/suites.list` (`integration_test/*.dart`, or a short `suites/*.sh` that sources `integration_lib.sh`). Manual GitHub run on an Android emulator: [Android integration](/docs/github-android-integration.md).
 
 Optional env: `FLAVOR=dev` (default), `DEEP_LINK_URI=mk-app://…`.
 

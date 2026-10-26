@@ -8,7 +8,6 @@ import 'package:core/core.dart';
 import 'package:ui/ui.dart';
 import 'package:users/users.dart';
 
-import '../../../../di/di.dart';
 import '../../../domain/entities/post.dart';
 import '../../../domain/entities/posts.dart';
 import '../../../domain/use_cases/observe_posts_for_user.dart';
@@ -42,6 +41,8 @@ class PostsPageBloc extends PageBloc<PostsPageBlocState> {
   final ObservePostsForUserUseCase _observePostsForUser;
   final ReloadPostsForUserUseCase _reloadPostsForUser;
   final ObserveUserUseCase _observeUser;
+  final TogglePostLikeUseCase _togglePostLike;
+  final OpenPostComments _openPostComments;
 
   factory PostsPageBloc(
     PageHost pageHost, {
@@ -49,6 +50,8 @@ class PostsPageBloc extends PageBloc<PostsPageBlocState> {
     required ObservePostsForUserUseCase observePostsForUser,
     required ReloadPostsForUserUseCase reloadPostsForUser,
     required ObserveUserUseCase observeUser,
+    required TogglePostLikeUseCase togglePostLike,
+    required OpenPostComments openPostComments,
   }) {
     return PostsPageBloc._(
       PostsPageBlocState(posts: const ValueState.empty(), avatarUrl: null, userId: userId),
@@ -56,6 +59,8 @@ class PostsPageBloc extends PageBloc<PostsPageBlocState> {
       observePostsForUser,
       reloadPostsForUser,
       observeUser,
+      togglePostLike,
+      openPostComments,
     );
   }
 
@@ -65,6 +70,8 @@ class PostsPageBloc extends PageBloc<PostsPageBlocState> {
     this._observePostsForUser,
     this._reloadPostsForUser,
     this._observeUser,
+    this._togglePostLike,
+    this._openPostComments,
   ) {
     final userId = state.userId;
     if (userId == null) {
@@ -100,15 +107,15 @@ class PostsPageBloc extends PageBloc<PostsPageBlocState> {
     }
 
     pageHost.hideErrors();
-    final _ = await _reloadPostsForUser(userId);
+    await _reloadPostsForUser(userId);
   }
 
   void openComments(Post post) {
-    getIt<OpenPostComments>().push(postId: post.id);
+    _openPostComments.push(postId: post.id);
   }
 
   Future<void> toggleLike(Post post) async {
-    final result = await getIt<TogglePostLikeUseCase>()(post.id);
+    final result = await _togglePostLike(post.id);
     if (result.isError) {
       pageHost.showError(result.requiredError);
     }

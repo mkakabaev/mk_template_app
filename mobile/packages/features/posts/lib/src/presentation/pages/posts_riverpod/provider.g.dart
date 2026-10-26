@@ -9,6 +9,154 @@ part of 'provider.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
+@ProviderFor(resolvedPostsUserId)
+final resolvedPostsUserIdProvider = ResolvedPostsUserIdFamily._();
+
+final class ResolvedPostsUserIdProvider
+    extends $FunctionalProvider<UserId?, UserId?, UserId?>
+    with $Provider<UserId?> {
+  ResolvedPostsUserIdProvider._({
+    required ResolvedPostsUserIdFamily super.from,
+    required UserId? super.argument,
+  }) : super(
+         retry: null,
+         name: r'resolvedPostsUserIdProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$resolvedPostsUserIdHash();
+
+  @override
+  String toString() {
+    return r'resolvedPostsUserIdProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<UserId?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  UserId? create(Ref ref) {
+    final argument = this.argument as UserId?;
+    return resolvedPostsUserId(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(UserId? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<UserId?>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ResolvedPostsUserIdProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$resolvedPostsUserIdHash() =>
+    r'6e47d49d8941da15ff6c0dc372b67d12f3931e07';
+
+final class ResolvedPostsUserIdFamily extends $Family
+    with $FunctionalFamilyOverride<UserId?, UserId?> {
+  ResolvedPostsUserIdFamily._()
+    : super(
+        retry: null,
+        name: r'resolvedPostsUserIdProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  ResolvedPostsUserIdProvider call(UserId? userId) =>
+      ResolvedPostsUserIdProvider._(argument: userId, from: this);
+
+  @override
+  String toString() => r'resolvedPostsUserIdProvider';
+}
+
+@ProviderFor(postsUserAvatarUrl)
+final postsUserAvatarUrlProvider = PostsUserAvatarUrlFamily._();
+
+final class PostsUserAvatarUrlProvider
+    extends $FunctionalProvider<AsyncValue<String?>, String?, Stream<String?>>
+    with $FutureModifier<String?>, $StreamProvider<String?> {
+  PostsUserAvatarUrlProvider._({
+    required PostsUserAvatarUrlFamily super.from,
+    required UserId super.argument,
+  }) : super(
+         retry: null,
+         name: r'postsUserAvatarUrlProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$postsUserAvatarUrlHash();
+
+  @override
+  String toString() {
+    return r'postsUserAvatarUrlProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<String?> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<String?> create(Ref ref) {
+    final argument = this.argument as UserId;
+    return postsUserAvatarUrl(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is PostsUserAvatarUrlProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$postsUserAvatarUrlHash() =>
+    r'cd1bef2be5c6dfdd9069d366b94304b46c3e0ba6';
+
+final class PostsUserAvatarUrlFamily extends $Family
+    with $FunctionalFamilyOverride<Stream<String?>, UserId> {
+  PostsUserAvatarUrlFamily._()
+    : super(
+        retry: null,
+        name: r'postsUserAvatarUrlProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  PostsUserAvatarUrlProvider call(UserId userId) =>
+      PostsUserAvatarUrlProvider._(argument: userId, from: this);
+
+  @override
+  String toString() => r'postsUserAvatarUrlProvider';
+}
+
 @ProviderFor(PostsForUser)
 final postsForUserProvider = PostsForUserFamily._();
 
@@ -50,7 +198,7 @@ final class PostsForUserProvider
   }
 }
 
-String _$postsForUserHash() => r'dbed97de5cac80b491f81f7c5e933919289f6811';
+String _$postsForUserHash() => r'd52b5a27b98efa03fa70e6a61d869f4a24968816';
 
 final class PostsForUserFamily extends $Family
     with

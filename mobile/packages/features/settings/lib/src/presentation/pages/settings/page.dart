@@ -6,9 +6,6 @@ import 'package:ui/ui.dart';
 import '../../../../di/di.dart';
 import '../../../domain/entities/app_settings.dart';
 import '../../../domain/entities/app_theme_mode.dart';
-import '../../../domain/use_cases/observe_settings.dart';
-import '../../../domain/use_cases/set_device_tag.dart';
-import '../../../domain/use_cases/set_theme_mode.dart';
 import '../../../navigation_ports.dart';
 import '../../shared/device_tag_field.dart';
 
@@ -23,12 +20,7 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends PageState<SettingsPage, SettingsPageBloc, AppSettings> {
   @override
-  SettingsPageBloc createBloc() => .new(
-    host,
-    observeSettings: getIt<ObserveSettingsUseCase>(),
-    setThemeMode: getIt<SetThemeModeUseCase>(),
-    setDeviceTag: getIt<SetDeviceTagUseCase>(),
-  );
+  SettingsPageBloc createBloc() => .new(host, observeSettings: getIt(), setThemeMode: getIt(), setDeviceTag: getIt());
 
   @override
   Widget buildPage(BuildContext context) {
@@ -38,7 +30,7 @@ class _SettingsPageState extends PageState<SettingsPage, SettingsPageBloc, AppSe
       appBar: ComparisonAppBar.bloc(
         title: Text(l10n.settings),
         riverpodPagesEnabled: getIt<RiverpodPagesGate>().enabled,
-        onOpenRiverpod: () => getIt<SwitchToSettingsRiverpod>().push(),
+        onSwitchToRiverpod: () => getIt<SwitchToSettingsRiverpod>().push(),
       ),
       body: ListView(
         children: [

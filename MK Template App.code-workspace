@@ -46,7 +46,8 @@
             "closables",
             "fvmrc",
             "dedupe",
-            "pubspec"
+            "pubspec",
+            "riverpod"
         ],
         "cSpell.ignorePaths": [
             "*apple-app-site-association*",
@@ -108,11 +109,21 @@
                     ".dart"
                 ],
                 "excludeFiles": [
-                    { "regex": "/\\.fvm/" },
-                    { "regex": "/l10n/generated/" },
-                    { "regex": "injectable\\.(config|module)\\.dart$" },
-                    { "regex": "\\.graphql\\.dart$" },
-                    { "regex": "\\.g\\.dart$" }
+                    {
+                        "regex": "/\\.fvm/"
+                    },
+                    {
+                        "regex": "/l10n/generated/"
+                    },
+                    {
+                        "regex": "injectable\\.(config|module)\\.dart$"
+                    },
+                    {
+                        "regex": "\\.graphql\\.dart$"
+                    },
+                    {
+                        "regex": "\\.g\\.dart$"
+                    }
                 ]
             }
         }

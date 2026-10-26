@@ -76,11 +76,6 @@ class _WorkerHolder with LoggerObject {
 final _decoderWorker = _WorkerHolder('RetrofitDecoderWorker');
 final _encoderWorker = _WorkerHolder('RetrofitEncoderWorker');
 
-// Upd: not necessary anymore// This is to call in app's bootstrapping() to warm up the workers
-// Future<void> initApiWorkers() async {
-//   final _ = await Future.wait([_decoderWorker.futureWorker, _encoderWorker.futureWorker]);
-// }
-
 ///
 /// Overridden compute() function to be used by Retrofit API calls. As of now this is the only way
 /// to set up external handler. Of course this should be exposed only to [RestClient] and Retrofit

@@ -39,7 +39,8 @@ void main() {
       ..registerSingleton<GetMyUserUseCase>(
         FakeGetMyUserUseCase(User(id: UserId.fromWire('1'), username: 'ada', firstName: 'Ada', lastName: 'Lovelace')),
       )
-      ..registerSingleton<ObserveUserUseCase>(FakeObserveUserUseCase(observedUser));
+      ..registerSingleton<ObserveUserUseCase>(FakeObserveUserUseCase(observedUser))
+      ..registerSingleton<OpenPostCommentsRiverpod>(RecordingOpenPostCommentsRiverpod());
     registerIdlePostLikeUseCases();
     addTearDown(posts.close);
     addTearDown(observedUser.close);
@@ -142,8 +143,7 @@ void main() {
   });
 
   testWidgets('openComments pushes the post id', (tester) async {
-    final openComments = RecordingSwitchToPostCommentsRiverpod();
-    getIt.registerSingleton<SwitchToPostCommentsRiverpod>(openComments);
+    final openComments = getIt<OpenPostCommentsRiverpod>() as RecordingOpenPostCommentsRiverpod;
     posts.add(ValueState.loaded(loadedPosts(post(id: '12'))));
 
     await pumpPosts(tester);

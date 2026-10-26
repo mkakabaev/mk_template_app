@@ -1,0 +1,42 @@
+---
+description: How to run Dart build_runner safely — hive-safe cwd for --workspace, and hang recovery. Use when running or restarting build_runner / codegen.
+alwaysApply: true
+---
+
+# build_runner
+
+## Workspace builds — hive-safe cwd
+
+`hive_ce_generator` writes `hive_registrar.g.dart` and `hive_adapters.g.yaml` **relative to the process cwd**. Those files are owned by `local_store`.
+
+When using `--workspace` (`build` or `clean`), **cwd must be** `mobile/packages/local_store`.
+
+```bash
+# ✅ GOOD — matches VS Code tasks "BuildRunner build" / "BuildRunner clean"
+cd mobile/packages/local_store
+dart run build_runner build --workspace
+dart run build_runner clean --workspace
+```
+
+```bash
+# ❌ BAD — creates a stray mobile/lib/src/hive/ (or similar) copy
+cd mobile && dart run build_runner build --workspace
+cd mobile/app && dart run build_runner build --workspace
+# repo root with --workspace
+```
+
+For codegen in a **single package** only (e.g. injectable in `mobile/app`), run from that package **without** `--workspace`. Do not invent a workspace build from another cwd.
+
+Prefer the VS Code tasks when regenerating the whole mobile workspace.
+
+## Hung build_runner recovery
+
+`dart run build_runner` in `mobile/app` often hangs. Do not restart it immediately after a kill.
+
+Recovery order (from `mobile/app` for a package-local run, or from `mobile/packages/local_store` for `--workspace`):
+
+1. Kill the hung `build_runner` / `dart` process.
+2. Clean generated build state: `dart run build_runner clean` (add `--workspace` only when recovering a workspace run, still from `local_store`).
+3. Restart the same command that was intended (`build` / `watch`, with or without `--workspace` as above).
+
+Never skip step 2 after a hang or forced kill. A clean restart avoids repeated hangs from stale build caches.

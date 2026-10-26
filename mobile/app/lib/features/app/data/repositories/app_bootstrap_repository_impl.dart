@@ -31,9 +31,6 @@ class AppBootstrapRepositoryImpl implements AppBootstrapRepository {
   }
 
   void _doStart() async {
-    // Warm up the API client: starting background isolates
-    // await initApiWorkers();
-
     final reachabilityReady = _waitForReachability();
 
     // Build establishing gates in the desired order, then initialize auth once.

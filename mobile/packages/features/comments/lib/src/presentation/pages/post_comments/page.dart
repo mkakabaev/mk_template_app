@@ -6,12 +6,10 @@ import 'package:core/core.dart';
 import 'package:l10n/l10n.dart';
 import 'package:posts/posts.dart';
 import 'package:ui/ui.dart';
-import 'package:users/users.dart';
 
 import '../../../../di/di.dart';
 import '../../../domain/entities/comments.dart';
-import '../../../domain/use_cases/observe_comments_for_post.dart';
-import '../../../domain/use_cases/reload_comments_for_post.dart';
+import '../../../navigation_ports.dart';
 import '../../shared/comment_tile.dart';
 import '../../shared/post_comment_likes_subscription.dart';
 
@@ -31,9 +29,10 @@ class _PostCommentsPageState extends PageState<PostCommentsPage, PostCommentsPag
   PostCommentsPageBloc createBloc() => .new(
     host,
     postId: widget.postId,
-    getMyUser: getIt<GetMyUserUseCase>(),
-    observeCommentsForPost: getIt<ObserveCommentsForPostUseCase>(),
-    reloadCommentsForPost: getIt<ReloadCommentsForPostUseCase>(),
+    getMyUser: getIt(),
+    observeCommentsForPost: getIt(),
+    reloadCommentsForPost: getIt(),
+    toggleCommentLike: getIt(),
   );
 
   @override
@@ -45,7 +44,7 @@ class _PostCommentsPageState extends PageState<PostCommentsPage, PostCommentsPag
         appBar: ComparisonAppBar.bloc(
           title: Text(context.l10n.comments),
           riverpodPagesEnabled: getIt<RiverpodPagesGate>().enabled,
-          onOpenRiverpod: () => getIt<SwitchToPostCommentsRiverpod>().push(postId: blocState.postId),
+          onSwitchToRiverpod: () => getIt<SwitchToCommentsRiverpod>().push(postId: blocState.postId),
         ),
         body: _buildBody(context, blocState),
       ),

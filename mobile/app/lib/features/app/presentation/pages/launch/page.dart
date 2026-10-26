@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:app/assets/assets.dart';
+import 'package:app/di/di.dart';
 import 'package:ui/ui.dart';
 
 import 'bloc.dart';
@@ -14,7 +15,7 @@ class LaunchPage extends StatefulWidget {
 
 class _LaunchPageState extends PageState<LaunchPage, LaunchPageBloc, LaunchPageBlocState> {
   @override
-  LaunchPageBloc createBloc() => .new(host);
+  LaunchPageBloc createBloc() => .new(host, authRouterGate: getIt());
 
   @override
   Widget buildPage(BuildContext context) {

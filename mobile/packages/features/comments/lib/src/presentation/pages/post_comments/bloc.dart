@@ -6,7 +6,6 @@ import 'package:posts/posts.dart';
 import 'package:ui/ui.dart';
 import 'package:users/users.dart';
 
-import '../../../../di/di.dart';
 import '../../../domain/entities/comment.dart';
 import '../../../domain/entities/comments.dart';
 import '../../../domain/use_cases/observe_comments_for_post.dart';
@@ -34,6 +33,7 @@ final class PostCommentsPageBlocState extends Equatable {
 class PostCommentsPageBloc extends PageBloc<PostCommentsPageBlocState> {
   final ObserveCommentsForPostUseCase _observeCommentsForPost;
   final ReloadCommentsForPostUseCase _reloadCommentsForPost;
+  final ToggleCommentLikeUseCase _toggleCommentLike;
 
   factory PostCommentsPageBloc(
     PageHost pageHost, {
@@ -41,12 +41,14 @@ class PostCommentsPageBloc extends PageBloc<PostCommentsPageBlocState> {
     required GetMyUserUseCase getMyUser,
     required ObserveCommentsForPostUseCase observeCommentsForPost,
     required ReloadCommentsForPostUseCase reloadCommentsForPost,
+    required ToggleCommentLikeUseCase toggleCommentLike,
   }) {
     return PostCommentsPageBloc._(
       PostCommentsPageBlocState(comments: const ValueState.empty(), postId: postId, myUserId: getMyUser()?.id),
       pageHost,
       observeCommentsForPost,
       reloadCommentsForPost,
+      toggleCommentLike,
     );
   }
 
@@ -55,6 +57,7 @@ class PostCommentsPageBloc extends PageBloc<PostCommentsPageBlocState> {
     super.pageHost,
     this._observeCommentsForPost,
     this._reloadCommentsForPost,
+    this._toggleCommentLike,
   ) {
     final commentsStream = _observeCommentsForPost(state.postId);
 
@@ -69,11 +72,11 @@ class PostCommentsPageBloc extends PageBloc<PostCommentsPageBlocState> {
 
   Future<void> reloadComments() async {
     pageHost.hideErrors();
-    final _ = await _reloadCommentsForPost(state.postId);
+    await _reloadCommentsForPost(state.postId);
   }
 
   Future<void> toggleLike(Comment comment) async {
-    final result = await getIt<ToggleCommentLikeUseCase>()(comment.id);
+    final result = await _toggleCommentLike(comment.id);
     if (result.isError) {
       pageHost.showError(result.requiredError);
     }

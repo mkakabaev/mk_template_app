@@ -1,4 +1,5 @@
-import 'package:app/di/di.dart';
+import 'package:injectable/injectable.dart';
+
 import 'package:app_storage/app_storage.dart';
 
 @module

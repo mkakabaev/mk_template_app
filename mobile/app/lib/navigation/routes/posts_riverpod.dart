@@ -5,11 +5,11 @@ import 'package:users/users.dart';
 
 import '../route.dart';
 
-import 'post_comments_riverpod.dart';
+import 'comments_riverpod.dart';
 
 @lazySingleton
 class PostsRiverpodRoute extends AppRoute implements SwitchToPostsRiverpod {
-  PostsRiverpodRoute(PostCommentsRiverpodRoute commentsRoute)
+  PostsRiverpodRoute(CommentsRiverpodRoute commentsRoute)
     : super(
         name: 'PostsRiverpodRoute',
         path: '/posts-riverpod',

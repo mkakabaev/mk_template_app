@@ -7,8 +7,6 @@ import 'package:ui/ui.dart';
 import '../../../../di/di.dart';
 import '../../../domain/entities/user.dart';
 import '../../../domain/entities/users.dart';
-import '../../../domain/use_cases/observe_users.dart';
-import '../../../domain/use_cases/reload_users.dart';
 
 import 'bloc.dart';
 
@@ -21,8 +19,7 @@ class UsersPage extends StatefulWidget {
 
 class _UsersPageState extends PageState<UsersPage, UsersPageBloc, UsersPageBlocState> {
   @override
-  UsersPageBloc createBloc() =>
-      .new(host, observeUsers: getIt<ObserveUsersUseCase>(), reloadUsers: getIt<ReloadUsersUseCase>());
+  UsersPageBloc createBloc() => .new(host, observeUsers: getIt(), reloadUsers: getIt(), openUserPosts: getIt());
 
   @override
   Widget buildPage(BuildContext context) {

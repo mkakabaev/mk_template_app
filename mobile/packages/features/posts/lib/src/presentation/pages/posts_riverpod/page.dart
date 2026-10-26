@@ -8,12 +8,8 @@ import 'package:l10n/l10n.dart';
 import 'package:ui/ui.dart';
 import 'package:users/users.dart';
 
-import '../../../../di/di.dart';
 import '../../../domain/entities/post.dart';
 import '../../../domain/entities/posts.dart';
-import '../../../domain/use_cases/observe_posts_for_user.dart';
-import '../../../domain/use_cases/toggle_post_like.dart';
-import '../../../navigation_ports.dart';
 import '../../shared/post_tile.dart';
 import '../../shared/user_post_likes_subscription.dart';
 
@@ -29,45 +25,15 @@ class PostsPageRiverpod extends RiverpodPage {
 }
 
 class _PostsPageRiverpodState extends RiverpodPageState<PostsPageRiverpod> {
-  UserId? _userId;
-  String? _avatarUrl;
+  var _requestedInitialReload = false;
 
-  @override
-  void initState() {
-    super.initState();
-
-    final userId = _userId = widget.userId ?? getIt<GetMyUserUseCase>()()?.id;
-    if (userId == null) {
-      assert(false, 'userId is null');
-      return;
-    }
-
-    final userStream = getIt<ObserveUserUseCase>()(userId);
-    _avatarUrl = userStream.value.value?.imageUrl;
-    disposeBag.subscriptions <<
-        userStream.listen((userState) {
-          final imageUrl = userState.value?.imageUrl;
-          if (!mounted || imageUrl == _avatarUrl) {
-            return;
-          }
-          setState(() => _avatarUrl = imageUrl);
-        });
-
-    final posts = getIt<ObservePostsForUserUseCase>()(userId).value;
-    if (posts.isEmpty || posts.error != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) {
-          return;
-        }
-        unawaited(_reload());
-      });
-    }
-  }
+  PostsForUser _notifier(UserId userId) => ref.read(postsForUserProvider(userId).notifier);
 
   @override
   Widget buildPage(BuildContext context) {
-    final userId = _userId;
+    final userId = ref.watch(resolvedPostsUserIdProvider(widget.userId));
     if (userId == null) {
+      assert(false, 'userId is null');
       return const SizedBox.shrink();
     }
 
@@ -79,45 +45,53 @@ class _PostsPageRiverpodState extends RiverpodPageState<PostsPageRiverpod> {
     });
 
     final asyncPosts = ref.watch(provider);
+    if (!_requestedInitialReload && asyncPosts.hasValue) {
+      _requestedInitialReload = true;
+      final posts = asyncPosts.requireValue;
+      if (posts.isEmpty || posts.error != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) {
+            return;
+          }
+          unawaited(_reload(userId));
+        });
+      }
+    }
+
+    final avatarUrl = ref.watch(postsUserAvatarUrlProvider(userId)).value;
     return UserPostLikesSubscription(
       userId: userId,
       child: Scaffold(
-        appBar: ComparisonAppBar.riverpod(title: _PostsAppBarTitle(imageUrl: _avatarUrl)),
-        body: _buildBody(context, asyncPosts),
+        appBar: ComparisonAppBar.riverpod(title: _PostsAppBarTitle(imageUrl: avatarUrl)),
+        body: _buildBody(context, asyncPosts, userId),
       ),
     );
   }
 
-  Future<void> _toggleLike(Post post) async {
-    final result = await getIt<TogglePostLikeUseCase>()(post.id);
+  Future<void> _toggleLike(UserId userId, Post post) async {
+    final result = await _notifier(userId).toggleLike(post.id);
     if (result.isError) {
       host.showError(result.requiredError);
     }
   }
 
-  Future<void> _reload() async {
-    final userId = _userId;
-    if (userId == null) {
-      assert(false, 'userId is null');
-      return;
-    }
-
+  Future<void> _reload(UserId userId) async {
     host.hideErrors();
-    await ref.read(postsForUserProvider(userId).notifier).reload();
+    await _notifier(userId).reload();
   }
 
-  void _openComments(Post post) {
-    getIt<SwitchToPostCommentsRiverpod>().push(postId: post.id);
+  void _openComments(UserId userId, Post post) {
+    _notifier(userId).openComments(post.id);
   }
 
-  bool _canLike(Post post) => _userId != null && post.userId != _userId;
+  bool _canLike(UserId userId, Post post) => post.userId != userId;
 
-  Widget _buildBody(BuildContext context, AsyncValue<ValueState<Posts>> asyncPosts) {
+  Widget _buildBody(BuildContext context, AsyncValue<ValueState<Posts>> asyncPosts, UserId userId) {
     var error = asyncPosts.asError?.appError;
 
     if (asyncPosts.value case ValueState(value: final posts, error: final e)) {
       if (posts != null) {
-        return _buildPosts(context, posts);
+        return _buildPosts(context, posts, userId);
       }
       if (e != null) {
         error = e;
@@ -125,16 +99,16 @@ class _PostsPageRiverpodState extends RiverpodPageState<PostsPageRiverpod> {
     }
 
     if (error != null) {
-      return ErrorPlate(error: error, onRetry: _reload);
+      return ErrorPlate(error: error, onRetry: () => _reload(userId));
     }
 
     return const LoadingPlate();
   }
 
-  Widget _buildPosts(BuildContext _, Posts posts) {
+  Widget _buildPosts(BuildContext _, Posts posts, UserId userId) {
     return RefreshIndicator(
       strokeWidth: 4.0,
-      onRefresh: _reload,
+      onRefresh: () => _reload(userId),
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
@@ -145,8 +119,8 @@ class _PostsPageRiverpodState extends RiverpodPageState<PostsPageRiverpod> {
               final item = posts.items[index];
               return PostTile(
                 post: item,
-                onTap: () => _openComments(item),
-                onLike: _canLike(item) ? () => unawaited(_toggleLike(item)) : null,
+                onTap: () => _openComments(userId, item),
+                onLike: _canLike(userId, item) ? () => unawaited(_toggleLike(userId, item)) : null,
               );
             },
           ),

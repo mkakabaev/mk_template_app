@@ -2,7 +2,6 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:core/core.dart';
-import 'package:posts/di/di.dart';
 import 'package:posts/posts.dart';
 import 'package:posts/src/presentation/pages/posts/bloc.dart';
 import 'package:ui/testing.dart';
@@ -10,24 +9,20 @@ import 'package:users/users.dart';
 
 import '../../../support/fakes/posts_fakes.dart';
 import '../../../support/fakes/users_fakes.dart';
-import '../../../support/test_get_it.dart';
 
 void main() {
   late RecordingPageHost host;
   late BehaviorSubject<ValueState<Posts>> posts;
   late FakeReloadPostsForUserUseCase reload;
 
-  setUp(() async {
-    await resetTestGetIt();
+  setUp(() {
     host = RecordingPageHost();
     posts = BehaviorSubject<ValueState<Posts>>.seeded(const ValueState.empty(), sync: true);
     reload = FakeReloadPostsForUserUseCase(Future.value(const ValueState.empty()));
     addTearDown(posts.close);
   });
 
-  tearDown(resetTestGetIt);
-
-  PostsPageBloc buildBloc([BehaviorSubject<ValueState<User>>? user]) {
+  PostsPageBloc buildBloc([BehaviorSubject<ValueState<User>>? user, OpenPostComments? openPostComments]) {
     final users = user ?? BehaviorSubject<ValueState<User>>.seeded(const ValueState.empty(), sync: true);
     if (user == null) {
       addTearDown(users.close);
@@ -38,6 +33,8 @@ void main() {
       observePostsForUser: FakeObservePostsForUserUseCase(posts),
       reloadPostsForUser: reload,
       observeUser: FakeObserveUserUseCase(users),
+      togglePostLike: FakeTogglePostLikeUseCase(),
+      openPostComments: openPostComments ?? RecordingOpenPostComments(),
     );
     addTearDown(() async {
       if (!bloc.isClosed) await bloc.close();
@@ -154,8 +151,7 @@ void main() {
 
   test('openComments pushes the post id', () {
     final openComments = RecordingOpenPostComments();
-    getIt.registerSingleton<OpenPostComments>(openComments);
-    final bloc = buildBloc();
+    final bloc = buildBloc(null, openComments);
 
     bloc.openComments(post(id: '12'));
 
