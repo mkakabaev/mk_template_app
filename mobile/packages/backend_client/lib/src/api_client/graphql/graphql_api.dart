@@ -387,6 +387,7 @@ class _TokenRefreshLink extends Link {
         yield* next(request);
         return;
       }
+
       yield Response(
         errors: response.errors,
         data: response.data,

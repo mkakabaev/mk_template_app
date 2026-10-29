@@ -1,7 +1,6 @@
 import 'dart:async';
-import 'dart:convert';
 
-import 'package:web_socket_channel/io.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
 
 import 'package:core/core.dart';
 
@@ -10,56 +9,42 @@ import '../../client_device_tag.dart';
 import '../dtos/like_subscription_message_dto.dart';
 import '../realtime_client.dart';
 
+import 'websocket_connection_lifecycle.dart';
+import 'websocket_live_socket.dart';
+
 typedef _LikeScope = ({LikeSocketScope scope, String id});
 
+/// Like updates over `/ws`: connect → `auth` → subscribe; reconnect via [_lifecycle].
 class WebSocketRealtimeClient extends RealtimeClient {
-  static const _reconnectDelay = Duration(seconds: 1);
-  static const _policyViolationCloseCode = 1008; // RFC 6455
-
   final String _realtimeUrlString;
   final BackendSession _session;
   final ClientDeviceTag? _deviceTag;
-  final _events = PublishSubject<LikeEventDto>();
+  final _likeChanges = PublishSubject<LikeEventDto>();
   final _subscriptions = <_LikeScope>{};
+  late final WebSocketConnectionLifecycle _lifecycle;
+
   StreamSubscription<BackendCredentials?>? _credentialsSub;
-  StreamSubscription<Object?>? _messagesSubscription; // ignore: cancel_subscriptions
-  IOWebSocketChannel? _channel;
-  Timer? _reconnectTimer;
+  StreamSubscription<void>? _appResumedSub;
+  WebSocketLiveSocket? _live;
   String? _token;
-  var _generation = 0;
-  var _ready = false;
-  var _failureGeneration = -1;
+  String? _userId;
+
+  bool get _isReady => _live?.isReady ?? false;
 
   @override
-  Stream<LikeEventDto> get likeChanges => _events.stream;
+  Stream<LikeEventDto> get likeChanges => _likeChanges.stream;
 
   WebSocketRealtimeClient({
     required String realtimeUrlString,
     required BackendSession session,
     ClientDeviceTag? deviceTag,
+    Stream<void>? appResumed,
   }) : _realtimeUrlString = realtimeUrlString,
        _session = session,
        _deviceTag = deviceTag {
-    _credentialsSub = _session.credentials.listen((credentials) {
-      if (credentials != _session.credentials.value) {
-        return;
-      }
-      if (credentials == null) {
-        if (_token != null) {
-          _subscriptions.clear();
-        }
-        _token = null;
-        _generation++;
-        _reconnectTimer?.cancel();
-        unawaited(_closeChannel());
-        return;
-      }
-      if (_token == credentials.token && _ready) {
-        return;
-      }
-      _token = credentials.token;
-      unawaited(_open());
-    });
+    _lifecycle = WebSocketConnectionLifecycle(hasSession: () => _token != null, onOpen: _open);
+    _appResumedSub = appResumed?.listen((_) => _lifecycle.onAppResumed());
+    _credentialsSub = _session.credentials.listen(_onCredentials);
   }
 
   @override
@@ -76,24 +61,53 @@ class WebSocketRealtimeClient extends RealtimeClient {
 
   @override
   Future<void> dispose() async {
-    _generation++;
+    _lifecycle.dispose();
     _token = null;
+    _userId = null;
     _subscriptions.clear();
-    _reconnectTimer?.cancel();
+    await _appResumedSub?.cancel();
     await _credentialsSub?.cancel();
-    await _closeChannel();
-    await _events.close();
+    await _dropLive();
+    await _likeChanges.close();
+  }
+
+  void _onCredentials(BackendCredentials? credentials) {
+    if (credentials != _session.credentials.value) {
+      return;
+    }
+    if (credentials == null) {
+      if (_token != null) {
+        _subscriptions.clear();
+      }
+      _token = null;
+      _userId = null;
+      _lifecycle.cancelScheduled();
+      unawaited(_dropLive());
+      return;
+    }
+    if (_token == credentials.token && _isReady) {
+      return;
+    }
+    final sameUser = _userId == credentials.userId;
+    _token = credentials.token;
+    _userId = credentials.userId;
+    if (sameUser && _isReady) {
+      _reauthInPlace();
+      return;
+    }
+
+    _open();
   }
 
   void _add(_LikeScope scope) {
-    if (!_subscriptions.add(scope) || !_ready) {
+    if (!_subscriptions.add(scope) || !_isReady) {
       return;
     }
     _send(.subscribe, scope.scope, [scope.id]);
   }
 
   void _remove(_LikeScope scope) {
-    if (!_subscriptions.remove(scope) || !_ready) {
+    if (!_subscriptions.remove(scope) || !_isReady) {
       return;
     }
     _send(.unsubscribe, scope.scope, [scope.id]);
@@ -110,8 +124,7 @@ class WebSocketRealtimeClient extends RealtimeClient {
   }
 
   void _send(LikeSocketMessageType type, LikeSocketScope scope, List<String> ids) {
-    final channel = _channel;
-    if (!_ready || channel == null || ids.isEmpty) {
+    if (ids.isEmpty) {
       return;
     }
     final message = LikeSubscriptionMessageDto(
@@ -120,145 +133,156 @@ class WebSocketRealtimeClient extends RealtimeClient {
       userIds: scope == .userPosts ? ids : null,
       postIds: scope == .postComments ? ids : null,
     );
-    try {
-      channel.sink.add(jsonEncode(message.toJson()));
-    } catch (_) {
-      _onSocketEnded(_generation, authRejected: false);
-    }
+
+    _live?.send(message.toJson());
   }
 
-  Future<void> _open() async {
-    final generation = ++_generation;
-    _reconnectTimer?.cancel();
-    _ready = false;
-    await _closeChannel();
+  /// Full connect: bump generation → socket → `auth` → replay likes.
+  void _open() async {
+    final generation = _lifecycle.bumpGeneration();
+    await _dropLive();
+
+    if (!_lifecycle.isActive(generation)) {
+      return;
+    }
+
     final token = _token;
-    if (token == null || generation != _generation) {
+    if (token == null) {
+      assert(false, 'assertion_20261029_543736');
       return;
     }
 
-    final headers = <String, dynamic>{'Authorization': 'Bearer $token'};
-    _deviceTag?.applyTag(headers);
-
-    final channel = IOWebSocketChannel.connect(_realtimeUrlString, headers: headers);
-    _channel = channel;
-    _messagesSubscription = channel.stream.listen(
-      _onData,
-      onError: (_, _) => _onSocketEnded(generation, authRejected: false),
-      onDone: () => _onSocketEnded(generation, authRejected: channel.closeCode == _policyViolationCloseCode),
-    );
+    late final WebSocketLiveSocket live;
+    WebSocketChannel? channel;
     try {
-      await channel.ready;
+      channel = WebSocketChannel.connect(Uri.parse(_realtimeUrlString));
+      live = _live = WebSocketLiveSocket(
+        generation: generation,
+        channel: channel,
+        deviceTag: _deviceTag,
+        onData: _onData,
+        onErrorOrDone: (live, authRejected) {
+          unawaited(_failLive(live, authRejected: authRejected));
+        },
+      );
     } catch (_) {
-      if (generation != _generation) {
+      // Connect/construct failed before `_live` ownership — close the bare channel.
+      unawaited(channel?.sink.close());
+      if (_lifecycle.isActive(generation)) {
+        _lifecycle.scheduleReconnect();
+      }
+      return;
+    }
+
+    try {
+      switch (await live.authenticate(token: token)) {
+        case .success:
+          if (!identical(_live, live)) {
+            // Superseded by a newer open/sign-out that already dropped this socket.
+            return;
+          }
+          if (!_lifecycle.isActive(generation)) {
+            // Still the owner (e.g. client dispose raced past authenticate) — release.
+            await _dropLive();
+            return;
+          }
+          _lifecycle.resetBackoff();
+          live.markReady();
+          _replay();
+
+        case .failure:
+          await _failLive(live, authRejected: false);
+
+        case .failureAuthRejected:
+          await _failLive(live, authRejected: true);
+      }
+    } catch (_) {
+      await _failLive(live, authRejected: false);
+    }
+  }
+
+  /// Same user, new access token: `auth` again without tearing down likes.
+  void _reauthInPlace() async {
+    final live = _live;
+    final token = _token;
+    if (live == null || !live.isReady || token == null) {
+      _open();
+      return;
+    }
+    final result = await live.sendAuthAndWait(token: token);
+    if (!identical(_live, live)) {
+      return;
+    }
+    if (!live.isReady) {
+      // Peer close already routed through onErrorOrDone → _failLive.
+      return;
+    }
+    if (!_lifecycle.isCurrent(live.generation)) {
+      await _dropLive();
+      return;
+    }
+    switch (result) {
+      case .success:
         return;
-      }
-      await _closeChannel();
-      if (generation == _generation) {
-        _scheduleReconnect();
-      }
-      return;
+      case .failure:
+        await _failLive(live, authRejected: false);
+      case .failureAuthRejected:
+        await _failLive(live, authRejected: true);
     }
-    if (generation != _generation) {
-      return;
-    }
-    final closeCode = channel.closeCode;
-    if (closeCode != null) {
-      await _finishClosedHandshake(generation, closeCode);
-      return;
-    }
-
-    _ready = true;
-    _replay();
   }
 
-  Future<void> _finishClosedHandshake(int generation, int closeCode) async {
-    await _closeChannel();
-    if (generation != _generation || _token == null) {
+  Future<void> _failLive(WebSocketLiveSocket live, {required bool authRejected}) async {
+    if (!identical(_live, live)) {
       return;
     }
-    if (closeCode == _policyViolationCloseCode) {
-      await _recoverAuth(generation);
-      return;
-    }
-    _scheduleReconnect();
-  }
-
-  void _onSocketEnded(int generation, {required bool authRejected}) {
-    if (generation != _generation || !_ready || _failureGeneration == generation) {
-      return;
-    }
-    _ready = false;
-    _failureGeneration = generation;
-    unawaited(_failSocket(generation, authRejected: authRejected));
-  }
-
-  Future<void> _failSocket(int generation, {required bool authRejected}) async {
-    await _closeChannel();
-    if (generation != _generation || _token == null) {
+    await _dropLive();
+    if (!_lifecycle.isActive(live.generation)) {
       return;
     }
     if (authRejected) {
-      await _recoverAuth(generation);
+      await _recoverAuth(live.generation);
       return;
     }
-    _scheduleReconnect();
+    _lifecycle.scheduleReconnect();
   }
 
   Future<void> _recoverAuth(int generation) async {
-    if (generation != _generation || _token == null) {
+    if (!_lifecycle.isActive(generation)) {
       return;
     }
     final result = await _session.refreshSession();
-    if (generation != _generation || _token == null || result.isValue) {
+    if (!_lifecycle.isActive(generation) || result.isValue) {
       return;
     }
     if (result.requiredError.type case .network || .other) {
-      _schedule(() => unawaited(_recoverAuth(generation)));
+      _lifecycle.schedule(() => unawaited(_recoverAuth(generation)));
     }
   }
 
-  void _onData(Object? data) {
-    if (data is! String) {
+  void _onData(Map<String, dynamic> map) {
+    if (map['type'] != LikeSocketMessageType.updated.wire) {
       return;
     }
-    final message = _decodeUpdated(data);
-    if (message == null || message.type != .updated) {
+    final message = _decodeUpdated(map);
+    if (message == null) {
       return;
     }
     for (final item in message.items) {
-      _events.add(item);
+      _likeChanges.add(item);
     }
   }
 
-  LikeUpdatedMessageDto? _decodeUpdated(String data) {
+  LikeUpdatedMessageDto? _decodeUpdated(Map<String, dynamic> map) {
     try {
-      final decoded = jsonDecode(data);
-      if (decoded is! Map) {
-        return null;
-      }
-      return LikeUpdatedMessageDto.fromJson(Map<String, dynamic>.from(decoded));
+      return LikeUpdatedMessageDto.fromJson(map);
     } catch (_) {
       return null;
     }
   }
 
-  void _scheduleReconnect() => _schedule(() => unawaited(_open()));
-
-  void _schedule(void Function() action) {
-    _reconnectTimer?.cancel();
-    if (_token == null) {
-      return;
-    }
-    _reconnectTimer = Timer(_reconnectDelay, action);
-  }
-
-  Future<void> _closeChannel() async {
-    _ready = false;
-    final (messages, channel) = (_messagesSubscription, _channel);
-    _messagesSubscription = null;
-    _channel = null;
-    await messages?.cancel();
-    await channel?.sink.close();
+  Future<void> _dropLive() async {
+    final live = _live;
+    _live = null;
+    await live?.dispose();
   }
 }

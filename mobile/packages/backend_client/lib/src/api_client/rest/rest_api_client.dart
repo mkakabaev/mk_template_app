@@ -87,7 +87,7 @@ class RestApiClient extends ApiClient with LoggerObject {
 
   @override
   FutureResult<SignInResponseDto> refreshCredentials(String refreshToken) =>
-      _attempt('refreshCredentials', (rest) => rest.refresh(RefreshTokenRequestDto(refreshToken: refreshToken)), null);
+      _attempt('refreshCredentials', (rest) => rest.refresh(.new(refreshToken: refreshToken)), null);
 
   Object? _parseDioException(DioException e) {
     final DioException(:response, error: underlyingError, message: dioErrorMessage, type: dioErrorType) = e;
@@ -192,8 +192,13 @@ class RestApiClient extends ApiClient with LoggerObject {
       }
       return Result.value(await future);
     } catch (e, st) {
-      log('Request <$tag> failed', error: e, stackTrace: st);
-      return Result<T>.error(_parseError(e), st);
+      final error = _parseError(e);
+      if (error.isType(.tokenExpired)) {
+        log('Request <$tag>: token expired, refreshing...');
+      } else {
+        log('Request <$tag> failed', error: error, stackTrace: st);
+      }
+      return Result<T>.error(error, st);
     }
   }
 }

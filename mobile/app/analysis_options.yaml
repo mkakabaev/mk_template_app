@@ -7,8 +7,6 @@ linter:
 analyzer:
   exclude:
     - "**/*.g.dart"
-    # - "**/*.graphql.dart"
-    # - "lib/di/injectable.config.dart"
     - build/**
     - android/**
     - ios/**

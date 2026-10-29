@@ -16,10 +16,11 @@ import 'injectable.config.dart';
   externalPackageModulesBefore: [
     ExternalModule(ReachabilityPackageModule),
     ExternalModule(AuthPackageModule),
-    ExternalModule(SettingsPackageModule),
     ExternalModule(UsersPackageModule),
     ExternalModule(PostsPackageModule),
     ExternalModule(CommentsPackageModule),
   ],
+  // After app kit modules: Settings @preResolve needs PreferencesStorage + ClientDeviceTag.
+  externalPackageModulesAfter: [ExternalModule(SettingsPackageModule)],
 )
 Future<void> configureDependencies() => getIt.init();

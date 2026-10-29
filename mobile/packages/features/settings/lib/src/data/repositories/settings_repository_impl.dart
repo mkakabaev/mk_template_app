@@ -20,28 +20,20 @@ class SettingsRepositoryImpl implements SettingsRepository {
   final _settingsSubject = BehaviorSubject<AppSettings>.seeded(const AppSettings());
   final _saves = StreamController<AppSettings>();
   var _latest = const AppSettings();
-  var _initialized = false;
 
   @override
   ValueStream<AppSettings> get settings => _settingsSubject.stream;
 
-  SettingsRepositoryImpl(this._storage, this._deviceTag) {
+  SettingsRepositoryImpl._(this._storage, this._deviceTag) {
     _saves.stream.asyncMap(_save).listen(null);
   }
 
-  @override
-  Future<void> initialize() async {
-    if (_initialized) {
-      return;
-    }
-    _initialized = true;
-
-    final storedTheme = await _storage.getString(_themeModeKey);
-    final themeMode = AppThemeMode.values.byNameOrNull(storedTheme) ?? .system;
-
-    final storedTag = await _storage.getString(_deviceTagKey);
-    _deviceTag.value = storedTag ?? '';
-    _publish(AppSettings(themeMode: themeMode, deviceTag: _deviceTag.value));
+  @factoryMethod
+  @preResolve
+  static Future<SettingsRepositoryImpl> create(PreferencesStorage storage, ClientDeviceTag deviceTag) async {
+    final repository = SettingsRepositoryImpl._(storage, deviceTag);
+    await repository._hydrate();
+    return repository;
   }
 
   @override
@@ -53,6 +45,14 @@ class SettingsRepositoryImpl implements SettingsRepository {
   void setDeviceTag(String tag) {
     _deviceTag.value = tag;
     _enqueue(_latest.copyWith(deviceTag: _deviceTag.value));
+  }
+
+  Future<void> _hydrate() async {
+    final storedTheme = await _storage.getString(_themeModeKey);
+    final themeMode = AppThemeMode.values.byNameOrNull(storedTheme) ?? .system;
+    final storedTag = await _storage.getString(_deviceTagKey);
+    _deviceTag.value = storedTag ?? '';
+    _publish(AppSettings(themeMode: themeMode, deviceTag: _deviceTag.value));
   }
 
   void _publish(AppSettings settings) {

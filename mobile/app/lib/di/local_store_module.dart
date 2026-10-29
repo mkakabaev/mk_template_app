@@ -1,7 +1,7 @@
+import 'package:app_runtime/app_runtime.dart';
 import 'package:injectable/injectable.dart';
 
 import 'package:app/app_config.dart';
-import 'package:app/app_runtime.dart';
 import 'package:local_store/local_store.dart';
 
 @module

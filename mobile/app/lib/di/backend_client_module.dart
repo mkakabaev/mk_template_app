@@ -1,3 +1,4 @@
+import 'package:app_runtime/app_runtime.dart';
 import 'package:injectable/injectable.dart';
 
 import 'package:backend_client/backend_client.dart';
@@ -27,17 +28,24 @@ abstract class BackendClientModule {
   }
 
   @lazySingleton
-  RealtimeClient realtimeClient(BackendClientConfig config, BackendSession session, ClientDeviceTag deviceTag) {
+  RealtimeClient realtimeClient(
+    BackendClientConfig config,
+    BackendSession session,
+    ClientDeviceTag deviceTag,
+    AppRuntime runtime,
+  ) {
     return switch (config) {
       RestAndWinSocketClientConfig(:final realtimeUrl) => WebSocketRealtimeClient(
         realtimeUrlString: realtimeUrl,
         session: session,
         deviceTag: deviceTag,
+        appResumed: runtime.resumed,
       ),
       GraphqlClientConfig(:final realtimeUrl) => GraphqlRealtimeClient(
         realtimeUrlString: realtimeUrl,
         session: session,
         deviceTag: deviceTag,
+        appResumed: runtime.resumed,
       ),
     };
   }
