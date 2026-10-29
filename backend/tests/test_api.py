@@ -21,6 +21,14 @@ def _auth_header(token: str) -> dict[str, str]:
     return {"Authorization": f"Bearer {token}"}
 
 
+def _ws_auth(socket, token: str, device_tag: str | None = None) -> None:
+    message: dict[str, str] = {"type": "auth", "authorization": f"Bearer {token}"}
+    if device_tag is not None:
+        message["deviceTag"] = device_tag
+    socket.send_json(message)
+    assert socket.receive_json() == {"type": "auth.ok"}
+
+
 def _like_item(message: dict, target_id: str) -> dict:
     return next(item for item in message["items"] if item["targetId"] == target_id)
 
@@ -430,9 +438,8 @@ def test_like_socket_filters_and_debounces(client):
     stranger = _other_user(client, "stranger_socket")
     post = _first_post(client, liker["accessToken"], owner["id"])
     other_post = _first_post(client, liker["accessToken"], stranger["id"])
-    headers = {"Authorization": f"Bearer {liker['accessToken']}"}
-
-    with client.websocket_connect("/ws", headers=headers) as socket:
+    with client.websocket_connect("/ws") as socket:
+        _ws_auth(socket, liker["accessToken"])
         client.post(f"/posts/{post['id']}/like", headers=_auth_header(liker["accessToken"]))
         socket.send_json({"type": "likes.subscribe", "scope": "userPosts", "userId": owner["id"]})
         caught_up = socket.receive_json()
@@ -490,9 +497,8 @@ def test_comment_like_socket_is_scoped_to_post(client):
         if comment is not None:
             break
     assert comment is not None
-    headers = {"Authorization": f"Bearer {liker['accessToken']}"}
-
-    with client.websocket_connect("/ws", headers=headers) as socket:
+    with client.websocket_connect("/ws") as socket:
+        _ws_auth(socket, liker["accessToken"])
         socket.send_json({"type": "likes.subscribe", "scope": "postComments", "postId": "someone-else"})
         client.post(f"/comments/{comment['id']}/like", headers=_auth_header(liker["accessToken"]))
         socket.send_json({"type": "likes.unsubscribe", "scope": "postComments", "postId": "someone-else"})
@@ -518,9 +524,8 @@ def test_like_socket_subscribe_accepts_many_ids(client):
     stranger = _other_user(client, "stranger_many_ids")
     post = _first_post(client, liker["accessToken"], owner["id"])
     other_post = _first_post(client, liker["accessToken"], stranger["id"])
-    headers = {"Authorization": f"Bearer {liker['accessToken']}"}
-
-    with client.websocket_connect("/ws", headers=headers) as socket:
+    with client.websocket_connect("/ws") as socket:
+        _ws_auth(socket, liker["accessToken"])
         socket.send_json(
             {"type": "likes.subscribe", "scope": "userPosts", "userIds": [owner["id"], stranger["id"]]}
         )
@@ -549,12 +554,40 @@ def test_like_socket_rejects_missing_token(client, caplog):
     caplog.set_level(logging.INFO, logger="mk_backend.realtime")
     with pytest.raises(WebSocketDisconnect) as exc:
         with client.websocket_connect("/ws") as socket:
+            socket.send_json({"type": "likes.subscribe", "scope": "userPosts", "userId": "x"})
             socket.receive_json()
-    assert exc.value.code == 1008
+    assert exc.value.code == 4001
     assert exc.value.reason == "NOT_AUTHENTICATED"
     assert "ws connecting" in caplog.text
-    assert "ws reject handshake code=NOT_AUTHENTICATED" in caplog.text
+    assert "ws reject auth code=NOT_AUTHENTICATED" in caplog.text
     assert "ws connect user=" not in caplog.text
+
+
+def test_like_socket_rejects_upgrade_header_alone(client, caplog):
+    import logging
+
+    caplog.set_level(logging.INFO, logger="mk_backend.realtime")
+    hint = client.get("/auth/credentials-hint").json()
+    login = _login(client, hint["username"], hint["password"]).json()
+    with pytest.raises(WebSocketDisconnect) as exc:
+        with client.websocket_connect("/ws", headers=_auth_header(login["accessToken"])) as socket:
+            socket.send_json({"type": "likes.subscribe", "scope": "userPosts", "userId": login["id"]})
+            socket.receive_json()
+    assert exc.value.code == 4001
+    assert exc.value.reason == "NOT_AUTHENTICATED"
+    assert "ws connect user=" not in caplog.text
+
+
+def test_like_socket_reauth_extends_session(client):
+    hint = client.get("/auth/credentials-hint").json()
+    login = _login(client, hint["username"], hint["password"]).json()
+    with client.websocket_connect("/ws") as socket:
+        _ws_auth(socket, login["accessToken"])
+        refresh = client.post("/auth/refresh", json={"refreshToken": login["refreshToken"]}).json()
+        _ws_auth(socket, refresh["accessToken"])
+        socket.send_json({"type": "likes.subscribe", "scope": "userPosts", "userId": login["id"]})
+        snapshot = socket.receive_json()
+        assert snapshot["type"] == "likes.updated"
 
 
 def test_like_socket_logs_device_tag(client, caplog):
@@ -563,11 +596,9 @@ def test_like_socket_logs_device_tag(client, caplog):
     caplog.set_level(logging.INFO, logger="mk_backend.realtime")
     hint = client.get("/auth/credentials-hint").json()
     login = _login(client, hint["username"], hint["password"]).json()
-    headers = _auth_header(login["accessToken"])
-    headers["X-Device-Tag"] = "kitchen"
-    with client.websocket_connect("/ws", headers=headers):
-        pass
-    assert " [kitchen] - ws connecting" in caplog.text
+    with client.websocket_connect("/ws") as socket:
+        _ws_auth(socket, login["accessToken"], device_tag="kitchen")
+    assert "ws connecting" in caplog.text
     assert f" [kitchen] - ws connect user={login['id']}" in caplog.text
 
 
@@ -577,8 +608,8 @@ def test_like_socket_logs_connect_and_close(client, caplog):
     caplog.set_level(logging.INFO, logger="mk_backend.realtime")
     hint = client.get("/auth/credentials-hint").json()
     login = _login(client, hint["username"], hint["password"]).json()
-    with client.websocket_connect("/ws", headers=_auth_header(login["accessToken"])):
-        pass
+    with client.websocket_connect("/ws") as socket:
+        _ws_auth(socket, login["accessToken"])
     assert "ws connecting" in caplog.text
     assert f"ws connect user={login['id']}" in caplog.text
     assert f"ws disconnect user={login['id']} code=" in caplog.text
@@ -602,11 +633,12 @@ def test_like_socket_rejects_expired_token(client, caplog):
         algorithm="HS256",
     )
     with pytest.raises(WebSocketDisconnect) as exc:
-        with client.websocket_connect("/ws", headers=_auth_header(expired)) as socket:
+        with client.websocket_connect("/ws") as socket:
+            socket.send_json({"type": "auth", "authorization": f"Bearer {expired}"})
             socket.receive_json()
-    assert exc.value.code == 1008
+    assert exc.value.code == 4001
     assert exc.value.reason == "TOKEN_EXPIRED"
-    assert "ws reject handshake code=TOKEN_EXPIRED" in caplog.text
+    assert "ws reject auth code=TOKEN_EXPIRED" in caplog.text
 
 
 def _graphql(client, query: str, variables: dict | None = None, token: str | None = None):

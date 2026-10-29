@@ -3,6 +3,7 @@ import json
 import logging
 from collections.abc import AsyncIterator
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from typing import Any
 
 from fastapi import WebSocket
@@ -17,6 +18,7 @@ SCOPE_USER_POSTS = "userPosts"
 SCOPE_POST_COMMENTS = "postComments"
 TARGET_POST = "post"
 TARGET_COMMENT = "comment"
+AUTH_CLOSE_CODE = 4001
 
 Scope = tuple[str, str]
 Target = tuple[str, str]
@@ -25,20 +27,27 @@ LikeEventPayload = dict[str, Any]
 logger = logging.getLogger("mk_backend.realtime")
 
 
-def websocket_client_addr(websocket: WebSocket) -> str:
-    """`host:port`, plus ` [tag]` when the socket sent `X-Device-Tag`."""
+def websocket_client_addr(websocket: WebSocket, device_tag: str | None = None) -> str:
+    """`host:port`, plus ` [tag]` from auth `deviceTag` or upgrade `X-Device-Tag`."""
     client = websocket.client
     if client is None:
         addr = "unknown"
     else:
         addr = f"{client.host}:{client.port}"
-    return labeled_client_addr(addr, sanitize_device_tag(websocket.headers.get("x-device-tag")))
+    raw = device_tag if device_tag is not None else websocket.headers.get("x-device-tag")
+    return labeled_client_addr(addr, sanitize_device_tag(raw))
+
+
+def _registration_addr(registration: "SocketRegistration") -> str:
+    return websocket_client_addr(registration.websocket, device_tag=registration.device_tag)
 
 
 @dataclass
 class SocketRegistration:
     websocket: WebSocket
     user_id: str
+    expires_at: datetime
+    device_tag: str = ""
     subscriptions: set[Scope] = field(default_factory=set)
     dirty: dict[Target, Scope] = field(default_factory=dict)
     timer: asyncio.TimerHandle | None = None
@@ -69,12 +78,24 @@ class LikeNotifier:
         self._sockets: list[SocketRegistration] = []
         self._streams: list[StreamRegistration] = []
 
-    def connect(self, websocket: WebSocket, user_id: str) -> SocketRegistration:
-        registration = SocketRegistration(websocket=websocket, user_id=user_id)
+    def connect(
+        self,
+        websocket: WebSocket,
+        user_id: str,
+        expires_at: datetime,
+        *,
+        device_tag: str = "",
+    ) -> SocketRegistration:
+        registration = SocketRegistration(
+            websocket=websocket,
+            user_id=user_id,
+            expires_at=expires_at,
+            device_tag=device_tag,
+        )
         self._sockets.append(registration)
         logger.info(
             "%s - ws connect user=%s sockets=%s",
-            websocket_client_addr(websocket),
+            _registration_addr(registration),
             user_id,
             len(self._sockets),
         )
@@ -90,7 +111,7 @@ class LikeNotifier:
             self._sockets.remove(registration)
         logger.info(
             "%s - ws disconnect user=%s code=%s reason=%s sockets=%s",
-            websocket_client_addr(registration.websocket),
+            _registration_addr(registration),
             registration.user_id,
             "-" if code is None else code,
             reason or "-",
@@ -98,13 +119,27 @@ class LikeNotifier:
         )
         self._log_registration_table()
 
+    async def close_expired(self) -> int:
+        now = datetime.now(UTC)
+        closed = 0
+        for registration in list(self._sockets):
+            if not registration.open or registration.expires_at > now:
+                continue
+            closed += 1
+            try:
+                await registration.websocket.close(code=AUTH_CLOSE_CODE, reason="TOKEN_EXPIRED")
+            except Exception:
+                logger.exception("%s - ws expiry close failed user=%s", _registration_addr(registration), registration.user_id)
+            self.disconnect(registration, code=AUTH_CLOSE_CODE, reason="TOKEN_EXPIRED")
+        return closed
+
     def subscribe(self, registration: SocketRegistration, scope: str, scope_ids: list[str]) -> None:
         if not scope_ids:
             return
         registration.subscriptions.update((scope, scope_id) for scope_id in scope_ids)
         logger.info(
             "%s - ws subscribe user=%s scope=%s ids=%s",
-            websocket_client_addr(registration.websocket),
+            _registration_addr(registration),
             registration.user_id,
             scope,
             scope_ids,
@@ -120,7 +155,7 @@ class LikeNotifier:
         registration.dirty = {target: owner for target, owner in registration.dirty.items() if owner not in dropped}
         logger.info(
             "%s - ws unsubscribe user=%s scope=%s ids=%s",
-            websocket_client_addr(registration.websocket),
+            _registration_addr(registration),
             registration.user_id,
             scope,
             scope_ids,
@@ -176,7 +211,7 @@ class LikeNotifier:
         except Exception:
             logger.exception(
                 "%s - ws snapshot failed user=%s",
-                websocket_client_addr(registration.websocket),
+                _registration_addr(registration),
                 registration.user_id,
             )
             self.disconnect(registration)
@@ -212,7 +247,7 @@ class LikeNotifier:
             return
         rows = [
             {
-                "clientAddr": websocket_client_addr(registration.websocket),
+                "clientAddr": _registration_addr(registration),
                 "userId": registration.user_id,
                 "subscriptions": sorted(f"{scope}:{scope_id}" for scope, scope_id in registration.subscriptions),
             }
@@ -262,7 +297,7 @@ class LikeNotifier:
             return
         logger.info(
             "%s - ws notify user=%s\n%s",
-            websocket_client_addr(registration.websocket),
+            _registration_addr(registration),
             registration.user_id,
             json.dumps(items, indent=2),
         )
@@ -271,7 +306,7 @@ class LikeNotifier:
         except Exception:
             logger.exception(
                 "%s - ws notify failed user=%s",
-                websocket_client_addr(registration.websocket),
+                _registration_addr(registration),
                 registration.user_id,
             )
             self.disconnect(registration)

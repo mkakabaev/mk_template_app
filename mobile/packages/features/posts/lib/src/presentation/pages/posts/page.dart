@@ -28,7 +28,8 @@ class _PostsPageState extends PageState<PostsPage, PostsPageBloc, PostsPageBlocS
   @override
   PostsPageBloc createBloc() => .new(
     host,
-    userId: widget.userId ?? getIt<GetMyUserUseCase>()()?.id,
+    userId: widget.userId,
+    getMyUser: getIt(),
     observePostsForUser: getIt(),
     reloadPostsForUser: getIt(),
     observeUser: getIt(),

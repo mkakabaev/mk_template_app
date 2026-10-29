@@ -31,7 +31,7 @@ class _PostsPageRiverpodState extends RiverpodPageState<PostsPageRiverpod> {
 
   @override
   Widget buildPage(BuildContext context) {
-    final userId = ref.watch(resolvedPostsUserIdProvider(widget.userId));
+    final (userId, itsMe) = ref.watch(resolvedPostsUserIdProvider(widget.userId));
     if (userId == null) {
       assert(false, 'userId is null');
       return const SizedBox.shrink();
@@ -39,7 +39,8 @@ class _PostsPageRiverpodState extends RiverpodPageState<PostsPageRiverpod> {
 
     final provider = postsForUserProvider(userId);
     ref.listen(provider, (_, next) {
-      if (next case AsyncData(value: ValueStateLoadFailed(:final error, value: final posts)) when posts != null) {
+      final (posts, error, _) = next.unpack();
+      if (error != null && posts != null) {
         host.showError(error);
       }
     });
@@ -63,7 +64,7 @@ class _PostsPageRiverpodState extends RiverpodPageState<PostsPageRiverpod> {
       userId: userId,
       child: Scaffold(
         appBar: ComparisonAppBar.riverpod(title: _PostsAppBarTitle(imageUrl: avatarUrl)),
-        body: _buildBody(context, asyncPosts, userId),
+        body: _buildBody(context, asyncPosts, userId, !itsMe),
       ),
     );
   }
@@ -84,13 +85,11 @@ class _PostsPageRiverpodState extends RiverpodPageState<PostsPageRiverpod> {
     _notifier(userId).openComments(post.id);
   }
 
-  bool _canLike(UserId userId, Post post) => post.userId != userId;
-
-  Widget _buildBody(BuildContext context, AsyncValue<ValueState<Posts>> asyncPosts, UserId userId) {
+  Widget _buildBody(BuildContext context, AsyncValue<ValueState<Posts>> asyncPosts, UserId userId, bool canLike) {
     final (posts, error, _) = asyncPosts.unpack();
 
     if (posts != null) {
-      return _buildPosts(context, posts, userId);
+      return _buildPosts(context, posts, userId, canLike);
     }
 
     if (error != null) {
@@ -100,7 +99,7 @@ class _PostsPageRiverpodState extends RiverpodPageState<PostsPageRiverpod> {
     return const LoadingPlate();
   }
 
-  Widget _buildPosts(BuildContext _, Posts posts, UserId userId) {
+  Widget _buildPosts(BuildContext _, Posts posts, UserId userId, bool canLike) {
     return RefreshIndicator(
       strokeWidth: 4.0,
       onRefresh: () => _reload(userId),
@@ -115,7 +114,7 @@ class _PostsPageRiverpodState extends RiverpodPageState<PostsPageRiverpod> {
               return PostTile(
                 post: item,
                 onTap: () => _openComments(userId, item),
-                onLike: _canLike(userId, item) ? () => unawaited(_toggleLike(userId, item)) : null,
+                onLike: canLike ? () => unawaited(_toggleLike(userId, item)) : null,
               );
             },
           ),

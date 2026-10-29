@@ -8,6 +8,7 @@ environment:
 workspace:
   - app
   - packages/analysis_options
+  - packages/app_runtime
   - packages/app_storage
   - packages/backend_client
   - packages/core

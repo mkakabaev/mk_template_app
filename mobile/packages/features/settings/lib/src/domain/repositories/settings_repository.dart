@@ -6,8 +6,6 @@ import '../entities/app_theme_mode.dart';
 abstract interface class SettingsRepository {
   ValueStream<AppSettings> get settings;
 
-  Future<void> initialize();
-
   void setThemeMode(AppThemeMode mode);
 
   void setDeviceTag(String tag);

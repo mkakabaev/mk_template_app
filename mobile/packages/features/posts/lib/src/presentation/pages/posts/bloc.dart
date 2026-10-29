@@ -20,21 +20,28 @@ final class PostsPageBlocState extends Equatable {
   final ValueState<Posts> posts;
   final String? avatarUrl;
   final UserId? userId;
+  final bool areMyPosts;
 
-  const PostsPageBlocState({required this.posts, required this.avatarUrl, required this.userId});
+  const PostsPageBlocState({
+    required this.posts,
+    required this.avatarUrl,
+    required this.userId,
+    required this.areMyPosts,
+  });
 
   PostsPageBlocState copyWith({ValueState<Posts>? posts, CWValue<String>? avatarUrl}) {
     return PostsPageBlocState(
       posts: posts ?? this.posts,
       avatarUrl: CWValue.resolve(avatarUrl, this.avatarUrl),
       userId: userId,
+      areMyPosts: areMyPosts,
     );
   }
 
-  bool canLike(Post post) => userId != null && post.userId != userId;
+  bool canLike(Post post) => !areMyPosts && post.userId == userId;
 
   @override
-  List<Object?> get props => [posts, avatarUrl, userId];
+  List<Object?> get props => [posts, avatarUrl, userId, areMyPosts];
 }
 
 class PostsPageBloc extends PageBloc<PostsPageBlocState> {
@@ -47,14 +54,22 @@ class PostsPageBloc extends PageBloc<PostsPageBlocState> {
   factory PostsPageBloc(
     PageHost pageHost, {
     required UserId? userId,
+    required GetMyUserUseCase getMyUser,
     required ObservePostsForUserUseCase observePostsForUser,
     required ReloadPostsForUserUseCase reloadPostsForUser,
     required ObserveUserUseCase observeUser,
     required TogglePostLikeUseCase togglePostLike,
     required OpenPostComments openPostComments,
   }) {
+    final myUserId = getMyUser()?.id;
+    final resolvedUserId = userId ?? myUserId;
     return PostsPageBloc._(
-      PostsPageBlocState(posts: const ValueState.empty(), avatarUrl: null, userId: userId),
+      PostsPageBlocState(
+        posts: const ValueState.empty(),
+        avatarUrl: null,
+        userId: resolvedUserId,
+        areMyPosts: myUserId != null && resolvedUserId == myUserId,
+      ),
       pageHost,
       observePostsForUser,
       reloadPostsForUser,

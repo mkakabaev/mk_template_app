@@ -41,7 +41,8 @@ class _PostCommentsPageRiverpodState extends RiverpodPageState<PostCommentsPageR
     final provider = _provider;
 
     ref.listen(provider, (_, next) {
-      if (next case AsyncData(value: ValueStateLoadFailed(:final error, value: final comments)) when comments != null) {
+      final (comments, error, _) = next.unpack();
+      if (error != null && comments != null) {
         host.showError(error);
       }
     });

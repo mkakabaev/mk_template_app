@@ -13,8 +13,9 @@ part of 'provider.dart';
 final resolvedPostsUserIdProvider = ResolvedPostsUserIdFamily._();
 
 final class ResolvedPostsUserIdProvider
-    extends $FunctionalProvider<UserId?, UserId?, UserId?>
-    with $Provider<UserId?> {
+    extends
+        $FunctionalProvider<(UserId?, bool), (UserId?, bool), (UserId?, bool)>
+    with $Provider<(UserId?, bool)> {
   ResolvedPostsUserIdProvider._({
     required ResolvedPostsUserIdFamily super.from,
     required UserId? super.argument,
@@ -38,20 +39,20 @@ final class ResolvedPostsUserIdProvider
 
   @$internal
   @override
-  $ProviderElement<UserId?> $createElement($ProviderPointer pointer) =>
+  $ProviderElement<(UserId?, bool)> $createElement($ProviderPointer pointer) =>
       $ProviderElement(pointer);
 
   @override
-  UserId? create(Ref ref) {
+  (UserId?, bool) create(Ref ref) {
     final argument = this.argument as UserId?;
     return resolvedPostsUserId(ref, argument);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(UserId? value) {
+  Override overrideWithValue((UserId?, bool) value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<UserId?>(value),
+      providerOverride: $SyncValueProvider<(UserId?, bool)>(value),
     );
   }
 
@@ -67,10 +68,10 @@ final class ResolvedPostsUserIdProvider
 }
 
 String _$resolvedPostsUserIdHash() =>
-    r'6e47d49d8941da15ff6c0dc372b67d12f3931e07';
+    r'a9a58a10d3d0d8d16fa31f011c9202707eb745a5';
 
 final class ResolvedPostsUserIdFamily extends $Family
-    with $FunctionalFamilyOverride<UserId?, UserId?> {
+    with $FunctionalFamilyOverride<(UserId?, bool), UserId?> {
   ResolvedPostsUserIdFamily._()
     : super(
         retry: null,

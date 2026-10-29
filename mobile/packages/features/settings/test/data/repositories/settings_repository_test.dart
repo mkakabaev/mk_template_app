@@ -20,28 +20,23 @@ void main() {
     deviceTag = ClientDeviceTag();
   });
 
-  SettingsRepositoryImpl buildRepository() => SettingsRepositoryImpl(storage, deviceTag);
+  Future<SettingsRepositoryImpl> buildRepository() => SettingsRepositoryImpl.create(storage, deviceTag);
 
   test('defaults to system when no preference is stored', () async {
-    final repository = buildRepository();
-
-    await repository.initialize();
+    final repository = await buildRepository();
 
     expect(repository.settings.value, const AppSettings());
   });
 
   test('loads a stored theme mode', () async {
     await storage.setString(storedKey, AppThemeMode.dark.name);
-    final repository = buildRepository();
-
-    await repository.initialize();
+    final repository = await buildRepository();
 
     expect(repository.settings.value.themeMode, AppThemeMode.dark);
   });
 
   test('persists and emits a changed theme mode', () async {
-    final repository = buildRepository();
-    await repository.initialize();
+    final repository = await buildRepository();
 
     repository.setThemeMode(AppThemeMode.light);
     await repository.settings.firstWhere((settings) => settings.themeMode == AppThemeMode.light);
@@ -53,8 +48,7 @@ void main() {
   test('serializes rapid theme mode changes', () async {
     final provider = _ControlledStorageProvider();
     storage = PreferencesStorage(provider: provider);
-    final repository = buildRepository();
-    await repository.initialize();
+    final repository = await buildRepository();
 
     final lightApplied = repository.settings.firstWhere((settings) => settings.themeMode == AppThemeMode.light);
     final darkApplied = repository.settings.firstWhere((settings) => settings.themeMode == AppThemeMode.dark);
@@ -88,9 +82,7 @@ void main() {
   });
 
   test('defaults to an empty device tag', () async {
-    final repository = buildRepository();
-
-    await repository.initialize();
+    final repository = await buildRepository();
 
     expect(repository.settings.value.deviceTag, '');
     expect(deviceTag.value, '');
@@ -98,17 +90,14 @@ void main() {
 
   test('loads a stored device tag', () async {
     await storage.setString(deviceTagKey, 'kitchen');
-    final repository = buildRepository();
-
-    await repository.initialize();
+    final repository = await buildRepository();
 
     expect(repository.settings.value.deviceTag, 'kitchen');
     expect(deviceTag.value, 'kitchen');
   });
 
   test('persists a normalized device tag', () async {
-    final repository = buildRepository();
-    await repository.initialize();
+    final repository = await buildRepository();
 
     repository.setDeviceTag('  kitchen\nphone  ');
     await repository.settings.firstWhere((settings) => settings.deviceTag == 'kitchenphone');
@@ -119,8 +108,7 @@ void main() {
   });
 
   test('caps a device tag at 64 characters', () async {
-    final repository = buildRepository();
-    await repository.initialize();
+    final repository = await buildRepository();
 
     repository.setDeviceTag('a' * 80);
     await repository.settings.firstWhere((settings) => settings.deviceTag == 'a' * 64);
@@ -131,9 +119,7 @@ void main() {
 
   test('falls back to system for an invalid stored value', () async {
     await storage.setString(storedKey, 'sepia');
-    final repository = buildRepository();
-
-    await repository.initialize();
+    final repository = await buildRepository();
 
     expect(repository.settings.value, const AppSettings());
   });

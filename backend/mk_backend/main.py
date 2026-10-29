@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 from collections.abc import AsyncIterator
 
@@ -16,6 +17,8 @@ from mk_backend.routers import auth, comments, posts, realtime, users
 from mk_backend.seed import seed_if_empty
 from mk_backend.security import ApiError
 
+_WS_EXPIRY_SWEEP_SECONDS = 60.0
+
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings()
@@ -23,7 +26,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     factory = session_factory(engine)
 
     @asynccontextmanager
-    async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         Base.metadata.create_all(bind=engine)
         ensure_post_created_at(engine)
         db = factory()
@@ -35,8 +38,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             raise
         finally:
             db.close()
-        yield
-        engine.dispose()
+
+        async def sweep_expired_sockets() -> None:
+            notifier: LikeNotifier = app.state.like_notifier
+            while True:
+                await asyncio.sleep(_WS_EXPIRY_SWEEP_SECONDS)
+                await notifier.close_expired()
+
+        sweep_task = asyncio.create_task(sweep_expired_sockets())
+        try:
+            yield
+        finally:
+            sweep_task.cancel()
+            try:
+                await sweep_task
+            except asyncio.CancelledError:
+                pass
+            engine.dispose()
 
     app = FastAPI(title="MK Template App API", lifespan=lifespan)
     app.state.settings = settings

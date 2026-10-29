@@ -25,6 +25,7 @@ class GraphqlRealtimeClient extends RealtimeClient {
   final _activeSubs = <_LikeScope, StreamSubscription<QueryResult<Object?>>>{};
 
   StreamSubscription<BackendCredentials?>? _credentialsSub;
+  StreamSubscription<void>? _appResumedSub;
   StreamSubscription<SocketConnectionState>? _connectionSub;
   WebSocketLink? _link;
   GraphQLClient? _client;
@@ -42,9 +43,18 @@ class GraphqlRealtimeClient extends RealtimeClient {
     required String realtimeUrlString,
     required BackendSession session,
     ClientDeviceTag? deviceTag,
+    Stream<void>? appResumed,
   }) : _realtimeUrlString = realtimeUrlString,
        _session = session,
        _deviceTag = deviceTag {
+    if (appResumed != null) {
+      _appResumedSub = appResumed.listen((_) {
+        if (_token == null) {
+          return;
+        }
+        unawaited(_open());
+      });
+    }
     _credentialsSub = _session.credentials.listen((credentials) {
       if (credentials != _session.credentials.value) {
         return;
@@ -85,6 +95,7 @@ class GraphqlRealtimeClient extends RealtimeClient {
     _token = null;
     _subscriptions.clear();
     _reconnectTimer?.cancel();
+    await _appResumedSub?.cancel();
     await _credentialsSub?.cancel();
     await _tearDownClient();
     await _events.close();

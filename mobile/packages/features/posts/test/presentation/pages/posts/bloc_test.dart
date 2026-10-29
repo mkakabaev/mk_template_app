@@ -30,6 +30,9 @@ void main() {
     final bloc = PostsPageBloc(
       host,
       userId: UserId.fromWire('1'),
+      getMyUser: FakeGetMyUserUseCase(
+        User(id: UserId.fromWire('1'), username: 'me', firstName: 'Me', lastName: 'User'),
+      ),
       observePostsForUser: FakeObservePostsForUserUseCase(posts),
       reloadPostsForUser: reload,
       observeUser: FakeObserveUserUseCase(users),

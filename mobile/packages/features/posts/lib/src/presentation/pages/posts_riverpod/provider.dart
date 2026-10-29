@@ -14,8 +14,11 @@ import '../../../navigation_ports.dart';
 part 'provider.g.dart';
 
 @riverpod
-UserId? resolvedPostsUserId(Ref _, UserId? userId) {
-  return userId ?? getIt<GetMyUserUseCase>()()?.id;
+(UserId?, bool itsMe) resolvedPostsUserId(Ref _, UserId? userId) {
+  final myUserId = getIt<GetMyUserUseCase>()()?.id;
+  final resolvedUserId = userId ?? myUserId;
+  final itsMe = myUserId != null && resolvedUserId == myUserId;
+  return (resolvedUserId, itsMe);
 }
 
 @riverpod

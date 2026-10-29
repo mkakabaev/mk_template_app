@@ -11,7 +11,7 @@ import 'package:ui/ui.dart';
 class App extends StatelessWidget {
   final _router = createAppRouter();
   final _settings = getIt<ObserveSettingsUseCase>()();
-  final _config = getIt<AppConfig>();
+  final AppConfig _config = getIt();
 
   App({super.key});
 

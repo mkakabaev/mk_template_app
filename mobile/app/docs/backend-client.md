@@ -33,7 +33,7 @@ HTTP and realtime under `packages/backend_client/`. Repositories depend on `ApiC
 
 ## Device tag
 
-Settings stores an optional device tag in preferences (`settings.device_tag`, empty by default) and writes the same value onto `ClientDeviceTag`. When it is non-empty, REST, GraphQL HTTP, and both socket upgrades send `X-Device-Tag`. The holder strips control characters, trims, and caps the tag at 64 characters. The backend appends it to client addresses in the access log and realtime logs (`127.0.0.1:55391 [kitchen]`). An empty tag leaves those lines unchanged. An open socket keeps the tag from its handshake until the next reconnect.
+Settings stores an optional device tag in preferences (`settings.device_tag`, empty by default) and writes the same value onto `ClientDeviceTag`. When it is non-empty, REST and GraphQL HTTP send `X-Device-Tag`; the `/ws` client sends `deviceTag` on the `auth` frame (GraphQL socket may still send the header when the platform allows). The holder strips control characters, trims, and caps the tag at 64 characters. The backend appends it to client addresses in the access log and realtime logs (`127.0.0.1:55391 [kitchen]`). An empty tag leaves those lines unchanged.
 
 ## Session
 
@@ -64,20 +64,28 @@ Sockets call the same `refreshSession` only for an auth rejection (WebSocket clo
 
 ## Realtime
 
-`subscribeUserPosts` / `subscribePostComments` (and the matching unsubscribe) keep a set of scopes. `likeChanges` emits `LikeEventDto`. Both clients listen to `credentials`. A null value (sign-out) clears that set, cancels the reconnect timer, and closes the socket. The same access token while the socket is already up is ignored. Any other credentials value opens.
+`subscribeUserPosts` / `subscribePostComments` (and the matching unsubscribe) keep a set of scopes. `likeChanges` emits `LikeEventDto`. Both clients listen to `credentials`. A null value (sign-out) clears that set, cancels reconnect, and closes the socket.
 
-While the socket is down, subscribe and unsubscribe only edit the set. The next successful open replays it. A generation counter drops work from a socket that sign-out, dispose, or a newer open already replaced. Reconnect and auth-retry both wait 1 second.
+While the socket is down, subscribe and unsubscribe only edit the set. The next successful open replays it. A generation counter drops work from a socket that sign-out, dispose, or a newer open already replaced.
+
+Both socket clients take an optional `appResumed` stream (wired from `AppRuntime.resumed` in app DI). Production realtime URLs should be `wss://` (`ws://` is for local only).
 
 ### WebSocket (`/ws`)
 
-The upgrade sends `Authorization: Bearer <access token>`. There is no auth message after connect. The server reads that header: a missing or invalid token is accepted and then closed with `1008`. The close reason is the API error code (`NOT_AUTHENTICATED`, `TOKEN_EXPIRED`, `INVALID_TOKEN`). Closing before accept is only a failed HTTP upgrade and looks like a drop.
+Browser-safe: the upgrade has **no** `Authorization` header (`WebSocketChannel.connect`). After accept, the client sends `{ "type": "auth", "authorization": "Bearer <access>", "deviceTag": "<optional>" }`. The server replies `{ "type": "auth.ok" }` or closes with **`4001`** and reason `NOT_AUTHENTICATED` | `TOKEN_EXPIRED` | `INVALID_TOKEN`. The server stores `user_id` + `expires_at` (JWT `exp`); a 60s sweeper closes expired sockets with `4001` / `TOKEN_EXPIRED`. Later `auth` on the same socket refreshes `expires_at` (same user) without subscribe replay.
 
-Client messages are `likes.subscribe` and `likes.unsubscribe` (`scope` plus `userIds` or `postIds`, one message per scope on replay). The server sends `likes.updated` with `items`.
+Client messages after auth: `likes.subscribe` / `likes.unsubscribe` (`scope` plus `userIds` or `postIds`). The server sends `likes.updated` with `items`.
 
-| How the socket ended                                                        | Next step                                                                                                                                                                                                                              |
-| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ready` throws, stream error, send failure, or any close other than `1008`  | Open again with the current access token. No refresh                                                                                                                                                                                   |
-| Close `1008`, during the handshake after `ready` or after the socket was up | `refreshSession`. Success opens from the credentials listener with the new token. Offline, network, or other: retry the refresh, still no socket on the old token. A refused refresh signs out; null credentials leave the socket down |
+`WebSocketConnectionLifecycle` owns reconnect backoff (exponential + jitter, cap 30s) and debounced resume. Resume always reopens while a session exists — a ready flag does not mean the TCP path is still live after background / network flaps.
+
+| Credentials / socket event | Next step |
+| --- | --- |
+| Same `userId`, new access token, socket ready | In-place `auth` (no reconnect, no subscribe replay) |
+| New `userId`, or not ready | Full open → `auth` → replay |
+| Close `4001` + `TOKEN_EXPIRED` / `INVALID_TOKEN` (or empty reason) | `refreshSession`; success opens via credentials; network/other retries refresh with backoff; refused refresh signs out |
+| Close `4001` + `NOT_AUTHENTICATED` | Reconnect with current token (backoff) — server auth-wait timeout, not a bad token |
+| Other drop / `ready` / connect failure | Reconnect with current token (backoff) |
+| `appResumed` while token set | Debounced full open → `auth` → replay (even if previously ready) |
 
 ### GraphQL
 
@@ -104,5 +112,6 @@ Under `packages/backend_client/test/`:
 | Test | What it covers |
 | --- | --- |
 | `backend_session_test.dart` | One refused refresh signs out once; a late refresh does not restore sign-out or overwrite a newer sign-in |
-| `realtime/realtime_client_test.dart` | `/ws` auth rejection refreshes and replays; a drop reconnects without refresh; a `1008` retries refresh while the network is down |
+| `realtime/realtime_client_test.dart` | `/ws` `auth` + `4001` refresh/replay; `NOT_AUTHENTICATED` reconnects without refresh; in-place re-auth; drop reconnects; resume no-op |
+| `realtime/websocket_connection_lifecycle_test.dart` | Backoff, resume debounce, no-op without session |
 | `realtime/graphql_realtime_client_test.dart` | Same for the GraphQL socket |

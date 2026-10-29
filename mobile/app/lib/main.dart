@@ -10,28 +10,27 @@ import 'package:app/di/injectable.dart';
 import 'package:app/features/app/app.dart';
 import 'package:app/navigation/deep_links.dart';
 import 'package:core/core.dart';
-import 'package:settings/settings.dart';
 
 import 'app.dart';
-import 'app_runtime.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  _setupLogsErrorsAndAnalytics();
+
   await configureDependencies();
-
-  LoggerObject.outputs = [const DeveloperLogOutput()];
-  _installErrorLogging();
-  Analytics.providers = [const LoggingAnalyticsProvider()];
-
-  await getIt<InitializeSettingsUseCase>()();
-  await getIt<AppRuntime>().initialize();
 
   unawaited(getIt<DeepLinks>().start());
 
   getIt<StartAppBootstrapUseCase>()();
 
   runApp(ProviderScope(child: App()));
+}
+
+void _setupLogsErrorsAndAnalytics() {
+  LoggerObject.outputs = [const DeveloperLogOutput()];
+  _installErrorLogging();
+  Analytics.providers = [const LoggingAnalyticsProvider()];
 }
 
 void _installErrorLogging() {

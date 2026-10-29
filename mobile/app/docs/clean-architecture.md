@@ -26,6 +26,7 @@ mobile/
     backend_client/             # ApiClient, realtime, wire DTOs
     local_store/                # LocalStore facade
     app_storage/                # Secure + preferences key-value storage
+    app_runtime/                # Process host facts + signals (paths, resume)
     features/                   # one package per product feature
       auth/ users/ posts/ comments/ settings/ reachability/
     analysis_options/ image_processor/ platform_monitor/
@@ -44,6 +45,7 @@ Nothing depends on `app`. Feature packages do not import each other’s pages or
 | `packages/backend_client/` | HTTP, sockets, wire DTOs and primitives — not domain entities. Test helpers: `package:backend_client/testing.dart` |
 | `packages/local_store/` | Local persistence facade used by feature data. Test helpers: `package:local_store/testing.dart` |
 | `packages/app_storage/` | Secure + preferences key-value storage facades |
+| `packages/app_runtime/` | Process host facts and signals (documents path, app resume). Distinct from build-time `AppConfig` |
 | `lib/navigation/` | GoRouter composition: `createAppRouter`, route classes, auth gate, deep links (stays in app) |
 | `lib/di/` | GetIt + injectable. Composition root; loads feature `di/` modules and registers kits / navigation ports |
 | `packages/core/` | Dart kernel: `Result`, `AppError`, `ValueState`, `Worker`. No Flutter |
