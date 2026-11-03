@@ -9,7 +9,7 @@ class BadRoutePageRoute extends AppRoute {
     : super(
         name: 'BadRoutePageRoute',
         path: '/404',
-        builder: (_, state) => BadRoutePage(uri: RouteExtra.from(state.extra)?.data as Uri? ?? state.uri),
+        builder: (_, state) => BadRoutePage(uri: AppRouteExtra.from(state.extra)?.data as Uri? ?? state.uri),
       );
 
   void go({required Uri uri}) => performGo(data: uri);

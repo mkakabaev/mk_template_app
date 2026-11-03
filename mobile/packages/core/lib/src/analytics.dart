@@ -1,5 +1,7 @@
 import 'dart:developer' as developer;
 
+import 'package:meta/meta.dart';
+
 /// A destination for events produced by [Analytics].
 abstract interface class AnalyticsProvider {
   void track(String name, {Map<String, Object?> properties});
@@ -12,45 +14,51 @@ abstract interface class AnalyticsProvider {
 }
 
 /// Static fan-out analytics API with ambient [context] merged into [track].
-final class Analytics {
-  Analytics._();
+abstract final class Analytics {
+  static final _providers = <AnalyticsProvider>[];
 
-  /// Destinations that every call fans out to. Empty until the app attaches providers.
-  // ignore: avoid-global-state
-  static List<AnalyticsProvider> providers = [];
+  static void addProvider(AnalyticsProvider provider) => _providers.add(provider);
 
   /// Ambient context merged into every [track] (call-site keys win).
   /// Updated by [screen]; cleared by [reset].
-  // ignore: avoid-global-state
-  static Map<String, Object?> context = {};
+  static Map<String, Object?> _context = {};
 
   static void track(String name, {Map<String, Object?> properties = const {}}) {
-    final merged = {...context, ...properties};
-    for (final provider in providers) {
+    final merged = {..._context, ...properties};
+    for (final provider in _providers) {
       provider.track(name, properties: merged);
     }
   }
 
   static void identify(String userId, {Map<String, Object?> traits = const {}}) {
-    for (final provider in providers) {
+    for (final provider in _providers) {
       provider.identify(userId, traits: traits);
     }
   }
 
   /// Sets ambient [context] to `{screen: name, ...properties}`, then fans out.
   static void screen(String name, {Map<String, Object?> properties = const {}}) {
-    context = {'screen': name, ...properties};
-    for (final provider in providers) {
+    _context = {'screen': name, ...properties};
+    for (final provider in _providers) {
       provider.screen(name, properties: properties);
     }
   }
 
   static void reset() {
-    context = {};
-    for (final provider in providers) {
+    _context = {};
+    for (final provider in _providers) {
       provider.reset();
     }
   }
+}
+
+@visibleForTesting
+extension AnalyticsTesting on Analytics {
+  static List<AnalyticsProvider> get providers => Analytics._providers;
+  static set providers(List<AnalyticsProvider> value) => Analytics._providers..clear()..addAll(value);
+
+  static Map<String, Object?> get context => Analytics._context;
+  static set context(Map<String, Object?> value) => Analytics._context = value;
 }
 
 /// Logs analytics calls via [developer.log].

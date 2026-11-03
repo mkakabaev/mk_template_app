@@ -63,7 +63,7 @@ class _ImageCacheManager extends CacheManager {
   }
 }
 
-class _HttpFileService extends HttpFileService with LoggerObject {
+class _HttpFileService extends HttpFileService with Loggable {
   static const minPauseSeconds = 1;
   static const maxPauseSeconds = 10;
   static const maxAttempts = 5;

@@ -3,6 +3,7 @@ import 'dart:isolate';
 import 'dart:math';
 
 import 'logging.dart';
+import 'tags.dart';
 
 /// A message handled on a [Worker] isolate.
 ///
@@ -19,14 +20,10 @@ abstract class WorkerRequest<M extends Object?, R extends Object?> {
   Future<R> handler();
 }
 
-/// Runs [WorkerRequest]s on one background isolate.
+/// Runs [WorkerRequest]s on a background isolate.
 ///
-/// The request is the message, so it and every field it closes over must be
-/// sendable. Handlers share that isolate's event loop: synchronous work in
-/// [WorkerRequest.handler] does not run on extra cores.
-///
-/// [close] cancels in-flight work and kills the isolate.
-class Worker {
+/// The request is the message, so it and every field it closes over must be sendable.
+class Worker with Loggable {
   static Future<Worker> spawn({required String name}) async {
     final worker = Worker._(name);
     await worker._ensureStarted();
@@ -42,7 +39,10 @@ class Worker {
   int get activeRequests => _spawn?.activeRequests ?? 0;
   int get maxActiveRequests => _spawn?.maxActiveRequests ?? 0;
 
-  Worker._(this._name);
+  @override
+  final Tags logTags;
+
+  Worker._(this._name) : logTags = Tags(_name);
 
   void close() {
     if (_isClosed) {
@@ -267,7 +267,7 @@ final class _WorkerSpawn {
     _commands = null;
 
     if (logMessage != null) {
-      AppLog.error(error.error, error.stackTrace, message: '$_name isolate: $logMessage');
+      AppLog.error(error.error, error.stackTrace, message: logMessage);
     }
 
     _closeQuietly(_responsesPort);
@@ -311,7 +311,7 @@ final class _WorkerSpawn {
           }
         default:
           final error = StateError('Unexpected worker message: $message');
-          AppLog.error(error, StackTrace.current, message: '$_name isolate');
+          AppLog.error(error, StackTrace.current, message: error.message);
       }
     });
   }

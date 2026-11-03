@@ -1,7 +1,6 @@
 #!/bin/zsh
-
 # cSpell: ignore artboards
-# set -x
+
 set -e
 source "${0:A:h:h:h}/scripts/script_lib.zsh"
 

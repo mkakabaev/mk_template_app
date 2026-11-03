@@ -15,7 +15,7 @@ import 'retrofit/retrofit_workers.dart';
 
 const _delayZoneKey = #apiClientDelayMilliseconds;
 
-class RestApiClient extends ApiClient with LoggerObject {
+class RestApiClient extends ApiClient with Loggable {
   late final RestRetrofitClient _client;
   final ClientDeviceTag? _deviceTag;
   final _dio = Dio();
@@ -89,7 +89,7 @@ class RestApiClient extends ApiClient with LoggerObject {
   FutureResult<SignInResponseDto> refreshCredentials(String refreshToken) =>
       _attempt('refreshCredentials', (rest) => rest.refresh(.new(refreshToken: refreshToken)), null);
 
-  Object? _parseDioException(DioException e) {
+  AppError? _parseDioException(DioException e) {
     final DioException(:response, error: underlyingError, message: dioErrorMessage, type: dioErrorType) = e;
 
     if (underlyingError is AppError) {

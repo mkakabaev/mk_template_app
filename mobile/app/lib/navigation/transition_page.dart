@@ -10,9 +10,9 @@ import 'package:ui/ui.dart' show NavPresentation, NavTransition;
 import 'route_extra.dart';
 
 class NavTransitionPage<T> extends Page<T> {
-  /// Builds a page using [routePresentation] defaults, overridden by [RouteExtra] on [state.extra].
+  /// Builds a page using [routePresentation] defaults, overridden by [AppRouteExtra] on [state.extra].
   factory NavTransitionPage(GoRouterState state, Widget child, NavPresentation routePresentation) {
-    final extra = RouteExtra.from(state.extra);
+    final extra = AppRouteExtra.from(state.extra);
     final effectivePresentation = routePresentation.copyWith(
       transition: extra?.transition,
       fullscreenDialog: extra?.fullscreenDialog,

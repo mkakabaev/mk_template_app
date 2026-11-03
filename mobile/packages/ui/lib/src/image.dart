@@ -124,3 +124,21 @@ class _Error extends StatelessWidget {
     return Semantics(label: label, child: icon);
   }
 }
+
+/// Exposes the app image [BaseCacheManager] to descendant widgets.
+class ImageCacheScope extends InheritedWidget {
+  static BaseCacheManager of(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<ImageCacheScope>();
+    if (scope == null) {
+      throw FlutterError('ImageCacheScope.of() called with no ImageCacheScope ancestor.');
+    }
+    return scope.cacheManager;
+  }
+
+  final BaseCacheManager cacheManager;
+
+  const ImageCacheScope({super.key, required this.cacheManager, required super.child});
+
+  @override
+  bool updateShouldNotify(ImageCacheScope oldWidget) => cacheManager != oldWidget.cacheManager;
+}

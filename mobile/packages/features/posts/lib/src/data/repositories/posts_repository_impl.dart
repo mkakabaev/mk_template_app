@@ -14,7 +14,7 @@ import '../../domain/entities/posts.dart';
 import '../../domain/repositories/posts_repository.dart';
 
 @LazySingleton(as: PostsRepository)
-class PostsRepositoryImpl with LoggerObject implements PostsRepository {
+class PostsRepositoryImpl with Loggable implements PostsRepository {
   final _disposeBag = DisposeBag();
   final ApiClient _apiClient;
   final LocalStore _localStore;

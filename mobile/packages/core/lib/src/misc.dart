@@ -16,7 +16,7 @@ extension AppEnumByName<T extends Enum> on Iterable<T> {
 }
 
 /// Simple elapsed-time logger. Starts on construction; call [stop] once.
-class AppStopwatch with LoggerObject {
+class AppStopwatch with Loggable {
   final _sw = Stopwatch()..start();
 
   AppStopwatch({required Tags parentTags}) : logTags = parentTags + '⏱️';

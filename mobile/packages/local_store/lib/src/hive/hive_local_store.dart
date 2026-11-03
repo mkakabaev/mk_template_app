@@ -12,7 +12,7 @@ import 'package:local_store/src/local_store.dart';
 import 'hive_adapters.dart';
 import 'hive_registrar.g.dart';
 
-class HiveLocalStore with LoggerObject implements LocalStore {
+class HiveLocalStore with Loggable implements LocalStore {
   static var _hiveInitialized = false;
 
   final String? _documentsDirectoryPath;
@@ -256,7 +256,7 @@ final class _FlutterIsolateNameServer implements IsolateNameServer {
   bool removePortNameMapping(String name) => ui.IsolateNameServer.removePortNameMapping(name);
 }
 
-class _Box<T> with LoggerObject {
+class _Box<T> with Loggable {
   IsolatedBox<T>? _value;
   final String name;
 

@@ -6,17 +6,17 @@ void main() {
   late List<LogOutput> previousOutputs;
 
   setUp(() {
-    previousOutputs = LoggerObject.outputs;
+    previousOutputs = AppLogTesting.outputs;
   });
 
   tearDown(() {
-    LoggerObject.outputs = previousOutputs;
+    AppLogTesting.outputs = previousOutputs;
   });
 
   test('writes the formatted line and error to every attached output', () {
     final first = _RecordingOutput();
     final second = _RecordingOutput();
-    LoggerObject.outputs = [first, second];
+    AppLogTesting.outputs = [first, second];
 
     final error = AppError('boom');
     const _Subject().log('hello', error: error);
@@ -31,7 +31,7 @@ void main() {
 
   test('forwards the stack trace', () {
     final output = _RecordingOutput();
-    LoggerObject.outputs = [output];
+    AppLogTesting.outputs = [output];
 
     final error = StateError('boom');
     final stack = StackTrace.current;
@@ -43,7 +43,7 @@ void main() {
 
   test('AppLog.error writes the error and stack through attached outputs', () {
     final output = _RecordingOutput();
-    LoggerObject.outputs = [output];
+    AppLogTesting.outputs = [output];
 
     final error = StateError('boom');
     final stack = StackTrace.current;
@@ -56,7 +56,7 @@ void main() {
 
   test('LogLevel.errors skips messages without an error', () {
     final output = _RecordingOutput();
-    LoggerObject.outputs = [output];
+    AppLogTesting.outputs = [output];
 
     const subject = _Subject(logLevel: LogLevel.errors);
     subject.log('ignored');
@@ -68,7 +68,7 @@ void main() {
 
   test('LogLevel.nothing drops every message', () {
     final output = _RecordingOutput();
-    LoggerObject.outputs = [output];
+    AppLogTesting.outputs = [output];
 
     const subject = _Subject(logLevel: LogLevel.nothing);
     subject.log('ignored');
@@ -87,7 +87,7 @@ final class _RecordingOutput implements LogOutput {
   }
 }
 
-final class _Subject with LoggerObject {
+final class _Subject with Loggable {
   @override
   final LogLevel logLevel;
 

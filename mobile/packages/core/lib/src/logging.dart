@@ -1,10 +1,12 @@
 import 'dart:developer' as developer;
 
+import 'package:meta/meta.dart';
+
 import 'tags.dart';
 
 enum LogLevel { all, errors, nothing }
 
-/// A destination for messages produced by [LoggerObject].
+/// A destination for messages produced by [Loggable].
 abstract interface class LogOutput {
   void write(String message, {Object? error, StackTrace? stackTrace});
 }
@@ -21,10 +23,7 @@ final class DeveloperLogOutput implements LogOutput {
   }
 }
 
-mixin LoggerObject {
-  /// Destinations that every [LoggerObject] writes to. Empty until the app attaches outputs.
-  static List<LogOutput> outputs = []; // ignore: avoid-global-state
-
+mixin Loggable {
   LogLevel get logLevel => LogLevel.all;
 
   Tags get logTags;
@@ -53,27 +52,42 @@ mixin LoggerObject {
     if (tags.isNotEmpty) {
       buffer.write(' ');
       buffer.write(tags);
+      buffer.write(': ');
+    } else {
+      buffer.write(' ');
     }
 
-    buffer.write(' ');
     buffer.write(s);
     final message = buffer.toString();
-    for (final output in LoggerObject.outputs) {
+    for (final output in AppLog._outputs) {
       output.write(message, error: error, stackTrace: stackTrace);
     }
   }
 }
 
-final class _RootLogger with LoggerObject {
+final class _RootLogger with Loggable {
   @override
   Tags get logTags => const Tags('App');
 
   const _RootLogger();
 }
 
-/// Root logger for failures that have no owning [LoggerObject].
+/// Global logging entry points and destinations shared by every [Loggable].
 abstract final class AppLog {
-  static void error(Object error, StackTrace stackTrace, {String message = 'Uncaught'}) {
+  static final _outputs = <LogOutput>[];
+
+  static void addOutput(LogOutput output) => _outputs.add(output);
+
+  static void error(Object error, StackTrace stackTrace, {required String message}) {
     const _RootLogger().log(message, error: error, stackTrace: stackTrace);
   }
+}
+
+@visibleForTesting
+extension AppLogTesting on AppLog {
+  static List<LogOutput> get outputs => AppLog._outputs;
+
+  static set outputs(List<LogOutput> value) => AppLog._outputs
+    ..clear()
+    ..addAll(value);
 }
