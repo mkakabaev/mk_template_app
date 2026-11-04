@@ -16,7 +16,7 @@ import '../../domain/repositories/auth_repository.dart';
 import '../dtos/saved_credentials_dto.dart';
 
 @LazySingleton(as: AuthRepository)
-class AuthRepositoryImpl with LoggerObject, DescriptionProvider implements AuthRepository {
+class AuthRepositoryImpl with Loggable, DescriptionProvider implements AuthRepository {
   final ApiClient _apiClient;
   final BackendSession _backendSession;
   final SecureStorage _secureStorage;

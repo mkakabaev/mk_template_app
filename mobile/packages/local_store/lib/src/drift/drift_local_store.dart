@@ -6,7 +6,7 @@ import 'package:local_store/src/local_store.dart';
 
 import 'database.dart';
 
-class DriftLocalStore with LoggerObject implements LocalStore {
+class DriftLocalStore with Loggable implements LocalStore {
   final String? _documentsDirectoryPath;
   final LocalStoreDatabase _db;
 

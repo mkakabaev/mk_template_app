@@ -1,21 +1,21 @@
 import 'dart:convert';
 
-import 'package:ui/ui.dart' show NavPresentation, NavTransition;
+import 'package:ui/ui.dart' show NavTransition;
 
 /// GoRouter `state.extra` payload: optional presentation overrides + optional data.
 ///
 /// Null [transition] / [fullscreenDialog] mean "keep the route's [NavPresentation]".
-class RouteExtra {
+class AppRouteExtra {
   final NavTransition? transition;
   final bool? fullscreenDialog;
   final Object? data;
 
-  const RouteExtra({this.transition, this.fullscreenDialog, this.data});
+  const AppRouteExtra({this.transition, this.fullscreenDialog, this.data});
 
-  static RouteExtra? from(Object? extra) => extra is RouteExtra ? extra : null;
+  static AppRouteExtra? from(Object? extra) => extra is AppRouteExtra ? extra : null;
 }
 
-/// Stub codec so GoRouter does not warn about complex [RouteExtra] extras.
+/// Stub codec so GoRouter does not warn about complex [AppRouteExtra] extras.
 ///
 /// Serialization is a no-op; extras are in-memory only.
 final class RouteExtraCodec extends Codec<Object?, Object?> {

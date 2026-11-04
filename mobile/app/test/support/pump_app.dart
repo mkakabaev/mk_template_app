@@ -24,6 +24,7 @@ import 'package:app/navigation/routes/sign_up.dart';
 import 'package:app/navigation/routes/user_posts.dart';
 import 'package:app/navigation/routes/user_profile.dart';
 import 'package:app/navigation/routes/users.dart';
+import 'package:app/services/image_service/image_service.dart';
 import 'package:auth/auth.dart';
 import 'package:comments/comments.dart';
 import 'package:core/core.dart';
@@ -35,6 +36,7 @@ import 'package:users/users.dart';
 import 'fakes/auth_fakes.dart';
 import 'fakes/comments_fakes.dart';
 import 'fakes/deep_link_fakes.dart';
+import 'fakes/image_service_fakes.dart';
 import 'fakes/posts_fakes.dart';
 import 'fakes/settings_fakes.dart';
 import 'fakes/users_fakes.dart';
@@ -138,6 +140,7 @@ Future<AppTestHarness> registerAppTestDependencies({
 
   getIt
     ..registerSingleton<AppConfig>(testAppConfig)
+    ..registerSingleton<ImageService>(FakeImageService())
     ..registerSingleton<ObserveAuthSessionUseCase>(observeAuthSession)
     ..registerSingleton<WaitForAppBootstrapUseCase>(waitForBootstrap)
     ..registerSingleton<DeepLinkSource>(source)

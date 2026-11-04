@@ -9,16 +9,16 @@ void main() {
   late List<LogOutput> previousOutputs;
 
   setUp(() {
-    previousOutputs = LoggerObject.outputs;
+    previousOutputs = AppLogTesting.outputs;
   });
 
   tearDown(() {
-    LoggerObject.outputs = previousOutputs;
+    AppLogTesting.outputs = previousOutputs;
   });
 
   test('handler errors stay on the future and are not logged as isolate failures', () async {
     final output = _RecordingOutput();
-    LoggerObject.outputs = [output];
+    AppLogTesting.outputs = [output];
 
     final worker = await Worker.spawn(name: 'handler-errors');
     addTearDown(worker.close);
@@ -30,14 +30,14 @@ void main() {
 
   test('uncaught isolate errors fail in-flight work, are logged, and the worker restarts', () async {
     final output = _RecordingOutput();
-    LoggerObject.outputs = [output];
+    AppLogTesting.outputs = [output];
 
     final worker = await Worker.spawn(name: 'uncaught');
     addTearDown(worker.close);
 
     await expectLater(worker.process(_HangAndBoom()).timeout(const Duration(seconds: 5)), throwsA(isA<RemoteError>()));
     expect(output.messages, isNotEmpty);
-    expect(output.messages.single.$1, contains('uncaught isolate'));
+    expect(output.messages.single.$1, contains('unhandled error'));
     expect(output.messages.single.$2, isA<RemoteError>());
     expect(output.messages.single.$3, isNotNull);
 
@@ -46,7 +46,7 @@ void main() {
 
   test('close cancels in-flight work and rejects later work', () async {
     final output = _RecordingOutput();
-    LoggerObject.outputs = [output];
+    AppLogTesting.outputs = [output];
 
     final worker = await Worker.spawn(name: 'close-inflight');
     final pending = worker.process(_HangRequest());
@@ -159,7 +159,7 @@ void main() {
 
   test('an exception that cannot be sent comes back as a remote error', () async {
     final output = _RecordingOutput();
-    LoggerObject.outputs = [output];
+    AppLogTesting.outputs = [output];
 
     final worker = await Worker.spawn(name: 'unsendable-error');
     addTearDown(worker.close);
@@ -212,7 +212,7 @@ void main() {
 
   test('killing the isolate fails in-flight work, is logged, and the worker restarts', () async {
     final output = _RecordingOutput();
-    LoggerObject.outputs = [output];
+    AppLogTesting.outputs = [output];
 
     final worker = await Worker.spawn(name: 'killed');
     addTearDown(worker.close);
@@ -226,7 +226,7 @@ void main() {
     ]);
 
     await results;
-    expect(output.messages.single.$1, contains('killed isolate: unexpected exit'));
+    expect(output.messages.single.$1, contains('unexpected exit'));
     expect(output.messages.single.$2, isA<StateError>());
     expect(worker.activeRequests, 0);
 

@@ -9,6 +9,7 @@ resolution: workspace
 dependencies:
   async: ^2.13.0
   equatable: ^2.0.7
+  meta: ^1.19.0
   rxdart: ^0.28.0
 
 dev_dependencies:

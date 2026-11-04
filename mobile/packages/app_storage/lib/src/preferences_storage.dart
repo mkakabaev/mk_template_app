@@ -2,7 +2,7 @@ import 'package:mk_kit_storage/mk_kit_storage.dart';
 
 import 'package:core/core.dart';
 
-final class PreferencesStorage extends KeyValueStorage with LoggerObject {
+final class PreferencesStorage extends KeyValueStorage with Loggable {
   @override
   Tags get logTags => const Tags('PreferencesStorage');
 

@@ -10,7 +10,7 @@ import 'router.dart';
 import 'transition_page.dart';
 
 export 'package:ui/ui.dart' show NavPresentation, NavTransition;
-export 'route_extra.dart' show RouteExtra;
+export 'route_extra.dart' show AppRouteExtra;
 
 class AppRoute extends GoRoute {
   final NavPresentation presentation;
@@ -86,7 +86,7 @@ class AppRoute extends GoRoute {
     if (transition == null && fullscreenDialog == null && data == null) {
       return null;
     }
-    return RouteExtra(transition: transition, fullscreenDialog: fullscreenDialog, data: data);
+    return AppRouteExtra(transition: transition, fullscreenDialog: fullscreenDialog, data: data);
   }
 
   @protected

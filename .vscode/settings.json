@@ -1,0 +1,112 @@
+// cSpell: disable
+{
+    "python.defaultInterpreterPath": "${workspaceFolder}/backend/.venv/bin/python",
+    "python.terminal.activateEnvironment": true,
+    "python.analysis.extraPaths": [
+        "${workspaceFolder}/backend"
+    ],
+    "python.analysis.autoSearchPaths": true,
+    "python.analysis.diagnosticMode": "workspace",
+    "search.followSymlinks": false,
+    "search.exclude": {
+        "**/.venv": true,
+        "**/backend/.venv": true,
+        "**/mobile/**/build": true,
+        "**/.dart_tool": true,
+        "**/.github-runner": true,
+        "**/image_processor/third_party": true,
+    },
+    "files.exclude": {
+        "**/.idea": true,
+    },
+    "cSpell.words": [
+        "parameterless",
+        "codegen",
+        "closables",
+        "fvmrc",
+        "dedupe",
+        "pubspec",
+        "riverpod",
+        "venv",
+        "uvicorn",
+        "loggable"
+    ],
+    "cSpell.ignorePaths": [
+        "*apple-app-site-association*",
+        "*assetlinks.json*",
+        ".github/**/*.yml",
+        "**/*.g.dart"
+    ],
+    "dart.flutterTestAdditionalArgs": [
+        "--dart-define=RIVERPOD_PAGES=true"
+    ],
+    "dartimportsorter.sortOnSave": false,
+    "dartimportsorter.leaveEmptyLinesBetweenGroups": true,
+    "dartimportsorter.matchingRules": [
+        {
+            "label": "Dart",
+            "regex": "^dart:.*$",
+            "order": 1,
+            "regexFlags": [
+                "m"
+            ]
+        },
+        // {
+        //     "label": "Flutter",
+        //     "regex": "^package:(?:flutter|flutter_test|integration_test)/.*$",
+        //     "order": 10,
+        //     "regexFlags": [
+        //         "m"
+        //     ]
+        // },
+        {
+            "label": "Package imports that are NOT app/core",
+            "regex": "^package:(?!(?:app|l10n|ui|core|local_store|auth|backend_client|app_storage|posts|users|comments|reachability|settings)/).*$",
+            "order": 100,
+            "regexFlags": [
+                "m"
+            ]
+        },
+        {
+            "label": "Package imports that ARE app/core",
+            "regex": "^package:(?:app|l10n|ui|core|local_store|auth|backend_client|app_storage|posts|users|comments|reachability|settings)/.*$",
+            "order": 101,
+            "regexFlags": [
+                "m"
+            ]
+        },
+        {
+            "label": "Relative",
+            "regex": "^\\..*$",
+            "order": 1000,
+            "regexFlags": [
+                "m"
+            ]
+        }
+    ],
+    "commandOnAllFiles.commands": {
+        "Dart: Sort Imports": {
+            "command": "dartimportsorter.sortImports",
+            "includeFileExtensions": [
+                ".dart"
+            ],
+            "excludeFiles": [
+                {
+                    "regex": "/\\.fvm/"
+                },
+                {
+                    "regex": "/l10n/generated/"
+                },
+                {
+                    "regex": "injectable\\.(config|module)\\.dart$"
+                },
+                {
+                    "regex": "\\.graphql\\.dart$"
+                },
+                {
+                    "regex": "\\.g\\.dart$"
+                }
+            ]
+        }
+    }
+}

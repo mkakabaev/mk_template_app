@@ -2,14 +2,14 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_processor/image_processor.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/di/injectable.dart';
 import 'package:app/features/app/app.dart';
 import 'package:app/navigation/deep_links.dart';
 import 'package:core/core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_processor/image_processor.dart';
 
 import 'app.dart';
 
@@ -28,19 +28,19 @@ Future<void> main() async {
 }
 
 void _setupLogsErrorsAndAnalytics() {
-  LoggerObject.outputs = [const DeveloperLogOutput()];
+  AppLog.addOutput(const DeveloperLogOutput());
   _installErrorLogging();
-  Analytics.providers = [const LoggingAnalyticsProvider()];
+  Analytics.addProvider(const LoggingAnalyticsProvider());
 }
 
 void _installErrorLogging() {
   IsolateImageProcessor.onUnexpectedError = (error, stackTrace) {
-    AppLog.error(error, stackTrace, message: 'image_processor');
+    AppLog.error(error, stackTrace, message: '<image_processor> unexpected error');
   };
 
   final previousFlutterOnError = FlutterError.onError;
   FlutterError.onError = (details) {
-    AppLog.error(details.exception, details.stack ?? .current, message: 'Flutter framework error');
+    AppLog.error(details.exception, details.stack ?? StackTrace.current, message: 'Flutter framework error');
     if (previousFlutterOnError != null) {
       previousFlutterOnError(details);
     } else {
@@ -52,7 +52,7 @@ void _installErrorLogging() {
   // An earlier handler still runs; its return value decides the engine fallback.
   final previousPlatformOnError = PlatformDispatcher.instance.onError;
   PlatformDispatcher.instance.onError = (error, stack) {
-    AppLog.error(error, stack);
+    AppLog.error(error, stack, message: 'Uncaught error');
     if (previousPlatformOnError != null) {
       return previousPlatformOnError(error, stack);
     }

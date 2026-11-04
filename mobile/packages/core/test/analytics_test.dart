@@ -7,21 +7,21 @@ void main() {
   late Map<String, Object?> previousContext;
 
   setUp(() {
-    previousProviders = Analytics.providers;
-    previousContext = Analytics.context;
-    Analytics.providers = [];
-    Analytics.context = {};
+    previousProviders = AnalyticsTesting.providers;
+    previousContext = AnalyticsTesting.context;
+    AnalyticsTesting.providers = [];
+    AnalyticsTesting.context = {};
   });
 
   tearDown(() {
-    Analytics.providers = previousProviders;
-    Analytics.context = previousContext;
+    AnalyticsTesting.providers = previousProviders;
+    AnalyticsTesting.context = previousContext;
   });
 
   test('fans out track, identify, screen, and reset to every provider', () {
     final first = _RecordingProvider();
     final second = _RecordingProvider();
-    Analytics.providers = [first, second];
+    AnalyticsTesting.providers = [first, second];
 
     Analytics.track('clicked', properties: {'button': 'ok'});
     Analytics.identify('user-1', traits: {'plan': 'pro'});
@@ -47,10 +47,10 @@ void main() {
 
   test('screen sets ambient context merged into later track calls', () {
     final provider = _RecordingProvider();
-    Analytics.providers = [provider];
+    AnalyticsTesting.providers = [provider];
 
     Analytics.screen('PostsRoute', properties: {'path': '/posts', 'tab': 0});
-    expect(Analytics.context, equals({'screen': 'PostsRoute', 'path': '/posts', 'tab': 0}));
+    expect(AnalyticsTesting.context, equals({'screen': 'PostsRoute', 'path': '/posts', 'tab': 0}));
 
     Analytics.track('clicked', properties: {'button': 'ok'});
     expect(provider.tracks.single.$1, 'clicked');
@@ -59,7 +59,7 @@ void main() {
 
   test('track call-site properties win over ambient context', () {
     final provider = _RecordingProvider();
-    Analytics.providers = [provider];
+    AnalyticsTesting.providers = [provider];
 
     Analytics.screen('PostsRoute', properties: {'path': '/posts'});
     Analytics.track('clicked', properties: {'path': '/override'});
@@ -69,12 +69,12 @@ void main() {
 
   test('reset clears ambient context', () {
     final provider = _RecordingProvider();
-    Analytics.providers = [provider];
+    AnalyticsTesting.providers = [provider];
 
     Analytics.screen('PostsRoute', properties: {'path': '/posts'});
     Analytics.reset();
 
-    expect(Analytics.context, isEmpty);
+    expect(AnalyticsTesting.context, isEmpty);
     Analytics.track('after_reset');
     expect(provider.tracks.single.$1, 'after_reset');
     expect(provider.tracks.single.$2, isEmpty);

@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' as foundation;
 
 import 'package:core/core.dart';
+import 'package:dio/dio.dart';
 
 import '../../dtos/error_dto.dart';
 
@@ -62,19 +62,18 @@ class DioBackgroundTransformer extends SyncTransformer {
 // Just a sample of how to split tasks between workers.
 // We can use different workers for serialization and deserialization. More fine control can be
 // achieved by analyzing the message type.
-
-class _WorkerHolder with LoggerObject {
+class _WorkerHolder with Loggable {
   final Future<Worker> futureWorker;
   Worker? resolvedWorker;
 
-  _WorkerHolder(String name) : futureWorker = Worker.spawn(name: name), logTags = Tags(name);
-
   @override
   final Tags logTags;
+
+  _WorkerHolder(String name) : futureWorker = Worker.spawn(name: name), logTags = Tags(name);
 }
 
-final _decoderWorker = _WorkerHolder('RetrofitDecoderWorker');
-final _encoderWorker = _WorkerHolder('RetrofitEncoderWorker');
+final _decoderWorker = _WorkerHolder('API.Decoder');
+final _encoderWorker = _WorkerHolder('API.Encoder');
 
 ///
 /// Overridden compute() function to be used by Retrofit API calls. As of now this is the only way
@@ -94,7 +93,7 @@ Future<R> compute<M, R>(foundation.ComputeCallback<M, R> callback, M message) as
     final stopwatch = AppStopwatch(parentTags: _decoderWorker.logTags);
     final worker = _decoderWorker.resolvedWorker ??= await _decoderWorker.futureWorker;
     final result = await worker.process(_DeserializationRequest(data: message, wrapToDtoFactory: callback));
-    stopwatch.stop("RETROFIT DESERIALIZE: ${result.runtimeType}, max active requests: ${worker.maxActiveRequests}");
+    stopwatch.stop("${result.runtimeType} decoded, max active requests: ${worker.maxActiveRequests}");
     return result;
   }
 
@@ -103,7 +102,7 @@ Future<R> compute<M, R>(foundation.ComputeCallback<M, R> callback, M message) as
     final stopwatch = AppStopwatch(parentTags: _encoderWorker.logTags);
     final worker = _encoderWorker.resolvedWorker ??= await _encoderWorker.futureWorker;
     final result = await worker.process(_SerializeDtoRequest(data: message, dtoToWrapFactory: callback));
-    stopwatch.stop("RETROFIT SERIALIZE: ${message.runtimeType}, max active requests: ${worker.maxActiveRequests}");
+    stopwatch.stop("${message.runtimeType} encoded, max active requests: ${worker.maxActiveRequests}");
     return result;
   }
 }

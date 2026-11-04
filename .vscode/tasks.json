@@ -1,5 +1,4 @@
-// see icons and labels here: https://code.visualstudio.com/api/references/icons-in-labels
-// cSpell: ignore uvicorn
+// Available icons are here: https://code.visualstudio.com/api/references/icons-in-labels
 {
     "version": "2.0.0",
     "inputs": [
