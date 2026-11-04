@@ -23,7 +23,7 @@ void main() {
 
     for (final output in [first, second]) {
       expect(output.messages, hasLength(1));
-      expect(output.messages.single.$1, matches(r'^\[\d{2}:\d{2}:\d{2}\.\d{3}\] _LogSubject hello$'));
+      expect(output.messages.single.$1, matches(r'^\[\d{2}:\d{2}:\d{2}\.\d{3}\] _LogSubject: hello$'));
       expect(output.messages.single.$2, same(error));
       expect(output.messages.single.$3, isNull);
     }
@@ -49,7 +49,7 @@ void main() {
     final stack = StackTrace.current;
     AppLog.error(error, stack, message: 'Failed');
 
-    expect(output.messages.single.$1, contains('App Failed'));
+    expect(output.messages.single.$1, contains('App: Failed'));
     expect(output.messages.single.$2, same(error));
     expect(output.messages.single.$3, same(stack));
   });
