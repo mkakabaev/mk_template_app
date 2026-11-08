@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:core/core.dart';
 import 'package:settings/di/di.dart';
 import 'package:settings/settings.dart';
 import 'package:settings/settings_ui.dart';
+import 'package:ui/testing.dart';
 
 import '../../../support/fakes/settings_fakes.dart';
 import '../../../support/pump_page.dart';
@@ -33,7 +33,7 @@ void main() {
   });
 
   testWidgets('shows the current theme from the settings stream', (tester) async {
-    await pumpPage(tester, const ProviderScope(child: SettingsPageRiverpod()));
+    await pumpPage(tester, const TestProviderScope(child: SettingsPageRiverpod()));
     await tester.pump();
 
     expect(find.text('Appearance'), findsOneWidget);
@@ -53,7 +53,7 @@ void main() {
   });
 
   testWidgets('applies a selection immediately', (tester) async {
-    await pumpPage(tester, const ProviderScope(child: SettingsPageRiverpod()));
+    await pumpPage(tester, const TestProviderScope(child: SettingsPageRiverpod()));
     await tester.pump();
 
     await tester.tap(find.text('Dark'));

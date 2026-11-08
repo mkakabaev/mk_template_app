@@ -49,8 +49,7 @@ void main() {
     await sub.cancel();
   });
 
-  test('replace comments and clearUserData removes profile, posts and comments', () async {
-    await store.replaceUser(const LocalUserDto(id: '3', username: 'ada', firstName: 'Ada', lastName: 'Lovelace'));
+  test('replace comments for a post', () async {
     await store.replacePostsForUser('3', [
       const LocalPostDto(id: '10', userId: '3', title: 't', body: 'b', tags: [], commentsCount: 1),
     ]);
@@ -59,13 +58,28 @@ void main() {
     ]);
 
     expect(await store.getCommentsForPost('10'), hasLength(1));
-    expect(await store.getUser('3'), isNotNull);
+  });
 
-    await store.clearUserData('3');
+  test('clearAll drops every profile, post and comment', () async {
+    await store.replaceUser(const LocalUserDto(id: '3', username: 'ada', firstName: 'Ada', lastName: 'Lovelace'));
+    await store.replaceUser(const LocalUserDto(id: '9', username: 'grace', firstName: 'Grace', lastName: 'Hopper'));
+    await store.replacePostsForUser('3', [
+      const LocalPostDto(id: '10', userId: '3', title: 't', body: 'b', tags: [], commentsCount: 0, likedByMe: true),
+    ]);
+    await store.replacePostsForUser('9', [
+      const LocalPostDto(id: '11', userId: '9', title: 'u', body: 'v', tags: [], commentsCount: 1, likedByMe: true),
+    ]);
+    await store.replaceCommentsForPost('11', [
+      const LocalCommentDto(id: '5', postId: '11', userId: '3', body: 'c', username: 'ada', likedByMe: true),
+    ]);
+
+    await store.clearAll();
 
     expect(await store.getUser('3'), isNull);
+    expect(await store.getUser('9'), isNull);
     expect(await store.getPostsForUser('3'), isEmpty);
-    expect(await store.getCommentsForPost('10'), isEmpty);
+    expect(await store.getPostsForUser('9'), isEmpty);
+    expect(await store.getCommentsForPost('11'), isEmpty);
   });
 
   test('replaceUsers replaces the directory and drops stale rows', () async {

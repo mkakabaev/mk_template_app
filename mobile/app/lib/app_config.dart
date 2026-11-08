@@ -1,30 +1,40 @@
 import 'package:backend_client/backend_client.dart';
+import 'package:core/core.dart';
 import 'package:local_store/local_store.dart';
 import 'package:ui/ui.dart';
 
-enum Flavor { dev, stage, prod }
+enum Flavor {
+  dev,
+  stage,
+  prod;
+
+  /// Used when the build was started without `--flavor` (for example a plain `flutter run`).
+  static const Flavor fallback = .dev;
+
+  /// Resolves [name] (the `--flavor` value) to a [Flavor], or [fallback] when it is missing or unknown.
+  static Flavor fromName(String? name) => Flavor.values.byNameOrNull(name) ?? fallback;
+}
 
 class AppConfig implements RiverpodPagesGate {
   final Flavor flavor;
   final String title;
   final LocalStoreEngine localStoreEngine;
-  final bool riverpodPages;
+  final BackendClientConfig backendClient;
 
   @override
-  bool get enabled => riverpodPages;
-  final BackendClientConfig backendClient;
+  final bool shouldShowRiverpodPages;
 
   const AppConfig({
     required this.flavor,
     required this.title,
     required this.localStoreEngine,
-    required this.riverpodPages,
+    required this.shouldShowRiverpodPages,
     required this.backendClient,
   });
 
   factory AppConfig.fromFlavor(Flavor flavor) {
     const localStoreRaw = String.fromEnvironment('LOCAL_STORE', defaultValue: 'drift');
-    const riverpodPages = bool.fromEnvironment('RIVERPOD_PAGES');
+    const shouldShowRiverpodPages = bool.fromEnvironment('RIVERPOD_PAGES');
 
     final BackendClientConfig backendConfig;
     {
@@ -58,7 +68,7 @@ class AppConfig implements RiverpodPagesGate {
         .prod => 'MK Template App',
       },
       localStoreEngine: .values.byName(localStoreRaw),
-      riverpodPages: riverpodPages,
+      shouldShowRiverpodPages: shouldShowRiverpodPages,
       backendClient: backendConfig,
     );
   }
@@ -67,13 +77,13 @@ class AppConfig implements RiverpodPagesGate {
     Flavor? flavor,
     String? title,
     LocalStoreEngine? localStoreEngine,
-    bool? riverpodPages,
+    bool? shouldShowRiverpodPages,
     BackendClientConfig? backendClient,
   }) => AppConfig(
     flavor: flavor ?? this.flavor,
     title: title ?? this.title,
     localStoreEngine: localStoreEngine ?? this.localStoreEngine,
-    riverpodPages: riverpodPages ?? this.riverpodPages,
+    shouldShowRiverpodPages: shouldShowRiverpodPages ?? this.shouldShowRiverpodPages,
     backendClient: backendClient ?? this.backendClient,
   );
 }

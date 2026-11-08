@@ -1,11 +1,10 @@
 import 'dart:async';
 
-import 'package:injectable/injectable.dart';
-import 'package:mk_kit/mk_kit.dart';
-
 import 'package:backend_client/backend_client.dart';
 import 'package:core/core.dart';
+import 'package:injectable/injectable.dart';
 import 'package:local_store/local_store.dart';
+import 'package:mk_kit/mk_kit.dart';
 import 'package:posts/posts.dart';
 import 'package:users/users.dart';
 
@@ -20,7 +19,7 @@ class CommentsRepositoryImpl implements CommentsRepository {
   final LocalStore _localStore;
   final RealtimeClient _realtimeClient;
   final _disposeBag = DisposeBag();
-  final _sessions = <PostId, _CommentsSession>{};
+  final _commentsByPost = <PostId, _CommentsForPost>{};
   UserId? _activeUserId;
 
   CommentsRepositoryImpl(
@@ -34,13 +33,17 @@ class CommentsRepositoryImpl implements CommentsRepository {
           if (_activeUserId == userId) {
             return;
           }
-          if (_activeUserId != null && userId == null) {
-            unawaited(_clearSessions());
-          }
+          final previous = _activeUserId;
           _activeUserId = userId;
+          if (previous != null && userId == null) {
+            _clearCommentsByPost();
+          }
         });
     _disposeBag.subscriptions <<
         _realtimeClient.likeChanges.where((event) => event.targetType == .comment).listen((event) {
+          if (_activeUserId == null) {
+            return;
+          }
           unawaited(
             _localStore.patchCommentLikes(
               commentId: event.targetId,
@@ -52,16 +55,19 @@ class CommentsRepositoryImpl implements CommentsRepository {
   }
 
   @override
-  ValueStream<ValueState<Comments>> commentsForPost(PostId postId) => _session(postId).valueStream;
+  ValueStream<ValueState<Comments>> commentsForPost(PostId postId) => _forPost(postId).valueStream;
 
   @override
-  Future<ValueState<Comments>> reloadCommentsForPost(PostId postId) => _session(postId).reload();
+  Future<ValueState<Comments>> reloadCommentsForPost(PostId postId) => _forPost(postId).reload();
 
   @override
   FutureResult<void> toggleLike(CommentId commentId) async {
     final result = await _apiClient.toggleCommentLike(commentId: CommentIdDto(commentId.toWire));
     if (result.isError) {
       return Result.error(result.requiredError);
+    }
+    if (_activeUserId == null) {
+      return Result.error(AppError.unauthenticated());
     }
     final state = result.requiredValue;
     await _localStore.patchCommentLikes(
@@ -78,111 +84,71 @@ class CommentsRepositoryImpl implements CommentsRepository {
   @override
   void unsubscribeFromLikes(PostId postId) => _realtimeClient.unsubscribePostComments(postId.toWire);
 
-  _CommentsSession _session(PostId postId) =>
-      _sessions.putIfAbsent(postId, () => _CommentsSession(postId, _apiClient, _localStore));
+  _CommentsForPost _forPost(PostId postId) =>
+      _commentsByPost.putIfAbsent(postId, () => _CommentsForPost(postId, _apiClient, _localStore));
 
-  Future<void> _clearSessions() async {
-    final sessions = _sessions.values.toList();
-    _sessions.clear();
-    for (final session in sessions) {
-      await session.dispose();
+  void _clearCommentsByPost() {
+    for (final entry in _commentsByPost.values) {
+      entry.dispose();
     }
+    _commentsByPost.clear();
   }
 }
 
-class _CommentsSession {
+class _CommentsForPost {
   final PostId postId;
   final ApiClient _apiClient;
   final LocalStore _localStore;
-  final _subject = BehaviorSubject<ValueState<Comments>>.seeded(const ValueState.empty());
-  StreamSubscription<List<LocalCommentDto>>? _watchSub;
-  Comments? _cached;
-  var _isSyncing = false;
-  AppError? _syncError;
-  Completer<ValueState<Comments>>? _reloadCompleter;
+  late final ValueStateHost<Comments> _host;
 
-  ValueStream<ValueState<Comments>> get valueStream => _subject.stream;
+  ValueStream<ValueState<Comments>> get valueStream => _host.valueStream;
 
-  _CommentsSession(this.postId, this._apiClient, this._localStore) {
-    _watchSub = _localStore.watchCommentsForPost(postId.toWire).listen((rows) {
-      // Ignore the initial empty emission until we have a snapshot (or a non-empty cache).
-      if (rows.isEmpty && _cached == null) {
-        return;
-      }
-      _cached = Comments(items: rows.map((e) => e.toComment()).sortedById());
-      _emit();
-    });
+  _CommentsForPost(this.postId, this._apiClient, this._localStore) {
+    _host = ValueStateHost(
+      fetch: _fetch,
+      writeCache: _writeCache,
+      // No readCache: observeLocal is the local source of truth.
+      observeLocal: _localStore.watchCommentsForPost(postId.toWire).map(_mapRows),
+      acceptLocal: (value, current) => current.hasValue || value.items.isNotEmpty,
+    );
   }
 
-  Future<void> dispose() async {
-    await _watchSub?.cancel();
-    _watchSub = null;
-    await _subject.close();
+  void dispose() {
+    _host.dispose();
   }
 
-  Future<ValueState<Comments>> reload() async {
-    final existing = _reloadCompleter;
-    if (existing != null) {
-      return existing.future;
-    }
+  Future<ValueState<Comments>> reload() => _host.reload();
 
-    final completer = _reloadCompleter = Completer<ValueState<Comments>>();
-    _isSyncing = true;
-    _syncError = null;
-    _emit();
-
-    try {
-      final result = await _apiClient.getPostComments(postId: PostIdDto(postId.toWire));
-      if (result.isError) {
-        _syncError = result.requiredError;
-      } else {
-        final local = result.requiredValue.comments.map((e) => e.toLocalCommentDto()).toList();
-        await _localStore.replaceCommentsForPost(postId.toWire, local);
-        // Watch may lag; apply network result immediately for callers awaiting reload.
-        _cached = Comments(items: local.map((e) => e.toComment()).sortedById());
-      }
-    } catch (e) {
-      _syncError = AppError.from(e);
-    } finally {
-      _isSyncing = false;
-      _emit();
-      completer.complete(_subject.value);
-      _reloadCompleter = null;
-    }
-
-    return completer.future;
+  FutureResult<Comments> _fetch() async {
+    return (await _apiClient.getPostComments(
+      postId: PostIdDto(postId.toWire),
+    )).map((dto) => Comments(items: dto.comments.map((e) => e.toComment()).sortedById()));
   }
 
-  void _emit() {
-    if (_subject.isClosed) {
-      return;
-    }
-
-    final comments = _cached;
-    if (_isSyncing) {
-      _subject.value = ValueState.loading(comments);
-      return;
-    }
-
-    final syncError = _syncError;
-    if (syncError != null) {
-      _subject.value = ValueState.loadFailed(syncError, comments);
-      return;
-    }
-
-    if (comments != null) {
-      _subject.value = ValueState.loaded(comments);
-      return;
-    }
-    assert(false, 'Should be unreachable - comments should always be available by the time we emit');
+  Future<void> _writeCache(Comments comments) {
+    return _localStore.replaceCommentsForPost(postId.toWire, comments.items.map((e) => e.toLocalCommentDto()).toList());
   }
+
+  static Comments _mapRows(List<LocalCommentDto> rows) => Comments(items: rows.map((e) => e.toComment()).sortedById());
 }
 
 extension on CommentDto {
+  Comment toComment() => Comment(
+    id: CommentId.fromWire(id.value),
+    body: body,
+    postId: PostId.fromWire(postId.value),
+    userId: UserId.fromWire(userId.value),
+    username: username,
+    likesCount: likesCount,
+    likedByMe: likedByMe,
+  );
+}
+
+extension on Comment {
   LocalCommentDto toLocalCommentDto() => LocalCommentDto(
-    id: id.value,
-    postId: postId.value,
-    userId: userId.value,
+    id: id.toWire,
+    postId: postId.toWire,
+    userId: userId.toWire,
     body: body,
     username: username,
     likesCount: likesCount,

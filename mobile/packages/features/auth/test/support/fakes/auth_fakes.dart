@@ -100,8 +100,8 @@ class RecordingOpenSignUp implements OpenSignUp {
 }
 
 class FakeRiverpodPagesGate implements RiverpodPagesGate {
-  FakeRiverpodPagesGate({this.enabled = true});
+  FakeRiverpodPagesGate({this.shouldShowRiverpodPages = true});
 
   @override
-  final bool enabled;
+  final bool shouldShowRiverpodPages;
 }

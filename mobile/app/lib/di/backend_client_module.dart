@@ -36,13 +36,13 @@ abstract class BackendClientModule {
   ) {
     return switch (config) {
       RestAndWinSocketClientConfig(:final realtimeUrl) => WebSocketRealtimeClient(
-        realtimeUrlString: realtimeUrl,
+        url: realtimeUrl,
         session: session,
         deviceTag: deviceTag,
         appResumed: runtime.resumed,
       ),
       GraphqlClientConfig(:final realtimeUrl) => GraphqlRealtimeClient(
-        realtimeUrlString: realtimeUrl,
+        url: realtimeUrl,
         session: session,
         deviceTag: deviceTag,
         appResumed: runtime.resumed,

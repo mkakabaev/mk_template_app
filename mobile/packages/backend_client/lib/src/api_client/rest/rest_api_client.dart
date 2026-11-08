@@ -1,9 +1,10 @@
 import 'dart:async';
 
-import 'package:dio/dio.dart';
-import 'package:json_annotation/json_annotation.dart';
+import 'package:flutter/foundation.dart';
 
 import 'package:core/core.dart';
+import 'package:dio/dio.dart';
+import 'package:json_annotation/json_annotation.dart';
 
 import '../../client_device_tag.dart';
 import '../../networking/error_mappers.dart';
@@ -16,6 +17,13 @@ import 'retrofit/retrofit_workers.dart';
 const _delayZoneKey = #apiClientDelayMilliseconds;
 
 class RestApiClient extends ApiClient with Loggable {
+  @visibleForTesting
+  static const defaultConnectTimeout = Duration(seconds: 15);
+  @visibleForTesting
+  static const defaultReceiveTimeout = Duration(seconds: 30);
+  @visibleForTesting
+  static const defaultSendTimeout = Duration(seconds: 15);
+
   late final RestRetrofitClient _client;
   final ClientDeviceTag? _deviceTag;
   final _dio = Dio();
@@ -23,6 +31,9 @@ class RestApiClient extends ApiClient with Loggable {
   RestApiClient({required String endpoint, required super.session, ClientDeviceTag? deviceTag})
     : _deviceTag = deviceTag {
     _dio.options.baseUrl = endpoint;
+    _dio.options.connectTimeout = defaultConnectTimeout;
+    _dio.options.receiveTimeout = defaultReceiveTimeout;
+    _dio.options.sendTimeout = defaultSendTimeout;
     _dio.transformer = RetrofitWorkerBridgeTransformer();
     _dio.interceptors.add(
       InterceptorsWrapper(
@@ -35,7 +46,12 @@ class RestApiClient extends ApiClient with Loggable {
           if (options.authMode == AuthMode.bearer) {
             final credentials = session.credentials.value;
             if (credentials == null) {
-              handler.reject(DioException(requestOptions: options, error: AppError.unauthorized('Not authenticated')));
+              handler.reject(
+                DioException(
+                  requestOptions: options,
+                  error: AppError.internalAppError('API entry <$endpoint> requires authentication'),
+                ),
+              );
               return;
             }
             options.headers['Authorization'] = 'Bearer ${credentials.token}';
@@ -89,8 +105,26 @@ class RestApiClient extends ApiClient with Loggable {
   FutureResult<SignInResponseDto> refreshCredentials(String refreshToken) =>
       _attempt('refreshCredentials', (rest) => rest.refresh(.new(refreshToken: refreshToken)), null);
 
-  AppError? _parseDioException(DioException e) {
-    final DioException(:response, error: underlyingError, message: dioErrorMessage, type: dioErrorType) = e;
+  AppError _parseError(Object e, StackTrace st) {
+    // First we try to parse (or unpack) the error as a DioException
+    if (e is DioException) {
+      e = _parseDioException(e);
+    }
+
+    switch (e) {
+      case ErrorDto(:final code, :final message):
+        return fromApiCode(code, message);
+      case MissingRequiredKeysException(:final message):
+      case FormatException(:final message):
+        return AppError(message, stackTrace: st);
+      default:
+        return AppError.from(e, stackTrace: st);
+    }
+  }
+
+  Object _parseDioException(DioException e) {
+    final DioException(:response, error: underlyingError, message: dioErrorMessage, type: dioErrorType, :stackTrace) =
+        e;
 
     if (underlyingError is AppError) {
       return underlyingError;
@@ -120,38 +154,20 @@ class RestApiClient extends ApiClient with Loggable {
 
     // Default error handling
     switch (dioErrorType) {
-      case .connectionError:
       case .connectionTimeout:
       case .sendTimeout:
       case .receiveTimeout:
+        return AppError('Network timed out', type: .networkTimedOut);
       case .badCertificate:
-        return AppError(message ?? 'Network error', type: .network);
+      case .connectionError:
+        return AppError.network(message ?? 'Network error');
       default:
         if (underlyingError != null) {
-          return AppError.from(underlyingError);
+          return AppError.from(underlyingError, stackTrace: stackTrace, stackMergeStrategy: .betterNew);
         }
-        return null;
-    }
-  }
-
-  AppError _parseError(Object e) {
-    // First we try to parse (or unpack) the error as a DioException
-    if (e is DioException) {
-      e = _parseDioException(e) ?? e;
     }
 
-    switch (e) {
-      case AppError():
-        return e;
-      case ErrorDto(:final code, :final message):
-        return fromApiCode(code, message);
-      case MissingRequiredKeysException(:final message):
-      case FormatException(:final message):
-        return AppError(message);
-      default:
-        assert(false, 'Unexpected API error: $e');
-        return AppError.from(e);
-    }
+    return e;
   }
 
   /// Sends a Retrofit call. Pass [delayMilliseconds] to append `?delay=` so the backend sleeps before responding.
@@ -192,7 +208,7 @@ class RestApiClient extends ApiClient with Loggable {
       }
       return Result.value(await future);
     } catch (e, st) {
-      final error = _parseError(e);
+      final error = _parseError(e, st);
       if (error.isType(.tokenExpired)) {
         log('Request <$tag>: token expired, refreshing...');
       } else {

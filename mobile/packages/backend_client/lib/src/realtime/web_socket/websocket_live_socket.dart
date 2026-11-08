@@ -13,7 +13,7 @@ class WebSocketLiveSocket {
   static const _authCloseCode = 4001;
 
   /// Server uses this for auth-frame timeout / missing token — reconnect, do not refresh.
-  static const _authTimeoutReason = 'NOT_AUTHENTICATED';
+  static const _authTimeoutReason = 'UNAUTHENTICATED';
   static const _authTimeout = Duration(seconds: 5);
 
   final int generation;

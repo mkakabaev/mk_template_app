@@ -57,6 +57,7 @@ If the repo is **public**, or you later move to **Team**, use either:
    - **Require status checks to pass**
      - Enable **Require branches to be up to date before merging** (optional but nice)
      - Add checks (names must match the job `name:` in `.github/workflows/pr.yml`):
+       - `format`
        - `packages/core`
        - `packages/image_processor`
        - `app`
@@ -66,7 +67,7 @@ If the repo is **public**, or you later move to **Team**, use either:
 
 #### Classic branch protection (same idea, older UI)
 
-Settings → Branches → rule for `main`: require a pull request; require status checks `packages/core`, `packages/image_processor`, and `app`; disallow force pushes.
+Settings → Branches → rule for `main`: require a pull request; require status checks `format`, `packages/core`, `packages/image_processor`, and `app`; disallow force pushes.
 
 #### `gh` ruleset create (only if the API accepts it on your plan)
 
@@ -103,6 +104,7 @@ gh api repos/mkakabaev/mk_template_app/rulesets \
         "strict": true,
         "do_not_enforce_on_create": false,
         "required_status_checks": [
+          { "context": "format" },
           { "context": "packages/core" },
           { "context": "packages/image_processor" },
           { "context": "app" }
@@ -167,7 +169,7 @@ With **0 required approvals**, “self-approve” means: open PR → CI green �
 ./scripts/pr_checks.sh
 ```
 
-Runs `dart analyze` / `dart test` in `mobile/packages/core` and `mobile/packages/image_processor` (initializes the stb submodule for FFI), plus `flutter analyze` / `flutter test` in `mobile/app` (via FVM).
+Runs `zsh mobile/scripts/format.zsh --check`, then `dart analyze` / `dart test` in `mobile/packages/core` and `mobile/packages/image_processor` (initializes the stb submodule for FFI), plus `flutter analyze` / `flutter test` in `mobile/app` (via FVM).
 
 Sign In **golden** tests live in `mobile/packages/features/auth` (PR job `packages/features` / matrix `auth`). Committed PNGs are generated on **Linux** to match CI. On macOS the golden tests still pump the UI but skip the pixel compare unless you pass `--update-goldens`.
 
@@ -212,7 +214,8 @@ Workflow: [`.github/workflows/pr.yml`](../.github/workflows/pr.yml)
 
 - Triggers on every PR into `main`
 - Flutter version comes from `mobile/.fvmrc` (keep that file accurate)
-- Job names `packages/core`, `packages/image_processor`, and `app` are the status-check names used by the ruleset
+- Job names `format`, `packages/core`, `packages/image_processor`, and `app` are the status-check names used by the ruleset
+- Job `format` runs `dart pub get` in `mobile/`, then `zsh mobile/scripts/format.zsh --check` (hand-written Dart under `mobile/`; pub get so `package:analysis_options` formatter width resolves). Add `format` to the ruleset status checks if you enforce them.
 - Job `generated` runs `dart run build_runner build --workspace --delete-conflicting-outputs` from `mobile/packages/local_store` and fails if `mobile/app`, `mobile/packages`, or a stray `mobile/lib` changes. That directory is required: Hive CE writes its registrar and schema next to the process working directory, while `--workspace` still regenerates every workspace member. Add `generated` to the ruleset status checks alongside the other job names.
 - `packages/image_processor` checks out git submodules (stb) and runs host build hooks during `dart test`
 

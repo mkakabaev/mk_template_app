@@ -4,25 +4,25 @@ AppError? fromHttpResponse({required int? statusCode, String? message}) {
   if (statusCode != null) {
     switch (statusCode) {
       case 404:
-        return AppError(message ?? 'Not found', type: .notFound);
+        return AppError(message ?? 'Not found.', type: .notFound);
       case 429:
-        return AppError(message ?? 'Server busy. Try again later', type: .serverBusy);
+        return AppError(message ?? 'Server busy. Try again later.', type: .serverBusy);
       case 401:
-        return AppError(message ?? 'Unauthorized', type: .unauthorized);
+        return AppError(message ?? 'Unauthenticated.', type: .unauthenticated);
       case 403:
-        return AppError(message ?? 'Forbidden', type: .forbidden);
+        return AppError(message ?? 'Forbidden.', type: .forbidden);
       case 400:
-        return AppError(message ?? 'Bad Request', type: .badRequest);
+        return AppError(message ?? 'Bad request.', type: .badRequest);
       case >= 500 && < 600:
-        return AppError(message ?? 'Internal Server Error', type: .internalServerError);
+        return AppError(message ?? 'Internal server error.', type: .internalServer);
     }
   }
   return null;
 }
 
 AppError fromApiCode(String code, String message) => switch (code) {
-  'TOKEN_EXPIRED' => AppError(message, type: .tokenExpired),
-  'INVALID_CREDENTIALS' => AppError.invalidCredentials(message),
-  'NOT_AUTHENTICATED' || 'INVALID_TOKEN' => AppError.unauthorized(message),
-  _ => AppError(message),
+  'TOKEN_EXPIRED' => .new(message, type: .tokenExpired),
+  'INVALID_CREDENTIALS' => .new(message, type: .invalidCredentials),
+  'UNAUTHENTICATED' || 'INVALID_TOKEN' => .unauthenticated(message),
+  _ => .new(message),
 };

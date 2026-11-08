@@ -1,14 +1,13 @@
 import 'dart:async';
 
-import 'package:collection/collection.dart';
-import 'package:injectable/injectable.dart';
-import 'package:mk_kit/mk_kit.dart';
-import 'package:rxdart/rxdart.dart' show ConnectableStreamExtensions;
-
 import 'package:auth/auth.dart';
 import 'package:backend_client/backend_client.dart';
+import 'package:collection/collection.dart';
 import 'package:core/core.dart';
+import 'package:injectable/injectable.dart';
 import 'package:local_store/local_store.dart';
+import 'package:mk_kit/mk_kit.dart';
+import 'package:rxdart/rxdart.dart' show ConnectableStreamExtensions;
 
 import '../../domain/entities/user.dart';
 import '../../domain/entities/user_id.dart';
@@ -23,6 +22,7 @@ class UsersRepositoryImpl implements UsersRepository {
   final ValueStream<AuthSession> _sessions;
   late final ValueStateHost<User> _myUserHost;
   late final ValueStateHost<Users> _usersHost;
+  var _pending = Future<void>.value();
 
   @override
   ValueStream<ValueState<User>> get myUser => _myUserHost.valueStream;
@@ -32,16 +32,27 @@ class UsersRepositoryImpl implements UsersRepository {
 
   UsersRepositoryImpl(this._apiClient, this._localStore, ObserveAuthSessionUseCase observeAuthSessionUseCase)
     : _sessions = observeAuthSessionUseCase() {
-    _myUserHost = ValueStateHost(loader: _loadMyUserFromNetwork, hydrate: _readCachedUser);
-    _usersHost = ValueStateHost(loader: _loadUsersFromNetwork, hydrate: _readCachedUsers);
+    _myUserHost = ValueStateHost(
+      fetch: _loadMyUserFromNetwork,
+      readCache: _readCachedUser,
+      writeCache: _writeMyUserCache,
+    );
+    _usersHost = ValueStateHost(
+      fetch: _loadUsersFromNetwork,
+      readCache: _readCachedUsers,
+      writeCache: _writeUsersCache,
+    );
 
-    // Reset profile and directory when the session ends.
-    // Disk rows are cleared via PostsRepository → LocalStore.clearUserData when userId drops.
+    // `initial` only drops memory. Disk stays until a real sign-out.
     _disposeBag.subscriptions <<
         _sessions.listen((session) {
+          if (session is AuthSessionSignedOut) {
+            _resetMemory();
+            unawaited(_enqueue(_clearDisk));
+            return;
+          }
           if (!session.isSignedIn && !session.isEstablishing) {
-            _myUserHost.reset();
-            _usersHost.reset();
+            _resetMemory();
           }
         });
   }
@@ -78,6 +89,7 @@ class UsersRepositoryImpl implements UsersRepository {
   }
 
   Future<User?> _readCachedUser() async {
+    await _awaitDiskIdle();
     // Session listen callbacks run in a later microtask. Cold start hydrates in the
     // same turn that publishes the establishing session, so read the current value.
     final userId = _sessions.value.userId;
@@ -89,6 +101,7 @@ class UsersRepositoryImpl implements UsersRepository {
   }
 
   Future<Users?> _readCachedUsers() async {
+    await _awaitDiskIdle();
     final session = _sessions.value;
     if (!session.isSignedIn && !session.isEstablishing) {
       return null;
@@ -101,36 +114,36 @@ class UsersRepositoryImpl implements UsersRepository {
   }
 
   FutureResult<Users> _loadUsersFromNetwork() async {
-    final session = _sessions.value;
-    if (!session.isSignedIn && !session.isEstablishing) {
-      return Result.error(AppError.unauthorized('Not authenticated'));
-    }
-    try {
-      final result = await _apiClient.getUsers();
-      if (result.isError) {
-        return Result.error(result.requiredError);
-      }
-      final users = result.requiredValue.toUsers();
-      await _localStore.replaceUsers(users.items.map((user) => user.toLocalUserDto()).toList());
-      return Result.value(users);
-    } catch (e) {
-      return Result.error(AppError.from(e));
-    }
+    await _awaitDiskIdle();
+    return (await _apiClient.getUsers()).map((dto) => dto.toUsers());
+  }
+
+  Future<void> _writeUsersCache(Users users) {
+    return _localStore.replaceUsers(users.items.map((user) => user.toLocalUserDto()).toList());
+  }
+
+  void _resetMemory() {
+    _myUserHost.reset();
+    _usersHost.reset();
+  }
+
+  Future<void> _clearDisk() => _localStore.clearAll();
+
+  /// Waits for any in-flight sign-out disk clear before cache/network I/O.
+  Future<void> _awaitDiskIdle() => _enqueue(() async {});
+
+  Future<void> _enqueue(Future<void> Function() action) {
+    final result = _pending.then((_) => action()); // ignore: prefer-async-await
+    _pending = result.then((_) {}, onError: (Object _, StackTrace _) {}); // ignore: prefer-async-await
+    return result;
   }
 
   FutureResult<User> _loadMyUserFromNetwork() async {
-    try {
-      final result = await _apiClient.getMyUser();
-      if (result.isError) {
-        return Result.error(result.requiredError);
-      }
-      final user = result.requiredValue.toUser();
-      await _localStore.replaceUser(user.toLocalUserDto());
-      return Result.value(user);
-    } catch (e) {
-      return Result.error(AppError.from(e));
-    }
+    await _awaitDiskIdle();
+    return (await _apiClient.getMyUser()).map((dto) => dto.toUser());
   }
+
+  Future<void> _writeMyUserCache(User user) => _localStore.replaceUser(user.toLocalUserDto());
 }
 
 extension on UserDto {

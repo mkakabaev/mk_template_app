@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:backend_client/src/api_client/api_client.dart';
@@ -81,7 +83,7 @@ void main() {
     expect(state, ValueState<Posts>.loadFailed(AppError('offline'), Posts(items: [post()])));
   });
 
-  test('clears user data on logout', () async {
+  test('drops in-memory posts-for-user on logout and leaves disk rows', () async {
     store.seedPosts(userId.value, [localPost()]);
     api.postsResult = Result.value(postsDto());
     final repo = buildRepo();
@@ -91,13 +93,57 @@ void main() {
     users.add(const ValueState.empty());
     await pumpEventQueue();
 
-    expect(store.clearUserDataCalls, [userId.value]);
+    expect(store.clearAllCalls, 0);
+    expect(await store.getPostsForUser(userId.value), [localPost()]);
+
+    final again = repo.postsForUser(UserId.fromWire(userId.value));
+    await pumpEventQueue();
+    expect(again.value.value?.items, [post()]);
+  });
+
+  test('in-flight reload does not rewrite disk after logout', () async {
+    final completer = api.postsCompleter = Completer<Result<PostsDto>>();
+    final repo = buildRepo();
+    users.add(ValueState.loaded(user()));
+
+    final reload = repo.reloadPostsForUser(UserId.fromWire(userId.value));
+    await pumpEventQueue();
+    expect(api.postsRequests, [userId]);
+
+    users.add(const ValueState.empty());
+    await pumpEventQueue();
+
+    completer.complete(Result.value(postsDto()));
+    await reload;
+    await pumpEventQueue();
+
     expect(await store.getPostsForUser(userId.value), isEmpty);
+  });
+
+  test('ignores like patches after logout', () async {
+    store.seedPosts(userId.value, [localPost()]);
+    api.postsResult = Result.value(postsDto());
+    final repo = buildRepo();
+    users.add(ValueState.loaded(user()));
+    await repo.reloadPostsForUser(UserId.fromWire(userId.value));
+
+    users.add(const ValueState.empty());
+    await pumpEventQueue();
+
+    realtime.events.add(
+      const LikeEventDto(targetType: LikeEventTargetType.post, targetId: '7', likesCount: 4, likedByMe: true),
+    );
+    await pumpEventQueue();
+
+    final stored = await store.getPostsForUser(userId.value);
+    expect(stored.single.likesCount, 0);
+    expect(stored.single.likedByMe, isFalse);
   });
 
   test('patches a cached post when a like update arrives', () async {
     api.postsResult = Result.value(postsDto());
     final repo = buildRepo();
+    users.add(ValueState.loaded(user()));
     await repo.reloadPostsForUser(UserId.fromWire(userId.value));
 
     realtime.events.add(
@@ -117,6 +163,7 @@ void main() {
     api.postsResult = Result.value(postsDto());
     api.postLikeResult = Result.value(const LikeStateDto(likesCount: 3, likedByMe: true));
     final repo = buildRepo();
+    users.add(ValueState.loaded(user()));
     await repo.reloadPostsForUser(UserId.fromWire(userId.value));
 
     final result = await repo.toggleLike(PostId.fromWire('7'));

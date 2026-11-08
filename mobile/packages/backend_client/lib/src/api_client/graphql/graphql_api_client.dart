@@ -57,7 +57,7 @@ class GraphqlApiClient extends ApiClient {
     try {
       return Result.value(await body());
     } catch (error, stackTrace) {
-      return Result.error(_parseError(error), stackTrace);
+      return Result.error(AppError.from(error, stackTrace: stackTrace), stackTrace);
     }
   }
 
@@ -67,13 +67,5 @@ class GraphqlApiClient extends ApiClient {
       return result.requiredError;
     }
     return null;
-  }
-
-  AppError _parseError(Object e) {
-    if (e is AppError) {
-      return e;
-    }
-    assert(false, 'Unexpected API error: $e');
-    return AppError.from(e);
   }
 }

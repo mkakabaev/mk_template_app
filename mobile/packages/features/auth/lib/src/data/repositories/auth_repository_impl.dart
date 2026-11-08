@@ -1,11 +1,10 @@
 import 'dart:async';
 
-import 'package:injectable/injectable.dart';
-import 'package:mk_kit/mk_kit.dart';
-
 import 'package:app_storage/app_storage.dart';
 import 'package:backend_client/backend_client.dart';
 import 'package:core/core.dart';
+import 'package:injectable/injectable.dart';
+import 'package:mk_kit/mk_kit.dart';
 
 import '../../domain/entities/auth_session.dart';
 import '../../domain/entities/auth_session_gate.dart';
@@ -22,49 +21,45 @@ class AuthRepositoryImpl with Loggable, DescriptionProvider implements AuthRepos
   final SecureStorage _secureStorage;
   final _disposeBag = DisposeBag();
   final _sessionSubject = BehaviorSubject<AuthSession>.seeded(const AuthSession.initial());
-
-  @override
-  Tags get logTags => const Tags('AuthRepositoryImpl');
-
-  // Set once via initialize(); reused by every subsequent signIn().
   List<AuthSessionGate> _gates = const [];
   var _initialized = false;
 
   /// Last credentials this repository published. A different value on [BackendSession.credentials] is a token refresh.
   BackendCredentials? _publishedCredentials;
 
+  /// In-flight establish; cancelled by [signOut] or replaced by a newer sign-in/sign-up.
+  _SessionEstablisher? _activeEstablisher;
+
+  @override
+  Tags get logTags => const Tags('AuthRepositoryImpl');
+
+  @override
+  ValueStream<AuthSession> get authSession => _sessionSubject;
+
   AuthRepositoryImpl(this._apiClient, this._backendSession, this._secureStorage) {
-    // Auto sign-out on session-ending unauthorized (refused refresh).
+    // Auto sign-out on session-ending.
     _disposeBag.subscriptions <<
         _backendSession.errors.listen((error) {
-          if (error.isType(.unauthorized)) {
+          if (error.isType(.unauthenticated)) {
             unawaited(signOut());
           }
         });
 
-    // Token refresh updates credentials from inside BackendSession. Sign-in, restore, and sign-out publish first, so they do not land here.
+    // Token refresh updates credentials from inside BackendSession.
+    // Sign-in, restore, and sign-out publish first, so they do not land here.
     _disposeBag.subscriptions <<
         _backendSession.credentials.listen((credentials) {
-          if (credentials == null || credentials == _publishedCredentials) {
+          if (credentials == null) {
             return;
           }
-          _publishedCredentials = credentials;
-          unawaited(
-            saveCredentials(
-              SavedCredentialsDto(
-                userId: credentials.userId,
-                token: credentials.token,
-                refreshToken: credentials.refreshToken,
-              ),
-            ),
-          );
+          unawaited(_setCredentials(credentials, sendToBackend: false));
         });
 
     // Session restore is deferred until initialize() — bootstrap provides establishing gates first, then calls it.
   }
 
   // ------------------------------------------------------------------------------------------------
-  // Startup
+  // Public API
 
   @override
   Future<void> initialize(List<AuthSessionGate> establishingGates) async {
@@ -72,70 +67,16 @@ class AuthRepositoryImpl with Loggable, DescriptionProvider implements AuthRepos
     assert(establishingGates.isNotEmpty, 'At least one establishing gate is required');
     _initialized = true;
     _gates = List.unmodifiable(establishingGates);
-    await _restoreFromSavedCredentials();
-  }
 
-  Future<void> _restoreFromSavedCredentials() async {
     final credentials = await loadCredentials();
-
     if (credentials == null) {
       _sessionSubject.add(const AuthSession.signedOut());
       return;
     }
 
-    _publishCredentials((token: credentials.token, refreshToken: credentials.refreshToken, userId: credentials.userId));
-    await _runGates(userId: credentials.userId);
+    await _setCredentials(credentials, saveToStorage: false);
+    await _establishWithGates(userId: credentials.userId);
   }
-
-  // Runs all gates in parallel, emitting step-level progress into the session
-  // stream. Advances to signedIn when all succeed; signs out on any failure.
-  Future<void> _runGates({required String userId}) async {
-    assert(_gates.isNotEmpty, 'Establishing gates were not provided — call initialize() first');
-
-    final Map<String, AuthSessionEstablishingStatus> statuses = {for (final g in _gates) g.key: .pending};
-
-    void emitProgress() {
-      final steps = _gates
-          .map((g) => AuthSessionEstablishingStep(key: g.key, label: g.label, status: statuses[g.key]!))
-          .toList();
-      _sessionSubject.add(AuthSession.establishing(steps, userId));
-    }
-
-    emitProgress();
-
-    var anyFailed = false;
-
-    await Future.wait(
-      _gates.map((gate) async {
-        statuses[gate.key] = .inProgress;
-        emitProgress();
-        try {
-          await gate.work();
-          statuses[gate.key] = .done;
-        } catch (e) {
-          log('Establishing gate "${gate.key}" failed', error: e);
-          statuses[gate.key] = .failed;
-          anyFailed = true;
-        }
-        emitProgress();
-      }),
-    );
-
-    if (anyFailed) {
-      log('Session establishing failed — signing out');
-      await saveCredentials(null);
-      _publishCredentials(null);
-      _sessionSubject.add(const AuthSession.signedOut());
-    } else {
-      _sessionSubject.add(AuthSession.signedIn(userId));
-    }
-  }
-
-  // ------------------------------------------------------------------------------------------------
-  // Public API
-
-  @override
-  ValueStream<AuthSession> get authSession => _sessionSubject;
 
   @override
   Future<void> signOut() async {
@@ -144,8 +85,8 @@ class AuthRepositoryImpl with Loggable, DescriptionProvider implements AuthRepos
       return;
     }
 
-    await saveCredentials(null);
-    _publishCredentials(null);
+    _activeEstablisher?.cancel();
+    await _setCredentials(null);
     _sessionSubject.add(const AuthSession.signedOut());
   }
 
@@ -153,7 +94,7 @@ class AuthRepositoryImpl with Loggable, DescriptionProvider implements AuthRepos
   FutureResult<void> signIn(SignInRequest request) async {
     assert(_initialized, 'initialize() must be called before signIn()');
 
-    final result = await _apiClient.signIn(SignInRequestDto(username: request.username, password: request.password));
+    final result = await _apiClient.signIn(.new(username: request.username, password: request.password));
 
     if (result.isValue) {
       await _establishSession(result.requiredValue);
@@ -166,24 +107,13 @@ class AuthRepositoryImpl with Loggable, DescriptionProvider implements AuthRepos
   FutureResult<void> signUp(SignUpRequest request) async {
     assert(_initialized, 'initialize() must be called before signUp()');
 
-    final result = await _apiClient.signUp(SignUpRequestDto(username: request.username, password: request.password));
+    final result = await _apiClient.signUp(.new(username: request.username, password: request.password));
 
     if (result.isValue) {
       await _establishSession(result.requiredValue);
     }
 
     return result.asVoid;
-  }
-
-  void _publishCredentials(BackendCredentials? credentials) {
-    _publishedCredentials = credentials;
-    _backendSession.setCredentials(credentials);
-  }
-
-  Future<void> _establishSession(SignInResponseDto dto) async {
-    _publishCredentials((token: dto.token, refreshToken: dto.refreshToken, userId: dto.userId));
-    await saveCredentials(SavedCredentialsDto(userId: dto.userId, token: dto.token, refreshToken: dto.refreshToken));
-    await _runGates(userId: dto.userId);
   }
 
   @override
@@ -195,6 +125,61 @@ class AuthRepositoryImpl with Loggable, DescriptionProvider implements AuthRepos
     final dto = result.requiredValue;
     return Result.value(CredentialsHint(username: dto.username, password: dto.password));
   }
+
+  // ------------------------------------------------------------------------------------------------
+  // Private
+
+  Future<void> _setCredentials(
+    BackendCredentials? credentials, {
+    bool sendToBackend = true,
+    bool saveToStorage = true,
+  }) async {
+    if (credentials == _publishedCredentials) {
+      return;
+    }
+
+    _publishedCredentials = credentials;
+    if (sendToBackend) {
+      _backendSession.setCredentials(credentials);
+    }
+
+    if (saveToStorage) {
+      await saveCredentials(credentials);
+    }
+  }
+
+  Future<void> _establishSession(SignInResponseDto dto) async {
+    await _setCredentials((token: dto.token, refreshToken: dto.refreshToken, userId: dto.userId));
+    await _establishWithGates(userId: dto.userId);
+  }
+
+  Future<void> _establishWithGates({required String userId}) async {
+    assert(_gates.isNotEmpty, 'Establishing gates were not provided — call initialize() first');
+
+    _activeEstablisher?.cancel();
+    final run = _activeEstablisher = _SessionEstablisher(gates: _gates);
+
+    final outcome = await run.run(
+      onProgress: (steps) => _sessionSubject.add(AuthSession.establishing(steps, userId)),
+      onGateFailed: (key, error) => log('Establishing gate "$key" failed', error: error),
+    );
+
+    if (!identical(_activeEstablisher, run)) {
+      return;
+    }
+    _activeEstablisher = null;
+
+    switch (outcome) {
+      case .cancelled:
+        break;
+      case .failed:
+        log('Session establishing failed — signing out');
+        await _setCredentials(null);
+        _sessionSubject.addDistinct(const AuthSession.signedOut());
+      case .succeeded:
+        _sessionSubject.addDistinct(AuthSession.signedIn(userId));
+    }
+  }
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -203,22 +188,88 @@ class AuthRepositoryImpl with Loggable, DescriptionProvider implements AuthRepos
 extension on AuthRepositoryImpl {
   static const _savedCredentialsStoredKey = 'auth';
 
-  Future<void> saveCredentials(SavedCredentialsDto? credentials) async {
-    await _secureStorage.setJson(_savedCredentialsStoredKey, credentials?.toJson());
+  Future<void> saveCredentials(BackendCredentials? credentials) async {
+    final c = credentials == null
+        ? null
+        : SavedCredentialsDto(
+            userId: credentials.userId,
+            token: credentials.token,
+            refreshToken: credentials.refreshToken,
+          );
+
+    await _secureStorage.setJson(_savedCredentialsStoredKey, c?.toJson());
   }
 
-  Future<SavedCredentialsDto?> loadCredentials() async {
+  Future<BackendCredentials?> loadCredentials() async {
     try {
       final map = await _secureStorage.getJsonMap(_savedCredentialsStoredKey);
       if (map != null) {
         final credentials = SavedCredentialsDto.fromJson(map);
         if (credentials.token.isNotEmpty) {
-          return credentials;
+          return (token: credentials.token, refreshToken: credentials.refreshToken, userId: credentials.userId);
         }
       }
     } catch (e) {
       log("Failed to load saved credentials", error: e);
     }
     return null;
+  }
+}
+
+// ------------------------------------------------------------------------------------------------
+// One establishing attempt — cancel drops the whole run; progress emits become no-ops.
+
+enum _EstablishOutcome { cancelled, failed, succeeded }
+
+final class _SessionEstablisher {
+  final List<AuthSessionGate> gates;
+  var _cancelled = false;
+
+  _SessionEstablisher({required this.gates});
+
+  void cancel() {
+    _cancelled = true;
+  }
+
+  Future<_EstablishOutcome> run({
+    required void Function(List<AuthSessionEstablishingStep> steps) onProgress,
+    required void Function(String key, Object error) onGateFailed,
+  }) async {
+    final Map<String, AuthSessionEstablishingStatus> statuses = {for (final g in gates) g.key: .pending};
+
+    void emitProgress() {
+      if (_cancelled) {
+        return;
+      }
+      onProgress([
+        for (final g in gates) AuthSessionEstablishingStep(key: g.key, label: g.label, status: statuses[g.key]!),
+      ]);
+    }
+
+    emitProgress();
+    var anyFailed = false;
+    await Future.wait(
+      gates.map((gate) async {
+        statuses[gate.key] = .inProgress;
+        emitProgress();
+        try {
+          await gate.work();
+          statuses[gate.key] = .done;
+        } catch (e) {
+          onGateFailed(gate.key, e);
+          statuses[gate.key] = .failed;
+          anyFailed = true;
+        }
+        emitProgress();
+      }),
+    );
+
+    if (_cancelled) {
+      return .cancelled;
+    }
+    if (anyFailed) {
+      return .failed;
+    }
+    return .succeeded;
   }
 }

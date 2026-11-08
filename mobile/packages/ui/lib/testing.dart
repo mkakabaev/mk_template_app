@@ -6,3 +6,4 @@ library;
 
 export 'testing/load_fonts.dart';
 export 'testing/recording_page_host.dart';
+export 'testing/test_provider_scope.dart';

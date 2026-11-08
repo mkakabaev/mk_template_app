@@ -114,7 +114,7 @@ Map HTTP DTOs to entities in **feature data**, not in `backend_client`. Wire DTO
 
 ## Result
 
-`FutureResult<T>` is `Future<Result<T>>`. Loaders **complete** with `Result.error(AppError(...))`. `ValueStateHost` turns that into `ValueStateLoadFailed`. A thrown error (or `Future.error`) does not: `reload` completes its future as an error and the stream stays in loading.
+`FutureResult<T>` is `Future<Result<T>>`. `ValueStateHost.fetch` callbacks **complete** with `Result.error(AppError(...))`. `ValueStateHost` turns that into `ValueStateLoadFailed`. A thrown error (or `Future.error`) is also mapped to `ValueStateLoadFailed` via `AppError.from`.
 
 ## Review checklist
 

@@ -16,7 +16,7 @@ class LocalStoreDatabase extends _$LocalStoreDatabase {
   LocalStoreDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -30,6 +30,9 @@ class LocalStoreDatabase extends _$LocalStoreDatabase {
 
         await m.addColumn(commentTable, commentTable.likesCount);
         await m.addColumn(commentTable, commentTable.likedByMe);
+      }
+      if (from >= 3 && from < 4) {
+        await m.database.customStatement('DROP TABLE IF EXISTS cache_viewer');
       }
     },
   );

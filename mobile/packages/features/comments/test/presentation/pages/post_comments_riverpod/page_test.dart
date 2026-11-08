@@ -50,7 +50,7 @@ void main() {
   Future<void> pumpComments(WidgetTester tester, {String postId = '12'}) async {
     await pumpPage(
       tester,
-      ProviderScope(
+      TestProviderScope(
         child: PostCommentsPageRiverpod(host: host, postId: PostId.fromWire(postId)),
       ),
     );

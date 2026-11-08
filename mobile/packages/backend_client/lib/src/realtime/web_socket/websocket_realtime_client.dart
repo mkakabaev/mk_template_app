@@ -1,8 +1,7 @@
 import 'dart:async';
 
-import 'package:web_socket_channel/web_socket_channel.dart';
-
 import 'package:core/core.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
 
 import '../../backend_session.dart';
 import '../../client_device_tag.dart';
@@ -16,7 +15,8 @@ typedef _LikeScope = ({LikeSocketScope scope, String id});
 
 /// Like updates over `/ws`: connect → `auth` → subscribe; reconnect via [_lifecycle].
 class WebSocketRealtimeClient extends RealtimeClient {
-  final String _realtimeUrlString;
+  final String url;
+
   final BackendSession _session;
   final ClientDeviceTag? _deviceTag;
   final _likeChanges = PublishSubject<LikeEventDto>();
@@ -35,12 +35,11 @@ class WebSocketRealtimeClient extends RealtimeClient {
   Stream<LikeEventDto> get likeChanges => _likeChanges.stream;
 
   WebSocketRealtimeClient({
-    required String realtimeUrlString,
+    required this.url,
     required BackendSession session,
     ClientDeviceTag? deviceTag,
     Stream<void>? appResumed,
-  }) : _realtimeUrlString = realtimeUrlString,
-       _session = session,
+  }) : _session = session,
        _deviceTag = deviceTag {
     _lifecycle = WebSocketConnectionLifecycle(hasSession: () => _token != null, onOpen: _open);
     _appResumedSub = appResumed?.listen((_) => _lifecycle.onAppResumed());
@@ -155,7 +154,7 @@ class WebSocketRealtimeClient extends RealtimeClient {
     late final WebSocketLiveSocket live;
     WebSocketChannel? channel;
     try {
-      channel = WebSocketChannel.connect(Uri.parse(_realtimeUrlString));
+      channel = WebSocketChannel.connect(Uri.parse(url));
       live = _live = WebSocketLiveSocket(
         generation: generation,
         channel: channel,

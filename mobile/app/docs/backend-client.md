@@ -72,7 +72,7 @@ Both socket clients take an optional `appResumed` stream (wired from `AppRuntime
 
 ### WebSocket (`/ws`)
 
-Browser-safe: the upgrade has **no** `Authorization` header (`WebSocketChannel.connect`). After accept, the client sends `{ "type": "auth", "authorization": "Bearer <access>", "deviceTag": "<optional>" }`. The server replies `{ "type": "auth.ok" }` or closes with **`4001`** and reason `NOT_AUTHENTICATED` | `TOKEN_EXPIRED` | `INVALID_TOKEN`. The server stores `user_id` + `expires_at` (JWT `exp`); a 60s sweeper closes expired sockets with `4001` / `TOKEN_EXPIRED`. Later `auth` on the same socket refreshes `expires_at` (same user) without subscribe replay.
+Browser-safe: the upgrade has **no** `Authorization` header (`WebSocketChannel.connect`). After accept, the client sends `{ "type": "auth", "authorization": "Bearer <access>", "deviceTag": "<optional>" }`. The server replies `{ "type": "auth.ok" }` or closes with **`4001`** and reason `UNAUTHENTICATED` | `TOKEN_EXPIRED` | `INVALID_TOKEN`. The server stores `user_id` + `expires_at` (JWT `exp`); a 60s sweeper closes expired sockets with `4001` / `TOKEN_EXPIRED`. Later `auth` on the same socket refreshes `expires_at` (same user) without subscribe replay.
 
 Client messages after auth: `likes.subscribe` / `likes.unsubscribe` (`scope` plus `userIds` or `postIds`). The server sends `likes.updated` with `items`.
 
@@ -83,13 +83,13 @@ Client messages after auth: `likes.subscribe` / `likes.unsubscribe` (`scope` plu
 | Same `userId`, new access token, socket ready | In-place `auth` (no reconnect, no subscribe replay) |
 | New `userId`, or not ready | Full open → `auth` → replay |
 | Close `4001` + `TOKEN_EXPIRED` / `INVALID_TOKEN` (or empty reason) | `refreshSession`; success opens via credentials; network/other retries refresh with backoff; refused refresh signs out |
-| Close `4001` + `NOT_AUTHENTICATED` | Reconnect with current token (backoff) — server auth-wait timeout, not a bad token |
+| Close `4001` + `UNAUTHENTICATED` | Reconnect with current token (backoff) — server auth-wait timeout, not a bad token |
 | Other drop / `ready` / connect failure | Reconnect with current token (backoff) |
 | `appResumed` while token set | Debounced full open → `auth` → replay (even if previously ready) |
 
 ### GraphQL
 
-`graphql-transport-ws`, with `autoReconnect: false`. The bearer is the `connection_init` payload (`Authorization`), not the upgrade header. A handshake that returns to `notConnected` without having connected is the auth rejection, as are `NOT_AUTHENTICATED`, `INVALID_TOKEN`, and close `4403`. Same refresh, retry, and sign-out rules as `/ws`. A later drop reconnects with the current token. Live data is subscriptions `userPostLikes` and `postCommentLikes`.
+`graphql-transport-ws`, with `autoReconnect: false`. The bearer is the `connection_init` payload (`Authorization`), not the upgrade header. A handshake that returns to `notConnected` without having connected is the auth rejection, as are `UNAUTHENTICATED`, `INVALID_TOKEN`, and close `4403`. Same refresh, retry, and sign-out rules as `/ws`. A later drop reconnects with the current token. Live data is subscriptions `userPostLikes` and `postCommentLikes`.
 
 ## GraphQL documents
 
@@ -112,6 +112,6 @@ Under `packages/backend_client/test/`:
 | Test | What it covers |
 | --- | --- |
 | `backend_session_test.dart` | One refused refresh signs out once; a late refresh does not restore sign-out or overwrite a newer sign-in |
-| `realtime/realtime_client_test.dart` | `/ws` `auth` + `4001` refresh/replay; `NOT_AUTHENTICATED` reconnects without refresh; in-place re-auth; drop reconnects; resume no-op |
+| `realtime/realtime_client_test.dart` | `/ws` `auth` + `4001` refresh/replay; `UNAUTHENTICATED` reconnects without refresh; in-place re-auth; drop reconnects; resume no-op |
 | `realtime/websocket_connection_lifecycle_test.dart` | Backoff, resume debounce, no-op without session |
 | `realtime/graphql_realtime_client_test.dart` | Same for the GraphQL socket |

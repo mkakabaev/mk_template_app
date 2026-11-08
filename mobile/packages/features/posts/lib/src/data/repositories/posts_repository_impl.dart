@@ -20,7 +20,7 @@ class PostsRepositoryImpl with Loggable implements PostsRepository {
   final LocalStore _localStore;
   final RealtimeClient _realtimeClient;
 
-  final _userPostsSessions = <UserId, _UserPostsSession>{};
+  final _postsByUser = <UserId, _PostsForUser>{};
   UserId? _myUserId;
 
   @override
@@ -38,16 +38,17 @@ class PostsRepositoryImpl with Loggable implements PostsRepository {
             return;
           }
 
-          final myUserId = _myUserId;
-          if (myUserId != null && userId == null) {
-            final previous = myUserId;
-            unawaited(_tearDownSession(clearUserId: previous));
-          }
-
+          final previous = _myUserId;
           _myUserId = userId;
+          if (previous != null && userId == null) {
+            _clearPostsByUser();
+          }
         });
     _disposeBag.subscriptions <<
         _realtimeClient.likeChanges.where((event) => event.targetType == .post).listen((event) {
+          if (_myUserId == null) {
+            return;
+          }
           unawaited(
             _localStore.patchPostLikes(
               postId: event.targetId,
@@ -59,16 +60,19 @@ class PostsRepositoryImpl with Loggable implements PostsRepository {
   }
 
   @override
-  ValueStream<ValueState<Posts>> postsForUser(UserId userId) => _userPostsSession(userId).stream;
+  ValueStream<ValueState<Posts>> postsForUser(UserId userId) => _forUser(userId).valueStream;
 
   @override
-  Future<ValueState<Posts>> reloadPostsForUser(UserId userId) => _userPostsSession(userId).reload();
+  Future<ValueState<Posts>> reloadPostsForUser(UserId userId) => _forUser(userId).reload();
 
   @override
   FutureResult<void> toggleLike(PostId postId) async {
     final result = await _apiClient.togglePostLike(postId: PostIdDto(postId.toWire));
     if (result.isError) {
       return Result.error(result.requiredError);
+    }
+    if (_myUserId == null) {
+      return Result.error(AppError.unauthenticated());
     }
     final state = result.requiredValue;
     await _localStore.patchPostLikes(postId: postId.toWire, likesCount: state.likesCount, likedByMe: state.likedByMe);
@@ -81,112 +85,72 @@ class PostsRepositoryImpl with Loggable implements PostsRepository {
   @override
   void unsubscribeFromLikes(UserId userId) => _realtimeClient.unsubscribeUserPosts(userId.toWire);
 
-  Future<void> _tearDownSession({required UserId clearUserId}) async {
-    await _clearUserPostsSessions();
-    await _localStore.clearUserData(clearUserId.toWire);
-  }
+  _PostsForUser _forUser(UserId userId) =>
+      _postsByUser.putIfAbsent(userId, () => _PostsForUser(userId, _apiClient, _localStore));
 
-  _UserPostsSession _userPostsSession(UserId userId) =>
-      _userPostsSessions.putIfAbsent(userId, () => _UserPostsSession(userId, _apiClient, _localStore));
-
-  Future<void> _clearUserPostsSessions() async {
-    final sessions = _userPostsSessions.values.toList();
-    _userPostsSessions.clear();
-    for (final session in sessions) {
-      await session.dispose();
+  void _clearPostsByUser() {
+    for (final entry in _postsByUser.values) {
+      entry.dispose();
     }
+    _postsByUser.clear();
   }
 }
 
-class _UserPostsSession {
+class _PostsForUser {
   final UserId userId;
   final ApiClient _apiClient;
   final LocalStore _localStore;
-  final _subject = BehaviorSubject<ValueState<Posts>>.seeded(const ValueState.empty());
-  StreamSubscription<List<LocalPostDto>>? _watchSub;
-  Posts? _cachedPosts;
-  var _isSyncing = false;
-  AppError? _syncError;
-  Completer<ValueState<Posts>>? _reloadCompleter;
+  late final ValueStateHost<Posts> _host;
 
-  ValueStream<ValueState<Posts>> get stream => _subject.stream;
+  ValueStream<ValueState<Posts>> get valueStream => _host.valueStream;
 
-  _UserPostsSession(this.userId, this._apiClient, this._localStore) {
-    _watchSub = _localStore.watchPostsForUser(userId.toWire).listen((rows) {
-      if (rows.isEmpty && _cachedPosts == null) {
-        return;
-      }
-      _cachedPosts = Posts(items: rows.map((post) => post.toPost()).sortedById());
-      _emit();
-    });
+  _PostsForUser(this.userId, this._apiClient, this._localStore) {
+    _host = ValueStateHost(
+      fetch: _fetch,
+      writeCache: _writeCache,
+      // No readCache: observeLocal is the local source of truth.
+      observeLocal: _localStore.watchPostsForUser(userId.toWire).map(_mapRows),
+      acceptLocal: (value, current) => current.hasValue || value.items.isNotEmpty,
+    );
   }
 
-  Future<void> dispose() async {
-    await _watchSub?.cancel();
-    _watchSub = null;
-    await _subject.close();
+  Future<ValueState<Posts>> reload() => _host.reload();
+
+  void dispose() {
+    _host.dispose();
   }
 
-  Future<ValueState<Posts>> reload() async {
-    final existing = _reloadCompleter;
-    if (existing != null) {
-      return existing.future;
-    }
-
-    final completer = _reloadCompleter = Completer<ValueState<Posts>>();
-    _isSyncing = true;
-    _syncError = null;
-    _emit();
-
-    try {
-      final posts = await _apiClient.getPostsForUser(userId: UserIdDto(userId.toWire));
-      if (posts.isError) {
-        _syncError = posts.requiredError;
-      } else {
-        final local = posts.requiredValue.posts.map((post) => post.toLocalPostDto()).toList();
-        await _localStore.replacePostsForUser(userId.toWire, local);
-        _cachedPosts = Posts(items: local.map((post) => post.toPost()).sortedById());
-      }
-    } catch (e) {
-      _syncError = AppError.from(e);
-    } finally {
-      _isSyncing = false;
-      _emit();
-      completer.complete(_subject.value);
-      _reloadCompleter = null;
-    }
-
-    return completer.future;
+  FutureResult<Posts> _fetch() async {
+    return (await _apiClient.getPostsForUser(
+      userId: UserIdDto(userId.toWire),
+    )).map((dto) => Posts(items: dto.posts.map((post) => post.toPost()).sortedById()));
   }
 
-  void _emit() {
-    if (_subject.isClosed) {
-      return;
-    }
-    final posts = _cachedPosts;
-    if (_isSyncing) {
-      _subject.value = ValueState.loading(posts);
-      return;
-    }
-
-    final syncError = _syncError;
-    if (syncError != null) {
-      _subject.value = ValueState.loadFailed(syncError, posts);
-      return;
-    }
-
-    if (posts != null) {
-      _subject.value = ValueState.loaded(posts);
-      return;
-    }
-    _subject.value = const ValueState.empty();
+  Future<void> _writeCache(Posts posts) {
+    return _localStore.replacePostsForUser(userId.toWire, posts.items.map((post) => post.toLocalPostDto()).toList());
   }
+
+  static Posts _mapRows(List<LocalPostDto> rows) => Posts(items: rows.map((post) => post.toPost()).sortedById());
 }
 
 extension on PostDto {
+  Post toPost() => Post(
+    id: PostId.fromWire(id.value),
+    userId: UserId.fromWire(userId.value),
+    title: title,
+    body: body,
+    tags: tags,
+    commentsCount: commentsCount,
+    likesCount: likesCount,
+    likedByMe: likedByMe,
+    createdAt: createdAt,
+  );
+}
+
+extension on Post {
   LocalPostDto toLocalPostDto() => LocalPostDto(
-    id: id.value,
-    userId: userId.value,
+    id: id.toWire,
+    userId: userId.toWire,
     title: title,
     body: body,
     tags: tags,

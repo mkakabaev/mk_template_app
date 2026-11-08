@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:auth/auth.dart';
@@ -28,7 +27,7 @@ void main() {
       ..registerSingleton<GetCredentialsHintUseCase>(hint)
       ..registerSingleton<SignInUseCase>(signIn)
       ..registerSingleton<OpenSignUp>(RecordingOpenSignUp());
-    await pumpPage(tester, const ProviderScope(child: SignInPageRiverpod()));
+    await pumpPage(tester, const TestProviderScope(child: SignInPageRiverpod()));
     expect(find.text('Loading...'), findsOneWidget);
 
     hintResult.complete(Result.value(const CredentialsHint(username: 'ada', password: 'secret')));
@@ -67,7 +66,7 @@ void main() {
       ..registerSingleton<SignInUseCase>(FakeSignInUseCase())
       ..registerSingleton<OpenSignUp>(RecordingOpenSignUp());
 
-    await pumpPage(tester, ProviderScope(child: SignInPageRiverpod(host: host)));
+    await pumpPage(tester, TestProviderScope(child: SignInPageRiverpod(host: host)));
     await tester.pump();
 
     expect(host.errors, isEmpty);
@@ -82,7 +81,7 @@ void main() {
       ..registerSingleton<SignInUseCase>(FakeSignInUseCase())
       ..registerSingleton<OpenSignUp>(RecordingOpenSignUp());
 
-    await pumpPage(tester, const ProviderScope(child: SignInPageRiverpod()));
+    await pumpPage(tester, const TestProviderScope(child: SignInPageRiverpod()));
     await tester.pump();
 
     final pending = Completer<Result<CredentialsHint>>();
@@ -105,7 +104,7 @@ void main() {
       ..registerSingleton<SignInUseCase>(FakeSignInUseCase())
       ..registerSingleton<OpenSignUp>(RecordingOpenSignUp());
 
-    await pumpPage(tester, const ProviderScope(child: SignInPageRiverpod()));
+    await pumpPage(tester, const TestProviderScope(child: SignInPageRiverpod()));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
@@ -129,7 +128,7 @@ void main() {
       ..registerSingleton<SignInUseCase>(signIn)
       ..registerSingleton<OpenSignUp>(RecordingOpenSignUp());
 
-    await pumpPage(tester, ProviderScope(child: SignInPageRiverpod(host: host)));
+    await pumpPage(tester, TestProviderScope(child: SignInPageRiverpod(host: host)));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 

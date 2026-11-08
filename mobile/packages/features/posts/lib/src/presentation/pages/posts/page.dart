@@ -52,7 +52,7 @@ class _PostsPageState extends PageState<PostsPage, PostsPageBloc, PostsPageBlocS
       child: Scaffold(
         appBar: ComparisonAppBar.bloc(
           title: title,
-          riverpodPagesEnabled: getIt<RiverpodPagesGate>().enabled,
+          riverpodPagesEnabled: getIt<RiverpodPagesGate>().shouldShowRiverpodPages,
           onSwitchToRiverpod: () => getIt<SwitchToPostsRiverpod>().push(userId: userId),
         ),
         body: _buildBody(context, blocState),

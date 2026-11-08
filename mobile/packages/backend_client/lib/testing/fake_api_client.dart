@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:core/core.dart';
 
 import '../src/api_client/api_client.dart';
@@ -20,12 +22,15 @@ class FakeApiClient extends ApiClient {
 
   var getMyUserCalls = 0;
   Result<UserDto> getMyUserResult = Result.error(AppError('getMyUser not stubbed'));
+  Completer<Result<UserDto>>? getMyUserCompleter;
 
   final postsRequests = <UserIdDto>[];
   Result<PostsDto> postsResult = Result.error(AppError('posts not stubbed'));
+  Completer<Result<PostsDto>>? postsCompleter;
 
   final commentRequests = <PostIdDto>[];
   Result<CommentsDto> commentsResult = Result.error(AppError('comments not stubbed'));
+  Completer<Result<CommentsDto>>? commentsCompleter;
 
   final postLikeRequests = <PostIdDto>[];
   Result<LikeStateDto> postLikeResult = Result.error(AppError('post like not stubbed'));
@@ -65,19 +70,19 @@ class FakeApiClient extends ApiClient {
   @override
   FutureResult<UserDto> getMyUser() {
     getMyUserCalls += 1;
-    return Future.value(getMyUserResult);
+    return getMyUserCompleter?.future ?? Future.value(getMyUserResult);
   }
 
   @override
   FutureResult<PostsDto> getPostsForUser({required UserIdDto userId}) {
     postsRequests.add(userId);
-    return Future.value(postsResult);
+    return postsCompleter?.future ?? Future.value(postsResult);
   }
 
   @override
   FutureResult<CommentsDto> getPostComments({required PostIdDto postId}) {
     commentRequests.add(postId);
-    return Future.value(commentsResult);
+    return commentsCompleter?.future ?? Future.value(commentsResult);
   }
 
   @override

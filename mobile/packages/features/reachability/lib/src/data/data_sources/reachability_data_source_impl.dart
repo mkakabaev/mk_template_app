@@ -1,17 +1,17 @@
 import 'dart:async';
 
-import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/foundation.dart';
-import 'package:injectable/injectable.dart';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:core/core.dart';
+import 'package:injectable/injectable.dart';
 
 import 'reachability_data_source.dart';
 
 typedef ConnectivityResults = List<ConnectivityResult>;
 
 @LazySingleton(as: ReachabilityDataSource)
-class ReachabilityDataSourceImpl implements ReachabilityDataSource {
+class ReachabilityDataSourceImpl with Loggable implements ReachabilityDataSource {
   final BehaviorSubject<bool> _status = BehaviorSubject();
   final PublishSubject<bool> _changes = PublishSubject();
   final Stream<ConnectivityResults> _connectivityChanges;
@@ -29,6 +29,9 @@ class ReachabilityDataSourceImpl implements ReachabilityDataSource {
 
   @override
   Future<void> get ready => _ready.future;
+
+  @override
+  final Tags logTags = const Tags('ReachabilityDataSource');
 
   ReachabilityDataSourceImpl._({
     required Stream<ConnectivityResults> connectivityChanges,
@@ -53,6 +56,7 @@ class ReachabilityDataSourceImpl implements ReachabilityDataSource {
     required Future<ConnectivityResults> Function() checkConnectivity,
   }) : this._(connectivityChanges: connectivityChanges, checkConnectivity: checkConnectivity);
 
+  @visibleForTesting
   void dispose() {
     if (_disposed) {
       return;
@@ -71,12 +75,20 @@ class ReachabilityDataSourceImpl implements ReachabilityDataSource {
     }
   }
 
+  /// Reads the current interfaces once. A failed read must not leave [ready]
+  /// pending (bootstrap awaits it), so it is reported as online and logged.
   Future<void> _readCurrent() async {
-    final results = await _checkConnectivity();
-    if (_streamReported) {
+    bool isOnline;
+    try {
+      isOnline = _isOnline(await _checkConnectivity());
+    } catch (error, stackTrace) {
+      log('Connectivity read failed, assuming online', error: error, stackTrace: stackTrace);
+      isOnline = true;
+    }
+    if (_disposed || _streamReported) {
       return;
     }
-    _emit(_isOnline(results));
+    _emit(isOnline);
   }
 
   void _onConnectivity(ConnectivityResults results) {
