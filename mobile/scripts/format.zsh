@@ -50,10 +50,14 @@ else
   print_header "Formatting ${#dart_files[@]} Dart files..."
 fi
 
+# Explicit line length: CI runs this without pub get, so package:analysis_options
+# (formatter.page_width: 120) is not resolvable and dart format would default to 80.
+typeset -a format_args=(--line-length=120 "${format_flags[@]}")
+
 # Run from mobile/ so FVM resolves mobile/.fvmrc (workspace root).
 cd "$mobile_directory"
 if command -v fvm >/dev/null 2>&1; then
-  fvm dart format "${format_flags[@]}" "${dart_files[@]}"
+  fvm dart format "${format_args[@]}" "${dart_files[@]}"
 else
-  dart format "${format_flags[@]}" "${dart_files[@]}"
+  dart format "${format_args[@]}" "${dart_files[@]}"
 fi

@@ -27,7 +27,7 @@ jobs:
       - name: Install zsh
         run: sudo apt-get update -q && sudo apt-get install -y -q zsh
 
-      # No pub get: dart format only needs the SDK + source files.
+      # No pub get: format.zsh passes --line-length=120 (analysis_options page_width).
       - name: Format check
         run: zsh mobile/scripts/format.zsh --check
 
