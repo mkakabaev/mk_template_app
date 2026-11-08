@@ -38,11 +38,11 @@ void main() {
     expect(calls, 1);
     for (final result in results) {
       expect(result.isError, isTrue);
-      expect(result.requiredError.type, AppErrorType.unauthorized);
+      expect(result.requiredError.type, AppErrorType.unauthenticated);
     }
     await pumpEventQueue();
     expect(errors, hasLength(1));
-    expect(errors.single.type, AppErrorType.unauthorized);
+    expect(errors.single.type, AppErrorType.unauthenticated);
   });
 
   test('a refresh that finishes after sign-out does not restore credentials', () async {
@@ -61,7 +61,7 @@ void main() {
     final result = await pending;
 
     expect(result.isError, isTrue);
-    expect(result.requiredError.type, AppErrorType.unauthorized);
+    expect(result.requiredError.type, AppErrorType.unauthenticated);
     expect(session.credentials.value, isNull);
     await pumpEventQueue();
     expect(errors, isEmpty);

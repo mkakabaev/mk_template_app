@@ -1,4 +1,3 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:app/app.dart';
@@ -30,6 +29,7 @@ import 'package:comments/comments.dart';
 import 'package:core/core.dart';
 import 'package:posts/posts.dart';
 import 'package:settings/settings.dart';
+import 'package:ui/testing.dart';
 import 'package:ui/ui.dart';
 import 'package:users/users.dart';
 
@@ -228,7 +228,7 @@ Future<AppTestHarness> registerAppTestDependencies({
 
 /// Pumps [App] and advances past the 300ms route transition.
 Future<void> pumpApp(WidgetTester tester) async {
-  await tester.pumpWidget(ProviderScope(child: App()));
+  await tester.pumpWidget(TestProviderScope(child: App()));
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 350));
 }

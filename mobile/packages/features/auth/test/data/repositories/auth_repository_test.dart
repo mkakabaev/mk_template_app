@@ -1,5 +1,4 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:mk_kit/mk_kit.dart' hide isEmpty;
+import 'dart:async';
 
 import 'package:app_storage/app_storage.dart';
 import 'package:auth/auth.dart';
@@ -8,6 +7,8 @@ import 'package:auth/src/data/repositories/auth_repository_impl.dart';
 import 'package:backend_client/src/api_client/api_client.dart';
 import 'package:backend_client/testing.dart';
 import 'package:core/core.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mk_kit/mk_kit.dart' hide isEmpty;
 
 void main() {
   const savedKey = 'auth';
@@ -29,7 +30,7 @@ void main() {
   AuthRepositoryImpl buildRepo() => AuthRepositoryImpl(api, backendSession, storage);
 
   AuthSessionGate gate({Future<void> Function()? work}) {
-    return AuthSessionGate(key: 'user_info', label: 'Fetching user info', work: work ?? () => Future.value());
+    return .new(key: 'user_info', label: 'Fetching user info', work: work ?? () => Future.value());
   }
 
   const response = SignInResponseDto(username: 'ada', token: 'access', refreshToken: 'refresh', userId: '4');
@@ -61,11 +62,12 @@ void main() {
     test('returns the API error and does not establish a session', () async {
       final repo = buildRepo();
       await repo.initialize([gate()]);
-      api.signInResult = Result.error(AppError.invalidCredentials('nope'));
+      final error = AppError('nope', type: .invalidCredentials);
+      api.signInResult = Result.error(error);
 
       final result = await repo.signIn(const SignInRequest(username: 'ada', password: 'wrong'));
 
-      expect(result.requiredError, AppError.invalidCredentials('nope'));
+      expect(result.requiredError, error);
       expect(backendSession.setCredentialsCalls, isEmpty);
       expect(await storage.getJsonMap(savedKey), isNull);
       expect(await lastSession(repo), isA<AuthSessionSignedOut>());
@@ -82,6 +84,71 @@ void main() {
       expect(backendSession.setCredentialsCalls, [(token: 'access', refreshToken: 'refresh', userId: '4'), null]);
       expect(await storage.getJsonMap(savedKey), isNull);
       expect(await lastSession(repo), isA<AuthSessionSignedOut>());
+    });
+
+    test('does not revive signedIn when sign-out happens during establish', () async {
+      final gateStarted = Completer<void>();
+      final releaseGate = Completer<void>();
+      final repo = buildRepo();
+      await repo.initialize([
+        gate(
+          work: () async {
+            gateStarted.complete();
+            await releaseGate.future;
+          },
+        ),
+      ]);
+      api.signInResult = Result.value(response);
+
+      final signIn = repo.signIn(const SignInRequest(username: 'ada', password: 'secret'));
+      await gateStarted.future;
+
+      await repo.signOut();
+      expect(await lastSession(repo), isA<AuthSessionSignedOut>());
+
+      releaseGate.complete();
+      await signIn;
+      await pumpEventQueue();
+
+      expect(await lastSession(repo), isA<AuthSessionSignedOut>());
+      expect(await storage.getJsonMap(savedKey), isNull);
+      expect(backendSession.setCredentialsCalls.last, isNull);
+    });
+
+    test('a newer sign-in supersedes an in-flight establish', () async {
+      final firstStarted = Completer<void>();
+      final releaseFirst = Completer<void>();
+      var gateCalls = 0;
+      final repo = buildRepo();
+      await repo.initialize([
+        gate(
+          work: () async {
+            gateCalls += 1;
+            if (gateCalls == 1) {
+              firstStarted.complete();
+              await releaseFirst.future;
+            }
+          },
+        ),
+      ]);
+
+      const second = SignInResponseDto(username: 'bob', token: 'access2', refreshToken: 'refresh2', userId: '5');
+      api.signInResult = Result.value(response);
+      final firstSignIn = repo.signIn(const SignInRequest(username: 'ada', password: 'secret'));
+      await firstStarted.future;
+
+      api.signInResult = Result.value(second);
+      final secondResult = await repo.signIn(const SignInRequest(username: 'bob', password: 'other'));
+      expect(secondResult.isValue, isTrue);
+      expect(await lastSession(repo), isA<AuthSessionSignedIn>().having((s) => s.userId, 'userId', '5'));
+
+      releaseFirst.complete();
+      await firstSignIn;
+      await pumpEventQueue();
+
+      expect(await lastSession(repo), isA<AuthSessionSignedIn>().having((s) => s.userId, 'userId', '5'));
+      expect(await storage.getJsonMap(savedKey), {'userId': '5', 'token': 'access2', 'refreshToken': 'refresh2'});
+      expect(backendSession.credentials.value?.userId, '5');
     });
   });
 
@@ -166,7 +233,7 @@ void main() {
   });
 
   group('session lifetime', () {
-    test('an unauthorized error signs the session out', () async {
+    test('an unauthenticated error signs the session out', () async {
       await storage.setJson(
         savedKey,
         const SavedCredentialsDto(userId: '9', token: 'saved', refreshToken: 'r').toJson(),
@@ -174,7 +241,7 @@ void main() {
       final repo = buildRepo();
       await repo.initialize([gate()]);
 
-      backendSession.emitError(AppError.unauthorized('expired'));
+      backendSession.emitError(AppError.unauthenticated('expired'));
       await pumpEventQueue();
 
       expect(backendSession.setCredentialsCalls.last, isNull);

@@ -13,6 +13,8 @@ enum LocalStoreEngine { drift, hive }
 ///
 /// List order from watch/get is **not** part of the contract; callers sort if needed.
 /// Does **not** store auth tokens — credentials stay in SecureStorage.
+/// Does **not** store the signed-in user id — auth session is the source of truth.
+/// Callers clear all cached rows on sign-out (and before establish after sign-out).
 abstract interface class LocalStore {
   Future<LocalUserDto?> getUser(String userId);
   Future<void> replaceUser(LocalUserDto user);
@@ -34,8 +36,8 @@ abstract interface class LocalStore {
   /// Updates like fields on a cached comment. No-op when that comment is not stored.
   Future<void> patchCommentLikes({required String commentId, required int likesCount, required bool likedByMe});
 
-  /// Removes profile, posts, and related comments for [userId] — e.g. logout / user switch.
-  Future<void> clearUserData(String userId);
-
-  Future<void> close();
+  /// Removes every cached profile, post, and comment.
+  ///
+  /// Like flags belong to the signed-in viewer, so a viewer change drops the whole cache.
+  Future<void> clearAll();
 }

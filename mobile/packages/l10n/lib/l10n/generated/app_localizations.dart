@@ -296,6 +296,60 @@ abstract class AppLocalizations {
   /// **'No internet connection'**
   String get noInternet;
 
+  /// No description provided for @errorNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found'**
+  String get errorNotFound;
+
+  /// No description provided for @errorServerBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'The server is busy. Try again later'**
+  String get errorServerBusy;
+
+  /// No description provided for @errorNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'A network error occurred. Please try again.'**
+  String get errorNetwork;
+
+  /// No description provided for @errorUnauthenticated.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in required'**
+  String get errorUnauthenticated;
+
+  /// No description provided for @errorForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Access denied'**
+  String get errorForbidden;
+
+  /// No description provided for @errorBadRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid request'**
+  String get errorBadRequest;
+
+  /// No description provided for @errorServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Server error'**
+  String get errorServer;
+
+  /// No description provided for @errorTokenExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Session expired'**
+  String get errorTokenExpired;
+
+  /// No description provided for @errorInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid username or password'**
+  String get errorInvalidCredentials;
+
   /// No description provided for @imageNotFound.
   ///
   /// In en, this message translates to:

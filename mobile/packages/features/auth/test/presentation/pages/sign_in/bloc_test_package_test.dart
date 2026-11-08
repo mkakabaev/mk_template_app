@@ -187,11 +187,13 @@ void main() {
       },
     );
 
+    final error = AppError('nope', type: .invalidCredentials);
+
     // Failure is almost entirely a PageHost side effect — expect: only sees isSubmitting flip.
     blocTest<SignInBloc, SignInBlocState>(
       'shows the use-case error when this page is still on top',
       build: () {
-        signIn.returns(Result.error(AppError.invalidCredentials('nope')));
+        signIn.returns(.error(error));
         return buildBloc(FakeGetCredentialsHintUseCase.pending());
       },
       act: (bloc) async {
@@ -206,7 +208,7 @@ void main() {
         const SignInBlocState(username: 'ada', password: 'secret', isSubmitting: true, hint: ValueState.loading(null)),
         const SignInBlocState(username: 'ada', password: 'secret', isSubmitting: false, hint: ValueState.loading(null)),
       ],
-      verify: (_) => expect(host.errors.single.message, 'nope'),
+      verify: (_) => expect(host.errors.single, error),
     );
 
     blocTest<SignInBloc, SignInBlocState>(

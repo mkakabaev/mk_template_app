@@ -11,7 +11,7 @@ class FakeLocalStore implements LocalStore {
   final _postsControllers = <String, BehaviorSubject<List<LocalPostDto>>>{};
   final _commentsControllers = <String, BehaviorSubject<List<LocalCommentDto>>>{};
 
-  var clearUserDataCalls = <String>[];
+  var clearAllCalls = 0;
   var closed = false;
 
   BehaviorSubject<List<LocalPostDto>> _postsSubject(String userId) => _postsControllers.putIfAbsent(
@@ -95,19 +95,21 @@ class FakeLocalStore implements LocalStore {
   }
 
   @override
-  Future<void> clearUserData(String userId) async {
-    clearUserDataCalls.add(userId);
-    _usersById.remove(userId);
-    final postIds = (_postsByUser[userId] ?? const []).map((p) => p.id).toList();
-    _postsByUser.remove(userId);
-    _postsSubject(userId).add(const []);
-    for (final postId in postIds) {
-      _commentsByPost.remove(postId);
+  Future<void> clearAll() async {
+    clearAllCalls++;
+    _usersById.clear();
+    final userIds = _postsByUser.keys.toList();
+    _postsByUser.clear();
+    for (final userId in {...userIds, ..._postsControllers.keys}) {
+      _postsSubject(userId).add(const []);
+    }
+    final postIds = _commentsByPost.keys.toList();
+    _commentsByPost.clear();
+    for (final postId in {...postIds, ..._commentsControllers.keys}) {
       _commentsSubject(postId).add(const []);
     }
   }
 
-  @override
   Future<void> close() async {
     closed = true;
     for (final c in _postsControllers.values) {

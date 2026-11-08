@@ -1,8 +1,9 @@
-import 'package:drift/drift.dart';
-import 'package:path/path.dart' as p;
+import 'package:flutter/foundation.dart';
 
 import 'package:core/core.dart';
+import 'package:drift/drift.dart';
 import 'package:local_store/src/local_store.dart';
+import 'package:path/path.dart' as p;
 
 import 'database.dart';
 
@@ -21,7 +22,7 @@ class DriftLocalStore with Loggable implements LocalStore {
     }
   }
 
-  @override
+  @visibleForTesting
   Future<void> close() => _db.close();
 
   @override
@@ -162,23 +163,13 @@ class DriftLocalStore with Loggable implements LocalStore {
   }
 
   @override
-  Future<void> clearUserData(String userId) {
+  Future<void> clearAll() {
+    // ignore: avoid-dynamic
+    final tables = <TableInfo<Table, dynamic>>[_db.userTable, _db.postTable, _db.commentTable];
     return _db.transaction(() async {
-      final (userTable, postTable, commentTable) = (_db.userTable, _db.postTable, _db.commentTable);
-      final postIds =
-          (await (_db.selectOnly(postTable)
-                    ..addColumns([postTable.id])
-                    ..where(postTable.userId.equals(userId)))
-                  .map((row) => row.read(postTable.id))
-                  .get())
-              .nonNulls
-              .toList();
-
-      if (postIds.isNotEmpty) {
-        await (_db.delete(commentTable)..where((t) => t.postId.isIn(postIds))).go();
+      for (final table in tables) {
+        await _db.delete(table).go();
       }
-      await (_db.delete(postTable)..where((t) => t.userId.equals(userId))).go();
-      await (_db.delete(userTable)..where((t) => t.id.equals(userId))).go();
     });
   }
 

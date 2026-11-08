@@ -1,8 +1,9 @@
 import 'dart:async';
 
-import 'package:injectable/injectable.dart';
+import 'package:flutter/foundation.dart';
 
 import 'package:core/core.dart';
+import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/reachability.dart';
 import '../../domain/repositories/reachability_repository.dart';
@@ -27,6 +28,7 @@ class ReachabilityRepositoryImpl implements ReachabilityRepository {
     });
   }
 
+  @visibleForTesting
   Future<void> dispose() async {
     await _subscription.cancel();
     await _status.close();

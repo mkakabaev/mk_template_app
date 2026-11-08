@@ -64,13 +64,13 @@ class BackendSession {
     final refresh = _refreshCredentials;
     if (refresh == null) {
       assert(false, 'ApiClient must attachRefreshCredentials before refreshSession');
-      return Result.error(_refuseRefresh(AppError.unauthorized('Not authenticated')));
+      return Result.error(_refuseRefresh(.unauthenticated()));
     }
 
     final credentials = _credentialsSubject.value;
     final token = credentials?.refreshToken ?? '';
     if (credentials == null || token.isEmpty) {
-      return Result.error(_refuseRefresh(AppError.unauthorized('Not authenticated')));
+      return Result.error(_refuseRefresh(.unauthenticated()));
     }
 
     final result = await refresh(token);
@@ -82,7 +82,7 @@ class BackendSession {
     // Drop the response so it cannot resurrect or overwrite that session, and do not emit:
     // auth already moved on.
     if (_credentialsSubject.value?.refreshToken != token) {
-      return Result.error(AppError.unauthorized('Not authenticated'));
+      return Result.error(AppError.unauthenticated());
     }
 
     final dto = result.requiredValue;
@@ -92,8 +92,8 @@ class BackendSession {
 
   /// A refused refresh is reported once, on the shared attempt. Offline and other failures stay quiet.
   AppError _refuseRefresh(AppError error) {
-    if (error.type case .unauthorized || .tokenExpired || .invalidCredentials) {
-      final fatal = AppError.unauthorized(error.message);
+    if (error.type case .unauthenticated || .tokenExpired || .invalidCredentials) {
+      final fatal = AppError.unauthenticated(error.message);
       _errorSubject.add(fatal);
       return fatal;
     }

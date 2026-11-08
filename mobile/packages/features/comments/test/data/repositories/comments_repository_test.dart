@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:backend_client/src/api_client/api_client.dart';
@@ -116,7 +118,7 @@ void main() {
     );
   });
 
-  test('clears in-memory sessions on sign-out', () async {
+  test('clears in-memory comments-for-post on sign-out', () async {
     api.commentsResult = Result.value(
       const CommentsDto(
         comments: [
@@ -135,10 +137,39 @@ void main() {
     users.add(const ValueState.empty());
     await pumpEventQueue();
 
-    // New session after logout — previous ValueState stream is closed/replaced.
+    // New entry after logout — previous ValueState stream is closed/replaced.
     final afterSignOut = repo.commentsForPost(domainPostId);
     expect(identical(beforeSignOut, afterSignOut), isFalse);
     expect(afterSignOut.value.hasValue, isFalse);
+  });
+
+  test('in-flight reload does not rewrite disk after sign-out', () async {
+    final completer = api.commentsCompleter = Completer<Result<CommentsDto>>();
+    final repo = buildRepo();
+    users.add(
+      ValueState.loaded(User(id: UserId.fromWire('9'), username: 'ada', firstName: 'Ada', lastName: 'Lovelace')),
+    );
+
+    final reload = repo.reloadCommentsForPost(domainPostId);
+    await pumpEventQueue();
+    expect(api.commentRequests, [postId]);
+
+    users.add(const ValueState.empty());
+    await pumpEventQueue();
+
+    completer.complete(
+      Result.value(
+        const CommentsDto(
+          comments: [
+            CommentDto(id: CommentIdDto('4'), body: 'Nice', postId: postId, userId: UserIdDto('9'), username: 'ada'),
+          ],
+        ),
+      ),
+    );
+    await reload;
+    await pumpEventQueue();
+
+    expect(await store.getCommentsForPost(postId.value), isEmpty);
   });
 }
 

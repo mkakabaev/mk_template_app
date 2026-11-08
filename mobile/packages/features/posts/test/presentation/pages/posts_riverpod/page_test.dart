@@ -3,7 +3,6 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:core/core.dart';
@@ -64,7 +63,7 @@ void main() {
   Future<void> pumpPosts(WidgetTester tester, {UserId? userId}) async {
     await pumpPage(
       tester,
-      ProviderScope(
+      TestProviderScope(
         child: PostsPageRiverpod(host: host, userId: userId),
       ),
     );

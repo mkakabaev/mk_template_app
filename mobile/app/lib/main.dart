@@ -10,6 +10,7 @@ import 'package:app/navigation/deep_links.dart';
 import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_processor/image_processor.dart';
+import 'package:ui/ui.dart';
 
 import 'app.dart';
 
@@ -24,7 +25,7 @@ Future<void> main() async {
 
   getIt<StartAppBootstrapUseCase>()();
 
-  runApp(ProviderScope(child: App()));
+  runApp(ProviderScope(retry: skipAppErrorRetry, child: App()));
 }
 
 void _setupLogsErrorsAndAnalytics() {

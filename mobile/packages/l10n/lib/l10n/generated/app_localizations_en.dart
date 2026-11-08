@@ -120,6 +120,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noInternet => 'No internet connection';
 
   @override
+  String get errorNotFound => 'Not found';
+
+  @override
+  String get errorServerBusy => 'The server is busy. Try again later';
+
+  @override
+  String get errorNetwork => 'A network error occurred. Please try again.';
+
+  @override
+  String get errorUnauthenticated => 'Sign-in required';
+
+  @override
+  String get errorForbidden => 'Access denied';
+
+  @override
+  String get errorBadRequest => 'Invalid request';
+
+  @override
+  String get errorServer => 'Server error';
+
+  @override
+  String get errorTokenExpired => 'Session expired';
+
+  @override
+  String get errorInvalidCredentials => 'Invalid username or password';
+
+  @override
   String get imageNotFound => 'Image not found';
 
   @override

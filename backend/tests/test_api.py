@@ -244,7 +244,7 @@ def test_refresh_expired_refresh_token(client):
 def test_unauthenticated_me(client):
     response = client.get("/user/me")
     assert response.status_code == 401
-    assert response.json()["code"] == "NOT_AUTHENTICATED"
+    assert response.json()["code"] == "UNAUTHENTICATED"
 
 
 def test_auth_disabled_me_uses_first_user(tmp_path):
@@ -557,9 +557,9 @@ def test_like_socket_rejects_missing_token(client, caplog):
             socket.send_json({"type": "likes.subscribe", "scope": "userPosts", "userId": "x"})
             socket.receive_json()
     assert exc.value.code == 4001
-    assert exc.value.reason == "NOT_AUTHENTICATED"
+    assert exc.value.reason == "UNAUTHENTICATED"
     assert "ws connecting" in caplog.text
-    assert "ws reject auth code=NOT_AUTHENTICATED" in caplog.text
+    assert "ws reject auth code=UNAUTHENTICATED" in caplog.text
     assert "ws connect user=" not in caplog.text
 
 
@@ -574,7 +574,7 @@ def test_like_socket_rejects_upgrade_header_alone(client, caplog):
             socket.send_json({"type": "likes.subscribe", "scope": "userPosts", "userId": login["id"]})
             socket.receive_json()
     assert exc.value.code == 4001
-    assert exc.value.reason == "NOT_AUTHENTICATED"
+    assert exc.value.reason == "UNAUTHENTICATED"
     assert "ws connect user=" not in caplog.text
 
 

@@ -27,23 +27,22 @@ class ErrorPlate extends StatelessWidget {
     final theme = Theme.of(context);
     final l10n = context.l10n;
 
-    String title = l10n.somethingWentWrong;
-    String? message = error.message;
-    var canRetry = true;
+    final String title;
+    String? message;
+    var canRetry = false;
 
     // Some errors are self explanatory, so we can show a simple message
     if (isOffline) {
       title = error.text(isOffline: true, l10n: l10n);
-      message = null;
-      canRetry = false;
     } else {
+      final localized = error.text(isOffline: false, l10n: l10n);
       switch (error.type) {
         case .notFound:
-          title = error.message;
-          message = null;
-          canRetry = false;
+          title = localized;
         default:
-          break;
+          title = l10n.somethingWentWrong;
+          message = localized;
+          canRetry = true;
       }
     }
 

@@ -134,6 +134,33 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noInternet => 'Нет подключения к интернету';
 
   @override
+  String get errorNotFound => 'Не найдено';
+
+  @override
+  String get errorServerBusy => 'Сервер перегружен. Попробуйте позже';
+
+  @override
+  String get errorNetwork => 'Произошла ошибка сети. Попробуйте ещё раз.';
+
+  @override
+  String get errorUnauthenticated => 'Требуется вход';
+
+  @override
+  String get errorForbidden => 'Доступ запрещён';
+
+  @override
+  String get errorBadRequest => 'Некорректный запрос';
+
+  @override
+  String get errorServer => 'Ошибка сервера';
+
+  @override
+  String get errorTokenExpired => 'Сессия истекла';
+
+  @override
+  String get errorInvalidCredentials => 'Неверное имя пользователя или пароль';
+
+  @override
   String get imageNotFound => 'Изображение не найдено';
 
   @override

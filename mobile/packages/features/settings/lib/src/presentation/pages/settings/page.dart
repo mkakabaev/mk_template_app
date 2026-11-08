@@ -29,7 +29,7 @@ class _SettingsPageState extends PageState<SettingsPage, SettingsPageBloc, AppSe
     return Scaffold(
       appBar: ComparisonAppBar.bloc(
         title: Text(l10n.settings),
-        riverpodPagesEnabled: getIt<RiverpodPagesGate>().enabled,
+        riverpodPagesEnabled: getIt<RiverpodPagesGate>().shouldShowRiverpodPages,
         onSwitchToRiverpod: () => getIt<SwitchToSettingsRiverpod>().push(),
       ),
       body: ListView(

@@ -34,6 +34,15 @@
   "unableToOpen": "Не удалось открыть {uri}",
   "goHome": "На главную",
   "noInternet": "Нет подключения к интернету",
+  "errorNotFound": "Не найдено",
+  "errorServerBusy": "Сервер перегружен. Попробуйте позже",
+  "errorNetwork": "Произошла ошибка сети. Попробуйте ещё раз.",
+  "errorUnauthenticated": "Требуется вход",
+  "errorForbidden": "Доступ запрещён",
+  "errorBadRequest": "Некорректный запрос",
+  "errorServer": "Ошибка сервера",
+  "errorTokenExpired": "Сессия истекла",
+  "errorInvalidCredentials": "Неверное имя пользователя или пароль",
   "imageNotFound": "Изображение не найдено",
   "imageNotLoaded": "Не удалось загрузить изображение"
 }

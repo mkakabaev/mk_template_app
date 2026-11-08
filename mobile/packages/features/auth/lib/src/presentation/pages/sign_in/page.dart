@@ -66,7 +66,7 @@ class _SignInPageState extends PageState<SignInPage, SignInBloc, SignInBlocState
       child: Scaffold(
         appBar: ComparisonAppBar.bloc(
           title: Text(l10n.signIn),
-          riverpodPagesEnabled: getIt<RiverpodPagesGate>().enabled,
+          riverpodPagesEnabled: getIt<RiverpodPagesGate>().shouldShowRiverpodPages,
           onSwitchToRiverpod: () => getIt<SwitchToSignInRiverpod>().push(),
         ),
         body: SingleChildScrollView(

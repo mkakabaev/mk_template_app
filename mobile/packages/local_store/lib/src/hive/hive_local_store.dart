@@ -58,7 +58,7 @@ class HiveLocalStore with Loggable implements LocalStore {
     return result;
   }
 
-  @override
+  @visibleForTesting
   Future<void> close() async {
     await _openFuture;
     await (_usersBox.close(), _postsBox.close(), _commentsBox.close()).wait;
@@ -180,14 +180,11 @@ class HiveLocalStore with Loggable implements LocalStore {
   }
 
   @override
-  Future<void> clearUserData(String userId) async {
+  Future<void> clearAll() async {
     await _ensureOpen();
-    final postIds = (await _readPosts(userId)).map((p) => p.id).toList();
-    for (final postId in postIds) {
-      await _commentsBox.value.delete(postId);
-    }
-    await _postsBox.value.delete(userId);
-    await _usersBox.value.delete(userId);
+    await _commentsBox.value.deleteAll(await _commentsBox.value.keys);
+    await _postsBox.value.deleteAll(await _postsBox.value.keys);
+    await _usersBox.value.deleteAll(await _usersBox.value.keys);
   }
 
   Future<void> _ensureOpen() {

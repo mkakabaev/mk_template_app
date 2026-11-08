@@ -37,11 +37,11 @@ def user_from_access_token(db: Session, settings: Settings, token: str | None) -
                 pass
         user = _first_user(db)
         if user is None:
-            raise ApiError("NOT_AUTHENTICATED", "Not authenticated", 401)
+            raise ApiError("UNAUTHENTICATED", "Not authenticated", 401)
         return user
 
     if token is None or token == "":
-        raise ApiError("NOT_AUTHENTICATED", "Not authenticated", 401)
+        raise ApiError("UNAUTHENTICATED", "Not authenticated", 401)
 
     return _user_from_valid_token(db, settings, token)
 

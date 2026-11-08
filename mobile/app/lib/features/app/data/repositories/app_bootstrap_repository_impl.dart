@@ -10,13 +10,13 @@ import '../../domain/repositories/app_bootstrap_repository.dart';
 
 @LazySingleton(as: AppBootstrapRepository)
 class AppBootstrapRepositoryImpl implements AppBootstrapRepository {
-  final InitializeAuthSessionUseCase _initializeAuthSessionUseCase;
+  final InitializeAuthSessionUseCase _initializeAuthSession;
   final ReloadMyUserUseCase _reloadMyUser;
   final WaitForReachabilityUseCase _waitForReachability;
   final _established = Completer<void>();
   var _started = false;
 
-  AppBootstrapRepositoryImpl(this._initializeAuthSessionUseCase, this._reloadMyUser, this._waitForReachability);
+  AppBootstrapRepositoryImpl(this._initializeAuthSession, this._reloadMyUser, this._waitForReachability);
 
   @override
   Future<void> get established => _established.future;
@@ -34,7 +34,7 @@ class AppBootstrapRepositoryImpl implements AppBootstrapRepository {
     final reachabilityReady = _waitForReachability();
 
     // Build establishing gates in the desired order, then initialize auth once.
-    final authEstablished = _initializeAuthSessionUseCase([
+    final authEstablished = _initializeAuthSession([
       AuthSessionGate(
         key: 'user_info',
         label: 'Fetching user info',

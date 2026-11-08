@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:auth/auth.dart';
@@ -129,6 +131,29 @@ void main() {
     await pumpEventQueue();
 
     expect(repo.myUser.value, isA<ValueStateEmpty<User>>());
+    expect(await store.getUser('8'), isNull);
+    expect(store.clearAllCalls, 1);
+  });
+
+  test('in-flight myUser reload does not rewrite disk after sign-out', () async {
+    final repo = buildRepo();
+    final completer = api.getMyUserCompleter = Completer<Result<UserDto>>();
+
+    final reload = repo.reloadMyUser();
+    await pumpEventQueue();
+    expect(api.getMyUserCalls, 1);
+
+    session.add(const AuthSession.signedOut());
+    await pumpEventQueue();
+    expect(store.clearAllCalls, 1);
+    expect(await store.getUser('8'), isNull);
+
+    completer.complete(Result.value(userDto()));
+    await reload;
+    await pumpEventQueue();
+
+    expect(repo.myUser.value, isA<ValueStateEmpty<User>>());
+    expect(await store.getUser('8'), isNull);
   });
 
   test('maps the directory and sorts by username', () async {
@@ -191,6 +216,52 @@ void main() {
     await pumpEventQueue();
 
     expect(repo.users.value, isA<ValueStateEmpty<Users>>());
+    expect(await store.getUsers(), isEmpty);
+  });
+
+  test('cold restore keeps posts and profiles when establishing without a prior sign-out', () async {
+    await session.close();
+    session = BehaviorSubject<AuthSession>.seeded(const AuthSession.initial());
+    store.seedUser(localUser());
+    store.seedPosts('9', const [
+      LocalPostDto(id: '10', userId: '9', title: 't', body: 'b', tags: [], commentsCount: 0, likedByMe: true),
+    ]);
+    api.getMyUserResult = Result.error(AppError.network('offline'));
+    final repo = buildRepo();
+    await pumpEventQueue();
+
+    session.add(const AuthSession.establishing([], '8'));
+    await repo.reloadMyUser();
+
+    expect(store.clearAllCalls, 0);
+    expect(await store.getUser('8'), isNotNull);
+    expect((await store.getPostsForUser('9')).single.likedByMe, isTrue);
+  });
+
+  test('establish after sign-out sees a cleared disk', () async {
+    store.seedUser(localUser());
+    store.seedPosts('9', const [
+      LocalPostDto(id: '10', userId: '9', title: 't', body: 'b', tags: [], commentsCount: 1, likedByMe: true),
+    ]);
+    store.seedComments('10', const [
+      LocalCommentDto(id: '5', postId: '10', userId: '8', body: 'c', username: 'ada', likedByMe: true),
+    ]);
+    api.getMyUserResult = Result.error(AppError.network('offline'));
+    final repo = buildRepo();
+
+    session.add(const AuthSession.signedOut());
+    await pumpEventQueue();
+    expect(store.clearAllCalls, 1);
+    expect(await store.getUsers(), isEmpty);
+    expect(await store.getPostsForUser('9'), isEmpty);
+    expect(await store.getCommentsForPost('10'), isEmpty);
+
+    session.add(const AuthSession.establishing([], '8'));
+    final state = await repo.reloadMyUser();
+
+    expect(store.clearAllCalls, 1);
+    expect(state.value, isNull);
+    expect(await store.getUsers(), isEmpty);
   });
 }
 

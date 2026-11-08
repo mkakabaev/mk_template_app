@@ -10,6 +10,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  format:
+    name: format
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: mobile/.fvmrc
+          cache: true
+
+      # format.zsh is zsh; Ubuntu runners do not ship it by default.
+      - name: Install zsh
+        run: sudo apt-get update -q && sudo apt-get install -y -q zsh
+
+      # No pub get: dart format only needs the SDK + source files.
+      - name: Format check
+        run: zsh mobile/scripts/format.zsh --check
+
   packages-core:
     name: packages/core
     runs-on: ubuntu-latest

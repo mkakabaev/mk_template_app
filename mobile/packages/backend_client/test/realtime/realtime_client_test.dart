@@ -18,7 +18,7 @@ void main() {
     final refresh = RefreshCredentialsStub()
       ..attach(session)
       ..result = Result.value(const SignInResponseDto(username: 'u', token: 'new', refreshToken: 'r', userId: 'u'));
-    final client = WebSocketRealtimeClient(realtimeUrlString: _wsUrl(server.port), session: session);
+    final client = WebSocketRealtimeClient(url: _wsUrl(server.port), session: session);
 
     client.subscribeUserPosts('user-1');
     session.setCredentials((token: 'old', refreshToken: 'r', userId: 'u'));
@@ -58,7 +58,7 @@ void main() {
     final server = await _SocketServer.start();
     final session = FakeBackendSession();
     final refresh = RefreshCredentialsStub()..attach(session);
-    final client = WebSocketRealtimeClient(realtimeUrlString: _wsUrl(server.port), session: session);
+    final client = WebSocketRealtimeClient(url: _wsUrl(server.port), session: session);
 
     session.setCredentials((token: 'tok', refreshToken: 'r', userId: 'u'));
     final first = await server.nextConnection().timeout(const Duration(seconds: 5));
@@ -83,7 +83,7 @@ void main() {
     final server = await _SocketServer.start();
     final session = FakeBackendSession();
     final refresh = RefreshCredentialsStub()..attach(session);
-    final client = WebSocketRealtimeClient(realtimeUrlString: _wsUrl(server.port), session: session);
+    final client = WebSocketRealtimeClient(url: _wsUrl(server.port), session: session);
 
     session.setCredentials((token: 'tok', refreshToken: 'r', userId: 'u'));
     final first = await server.nextConnection().timeout(const Duration(seconds: 5));
@@ -112,7 +112,7 @@ void main() {
     final refresh = RefreshCredentialsStub()
       ..attach(session)
       ..result = Result.error(AppError.network('offline'));
-    final client = WebSocketRealtimeClient(realtimeUrlString: _wsUrl(server.port), session: session);
+    final client = WebSocketRealtimeClient(url: _wsUrl(server.port), session: session);
 
     client.subscribeUserPosts('user-1');
     session.setCredentials((token: 'old', refreshToken: 'r', userId: 'u'));
@@ -133,11 +133,11 @@ void main() {
     await server.close();
   });
 
-  test('NOT_AUTHENTICATED close reconnects without refreshing', () async {
+  test('UNAUTHENTICATED close reconnects without refreshing', () async {
     final server = await _SocketServer.start(authTimeoutTokens: {'slow'});
     final session = FakeBackendSession();
     final refresh = RefreshCredentialsStub()..attach(session);
-    final client = WebSocketRealtimeClient(realtimeUrlString: _wsUrl(server.port), session: session);
+    final client = WebSocketRealtimeClient(url: _wsUrl(server.port), session: session);
 
     client.subscribeUserPosts('user-1');
     session.setCredentials((token: 'slow', refreshToken: 'r', userId: 'u'));
@@ -162,11 +162,7 @@ void main() {
     final refresh = RefreshCredentialsStub()..attach(session);
     final resumed = StreamController<void>.broadcast();
     addTearDown(resumed.close);
-    final client = WebSocketRealtimeClient(
-      realtimeUrlString: _wsUrl(server.port),
-      session: session,
-      appResumed: resumed.stream,
-    );
+    final client = WebSocketRealtimeClient(url: _wsUrl(server.port), session: session, appResumed: resumed.stream);
 
     session.setCredentials((token: 'tok', refreshToken: 'r', userId: 'u'));
     final first = await server.nextConnection().timeout(const Duration(seconds: 5));
@@ -193,11 +189,7 @@ void main() {
     final session = FakeBackendSession();
     final resumed = StreamController<void>.broadcast();
     addTearDown(resumed.close);
-    final client = WebSocketRealtimeClient(
-      realtimeUrlString: _wsUrl(server.port),
-      session: session,
-      appResumed: resumed.stream,
-    );
+    final client = WebSocketRealtimeClient(url: _wsUrl(server.port), session: session, appResumed: resumed.stream);
 
     resumed.add(null);
     await Future<void>.delayed(const Duration(milliseconds: 600));
@@ -317,9 +309,9 @@ class _Peer {
           if (!_authed.isCompleted) {
             _authed.complete();
           }
-          // Mimic server auth-wait timeout once: 4001 + NOT_AUTHENTICATED (reconnect, no refresh).
+          // Mimic server auth-wait timeout once: 4001 + UNAUTHENTICATED (reconnect, no refresh).
           if (_authTimeoutTokens.remove(nextToken)) {
-            unawaited(_socket.close(4001, 'NOT_AUTHENTICATED'));
+            unawaited(_socket.close(4001, 'UNAUTHENTICATED'));
             return;
           }
           if (_rejectTokens.contains(nextToken)) {

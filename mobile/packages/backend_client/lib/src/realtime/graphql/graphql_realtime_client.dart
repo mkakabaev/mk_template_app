@@ -1,8 +1,7 @@
 import 'dart:async';
 
-import 'package:graphql/client.dart';
-
 import 'package:core/core.dart';
+import 'package:graphql/client.dart';
 
 import '../../api_client/graphql/graphql_dtos/post_comment_likes.graphql.dart';
 import '../../api_client/graphql/graphql_dtos/user_post_likes.graphql.dart';
@@ -17,7 +16,8 @@ typedef _LikeScope = ({LikeSocketScope scope, String id});
 class GraphqlRealtimeClient extends RealtimeClient {
   static const _reconnectDelay = Duration(seconds: 1);
 
-  final String _realtimeUrlString;
+  final String url;
+
   final BackendSession _session;
   final ClientDeviceTag? _deviceTag;
   final _events = PublishSubject<LikeEventDto>();
@@ -40,12 +40,11 @@ class GraphqlRealtimeClient extends RealtimeClient {
   Stream<LikeEventDto> get likeChanges => _events.stream;
 
   GraphqlRealtimeClient({
-    required String realtimeUrlString,
+    required this.url,
     required BackendSession session,
     ClientDeviceTag? deviceTag,
     Stream<void>? appResumed,
-  }) : _realtimeUrlString = realtimeUrlString,
-       _session = session,
+  }) : _session = session,
        _deviceTag = deviceTag {
     if (appResumed != null) {
       _appResumedSub = appResumed.listen((_) {
@@ -137,7 +136,7 @@ class GraphqlRealtimeClient extends RealtimeClient {
     _deviceTag?.applyTag(headers);
 
     final link = WebSocketLink(
-      _realtimeUrlString,
+      url,
       subProtocol: GraphQLProtocol.graphqlTransportWs,
       config: SocketClientConfig(
         autoReconnect: false,
@@ -291,7 +290,7 @@ class GraphqlRealtimeClient extends RealtimeClient {
     }
     for (final error in result.exception?.graphqlErrors ?? const []) {
       final extensions = error.extensions;
-      if (extensions?['code'] == 'NOT_AUTHENTICATED' || extensions?['code'] == 'INVALID_TOKEN') {
+      if (extensions?['code'] == 'UNAUTHENTICATED' || extensions?['code'] == 'INVALID_TOKEN') {
         return true;
       }
     }

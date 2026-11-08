@@ -2,50 +2,69 @@ import 'package:equatable/equatable.dart';
 
 enum AppErrorType {
   other,
-  unauthorized,
+  invalidCredentials,
+  unauthenticated,
   tokenExpired,
+  forbidden,
   notFound,
   serverBusy,
-  forbidden,
   badRequest,
-  internalServerError,
-  invalidCredentials,
+  internalApp,
+  internalServer,
   network,
+  networkTimedOut,
 }
 
-class AppError extends Error with Equatable {
+enum AppErrorStackTraceMergeStrategy { betterOriginal, betterNew }
+
+class AppError with Equatable implements Exception {
   final String message;
   final AppErrorType type;
+  final StackTrace? stackTrace; // excluded from equality checks
 
-  AppError(this.message, {this.type = .other});
-  AppError.unauthorized(String message) : this(message, type: .unauthorized);
-  AppError.invalidCredentials(String message) : this(message, type: .invalidCredentials);
+  AppError(this.message, {this.type = .other, this.stackTrace});
+
+  AppError.unauthenticated([String message = 'Unauthenticated']) : this(message, type: .unauthenticated);
+
+  AppError.internalAppError(String message) : this(message, type: .internalApp);
+
   AppError.network(String message) : this(message, type: .network);
 
-  factory AppError.from(Object e) {
-    if (e is AppError) {
-      return e;
+  AppError withStackTrace(StackTrace? stackTrace, {AppErrorStackTraceMergeStrategy strategy = .betterOriginal}) {
+    switch (strategy) {
+      case .betterOriginal:
+        if (this.stackTrace != null || stackTrace == null) {
+          return this;
+        }
+        return AppError(message, type: type, stackTrace: stackTrace);
+      case .betterNew:
+        if (stackTrace == null) {
+          return this;
+        }
+        return AppError(message, type: type, stackTrace: stackTrace);
     }
-    return AppError('$e');
   }
 
-  static AppError? fromOptional(Object? e) {
-    if (e == null) {
-      return null;
+  factory AppError.from(
+    Object e, {
+    StackTrace? stackTrace,
+    AppErrorStackTraceMergeStrategy stackMergeStrategy = .betterOriginal,
+  }) {
+    switch (e) {
+      case AppError():
+        return e.withStackTrace(stackTrace, strategy: stackMergeStrategy);
+      case Error(:final stackTrace):
+        return AppError(Error.safeToString(e), stackTrace: stackTrace);
+      default:
+        return AppError(Error.safeToString(e), stackTrace: stackTrace);
     }
-    if (e is AppError) {
-      return e;
-    }
-    return AppError('$e');
   }
 
   bool isType(AppErrorType type) => this.type == type;
 
   @override
-  String toString() {
-    return message;
-  }
+  String toString() => message;
 
   @override
-  List<Object?> get props => [message, type];
+  List<Object?> get props => [message, type, stackTrace];
 }

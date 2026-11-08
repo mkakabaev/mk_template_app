@@ -55,6 +55,15 @@
   },
   "goHome": "Go home",
   "noInternet": "No internet connection",
+  "errorNotFound": "Not found",
+  "errorServerBusy": "The server is busy. Try again later",
+  "errorNetwork": "A network error occurred. Please try again.",
+  "errorUnauthenticated": "Sign-in required",
+  "errorForbidden": "Access denied",
+  "errorBadRequest": "Invalid request",
+  "errorServer": "Server error",
+  "errorTokenExpired": "Session expired",
+  "errorInvalidCredentials": "Invalid username or password",
   "imageNotFound": "Image not found",
   "imageNotLoaded": "Couldn't load image"
 }

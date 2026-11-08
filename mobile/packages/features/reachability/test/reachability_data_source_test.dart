@@ -37,6 +37,23 @@ void main() {
     expect(seen, [true, false]);
   });
 
+  test('a failed startup read still completes ready and assumes online', () async {
+    final changes = StreamController<ConnectivityResults>();
+    final service = ReachabilityDataSourceImpl.forTest(
+      connectivityChanges: changes.stream,
+      checkConnectivity: () async => throw StateError('plugin missing'),
+    );
+    addTearDown(service.dispose);
+    addTearDown(changes.close);
+
+    await service.ready.timeout(const Duration(seconds: 2));
+
+    expect(service.status.value, isTrue);
+
+    changes.add([ConnectivityResult.none]);
+    await _until(() => !service.status.value);
+  });
+
   test('keeps a connectivity event that arrives during the startup read', () async {
     final changes = StreamController<ConnectivityResults>();
     final started = Completer<void>();

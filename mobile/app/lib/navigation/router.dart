@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'route_extra.dart';
 
 class AppRouter extends GoRouter {
-  static late AppRouter? _instance;
+  static AppRouter? _instance;
 
   static AppRouter get instance {
     final instance = _instance;

@@ -16,7 +16,6 @@ extension ResultExtension<T> on Result<T> {
     return AppError.from(error);
   }
 
-  ///
   /// Easy way to return the value unconditionally. This reduces amount of code needed to handle values.
   /// in case of missed value, the optional error is thrown (if available).
   T get requiredValue {
@@ -38,10 +37,8 @@ extension ResultExtension<T> on Result<T> {
     return '<ErrorValue: $requiredError>';
   }
 
-  ///
   /// In many situations we need not the concrete result value but a signal that the value was obtained successfully.
   /// Se this is a way to achieve it
-  ///
   Result<void> get asVoid {
     if (isValue) {
       return Result.value(null);

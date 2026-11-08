@@ -55,7 +55,9 @@ abstract final class Analytics {
 @visibleForTesting
 extension AnalyticsTesting on Analytics {
   static List<AnalyticsProvider> get providers => Analytics._providers;
-  static set providers(List<AnalyticsProvider> value) => Analytics._providers..clear()..addAll(value);
+  static set providers(List<AnalyticsProvider> value) => Analytics._providers
+    ..clear()
+    ..addAll(value);
 
   static Map<String, Object?> get context => Analytics._context;
   static set context(Map<String, Object?> value) => Analytics._context = value;

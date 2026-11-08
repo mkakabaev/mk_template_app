@@ -2,20 +2,21 @@
 # Local mirror of .github/workflows/pr.yml — run before opening/pushing a PR.
 #
 # What it verifies (no Flutter flavor; not an APK/IPA build):
-#   1. Resolve the mobile pub workspace once (CI-safe git mk_kit)
-#   2. Workspace build_runner from packages/local_store (Hive writes relative to
+#   1. Format check for hand-written Dart under mobile/ (same as PR job format)
+#   2. Resolve the mobile pub workspace once (CI-safe git mk_kit)
+#   3. Workspace build_runner from packages/local_store (Hive writes relative to
 #      the process directory). Fail if mobile/app, mobile/packages, or mobile/lib changes.
-#   3. mobile/packages/core — dart analyze (--fatal-infos) + dart test
-#   4. mobile/packages/image_processor — verify ffigen bindings + dart analyze + dart test (build hooks)
+#   4. mobile/packages/core — dart analyze (--fatal-infos) + dart test
+#   5. mobile/packages/image_processor — verify ffigen bindings + dart analyze + dart test (build hooks)
 #      (outside the workspace)
-#   5. mobile/packages/platform_monitor — verify Pigeon bindings + flutter analyze + flutter test
+#   6. mobile/packages/platform_monitor — verify Pigeon bindings + flutter analyze + flutter test
 #      (outside the workspace)
-#   6. shared packages (l10n, ui, backend_client, local_store, app_storage)
+#   7. shared packages (l10n, ui, backend_client, local_store, app_storage)
 #      — flutter analyze (--fatal-infos)
-#   7. feature packages under packages/features/ — flutter analyze + flutter test
+#   8. feature packages under packages/features/ — flutter analyze + flutter test
 #      (auth goldens compare pixels on Linux only; macOS pumps UI and skips PNG)
-#   8. mobile/app — flutter analyze (--fatal-infos) + flutter test (RIVERPOD_PAGES)
-#   9. If mobile/pubspec_overrides.yaml exists (local mk_kit path), temporarily
+#   9. mobile/app — flutter analyze (--fatal-infos) + flutter test (RIVERPOD_PAGES)
+#  10. If mobile/pubspec_overrides.yaml exists (local mk_kit path), temporarily
 #      drop it and re-run pub get so pubspec.lock stays on the git dependency
 #      that CI can resolve.
 #
@@ -32,6 +33,10 @@ else
   FLUTTER=(flutter)
   DART=(dart)
 fi
+
+# --- format (hand-written Dart under mobile/; matches PR job format) ---
+echo "==> format"
+zsh "$MOBILE/scripts/format.zsh" --check
 
 # --- mobile workspace (single shared resolution, CI-safe git mk_kit) ---
 echo "==> mobile (workspace pub get)"

@@ -18,7 +18,7 @@ void main() {
     final refresh = RefreshCredentialsStub()
       ..attach(session)
       ..result = Result.value(const SignInResponseDto(username: 'u', token: 'new', refreshToken: 'r', userId: 'u'));
-    final client = GraphqlRealtimeClient(realtimeUrlString: _gqlUrl(server.port), session: session);
+    final client = GraphqlRealtimeClient(url: _gqlUrl(server.port), session: session);
 
     client.subscribeUserPosts('user-1');
     session.setCredentials((token: 'old', refreshToken: 'r', userId: 'u'));
@@ -41,7 +41,7 @@ void main() {
     final server = await _GraphqlSocketServer.start();
     final session = FakeBackendSession();
     final refresh = RefreshCredentialsStub()..attach(session);
-    final client = GraphqlRealtimeClient(realtimeUrlString: _gqlUrl(server.port), session: session);
+    final client = GraphqlRealtimeClient(url: _gqlUrl(server.port), session: session);
 
     session.setCredentials((token: 'tok', refreshToken: 'r', userId: 'u'));
     final first = await server.nextPeer().timeout(const Duration(seconds: 5));

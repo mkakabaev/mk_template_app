@@ -9,8 +9,8 @@ import '../entities/sign_up_request.dart';
 abstract interface class AuthRepository {
   ValueStream<AuthSession> get authSession;
 
-  // One-shot app startup: install establishing gates, then restore credentials
-  // (or emit signedOut). Subsequent signIn() reuses the same gate list.
+  /// One-shot app startup: install establishing gates, then restore credentials
+  /// (or emit signedOut). Subsequent signIn() reuses the same gate list.
   Future<void> initialize(List<AuthSessionGate> establishingGates);
 
   Future<void> signOut();

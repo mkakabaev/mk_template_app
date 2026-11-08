@@ -59,9 +59,8 @@ class DioBackgroundTransformer extends SyncTransformer {
 }
 */
 
-// Just a sample of how to split tasks between workers.
-// We can use different workers for serialization and deserialization. More fine control can be
-// achieved by analyzing the message type.
+// Serialization and deserialization run on separate workers so a slow encode never
+// queues behind decodes. Finer control is possible by inspecting the message type.
 class _WorkerHolder with Loggable {
   final Future<Worker> futureWorker;
   Worker? resolvedWorker;

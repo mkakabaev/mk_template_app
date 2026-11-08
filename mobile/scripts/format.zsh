@@ -1,7 +1,23 @@
 #!/bin/zsh
 
+# Formats every hand-written Dart file under mobile/.
+# Usage: format.zsh          rewrite files in place
+#        format.zsh --check  exit 1 if any file is not formatted (CI)
+
 set -euo pipefail
 source "${0:A:h:h:h}/scripts/script_lib.zsh"
+
+typeset -a format_flags=()
+for arg in "$@"; do
+  case "$arg" in
+    --check)
+      format_flags+=(--set-exit-if-changed --output=none)
+      ;;
+    *)
+      die "Unknown argument: '$arg'. Supported: --check"
+      ;;
+  esac
+done
 
 typeset -a dart_files=()
 
@@ -28,12 +44,16 @@ if (( ${#dart_files[@]} == 0 )); then
   die "No non-generated Dart files found"
 fi
 
-print_header "Formatting ${#dart_files[@]} Dart files..."
+if (( ${#format_flags[@]} > 0 )); then
+  print_header "Checking formatting of ${#dart_files[@]} Dart files..."
+else
+  print_header "Formatting ${#dart_files[@]} Dart files..."
+fi
 
-# Run from mobile/ so FVM resolves mobile/.fvmrc.
+# Run from mobile/ so FVM resolves mobile/.fvmrc (workspace root).
 cd "$mobile_directory"
 if command -v fvm >/dev/null 2>&1; then
-  fvm dart format "${dart_files[@]}"
+  fvm dart format "${format_flags[@]}" "${dart_files[@]}"
 else
-  dart format "${dart_files[@]}"
+  dart format "${format_flags[@]}" "${dart_files[@]}"
 fi

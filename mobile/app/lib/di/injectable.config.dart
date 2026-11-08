@@ -84,7 +84,7 @@ extension GetItInjectableX on _i174.GetIt {
     final storageModule = _$StorageModule();
     final navigationPortsModule = _$NavigationPortsModule();
     final localStoreModule = _$LocalStoreModule();
-    gh.lazySingleton<_i433.AppConfig>(() => appConfigModule.appConfig());
+    gh.factory<_i433.AppConfig>(() => appConfigModule.appConfig());
     await gh.lazySingletonAsync<_i222.AppRuntime>(
       () => appRuntimeModule.appRuntime(),
       preResolve: true,
@@ -128,7 +128,21 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i662.OpenSignIn>(
       () => navigationPortsModule.openSignIn(gh<_i95.SignInRoute>()),
     );
+    gh.lazySingleton<_i816.AppBootstrapRepository>(
+      () => _i773.AppBootstrapRepositoryImpl(
+        gh<_i662.InitializeAuthSessionUseCase>(),
+        gh<_i378.ReloadMyUserUseCase>(),
+        gh<_i657.WaitForReachabilityUseCase>(),
+      ),
+    );
     gh.lazySingleton<_i666.ImageService>(() => _i970.ImageServiceImpl());
+    gh.factory<_i62.StartAppBootstrapUseCase>(
+      () => _i62.StartAppBootstrapUseCase(gh<_i816.AppBootstrapRepository>()),
+    );
+    gh.factory<_i995.WaitForAppBootstrapUseCase>(
+      () =>
+          _i995.WaitForAppBootstrapUseCase(gh<_i816.AppBootstrapRepository>()),
+    );
     gh.lazySingleton<_i828.PostsRoute>(
       () => _i828.PostsRoute(gh<_i945.PostCommentsRoute>()),
     );
@@ -188,13 +202,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i584.SettingsRiverpodRoute>(),
       ),
     );
-    gh.lazySingleton<_i816.AppBootstrapRepository>(
-      () => _i773.AppBootstrapRepositoryImpl(
-        gh<_i662.InitializeAuthSessionUseCase>(),
-        gh<_i378.ReloadMyUserUseCase>(),
-        gh<_i657.WaitForReachabilityUseCase>(),
-      ),
-    );
     gh.lazySingleton<_i18.RealtimeClient>(
       () => backendClientModule.realtimeClient(
         gh<_i18.BackendClientConfig>(),
@@ -210,18 +217,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i18.ClientDeviceTag>(),
       ),
     );
-    gh.lazySingleton<_i525.SwitchToPostsRiverpod>(
-      () => navigationPortsModule.switchToPostsRiverpod(
-        gh<_i81.PostsRiverpodRoute>(),
-      ),
-    );
-    gh.factory<_i62.StartAppBootstrapUseCase>(
-      () => _i62.StartAppBootstrapUseCase(gh<_i816.AppBootstrapRepository>()),
-    );
-    gh.factory<_i995.WaitForAppBootstrapUseCase>(
-      () =>
-          _i995.WaitForAppBootstrapUseCase(gh<_i816.AppBootstrapRepository>()),
-    );
     gh.lazySingleton<_i416.AuthRouterGate>(
       () => _i416.AuthRouterGate(
         gh<_i662.ObserveAuthSessionUseCase>(),
@@ -233,6 +228,11 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i867.LaunchRoute>(),
         gh<_i828.PostsRoute>(),
         gh<_i328.BadRoutePageRoute>(),
+      ),
+    );
+    gh.lazySingleton<_i525.SwitchToPostsRiverpod>(
+      () => navigationPortsModule.switchToPostsRiverpod(
+        gh<_i81.PostsRiverpodRoute>(),
       ),
     );
     await _i902.SettingsPackageModule().init(gh);

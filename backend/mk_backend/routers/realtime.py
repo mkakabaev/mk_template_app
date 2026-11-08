@@ -37,16 +37,16 @@ async def likes_socket(websocket: WebSocket) -> None:
     try:
         message = await asyncio.wait_for(websocket.receive_json(), timeout=_AUTH_TIMEOUT_SECONDS)
     except TimeoutError:
-        logger.info("%s - ws reject auth code=NOT_AUTHENTICATED", addr)
-        await websocket.close(code=AUTH_CLOSE_CODE, reason="NOT_AUTHENTICATED")
+        logger.info("%s - ws reject auth code=UNAUTHENTICATED", addr)
+        await websocket.close(code=AUTH_CLOSE_CODE, reason="UNAUTHENTICATED")
         return
     except WebSocketDisconnect:
         return
 
     token, device_tag = _auth_fields(message)
     if token is None:
-        logger.info("%s - ws reject auth code=NOT_AUTHENTICATED", addr)
-        await websocket.close(code=AUTH_CLOSE_CODE, reason="NOT_AUTHENTICATED")
+        logger.info("%s - ws reject auth code=UNAUTHENTICATED", addr)
+        await websocket.close(code=AUTH_CLOSE_CODE, reason="UNAUTHENTICATED")
         return
 
     db = factory()
@@ -96,9 +96,9 @@ async def _reauth(
     """Returns an error code when auth fails (socket already closed), else None."""
     token, device_tag = _auth_fields(message)
     if token is None:
-        logger.info("%s - ws reject reauth code=NOT_AUTHENTICATED", addr)
-        await websocket.close(code=AUTH_CLOSE_CODE, reason="NOT_AUTHENTICATED")
-        return "NOT_AUTHENTICATED"
+        logger.info("%s - ws reject reauth code=UNAUTHENTICATED", addr)
+        await websocket.close(code=AUTH_CLOSE_CODE, reason="UNAUTHENTICATED")
+        return "UNAUTHENTICATED"
 
     db = factory()
     try:

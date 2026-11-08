@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
 
 import 'package:core/core.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/l10n.dart';
 import 'package:ui/ui.dart';
 
@@ -21,8 +21,24 @@ void main() {
     expect(error.type, AppErrorType.network);
   });
 
-  testWidgets('online display text keeps the error message', (tester) async {
-    final error = AppError('Network error', type: .network);
+  testWidgets('typed errors use localized copy, not the transport message', (tester) async {
+    final error = AppError('Server busy. Try again later', type: .serverBusy);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('ru'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(builder: (context) => Text(error.text(isOffline: false, l10n: context.l10n))),
+      ),
+    );
+
+    expect(find.text('Сервер перегружен. Попробуйте позже'), findsOneWidget);
+    expect(find.text('Server busy. Try again later'), findsNothing);
+  });
+
+  testWidgets('untyped errors keep their message', (tester) async {
+    final error = AppError('Something odd');
 
     await tester.pumpWidget(
       MaterialApp(
@@ -32,6 +48,6 @@ void main() {
       ),
     );
 
-    expect(find.text('Network error'), findsOneWidget);
+    expect(find.text('Something odd'), findsOneWidget);
   });
 }

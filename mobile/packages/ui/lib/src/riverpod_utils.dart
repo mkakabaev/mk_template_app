@@ -1,6 +1,17 @@
+import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:core/core.dart';
+/// Like [ProviderContainer.defaultRetry], but also skips domain [AppError]s.
+///
+/// Riverpod's default only skips [Error]. [AppError] is an [Exception], so without
+/// this, failed providers keep auto-retrying and stay in loading instead of
+/// surfacing the failure for UI handling.
+Duration? skipAppErrorRetry(int retryCount, Object error) {
+  if (error is AppError) {
+    return null;
+  }
+  return ProviderContainer.defaultRetry(retryCount, error);
+}
 
 extension AsyncValueToValueState<T extends Object> on AsyncValue<T> {
   /// Convert any AsyncValue to a ValueState.
@@ -9,9 +20,9 @@ extension AsyncValueToValueState<T extends Object> on AsyncValue<T> {
       return ValueState.loading(value);
     }
 
-    final error = this.error;
+    final error = asError;
     if (error != null) {
-      return ValueState.loadFailed(AppError.from(error), value);
+      return ValueState.loadFailed(AppError.from(error.error), value);
     }
 
     final current = value;
@@ -24,10 +35,16 @@ extension AsyncValueToValueState<T extends Object> on AsyncValue<T> {
 }
 
 extension AsyncValueStateExtension<T extends ValueState<S>, S extends Object> on AsyncValue<T> {
-  /// Sometime we need only a pair of value && error
+  /// Sometimes we need only a pair of value && error
   (S? value, AppError? error, bool isLoading) unpack() {
     final valueState = asData?.value;
-    final error = valueState?.error ?? AppError.fromOptional(asError?.error);
+    var error = valueState?.error;
+    if (error == null) {
+      final asyncError = asError?.error;
+      if (asyncError != null) {
+        error = AppError.from(asyncError);
+      }
+    }
     return (valueState?.value, error, valueState?.isLoading ?? false);
   }
 }

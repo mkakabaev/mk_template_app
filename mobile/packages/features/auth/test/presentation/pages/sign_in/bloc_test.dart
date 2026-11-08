@@ -1,10 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter_test/flutter_test.dart';
-
 import 'package:auth/auth.dart';
 import 'package:auth/src/presentation/pages/sign_in/bloc.dart';
 import 'package:core/core.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:ui/testing.dart';
 import 'package:ui/ui.dart';
 
@@ -153,14 +152,15 @@ void main() {
     });
 
     test('shows the use-case error when this page is still on top', () async {
-      signIn.returns(Result.error(AppError.invalidCredentials('nope')));
+      final error = AppError('nope', type: .invalidCredentials);
+      signIn.returns(.error(error));
       final bloc = readyBloc();
 
       bloc.signIn();
       await settle();
 
       expect(bloc.state.isSubmitting, isFalse);
-      expect(host.errors.single.message, 'nope');
+      expect(host.errors.single, error);
     });
 
     test('ignores the result when the page is no longer on top', () async {

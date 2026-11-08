@@ -86,7 +86,7 @@ void main() {
   group('ValueStateHost', () {
     test('reload loads and keeps the previous value while in flight', () async {
       final finish = Completer<Result<int>>();
-      final host = ValueStateHost<int>(loader: () => finish.future);
+      final host = ValueStateHost<int>(fetch: () => finish.future);
 
       final reload = host.reload();
       expect(host.valueStream.value, const ValueState<int>.loading(null));
@@ -102,7 +102,7 @@ void main() {
       var loads = 0;
       final finish = Completer<Result<int>>();
       final host = ValueStateHost<int>(
-        loader: () async {
+        fetch: () async {
           loads++;
           return finish.future;
         },
@@ -120,7 +120,7 @@ void main() {
     });
 
     test('first listener starts loading when empty', () async {
-      final host = ValueStateHost<int>(loader: () async => Result.value(7));
+      final host = ValueStateHost<int>(fetch: () async => Result.value(7));
 
       expect(host.valueStream.value, const ValueState<int>.empty());
       final states = <ValueState<int>>[];
@@ -138,7 +138,7 @@ void main() {
     });
 
     test('reset returns to empty', () async {
-      final host = ValueStateHost<int>(loader: () async => Result.value(1));
+      final host = ValueStateHost<int>(fetch: () async => Result.value(1));
       expect(await host.reload(), const ValueState<int>.loaded(1));
 
       host.reset();
@@ -147,9 +147,59 @@ void main() {
       host.dispose();
     });
 
-    test('hydrate runs while loading and failure keeps the seeded value', () async {
+    test('reset drops an in-flight reload so it cannot publish later', () async {
       final finish = Completer<Result<int>>();
-      final host = ValueStateHost<int>(loader: () => finish.future, hydrate: () async => 42);
+      final host = ValueStateHost<int>(fetch: () => finish.future);
+
+      final reload = host.reload();
+      expect(host.valueStream.value, const ValueState<int>.loading(null));
+
+      host.reset();
+      expect(host.valueStream.value, const ValueState<int>.empty());
+      expect(await reload, const ValueState<int>.empty());
+
+      finish.complete(Result.value(99));
+      await pumpEventQueue();
+
+      expect(host.valueStream.value, const ValueState<int>.empty());
+
+      host.dispose();
+    });
+
+    test('writeCache runs after a successful fetch', () async {
+      final written = <int>[];
+      final host = ValueStateHost<int>(
+        fetch: () async => Result.value(7),
+        writeCache: (value) async => written.add(value),
+      );
+
+      expect(await host.reload(), const ValueState<int>.loaded(7));
+      expect(written, [7]);
+
+      host.dispose();
+    });
+
+    test('reset during fetch skips writeCache', () async {
+      final finish = Completer<Result<int>>();
+      final written = <int>[];
+      final host = ValueStateHost<int>(fetch: () => finish.future, writeCache: (value) async => written.add(value));
+
+      final reload = host.reload();
+      host.reset();
+      expect(await reload, const ValueState<int>.empty());
+
+      finish.complete(Result.value(99));
+      await pumpEventQueue();
+
+      expect(written, isEmpty);
+      expect(host.valueStream.value, const ValueState<int>.empty());
+
+      host.dispose();
+    });
+
+    test('readCache runs while loading and failure keeps the seeded value', () async {
+      final finish = Completer<Result<int>>();
+      final host = ValueStateHost<int>(fetch: () => finish.future, readCache: () async => 42);
 
       final reload = host.reload();
       expect(host.valueStream.value, const ValueState<int>.loading(null));
@@ -163,8 +213,8 @@ void main() {
       host.dispose();
     });
 
-    test('updateLoaded writes a loaded value without the loader', () {
-      final host = ValueStateHost<int>(loader: () async => Result.value(1));
+    test('updateLoaded writes a loaded value without fetch', () {
+      final host = ValueStateHost<int>(fetch: () async => Result.value(1));
       host.updateLoaded(9);
       expect(host.valueStream.value, const ValueState<int>.loaded(9));
       host.dispose();

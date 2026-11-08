@@ -43,7 +43,7 @@ class _PostCommentsPageState extends PageState<PostCommentsPage, PostCommentsPag
       child: Scaffold(
         appBar: ComparisonAppBar.bloc(
           title: Text(context.l10n.comments),
-          riverpodPagesEnabled: getIt<RiverpodPagesGate>().enabled,
+          riverpodPagesEnabled: getIt<RiverpodPagesGate>().shouldShowRiverpodPages,
           onSwitchToRiverpod: () => getIt<SwitchToCommentsRiverpod>().push(postId: blocState.postId),
         ),
         body: _buildBody(context, blocState),
