@@ -27,7 +27,11 @@ jobs:
       - name: Install zsh
         run: sudo apt-get update -q && sudo apt-get install -y -q zsh
 
-      # No pub get: format.zsh passes --line-length=120 (analysis_options page_width).
+      # Needed so dart format resolves package:analysis_options (formatter.page_width: 120).
+      - name: Resolve workspace dependencies
+        working-directory: mobile
+        run: dart pub get
+
       - name: Format check
         run: zsh mobile/scripts/format.zsh --check
 

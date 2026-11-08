@@ -215,7 +215,7 @@ Workflow: [`.github/workflows/pr.yml`](../.github/workflows/pr.yml)
 - Triggers on every PR into `main`
 - Flutter version comes from `mobile/.fvmrc` (keep that file accurate)
 - Job names `format`, `packages/core`, `packages/image_processor`, and `app` are the status-check names used by the ruleset
-- Job `format` runs `zsh mobile/scripts/format.zsh --check` (hand-written Dart under `mobile/`; no `pub get`). Add `format` to the ruleset status checks if you enforce them.
+- Job `format` runs `dart pub get` in `mobile/`, then `zsh mobile/scripts/format.zsh --check` (hand-written Dart under `mobile/`; pub get so `package:analysis_options` formatter width resolves). Add `format` to the ruleset status checks if you enforce them.
 - Job `generated` runs `dart run build_runner build --workspace --delete-conflicting-outputs` from `mobile/packages/local_store` and fails if `mobile/app`, `mobile/packages`, or a stray `mobile/lib` changes. That directory is required: Hive CE writes its registrar and schema next to the process working directory, while `--workspace` still regenerates every workspace member. Add `generated` to the ruleset status checks alongside the other job names.
 - `packages/image_processor` checks out git submodules (stb) and runs host build hooks during `dart test`
 
