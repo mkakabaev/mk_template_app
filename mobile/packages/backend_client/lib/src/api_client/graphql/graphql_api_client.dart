@@ -8,7 +8,7 @@ import 'graphql_api.dart';
 class GraphqlApiClient extends ApiClient {
   late final GraphqlApi _graphql;
 
-  GraphqlApiClient({required String endpoint, required super.session, ClientDeviceTag? deviceTag}) {
+  new({required String endpoint, required super.session, ClientDeviceTag? deviceTag}) {
     _graphql = GraphqlApi(
       endpoint: endpoint,
       readAccessToken: () => session.credentials.value?.token,

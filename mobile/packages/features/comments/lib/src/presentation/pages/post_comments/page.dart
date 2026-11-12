@@ -15,16 +15,12 @@ import '../../shared/post_comment_likes_subscription.dart';
 
 import 'bloc.dart';
 
-class PostCommentsPage extends StatefulWidget {
-  const PostCommentsPage({super.key, required this.postId});
-
-  final PostId postId;
-
+class const PostCommentsPage({super.key, required final PostId postId}) extends StatefulWidget {
   @override
   State createState() => _PostCommentsPageState();
 }
 
-class _PostCommentsPageState extends PageState<PostCommentsPage, PostCommentsPageBloc, PostCommentsPageBlocState> {
+class _PostCommentsPageState() extends PageState<PostCommentsPage, PostCommentsPageBloc, PostCommentsPageBlocState> {
   @override
   PostCommentsPageBloc createBloc() => .new(
     host,

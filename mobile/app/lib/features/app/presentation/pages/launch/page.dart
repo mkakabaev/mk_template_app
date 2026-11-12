@@ -6,14 +6,12 @@ import 'package:ui/ui.dart';
 
 import 'bloc.dart';
 
-class LaunchPage extends StatefulWidget {
-  const LaunchPage({super.key});
-
+class const LaunchPage({super.key}) extends StatefulWidget {
   @override
   State createState() => _LaunchPageState();
 }
 
-class _LaunchPageState extends PageState<LaunchPage, LaunchPageBloc, LaunchPageBlocState> {
+class _LaunchPageState() extends PageState<LaunchPage, LaunchPageBloc, LaunchPageBlocState> {
   @override
   LaunchPageBloc createBloc() => .new(host, authRouterGate: getIt());
 

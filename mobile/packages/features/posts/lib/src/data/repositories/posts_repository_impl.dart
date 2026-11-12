@@ -1,11 +1,10 @@
 import 'dart:async';
 
-import 'package:injectable/injectable.dart';
-import 'package:mk_kit/mk_kit.dart';
-
 import 'package:backend_client/backend_client.dart';
 import 'package:core/core.dart';
+import 'package:injectable/injectable.dart';
 import 'package:local_store/local_store.dart';
+import 'package:mk_kit/mk_kit.dart';
 import 'package:users/users.dart';
 
 import '../../domain/entities/post.dart';
@@ -26,12 +25,7 @@ class PostsRepositoryImpl with Loggable implements PostsRepository {
   @override
   Tags get logTags => const Tags('PostsRepositoryImpl');
 
-  PostsRepositoryImpl(
-    this._apiClient,
-    this._localStore,
-    this._realtimeClient,
-    ObserveMyUserUseCase observeMyUserUseCase,
-  ) {
+  new(this._apiClient, this._localStore, this._realtimeClient, ObserveMyUserUseCase observeMyUserUseCase) {
     _disposeBag.subscriptions <<
         observeMyUserUseCase().map((s) => s.value?.id).listen((userId) {
           if (_myUserId == userId) {
@@ -104,7 +98,7 @@ class _PostsForUser {
 
   ValueStream<ValueState<Posts>> get valueStream => _host.valueStream;
 
-  _PostsForUser(this.userId, this._apiClient, this._localStore) {
+  new(this.userId, this._apiClient, this._localStore) {
     _host = ValueStateHost(
       fetch: _fetch,
       writeCache: _writeCache,
@@ -121,9 +115,8 @@ class _PostsForUser {
   }
 
   FutureResult<Posts> _fetch() async {
-    return (await _apiClient.getPostsForUser(
-      userId: UserIdDto(userId.toWire),
-    )).map((dto) => Posts(items: dto.posts.map((post) => post.toPost()).sortedById()));
+    return (await _apiClient.getPostsForUser(userId: UserIdDto(userId.toWire)))
+        .map((dto) => Posts(items: dto.posts.map((post) => post.toPost()).sortedById()));
   }
 
   Future<void> _writeCache(Posts posts) {

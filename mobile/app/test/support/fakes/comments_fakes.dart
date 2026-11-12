@@ -4,7 +4,7 @@ import 'package:core/core.dart';
 import 'package:posts/posts.dart';
 
 class FakeObserveCommentsForPostUseCase implements ObserveCommentsForPostUseCase {
-  FakeObserveCommentsForPostUseCase([ValueState<Comments>? initial])
+  new([ValueState<Comments>? initial])
     : subject = BehaviorSubject<ValueState<Comments>>.seeded(
         initial ?? const ValueState.loaded(Comments(items: [])),
         sync: true,
@@ -21,7 +21,7 @@ class FakeObserveCommentsForPostUseCase implements ObserveCommentsForPostUseCase
 }
 
 class FakeReloadCommentsForPostUseCase implements ReloadCommentsForPostUseCase {
-  FakeReloadCommentsForPostUseCase([Future<ValueState<Comments>>? result])
+  new([Future<ValueState<Comments>>? result])
     : result = result ?? Future.value(const ValueState.loaded(Comments(items: [])));
 
   var calls = 0;
@@ -36,7 +36,7 @@ class FakeReloadCommentsForPostUseCase implements ReloadCommentsForPostUseCase {
   }
 }
 
-class FakeSubscribeToPostCommentLikesUseCase implements SubscribeToPostCommentLikesUseCase {
+class FakeSubscribeToPostCommentLikesUseCase() implements SubscribeToPostCommentLikesUseCase {
   var calls = <PostId>[];
 
   @override
@@ -45,7 +45,7 @@ class FakeSubscribeToPostCommentLikesUseCase implements SubscribeToPostCommentLi
   }
 }
 
-class FakeUnsubscribeFromPostCommentLikesUseCase implements UnsubscribeFromPostCommentLikesUseCase {
+class FakeUnsubscribeFromPostCommentLikesUseCase() implements UnsubscribeFromPostCommentLikesUseCase {
   var calls = <PostId>[];
 
   @override
@@ -54,7 +54,7 @@ class FakeUnsubscribeFromPostCommentLikesUseCase implements UnsubscribeFromPostC
   }
 }
 
-class FakeToggleCommentLikeUseCase implements ToggleCommentLikeUseCase {
+class FakeToggleCommentLikeUseCase() implements ToggleCommentLikeUseCase {
   @override
   FutureResult<void> call(CommentId commentId) async => Result.value(null);
 }

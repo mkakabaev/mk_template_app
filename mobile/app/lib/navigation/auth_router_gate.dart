@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/features/app/app.dart';
 import 'package:auth/auth.dart';
+import 'package:go_router/go_router.dart';
 
 import 'deep_links.dart';
 import 'routes/bad_route_page.dart';
@@ -33,7 +33,7 @@ class AuthRouterGate extends ChangeNotifier {
   StreamSubscription<AuthSession>? _subscription;
   Future<void>? _completeLaunchFuture;
 
-  AuthRouterGate(
+  new(
     this._observeAuthSession,
     this._waitForAppBootstrap,
     this._deepLinks,
@@ -125,40 +125,27 @@ class AuthRouterGate extends ChangeNotifier {
 
 /// Pure redirect decision for tests and [AuthRouterGate.redirect].
 @visibleForTesting
-sealed class AuthRedirectDecision {
-  const AuthRedirectDecision();
-}
+sealed class const AuthRedirectDecision();
 
 /// Keep the current matched location (GoRouter redirect returns `null`).
 @visibleForTesting
-final class AuthRedirectStay extends AuthRedirectDecision {
-  const AuthRedirectStay();
-}
+final class const AuthRedirectStay() extends AuthRedirectDecision;
 
 /// Send the user to sign-in (typically when signed out on a protected route).
 @visibleForTesting
-final class AuthRedirectToSignIn extends AuthRedirectDecision {
-  const AuthRedirectToSignIn();
-}
+final class const AuthRedirectToSignIn() extends AuthRedirectDecision;
 
 /// Send a signed-in user off an auth-entry route to the default home tab.
 @visibleForTesting
-final class AuthRedirectToPosts extends AuthRedirectDecision {
-  const AuthRedirectToPosts();
-}
+final class const AuthRedirectToPosts() extends AuthRedirectDecision;
 
 /// Force `/launch` while the UI is not ready yet (defensive).
 @visibleForTesting
-final class AuthRedirectToLaunch extends AuthRedirectDecision {
-  const AuthRedirectToLaunch();
-}
+final class const AuthRedirectToLaunch() extends AuthRedirectDecision;
 
 /// Open a held deep-link location instead of the default home / sign-in target.
 @visibleForTesting
-final class AuthRedirectToPending extends AuthRedirectDecision {
-  final String location;
-  const AuthRedirectToPending(this.location);
-}
+final class const AuthRedirectToPending(final String location) extends AuthRedirectDecision;
 
 /// Resolves where auth gating should send the user. Side-effect free.
 @visibleForTesting

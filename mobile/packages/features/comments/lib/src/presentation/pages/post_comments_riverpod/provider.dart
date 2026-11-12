@@ -19,7 +19,7 @@ Stream<UserId?> myUserId(Ref _) {
 }
 
 @riverpod
-class CommentsForPost extends _$CommentsForPost {
+class CommentsForPost() extends _$CommentsForPost {
   final ObserveCommentsForPostUseCase _observeCommentsForPost = getIt();
   final ReloadCommentsForPostUseCase _reloadCommentsForPost = getIt();
   final ToggleCommentLikeUseCase _toggleCommentLike = getIt();

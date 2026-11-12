@@ -7,19 +7,17 @@ import 'package:app/navigation/auth_router_gate.dart';
 import 'package:ui/ui.dart';
 
 @immutable
-final class LaunchPageBlocState extends Equatable {
-  const LaunchPageBlocState();
-
+final class const LaunchPageBlocState() extends Equatable {
   @override
   List<Object> get props => [];
 }
 
 class LaunchPageBloc extends PageBloc<LaunchPageBlocState> {
-  factory LaunchPageBloc(PageHost pageHost, {required AuthRouterGate authRouterGate}) {
-    return LaunchPageBloc._(const LaunchPageBlocState(), pageHost, authRouterGate);
+  factory(PageHost pageHost, {required AuthRouterGate authRouterGate}) {
+    return ._(const .new(), pageHost, authRouterGate);
   }
 
-  LaunchPageBloc._(super.initialState, super.pageHost, AuthRouterGate authRouterGate) {
+  new _(super.initialState, super.pageHost, AuthRouterGate authRouterGate) {
     // Gate owns bootstrap + min splash; redirects own post-launch destination.
     unawaited(authRouterGate.completeLaunch());
   }

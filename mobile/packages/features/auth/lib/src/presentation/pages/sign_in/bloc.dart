@@ -19,12 +19,7 @@ final class SignInBlocState extends Equatable {
   final bool isSubmitting;
   final ValueState<CredentialsHint> hint;
 
-  const SignInBlocState({
-    required this.username,
-    required this.password,
-    required this.isSubmitting,
-    required this.hint,
-  });
+  const new({required this.username, required this.password, required this.isSubmitting, required this.hint});
 
   SignInBlocState copyWith({
     String? username,
@@ -58,7 +53,7 @@ class SignInBloc extends PageBloc<SignInBlocState> {
   final SignInUseCase _signIn;
   final OpenSignUp _openSignUp;
 
-  factory SignInBloc(
+  factory(
     PageHost pageHost, {
     required GetCredentialsHintUseCase getCredentialsHint,
     required SignInUseCase signIn,
@@ -73,7 +68,7 @@ class SignInBloc extends PageBloc<SignInBlocState> {
     return SignInBloc._(initialState, pageHost, getCredentialsHint, signIn, openSignUp);
   }
 
-  SignInBloc._(super.initialState, super.pageHost, this._getCredentialsHint, this._signIn, this._openSignUp) {
+  new _(super.initialState, super.pageHost, this._getCredentialsHint, this._signIn, this._openSignUp) {
     _fetchCredentialsHint();
   }
 

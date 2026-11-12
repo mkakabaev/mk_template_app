@@ -1,10 +1,8 @@
-abstract class Tags {
-  const Tags._();
+abstract class const Tags._() {
+  const factory(String tag) = _SingleItemTags;
+  const factory fromList(List<String> items) = _ListTags;
 
-  const factory Tags(String tag) = _SingleItemTags;
-  const factory Tags.fromList(List<String> items) = _ListTags;
-
-  static Tags combine2(Tags? tags1, Tags? tags2) {
+  factory combine2(Tags? tags1, Tags? tags2) {
     if (tags1 == null) {
       return tags2 ?? empty;
     }
@@ -22,10 +20,8 @@ abstract class Tags {
 }
 
 /// A single tag. Just to be able to instantiate const objects.
-class _SingleItemTags extends Tags {
-  final String item;
-
-  const _SingleItemTags(this.item) : super._();
+class const _SingleItemTags(final String item) extends Tags {
+  this : super._();
 
   @override
   List<String> get items => List.unmodifiable([item]);
@@ -35,16 +31,20 @@ class _ListTags extends Tags {
   @override
   final List<String> items;
 
-  const _ListTags(this.items) : super._();
+  const new(this.items) : super._();
 }
 
 /// Simple wrapper over a map. It's used to pass additional details to the error with easy merging
 class TagMap {
   final Map<String, dynamic> items;
 
-  const TagMap.from(this.items);
+  const new from(this.items);
 
-  TagMap() : items = {};
+  new() : items = {};
+
+  factory combine2(TagMap? tags1, TagMap? tags2) {
+    return TagMap.from({...?tags1?.items, ...?tags2?.items});
+  }
 
   void addAll(Map<String, dynamic> map) {
     items.addAll(map);
@@ -64,8 +64,4 @@ class TagMap {
 
   bool get isNotEmpty => items.isNotEmpty;
   bool get isEmpty => items.isEmpty;
-
-  factory TagMap.combine2(TagMap? tags1, TagMap? tags2) {
-    return TagMap.from({...?tags1?.items, ...?tags2?.items});
-  }
 }

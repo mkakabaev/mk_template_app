@@ -19,7 +19,7 @@ class AppImage extends StatefulWidget {
   final ImageProgressBuilder? progressBuilder;
   final ImageErrorBuilder? errorBuilder;
 
-  const AppImage({
+  const new({
     super.key,
     required this.url,
     required this.isOffline,
@@ -83,7 +83,7 @@ class _AppImageState extends State<AppImage> {
 class _Loading extends StatelessWidget {
   final ImageProgressBuilder? builder;
 
-  const _Loading({required this.builder});
+  const new({required this.builder});
 
   @override
   Widget build(BuildContext context) {
@@ -96,7 +96,7 @@ class _Error extends StatelessWidget {
   final ImageErrorBuilder? builder;
   final bool isOffline;
 
-  const _Error({required this.error, required this.builder, required this.isOffline});
+  const new({required this.error, required this.builder, required this.isOffline});
 
   @override
   Widget build(BuildContext context) {
@@ -137,7 +137,7 @@ class ImageCacheScope extends InheritedWidget {
 
   final BaseCacheManager cacheManager;
 
-  const ImageCacheScope({super.key, required this.cacheManager, required super.child});
+  const new({super.key, required this.cacheManager, required super.child});
 
   @override
   bool updateShouldNotify(ImageCacheScope oldWidget) => cacheManager != oldWidget.cacheManager;

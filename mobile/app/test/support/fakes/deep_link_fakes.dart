@@ -4,9 +4,8 @@ import 'package:app/navigation/deep_link_source.dart';
 
 /// Controllable [DeepLinkSource] for widget / unit tests (no AppLinks plugin).
 class FakeDeepLinkSource implements DeepLinkSource {
-  FakeDeepLinkSource({Uri? initialLink, StreamController<Uri>? controller})
-    : _initialLink = initialLink,
-      _controller = controller ?? StreamController<Uri>.broadcast();
+  new({this._initialLink, StreamController<Uri>? controller})
+    : _controller = controller ?? StreamController<Uri>.broadcast();
 
   Uri? _initialLink;
   final StreamController<Uri> _controller;

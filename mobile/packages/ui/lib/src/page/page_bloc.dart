@@ -11,7 +11,7 @@ abstract class PageBloc<BLOC_STATE> extends Cubit<BLOC_STATE> {
   @protected
   final PageHost pageHost;
 
-  PageBloc(super.initialState, this.pageHost) {
+  new(super.initialState, this.pageHost) {
     disposeBag.name = "$runtimeType";
   }
 

@@ -5,7 +5,7 @@ import '../route.dart';
 
 @lazySingleton
 class BadRoutePageRoute extends AppRoute {
-  BadRoutePageRoute()
+  new()
     : super(
         name: 'BadRoutePageRoute',
         path: '/404',

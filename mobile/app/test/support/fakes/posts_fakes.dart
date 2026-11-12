@@ -4,7 +4,7 @@ import 'package:posts/posts.dart';
 import 'package:users/users.dart';
 
 class FakeObservePostsForUserUseCase implements ObservePostsForUserUseCase {
-  FakeObservePostsForUserUseCase(this.posts);
+  new(this.posts);
 
   final ValueStream<ValueState<Posts>> posts;
   final userIds = <UserId>[];
@@ -17,7 +17,7 @@ class FakeObservePostsForUserUseCase implements ObservePostsForUserUseCase {
 }
 
 class FakeReloadPostsForUserUseCase implements ReloadPostsForUserUseCase {
-  FakeReloadPostsForUserUseCase(this.result);
+  new(this.result);
 
   var calls = 0;
   UserId? lastUserId;

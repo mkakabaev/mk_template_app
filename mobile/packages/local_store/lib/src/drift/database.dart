@@ -10,10 +10,10 @@ part 'database.g.dart';
 class LocalStoreDatabase extends _$LocalStoreDatabase {
   static const String fileName = 'local_store';
 
-  LocalStoreDatabase([QueryExecutor? executor]) : super(executor ?? _openExecutor());
+  new([QueryExecutor? executor]) : super(executor ?? _openExecutor());
 
   @visibleForTesting
-  LocalStoreDatabase.forTesting(super.executor);
+  new forTesting(super.executor);
 
   @override
   int get schemaVersion => 4;

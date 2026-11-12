@@ -11,7 +11,7 @@ import 'route_extra.dart';
 
 class NavTransitionPage<T> extends Page<T> {
   /// Builds a page using [routePresentation] defaults, overridden by [AppRouteExtra] on [state.extra].
-  factory NavTransitionPage(GoRouterState state, Widget child, NavPresentation routePresentation) {
+  factory(GoRouterState state, Widget child, NavPresentation routePresentation) {
     final extra = AppRouteExtra.from(state.extra);
     final effectivePresentation = routePresentation.copyWith(
       transition: extra?.transition,
@@ -25,7 +25,7 @@ class NavTransitionPage<T> extends Page<T> {
     );
   }
 
-  const NavTransitionPage._({required this.child, required this.transition, required this.fullscreenDialog, super.key});
+  const new _({required this.child, required this.transition, required this.fullscreenDialog, super.key});
 
   final Widget child;
   final NavTransition transition;
@@ -39,7 +39,7 @@ class NavTransitionPage<T> extends Page<T> {
 /// mixed with MaterialRouteTransitionMixin for 1) the default transition2, 2) be supported by native Material routes
 ///
 class _TransitionPageRoute<T> extends PageRoute<T> with MaterialRouteTransitionMixin<T> {
-  _TransitionPageRoute(NavTransitionPage<T> page) : super(settings: page, fullscreenDialog: page.fullscreenDialog);
+  new(NavTransitionPage<T> page) : super(settings: page, fullscreenDialog: page.fullscreenDialog);
 
   NavTransition? _effectiveBackTransition;
   NavTransition get _transition => _page.transition;

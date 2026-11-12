@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:core/core.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:l10n/l10n.dart';
 import 'package:ui/ui.dart';
 import 'package:users/users.dart';
@@ -15,16 +15,12 @@ import '../../shared/user_post_likes_subscription.dart';
 
 import 'provider.dart';
 
-class PostsPageRiverpod extends RiverpodPage {
-  final UserId? userId;
-
-  const PostsPageRiverpod({super.key, super.host, this.userId});
-
+class const PostsPageRiverpod({super.key, super.host, final UserId? userId}) extends RiverpodPage {
   @override
   RiverpodPageState<PostsPageRiverpod> createState() => _PostsPageRiverpodState();
 }
 
-class _PostsPageRiverpodState extends RiverpodPageState<PostsPageRiverpod> {
+class _PostsPageRiverpodState() extends RiverpodPageState<PostsPageRiverpod> {
   var _requestedInitialReload = false;
 
   PostsForUser _notifier(UserId userId) => ref.read(postsForUserProvider(userId).notifier);
@@ -124,11 +120,7 @@ class _PostsPageRiverpodState extends RiverpodPageState<PostsPageRiverpod> {
   }
 }
 
-class _PostsAppBarTitle extends StatelessWidget {
-  final String? imageUrl;
-
-  const _PostsAppBarTitle({required this.imageUrl});
-
+class const _PostsAppBarTitle({required final String? imageUrl}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(

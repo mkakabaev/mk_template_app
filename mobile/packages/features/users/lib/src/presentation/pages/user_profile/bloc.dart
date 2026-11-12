@@ -13,10 +13,7 @@ import '../../../domain/use_cases/reload_my_user.dart';
 import '../../../navigation_ports.dart';
 
 @immutable
-final class UserProfilePageBlocState extends Equatable {
-  final ValueState<User> user;
-  const UserProfilePageBlocState({required this.user});
-
+final class const UserProfilePageBlocState({required final ValueState<User> user}) extends Equatable {
   UserProfilePageBlocState copyWith({ValueState<User>? user}) {
     return UserProfilePageBlocState(user: user ?? this.user);
   }
@@ -31,7 +28,7 @@ class UserProfilePageBloc extends PageBloc<UserProfilePageBlocState> {
   final SignOutUseCase _signOut;
   final OpenSettings _openSettings;
 
-  factory UserProfilePageBloc(
+  factory(
     PageHost pageHost, {
     required ObserveMyUserUseCase observeMyUser,
     required ReloadMyUserUseCase reloadMyUser,
@@ -48,7 +45,7 @@ class UserProfilePageBloc extends PageBloc<UserProfilePageBlocState> {
     );
   }
 
-  UserProfilePageBloc._(
+  new _(
     super.initialState,
     super.pageHost,
     this._observeMyUser,

@@ -3,8 +3,8 @@ import 'package:comments/di/di.dart';
 import 'package:core/core.dart';
 import 'package:posts/posts.dart';
 
-class FakeObserveCommentsForPostUseCase implements ObserveCommentsForPostUseCase {
-  FakeObserveCommentsForPostUseCase([ValueState<Comments>? initial])
+class FakeObserveCommentsForPostUseCase([ValueState<Comments>? initial]) implements ObserveCommentsForPostUseCase {
+  this
     : subject = BehaviorSubject<ValueState<Comments>>.seeded(
         initial ?? const ValueState.loaded(Comments(items: [])),
         sync: true,
@@ -20,9 +20,8 @@ class FakeObserveCommentsForPostUseCase implements ObserveCommentsForPostUseCase
   }
 }
 
-class FakeReloadCommentsForPostUseCase implements ReloadCommentsForPostUseCase {
-  FakeReloadCommentsForPostUseCase([Future<ValueState<Comments>>? result])
-    : result = result ?? Future.value(const ValueState.loaded(Comments(items: [])));
+class FakeReloadCommentsForPostUseCase([Future<ValueState<Comments>>? result]) implements ReloadCommentsForPostUseCase {
+  this : result = result ?? Future.value(const ValueState.loaded(Comments(items: [])));
 
   var calls = 0;
   final postIds = <PostId>[];
@@ -36,7 +35,7 @@ class FakeReloadCommentsForPostUseCase implements ReloadCommentsForPostUseCase {
   }
 }
 
-class FakeSubscribeToPostCommentLikesUseCase implements SubscribeToPostCommentLikesUseCase {
+class FakeSubscribeToPostCommentLikesUseCase() implements SubscribeToPostCommentLikesUseCase {
   var calls = <PostId>[];
 
   @override
@@ -45,7 +44,7 @@ class FakeSubscribeToPostCommentLikesUseCase implements SubscribeToPostCommentLi
   }
 }
 
-class FakeUnsubscribeFromPostCommentLikesUseCase implements UnsubscribeFromPostCommentLikesUseCase {
+class FakeUnsubscribeFromPostCommentLikesUseCase() implements UnsubscribeFromPostCommentLikesUseCase {
   var calls = <PostId>[];
 
   @override
@@ -54,12 +53,12 @@ class FakeUnsubscribeFromPostCommentLikesUseCase implements UnsubscribeFromPostC
   }
 }
 
-class FakeToggleCommentLikeUseCase implements ToggleCommentLikeUseCase {
+class FakeToggleCommentLikeUseCase() implements ToggleCommentLikeUseCase {
   @override
   FutureResult<void> call(CommentId commentId) async => Result.value(null);
 }
 
-class RecordingSwitchToCommentsRiverpod implements SwitchToCommentsRiverpod {
+class RecordingSwitchToCommentsRiverpod() implements SwitchToCommentsRiverpod {
   final postIds = <PostId>[];
 
   @override

@@ -22,8 +22,7 @@ class WebSocketConnectionLifecycle {
   var _attempt = 0;
   var _generation = 0;
 
-  WebSocketConnectionLifecycle({required this.hasSession, required this.onOpen, Random? random})
-    : _random = random ?? Random();
+  new({required this.hasSession, required this.onOpen, Random? random}) : _random = random ?? Random();
 
   void dispose() {
     _generation++;

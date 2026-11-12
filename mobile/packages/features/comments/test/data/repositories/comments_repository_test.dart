@@ -173,11 +173,7 @@ void main() {
   });
 }
 
-class _ScriptedObserveMyUserUseCase implements ObserveMyUserUseCase {
-  _ScriptedObserveMyUserUseCase(this.users);
-
-  final ValueStream<ValueState<User>> users;
-
+class const _ScriptedObserveMyUserUseCase(final ValueStream<ValueState<User>> users) implements ObserveMyUserUseCase {
   @override
   ValueStream<ValueState<User>> call() => users;
 }

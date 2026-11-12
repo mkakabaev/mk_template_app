@@ -1,11 +1,11 @@
 import 'package:core/core.dart';
 
 extension type const PostId._(String _value) implements StringIdentifier {
-  PostId(this._value) {
+  new(this._value) {
     validate('post id');
   }
 
-  factory PostId.fromWire(String value) => PostId(value);
+  factory fromWire(String value) => PostId(value);
 
   String get toWire => stringValue;
 }

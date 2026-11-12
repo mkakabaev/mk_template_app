@@ -4,22 +4,18 @@ import 'package:auth/auth.dart';
 import 'package:core/core.dart';
 import 'package:ui/ui.dart';
 
-class FakeObserveAuthSessionUseCase implements ObserveAuthSessionUseCase {
-  FakeObserveAuthSessionUseCase(this.sessions);
-
-  final ValueStream<AuthSession> sessions;
-
+class FakeObserveAuthSessionUseCase(final ValueStream<AuthSession> sessions) implements ObserveAuthSessionUseCase {
   @override
   ValueStream<AuthSession> call() => sessions;
 }
 
 class FakeGetCredentialsHintUseCase implements GetCredentialsHintUseCase {
-  FakeGetCredentialsHintUseCase(Result<CredentialsHint> result) : this.future(Future.value(result));
+  new(Result<CredentialsHint> result) : this.future(Future.value(result));
 
-  FakeGetCredentialsHintUseCase.future(this.result);
+  new future(this.result);
 
   /// Does not complete. Use when the hint must not arrive during the test.
-  factory FakeGetCredentialsHintUseCase.pending([Completer<Result<CredentialsHint>>? pending]) =>
+  factory pending([Completer<Result<CredentialsHint>>? pending]) =>
       FakeGetCredentialsHintUseCase.future((pending ?? Completer<Result<CredentialsHint>>()).future);
 
   var calls = 0;
@@ -33,13 +29,13 @@ class FakeGetCredentialsHintUseCase implements GetCredentialsHintUseCase {
 }
 
 class FakeSignInUseCase implements SignInUseCase {
-  FakeSignInUseCase([Result<void>? result, BehaviorSubject<AuthSession>? sessions])
+  new([Result<void>? result, BehaviorSubject<AuthSession>? sessions])
     : this.future(Future.value(result ?? Result.value(null)), sessions: sessions);
 
-  FakeSignInUseCase.future(this.result, {this.sessions});
+  new future(this.result, {this.sessions});
 
   /// Does not complete unless [pending] is completed by the test.
-  factory FakeSignInUseCase.pending([Completer<Result<void>>? pending, BehaviorSubject<AuthSession>? sessions]) =>
+  factory pending([Completer<Result<void>>? pending, BehaviorSubject<AuthSession>? sessions]) =>
       FakeSignInUseCase.future((pending ?? Completer<Result<void>>()).future, sessions: sessions);
 
   /// When set, a successful sign-in adds [AuthSession.signedIn] (mirrors real auth).
@@ -64,9 +60,9 @@ class FakeSignInUseCase implements SignInUseCase {
 }
 
 class FakeSignUpUseCase implements SignUpUseCase {
-  FakeSignUpUseCase([Result<void>? result]) : this.future(Future.value(result ?? Result.value(null)));
+  new([Result<void>? result]) : this.future(Future.value(result ?? Result.value(null)));
 
-  FakeSignUpUseCase.future(this.result);
+  new future(this.result);
 
   final requests = <SignUpRequest>[];
   FutureResult<void> result;
@@ -100,7 +96,7 @@ class RecordingOpenSignUp implements OpenSignUp {
 }
 
 class FakeRiverpodPagesGate implements RiverpodPagesGate {
-  FakeRiverpodPagesGate({this.shouldShowRiverpodPages = true});
+  new({this.shouldShowRiverpodPages = true});
 
   @override
   final bool shouldShowRiverpodPages;

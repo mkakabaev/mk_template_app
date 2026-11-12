@@ -27,7 +27,7 @@ class GraphqlApi {
 
   final GraphQLClient _client;
 
-  GraphqlApi({
+  new({
     required String endpoint,
     required String? Function() readAccessToken,
     required Future<AppError?> Function() refreshSession,
@@ -342,27 +342,17 @@ class GraphqlApi {
   }) => SignInResponseDto(username: username, token: accessToken, refreshToken: refreshToken, userId: id);
 }
 
-class _SkipTokenRefresh extends ContextEntry {
-  const _SkipTokenRefresh();
-
+class const _SkipTokenRefresh() extends ContextEntry {
   @override
   List<Object?> get fieldsForEquality => const [];
 }
 
-class _RefreshFailureEntry extends ContextEntry {
-  final AppError error;
-
-  const _RefreshFailureEntry(this.error);
-
+class const _RefreshFailureEntry(final AppError error) extends ContextEntry {
   @override
   List<Object?> get fieldsForEquality => [error];
 }
 
-class _TokenRefreshLink extends Link {
-  final Future<AppError?> Function() refreshSession;
-
-  _TokenRefreshLink({required this.refreshSession});
-
+class _TokenRefreshLink({required final Future<AppError?> Function() refreshSession}) extends Link {
   @override
   Stream<Response> request(Request request, [NextLink? forward]) async* {
     final next = forward;
@@ -410,12 +400,7 @@ String? _errorCode(Response response) {
   return null;
 }
 
-class _DelayQueryClient extends http.BaseClient {
-  final http.Client _inner;
-  final ClientDeviceTag? _deviceTag;
-
-  _DelayQueryClient(this._inner, this._deviceTag);
-
+class _DelayQueryClient(final http.Client _inner, final ClientDeviceTag? _deviceTag) extends http.BaseClient {
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) {
     // ignore: avoid-dynamic

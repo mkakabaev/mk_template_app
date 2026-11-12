@@ -11,7 +11,7 @@ class PostCommentLikesSubscription extends StatefulWidget {
   final PostId postId;
   final Widget child;
 
-  const PostCommentLikesSubscription({super.key, required this.postId, required this.child});
+  const new({super.key, required this.postId, required this.child});
 
   @override
   State<PostCommentLikesSubscription> createState() => _PostCommentLikesSubscriptionState();

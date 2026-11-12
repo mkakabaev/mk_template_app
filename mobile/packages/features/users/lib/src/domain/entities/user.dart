@@ -9,13 +9,7 @@ class User extends Equatable {
   final String? imageUrl;
   final String username;
 
-  const User({
-    required this.username,
-    required this.firstName,
-    required this.lastName,
-    required this.id,
-    this.imageUrl,
-  });
+  const new({required this.username, required this.firstName, required this.lastName, required this.id, this.imageUrl});
 
   @override
   List<Object?> get props => [id, username, firstName, lastName, imageUrl];

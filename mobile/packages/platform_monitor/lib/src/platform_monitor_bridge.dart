@@ -19,9 +19,7 @@ abstract interface class PlatformMonitorBridge {
 }
 
 class PigeonPlatformMonitorBridge implements PlatformMonitorBridge {
-  PigeonPlatformMonitorBridge({BinaryMessenger? binaryMessenger})
-    : _binaryMessenger = binaryMessenger,
-      _hostApi = PlatformMonitorHostApi(binaryMessenger: binaryMessenger);
+  new({this._binaryMessenger}) : _hostApi = PlatformMonitorHostApi(binaryMessenger: _binaryMessenger);
 
   final BinaryMessenger? _binaryMessenger;
   final PlatformMonitorHostApi _hostApi;
@@ -48,7 +46,7 @@ class PigeonPlatformMonitorBridge implements PlatformMonitorBridge {
 }
 
 class _PlatformMonitorFlutterApi extends PlatformMonitorFlutterApi {
-  _PlatformMonitorFlutterApi(this._handler);
+  new(this._handler);
 
   final NativeMessageHandler _handler;
 

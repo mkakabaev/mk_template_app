@@ -94,5 +94,5 @@ final class _Subject with Loggable {
   @override
   Tags get logTags => const Tags('_LogSubject');
 
-  const _Subject({this.logLevel = LogLevel.all});
+  const new({this.logLevel = LogLevel.all});
 }

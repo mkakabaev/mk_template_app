@@ -15,16 +15,12 @@ import '../../shared/user_post_likes_subscription.dart';
 
 import 'bloc.dart';
 
-class PostsPage extends StatefulWidget {
-  final UserId? userId;
-
-  const PostsPage({super.key, this.userId});
-
+class const PostsPage({super.key, final UserId? userId}) extends StatefulWidget {
   @override
   State createState() => _PostsPageState();
 }
 
-class _PostsPageState extends PageState<PostsPage, PostsPageBloc, PostsPageBlocState> {
+class _PostsPageState() extends PageState<PostsPage, PostsPageBloc, PostsPageBlocState> {
   @override
   PostsPageBloc createBloc() => .new(
     host,
@@ -99,11 +95,7 @@ class _PostsPageState extends PageState<PostsPage, PostsPageBloc, PostsPageBlocS
   }
 }
 
-class _PostsAppBarTitle extends StatelessWidget {
-  final String? imageUrl;
-
-  const _PostsAppBarTitle({required this.imageUrl});
-
+class const _PostsAppBarTitle({required final String? imageUrl}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(

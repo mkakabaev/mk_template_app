@@ -22,7 +22,7 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Native splash / launch page background (pure white / black).
   final Color launchBackground;
 
-  const AppColors({
+  const new({
     required this.success,
     required this.warning,
     required this.info,
@@ -30,7 +30,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.launchBackground,
   });
 
-  factory AppColors.fromScheme(ColorScheme scheme) {
+  factory fromScheme(ColorScheme scheme) {
     final disabled = scheme.onSurface.withValues(alpha: _disabledAlpha);
     return switch (scheme.brightness) {
       .light => AppColors(

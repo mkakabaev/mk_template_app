@@ -14,7 +14,7 @@ export 'dtos/dtos.dart';
 abstract class ApiClient {
   final BackendSession session;
 
-  ApiClient({required this.session}) {
+  new({required this.session}) {
     session.attachRefreshCredentials(refreshCredentials);
   }
 

@@ -13,7 +13,7 @@ part 'retrofit_entries.g.dart';
 
 @RestApi(parser: Parser.FlutterCompute) // See explanations in retrofit_worker.dart
 abstract class RestRetrofitClient {
-  factory RestRetrofitClient(Dio dio, {String baseUrl}) = _RestRetrofitClient;
+  factory(Dio dio, {String baseUrl}) = _RestRetrofitClient;
 
   @POST('/auth/login')
   Future<SignInResponseDto> signIn(@Body() SignInRequestDto request);

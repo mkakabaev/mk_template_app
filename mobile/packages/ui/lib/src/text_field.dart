@@ -13,7 +13,7 @@ class AppTextField extends StatefulWidget {
   final InputValidation validation;
   final bool autofocus;
 
-  const AppTextField({
+  const new({
     super.key,
     required this.role,
     required this.controller,

@@ -3,10 +3,8 @@ import 'package:core/core.dart';
 import '../src/realtime/realtime_client.dart';
 
 /// [RealtimeClient] whose like stream is fed by tests. It does not open a socket.
-class FakeRealtimeClient extends RealtimeClient {
+class FakeRealtimeClient() extends RealtimeClient {
   final events = PublishSubject<LikeEventDto>();
-
-  FakeRealtimeClient();
 
   @override
   Stream<LikeEventDto> get likeChanges => events.stream;
@@ -23,7 +21,6 @@ class FakeRealtimeClient extends RealtimeClient {
   @override
   void unsubscribePostComments(String postId) {}
 
-  @override
   Future<void> dispose() async {
     await events.close();
   }

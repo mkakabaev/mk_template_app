@@ -24,7 +24,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
   @override
   ValueStream<AppSettings> get settings => _settingsSubject.stream;
 
-  SettingsRepositoryImpl._(this._storage, this._deviceTag) {
+  new _(this._storage, this._deviceTag) {
     _saves.stream.asyncMap(_save).listen(null);
   }
 

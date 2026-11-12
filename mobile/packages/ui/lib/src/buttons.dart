@@ -14,7 +14,7 @@ class Button extends StatelessWidget {
   final bool disabledOnProgress;
   final EdgeInsets? margin;
 
-  const Button({
+  const new({
     super.key,
     required this.title,
     required this.onTap,
@@ -25,7 +25,7 @@ class Button extends StatelessWidget {
     this.margin,
   });
 
-  const Button.secondary({
+  const new secondary({
     super.key,
     required this.title,
     required this.onTap,

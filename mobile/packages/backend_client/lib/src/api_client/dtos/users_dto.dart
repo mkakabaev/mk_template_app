@@ -7,7 +7,7 @@ part 'users_dto.g.dart';
 
 @JsonSerializable(createToJson: false)
 class UsersDto {
-  const UsersDto({this.users = const []});
+  const new({this.users = const []});
 
   final List<UserDto> users;
 }

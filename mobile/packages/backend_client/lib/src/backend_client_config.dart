@@ -1,17 +1,9 @@
-sealed class BackendClientConfig {
-  final String realtimeUrl;
-  final String baseUrl;
+sealed class const BackendClientConfig({required final String realtimeUrl, required final String baseUrl});
 
-  const BackendClientConfig({required this.realtimeUrl, required this.baseUrl});
-}
+final class RestAndWinSocketClientConfig({required super.realtimeUrl, required super.baseUrl})
+    extends BackendClientConfig;
 
-final class RestAndWinSocketClientConfig extends BackendClientConfig {
-  RestAndWinSocketClientConfig({required super.realtimeUrl, required super.baseUrl});
-}
-
-final class GraphqlClientConfig extends BackendClientConfig {
-  GraphqlClientConfig({required super.realtimeUrl, required super.baseUrl});
-}
+final class GraphqlClientConfig({required super.realtimeUrl, required super.baseUrl}) extends BackendClientConfig;
 
 String buildRealtimeUrl(String url, {String? path}) {
   final http = Uri.parse(url);

@@ -6,7 +6,7 @@ part 'sign_up_request_dto.g.dart';
 
 @JsonSerializable(createFactory: false)
 class SignUpRequestDto {
-  const SignUpRequestDto({required this.username, required this.password});
+  const new({required this.username, required this.password});
 
   final String username;
   final String password;

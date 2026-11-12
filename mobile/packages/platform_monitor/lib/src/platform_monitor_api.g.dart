@@ -7,24 +7,17 @@ import 'dart:async';
 import 'dart:typed_data' show Float64List, Int32List, Int64List;
 
 import 'package:flutter/services.dart';
+
 import 'package:meta/meta.dart' show immutable, protected, visibleForTesting;
 
-Object? _extractReplyValueOrThrow(
-    List<Object?>? replyList,
-    String channelName, {
-    required bool isNullValid,
-}) {
+Object? _extractReplyValueOrThrow(List<Object?>? replyList, String channelName, {required bool isNullValid}) {
   if (replyList == null) {
     throw PlatformException(
       code: 'channel-error',
       message: 'Unable to establish connection on channel: "$channelName".',
     );
   } else if (replyList.length > 1) {
-    throw PlatformException(
-      code: replyList[0]! as String,
-      message: replyList[1] as String?,
-      details: replyList[2],
-    );
+    throw PlatformException(code: replyList[0]! as String, message: replyList[1] as String?, details: replyList[2]);
   } else if (!isNullValid && (replyList.isNotEmpty && replyList[0] == null)) {
     throw PlatformException(
       code: 'null-error',
@@ -33,7 +26,6 @@ Object? _extractReplyValueOrThrow(
   }
   return replyList.firstOrNull;
 }
-
 
 List<Object?> wrapResponse({Object? result, PlatformException? error, bool empty = false}) {
   if (empty) {
@@ -44,6 +36,7 @@ List<Object?> wrapResponse({Object? result, PlatformException? error, bool empty
   }
   return <Object?>[error.code, error.message, error.details];
 }
+
 bool _deepEquals(Object? a, Object? b) {
   if (identical(a, b)) {
     return true;
@@ -55,9 +48,7 @@ bool _deepEquals(Object? a, Object? b) {
     return a == b;
   }
   if (a is List && b is List) {
-    return a.length == b.length &&
-        a.indexed
-            .every(((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]));
+    return a.length == b.length && a.indexed.every(((int, dynamic) item) => _deepEquals(item.$2, b[item.$1]));
   }
   if (a is Map && b is Map) {
     if (a.length != b.length) {
@@ -106,18 +97,9 @@ int _deepHash(Object? value) {
   return value.hashCode;
 }
 
+enum NativePlatform { android, ios }
 
-enum NativePlatform {
-  android,
-  ios;
-}
-
-enum BatteryState {
-  unknown,
-  unplugged,
-  charging,
-  full;
-}
+enum BatteryState { unknown, unplugged, charging, full }
 
 class PlatformSnapshot {
   PlatformSnapshot({
@@ -157,7 +139,8 @@ class PlatformSnapshot {
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static PlatformSnapshot decode(Object result) {
     result as List<Object?>;
@@ -181,7 +164,13 @@ class PlatformSnapshot {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(platform, other.platform) && _deepEquals(osVersion, other.osVersion) && _deepEquals(deviceModel, other.deviceModel) && _deepEquals(uptimeMillis, other.uptimeMillis) && _deepEquals(timestampMillis, other.timestampMillis) && _deepEquals(batteryLevelPercent, other.batteryLevelPercent) && _deepEquals(batteryState, other.batteryState);
+    return _deepEquals(platform, other.platform) &&
+        _deepEquals(osVersion, other.osVersion) &&
+        _deepEquals(deviceModel, other.deviceModel) &&
+        _deepEquals(uptimeMillis, other.uptimeMillis) &&
+        _deepEquals(timestampMillis, other.timestampMillis) &&
+        _deepEquals(batteryLevelPercent, other.batteryLevelPercent) &&
+        _deepEquals(batteryState, other.batteryState);
   }
 
   @override
@@ -195,11 +184,7 @@ class PlatformSnapshot {
 }
 
 class NativeMessage {
-  NativeMessage({
-    required this.originalMessage,
-    required this.nativeReply,
-    required this.timestampMillis,
-  });
+  NativeMessage({required this.originalMessage, required this.nativeReply, required this.timestampMillis});
 
   String originalMessage;
 
@@ -208,15 +193,12 @@ class NativeMessage {
   int timestampMillis;
 
   List<Object?> _toList() {
-    return <Object?>[
-      originalMessage,
-      nativeReply,
-      timestampMillis,
-    ];
+    return <Object?>[originalMessage, nativeReply, timestampMillis];
   }
 
   Object encode() {
-    return _toList();  }
+    return _toList();
+  }
 
   static NativeMessage decode(Object result) {
     result as List<Object?>;
@@ -236,7 +218,9 @@ class NativeMessage {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(originalMessage, other.originalMessage) && _deepEquals(nativeReply, other.nativeReply) && _deepEquals(timestampMillis, other.timestampMillis);
+    return _deepEquals(originalMessage, other.originalMessage) &&
+        _deepEquals(nativeReply, other.nativeReply) &&
+        _deepEquals(timestampMillis, other.timestampMillis);
   }
 
   @override
@@ -249,24 +233,22 @@ class NativeMessage {
   }
 }
 
-
-class _PigeonCodec extends StandardMessageCodec {
-  const _PigeonCodec();
+class const _PigeonCodec() extends StandardMessageCodec {
   @override
   void writeValue(WriteBuffer buffer, Object? value) {
     if (value is int) {
       buffer.putUint8(4);
       buffer.putInt64(value);
-    }    else if (value is NativePlatform) {
+    } else if (value is NativePlatform) {
       buffer.putUint8(129);
       writeValue(buffer, value.index);
-    }    else if (value is BatteryState) {
+    } else if (value is BatteryState) {
       buffer.putUint8(130);
       writeValue(buffer, value.index);
-    }    else if (value is PlatformSnapshot) {
+    } else if (value is PlatformSnapshot) {
       buffer.putUint8(131);
       writeValue(buffer, value.encode());
-    }    else if (value is NativeMessage) {
+    } else if (value is NativeMessage) {
       buffer.putUint8(132);
       writeValue(buffer, value.encode());
     } else {
@@ -299,21 +281,18 @@ class PlatformMonitorHostApi {
   /// Constructor for [PlatformMonitorHostApi]. The [binaryMessenger] named argument is
   /// available for dependency injection. If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
-  PlatformMonitorHostApi({
-      BinaryMessenger? binaryMessenger, 
-      String messageChannelSuffix = '', 
-      })
-      : pigeonVar_binaryMessenger = binaryMessenger,
-        pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
+  PlatformMonitorHostApi({BinaryMessenger? binaryMessenger, String messageChannelSuffix = ''})
+    : pigeonVar_binaryMessenger = binaryMessenger,
+      pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
 
   final BinaryMessenger? pigeonVar_binaryMessenger;
   static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
 
   final String pigeonVar_messageChannelSuffix;
 
-
   Future<PlatformSnapshot> getSnapshot() async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.platform_monitor.PlatformMonitorHostApi.getSnapshot$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.platform_monitor.PlatformMonitorHostApi.getSnapshot$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -323,16 +302,16 @@ class PlatformMonitorHostApi {
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
     final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: false,
-    )
-    ;
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
     return pigeonVar_replyValue! as PlatformSnapshot;
   }
 
   Future<void> setSamplingInterval(int intervalMillis) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.platform_monitor.PlatformMonitorHostApi.setSamplingInterval$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.platform_monitor.PlatformMonitorHostApi.setSamplingInterval$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -341,16 +320,12 @@ class PlatformMonitorHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[intervalMillis]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 
   Future<void> requestNativeCallback(String message) async {
-    final pigeonVar_channelName = 'dev.flutter.pigeon.platform_monitor.PlatformMonitorHostApi.requestNativeCallback$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.platform_monitor.PlatformMonitorHostApi.requestNativeCallback$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -359,12 +334,7 @@ class PlatformMonitorHostApi {
     final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[message]);
     final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
 
-    _extractReplyValueOrThrow(
-        pigeonVar_replyList,
-        pigeonVar_channelName,
-        isNullValid: true,
-    )
-    ;
+    _extractReplyValueOrThrow(pigeonVar_replyList, pigeonVar_channelName, isNullValid: true);
   }
 }
 
@@ -373,16 +343,18 @@ abstract class PlatformMonitorFlutterApi {
 
   void onNativeMessage(NativeMessage message);
 
-  static void setUp(PlatformMonitorFlutterApi? api, {
-    BinaryMessenger? binaryMessenger, 
+  static void setUp(
+    PlatformMonitorFlutterApi? api, {
+    BinaryMessenger? binaryMessenger,
     String messageChannelSuffix = '',
-  }) 
-{
+  }) {
     messageChannelSuffix = messageChannelSuffix.isNotEmpty ? '.$messageChannelSuffix' : '';
     {
       final pigeonVar_channel = BasicMessageChannel<Object?>(
-          'dev.flutter.pigeon.platform_monitor.PlatformMonitorFlutterApi.onNativeMessage$messageChannelSuffix', pigeonChannelCodec,
-          binaryMessenger: binaryMessenger);
+        'dev.flutter.pigeon.platform_monitor.PlatformMonitorFlutterApi.onNativeMessage$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
       if (api == null) {
         pigeonVar_channel.setMessageHandler(null);
       } else {
@@ -394,8 +366,10 @@ abstract class PlatformMonitorFlutterApi {
             return wrapResponse(empty: true);
           } on PlatformException catch (e) {
             return wrapResponse(error: e);
-          }          catch (e) {
-            return wrapResponse(error: PlatformException(code: 'error', message: e.toString()));
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
           }
         });
       }
@@ -409,14 +383,15 @@ abstract class PlatformMonitorFlutterApi {
 /// not be called multiple times for the same `instanceName`. To deliver
 /// events to multiple listeners, call this method once and listen to the
 /// returned broadcast stream multiple times instead.
-Stream<PlatformSnapshot> watchSnapshots( {String instanceName = ''}) {
+Stream<PlatformSnapshot> watchSnapshots({String instanceName = ''}) {
   if (instanceName.isNotEmpty) {
     instanceName = '.$instanceName';
   }
-  final EventChannel watchSnapshotsChannel =
-      EventChannel('dev.flutter.pigeon.platform_monitor.PlatformMonitorEventApi.watchSnapshots$instanceName', pigeonMethodCodec);
+  final EventChannel watchSnapshotsChannel = EventChannel(
+    'dev.flutter.pigeon.platform_monitor.PlatformMonitorEventApi.watchSnapshots$instanceName',
+    pigeonMethodCodec,
+  );
   return watchSnapshotsChannel.receiveBroadcastStream().map((dynamic event) {
     return event as PlatformSnapshot;
   });
 }
-    

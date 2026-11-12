@@ -16,16 +16,12 @@ import '../../shared/post_comment_likes_subscription.dart';
 
 import 'provider.dart';
 
-class PostCommentsPageRiverpod extends RiverpodPage {
-  final PostId postId;
-
-  const PostCommentsPageRiverpod({super.key, super.host, required this.postId});
-
+class const PostCommentsPageRiverpod({super.key, super.host, required final PostId postId}) extends RiverpodPage {
   @override
   RiverpodPageState<PostCommentsPageRiverpod> createState() => _PostCommentsPageRiverpodState();
 }
 
-class _PostCommentsPageRiverpodState extends RiverpodPageState<PostCommentsPageRiverpod> {
+class _PostCommentsPageRiverpodState() extends RiverpodPageState<PostCommentsPageRiverpod> {
   CommentsForPostProvider get _provider => commentsForPostProvider(widget.postId);
   CommentsForPost get _notifier => ref.read(_provider.notifier);
 

@@ -1,8 +1,6 @@
 import 'package:core/core.dart';
 
-class ValidateUsernameUseCase {
-  const ValidateUsernameUseCase();
-
+class const ValidateUsernameUseCase() {
   InputValidation call(String username) {
     if (username.isEmpty) {
       return const InputValidation.empty();

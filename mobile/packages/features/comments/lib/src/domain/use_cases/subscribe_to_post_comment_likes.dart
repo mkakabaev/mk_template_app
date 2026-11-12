@@ -5,10 +5,6 @@ import 'package:posts/posts.dart';
 import '../repositories/comments_repository.dart';
 
 @injectable
-class SubscribeToPostCommentLikesUseCase {
-  final CommentsRepository _repository;
-
-  const SubscribeToPostCommentLikesUseCase(this._repository);
-
+class const SubscribeToPostCommentLikesUseCase(final CommentsRepository _repository) {
   void call(PostId postId) => _repository.subscribeToLikes(postId);
 }

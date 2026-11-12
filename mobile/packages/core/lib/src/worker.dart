@@ -15,7 +15,7 @@ abstract class WorkerRequest<M extends Object?, R extends Object?> {
   final int id;
   final M data;
 
-  WorkerRequest({required this.data}) : id = _lastRequestId += 1;
+  new({required this.data}) : id = _lastRequestId += 1;
 
   Future<R> handler();
 }
@@ -42,7 +42,7 @@ class Worker with Loggable {
   @override
   final Tags logTags;
 
-  Worker._(this._name) : logTags = Tags(_name);
+  new _(this._name) : logTags = Tags(_name);
 
   void close() {
     if (_isClosed) {
@@ -163,7 +163,7 @@ final class _WorkerSpawn {
   int get activeRequests => _requests.length;
   int get maxActiveRequests => _maxActiveRequests;
 
-  _WorkerSpawn(this._name);
+  new(this._name);
 
   Future<R> process<M, R>(WorkerRequest<M, R> request) async {
     final commands = _commands;
@@ -352,7 +352,7 @@ final class _Err {
   final Object error;
   final StackTrace stackTrace;
 
-  _Err(this.error, [StackTrace? stackTrace]) : stackTrace = stackTrace ?? StackTrace.current;
+  new(this.error, [StackTrace? stackTrace]) : stackTrace = stackTrace ?? StackTrace.current;
 
   void applyToCompleter(Completer<Object?> completer) {
     completer.completeError(error, stackTrace);

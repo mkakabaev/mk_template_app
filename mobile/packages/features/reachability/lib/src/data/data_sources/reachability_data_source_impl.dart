@@ -33,16 +33,12 @@ class ReachabilityDataSourceImpl with Loggable implements ReachabilityDataSource
   @override
   final Tags logTags = const Tags('ReachabilityDataSource');
 
-  ReachabilityDataSourceImpl._({
-    required Stream<ConnectivityResults> connectivityChanges,
-    required Future<ConnectivityResults> Function() checkConnectivity,
-  }) : _connectivityChanges = connectivityChanges,
-       _checkConnectivity = checkConnectivity {
+  new _({required this._connectivityChanges, required this._checkConnectivity}) {
     _subscription = _connectivityChanges.listen(_onConnectivity);
     unawaited(_readCurrent());
   }
 
-  factory ReachabilityDataSourceImpl() {
+  factory() {
     final connectivity = Connectivity();
     return ReachabilityDataSourceImpl._(
       connectivityChanges: connectivity.onConnectivityChanged,
@@ -51,7 +47,7 @@ class ReachabilityDataSourceImpl with Loggable implements ReachabilityDataSource
   }
 
   @visibleForTesting
-  ReachabilityDataSourceImpl.forTest({
+  new forTest({
     required Stream<ConnectivityResults> connectivityChanges,
     required Future<ConnectivityResults> Function() checkConnectivity,
   }) : this._(connectivityChanges: connectivityChanges, checkConnectivity: checkConnectivity);

@@ -12,7 +12,7 @@ import 'package:core/core.dart';
 import 'image_service.dart';
 
 @LazySingleton(as: ImageService)
-class ImageServiceImpl implements ImageService {
+class ImageServiceImpl() implements ImageService {
   static final _cacheManager = _ImageCacheManager(logTags: const Tags('ImageService'));
 
   @override
@@ -30,8 +30,7 @@ HttpFileService rateLimitedImageFileServiceForTest({required http.Client httpCli
 }
 
 class _ImageCacheManager extends CacheManager {
-  _ImageCacheManager({required Tags logTags})
-    : super(Config('images', fileService: _HttpFileService(parentTags: logTags)));
+  new({required Tags logTags}) : super(Config('images', fileService: _HttpFileService(parentTags: logTags)));
 
   @override
   Stream<FileResponse> getFileStream(
@@ -75,7 +74,7 @@ class _HttpFileService extends HttpFileService with Loggable {
   @override
   final Tags logTags;
 
-  _HttpFileService({required Tags parentTags, super.httpClient, Random? random, int? minPause, int? maxPause})
+  new({required Tags parentTags, super.httpClient, Random? random, int? minPause, int? maxPause})
     : _random = random ?? Random(),
       logTags = parentTags + 'FileService',
       _minPauseSeconds = minPause ?? minPauseSeconds,

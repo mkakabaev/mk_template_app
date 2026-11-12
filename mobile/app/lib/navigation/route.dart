@@ -10,13 +10,14 @@ import 'router.dart';
 import 'transition_page.dart';
 
 export 'package:ui/ui.dart' show NavPresentation, NavTransition;
+
 export 'route_extra.dart' show AppRouteExtra;
 
 class AppRoute extends GoRoute {
   final NavPresentation presentation;
   final bool trackAnalytics;
 
-  AppRoute({
+  new({
     required String name,
     required super.path,
     required GoRouterWidgetBuilder builder,

@@ -6,10 +6,6 @@ import '../entities/reachability.dart';
 import '../repositories/reachability_repository.dart';
 
 @injectable
-class ObserveReachabilityUseCase {
-  final ReachabilityRepository _repository;
-
-  const ObserveReachabilityUseCase(this._repository);
-
+class const ObserveReachabilityUseCase(final ReachabilityRepository _repository) {
   ValueStream<Reachability> call() => _repository.observe();
 }

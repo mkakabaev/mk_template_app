@@ -8,7 +8,7 @@ import 'page_host.dart';
 abstract class RiverpodPage extends ConsumerStatefulWidget {
   final PageHost? host;
 
-  const RiverpodPage({super.key, this.host});
+  const new({super.key, this.host});
 }
 
 abstract class RiverpodPageState<W extends RiverpodPage> extends ConsumerState<W> {

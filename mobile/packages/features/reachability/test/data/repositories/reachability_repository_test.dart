@@ -59,7 +59,7 @@ class _DataSource implements ReachabilityDataSource {
   @override
   Future<void> get ready => Future<void>.value();
 
-  _DataSource(bool? initial) : _status = BehaviorSubject<bool>(sync: true) {
+  new(bool? initial) : _status = BehaviorSubject<bool>(sync: true) {
     if (initial != null) {
       _status.add(initial);
     }

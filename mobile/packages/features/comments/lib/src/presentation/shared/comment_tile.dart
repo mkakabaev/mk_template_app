@@ -8,7 +8,7 @@ class CommentTile extends StatelessWidget {
   final Comment comment;
   final VoidCallback? onLike;
 
-  const CommentTile({super.key, required this.comment, required this.onLike});
+  const new({super.key, required this.comment, required this.onLike});
 
   @override
   Widget build(BuildContext context) {

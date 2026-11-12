@@ -19,10 +19,10 @@ class AppRuntime with WidgetsBindingObserver {
   /// Fires each time the app becomes [AppLifecycleState.resumed].
   Stream<void> get resumed => _resumed.stream;
 
-  AppRuntime() : _observeLifecycle = true;
+  new() : _observeLifecycle = true;
 
   @visibleForTesting
-  AppRuntime.forTest({required this.documentsDirectoryPath}) : _observeLifecycle = false, _isInitialized = true;
+  new forTest({required this.documentsDirectoryPath}) : _observeLifecycle = false, _isInitialized = true;
 
   @visibleForTesting
   Future<void> dispose() async {

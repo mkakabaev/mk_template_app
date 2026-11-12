@@ -16,7 +16,7 @@ final class SignUpPageBlocState extends Equatable {
   final String password;
   final bool isSubmitting;
 
-  const SignUpPageBlocState({required this.username, required this.password, required this.isSubmitting});
+  const new({required this.username, required this.password, required this.isSubmitting});
 
   SignUpPageBlocState copyWith({String? username, String? password, bool? isSubmitting}) {
     return SignUpPageBlocState(
@@ -39,12 +39,12 @@ class SignUpPageBloc extends PageBloc<SignUpPageBlocState> {
   final SignUpUseCase _signUp;
   final OpenSignIn _openSignIn;
 
-  factory SignUpPageBloc(PageHost pageHost, {required SignUpUseCase signUp, required OpenSignIn openSignIn}) {
+  factory(PageHost pageHost, {required SignUpUseCase signUp, required OpenSignIn openSignIn}) {
     const initialState = SignUpPageBlocState(username: '', password: '', isSubmitting: false);
     return SignUpPageBloc._(initialState, pageHost, signUp, openSignIn);
   }
 
-  SignUpPageBloc._(super.initialState, super.pageHost, this._signUp, this._openSignIn);
+  new _(super.initialState, super.pageHost, this._signUp, this._openSignIn);
 
   void setUsername(String value) {
     emit(state.copyWith(username: value.trim()));

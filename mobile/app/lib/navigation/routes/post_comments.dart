@@ -6,7 +6,7 @@ import '../route.dart';
 
 @lazySingleton
 class PostCommentsRoute extends AppRoute implements OpenPostComments {
-  PostCommentsRoute()
+  new()
     : super(
         name: 'PostCommentsRoute',
         path: ':$_postIdKey/comments',

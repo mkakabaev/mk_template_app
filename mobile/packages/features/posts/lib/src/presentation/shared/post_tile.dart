@@ -10,7 +10,7 @@ class PostTile extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback? onLike;
 
-  const PostTile({super.key, required this.post, required this.onTap, this.onLike});
+  const new({super.key, required this.post, required this.onTap, this.onLike});
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +67,7 @@ class _Likes extends StatelessWidget {
   final Color? color;
   final TextStyle? style;
 
-  const _Likes({required this.post, required this.onLike, required this.color, required this.style});
+  const new({required this.post, required this.onLike, required this.color, required this.style});
 
   @override
   Widget build(BuildContext context) {

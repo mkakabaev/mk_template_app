@@ -1,7 +1,5 @@
 /// Thrown when a native image processing operation fails.
 class ImageProcessorException implements Exception {
-  ImageProcessorException({required this.code, required this.message, this.inputPath});
-
   /// Native [ImageProcessorError] code (non-zero).
   final int code;
 
@@ -11,6 +9,8 @@ class ImageProcessorException implements Exception {
   /// Optional path that was being processed.
   final String? inputPath;
 
+  new({required this.code, required this.message, this.inputPath});
+
   @override
   String toString() {
     final path = inputPath == null ? '' : ' ($inputPath)';
@@ -19,7 +19,7 @@ class ImageProcessorException implements Exception {
 }
 
 /// Contract for native image file operations.
-abstract class ImageProcessor {
+abstract interface class ImageProcessor() {
   /// Scales [inputPath] to fit within [maxWidth] x [maxHeight] (downscale only)
   /// and writes a JPEG under [outputDirectory] (or the system temp directory).
   ///

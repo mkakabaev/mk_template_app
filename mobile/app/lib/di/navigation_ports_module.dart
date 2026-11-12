@@ -16,7 +16,7 @@ import 'package:settings/settings.dart';
 import 'package:users/users.dart';
 
 @module
-abstract class NavigationPortsModule {
+abstract class NavigationPortsModule() {
   @lazySingleton
   OpenSignIn openSignIn(SignInRoute route) => route;
 

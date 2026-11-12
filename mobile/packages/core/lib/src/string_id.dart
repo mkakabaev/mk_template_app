@@ -1,7 +1,7 @@
 extension type const StringIdentifier._(String _value) implements Object {
   static const _nonExistedID = "<non-existed-id>";
 
-  StringIdentifier(this._value) {
+  new(this._value) {
     validate('generic');
   }
 

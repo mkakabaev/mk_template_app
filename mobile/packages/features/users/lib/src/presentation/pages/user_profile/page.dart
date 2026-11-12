@@ -14,13 +14,13 @@ import '../../../domain/entities/user.dart';
 import 'bloc.dart';
 
 class UserProfilePage extends StatefulWidget {
-  const UserProfilePage({super.key});
+  const new({super.key});
 
   @override
   State createState() => _UserProfilePageState();
 }
 
-class _UserProfilePageState extends PageState<UserProfilePage, UserProfilePageBloc, UserProfilePageBlocState> {
+class _UserProfilePageState() extends PageState<UserProfilePage, UserProfilePageBloc, UserProfilePageBlocState> {
   @override
   UserProfilePageBloc createBloc() =>
       .new(host, observeMyUser: getIt(), reloadMyUser: getIt(), signOut: getIt(), openSettings: getIt());
@@ -93,7 +93,7 @@ class _UserProfilePageState extends PageState<UserProfilePage, UserProfilePageBl
 }
 
 class _UpsideDownAvatar extends StatefulWidget {
-  const _UpsideDownAvatar({required this.imageUrl});
+  const new({required this.imageUrl});
 
   final String? imageUrl;
 

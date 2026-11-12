@@ -1,27 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 
+import 'package:go_router/go_router.dart';
 import 'package:l10n/l10n.dart';
 import 'package:ui/ui.dart';
 
 import './bloc.dart';
 
-class HomePage extends StatefulWidget {
-  final StatefulNavigationShell navigationShell;
-
-  const HomePage({super.key, required this.navigationShell});
-
+class const HomePage({super.key, required final StatefulNavigationShell navigationShell}) extends StatefulWidget {
   @override
   State createState() => _HomePageState();
 }
 
-class _Tab {
-  final IconData icon;
+class const _Tab({required final IconData icon});
 
-  const _Tab({required this.icon});
-}
-
-class _HomePageState extends PageState<HomePage, HomePageBloc, HomePageBlocState> {
+class _HomePageState() extends PageState<HomePage, HomePageBloc, HomePageBlocState> {
   static const tabs = [_Tab(icon: Icons.edit_document), _Tab(icon: Icons.people), _Tab(icon: Icons.person)];
 
   @override

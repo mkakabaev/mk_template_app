@@ -16,7 +16,7 @@ class AppRouter extends GoRouter {
 
   final void Function({required Uri uri}) onException;
 
-  AppRouter({
+  new({
     required this.onException,
     required List<RouteBase> routes,
     required super.initialLocation,

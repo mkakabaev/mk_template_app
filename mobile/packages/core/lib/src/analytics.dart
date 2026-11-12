@@ -64,9 +64,7 @@ extension AnalyticsTesting on Analytics {
 }
 
 /// Logs analytics calls via [developer.log].
-final class LoggingAnalyticsProvider implements AnalyticsProvider {
-  const LoggingAnalyticsProvider();
-
+final class const LoggingAnalyticsProvider() implements AnalyticsProvider {
   static const _name = 'Analytics';
 
   @override

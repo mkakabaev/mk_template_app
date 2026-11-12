@@ -5,6 +5,5 @@ import '../route.dart';
 
 @lazySingleton
 class LaunchRoute extends AppRoute {
-  LaunchRoute()
-    : super(name: 'LaunchRoute', path: '/launch', trackAnalytics: false, builder: (_, _) => const LaunchPage());
+  new() : super(name: 'LaunchRoute', path: '/launch', trackAnalytics: false, builder: (_, _) => const LaunchPage());
 }

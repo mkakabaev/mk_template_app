@@ -2,9 +2,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 
-class StringListConverter extends TypeConverter<List<String>, String> {
-  const StringListConverter();
-
+class const StringListConverter() extends TypeConverter<List<String>, String> {
   @override
   List<String> fromSql(String fromDb) {
     final decoded = jsonDecode(fromDb);
@@ -19,7 +17,7 @@ class StringListConverter extends TypeConverter<List<String>, String> {
 }
 
 @DataClassName('PostRow')
-class PostTable extends Table {
+class PostTable() extends Table {
   @override
   String get tableName => 'post';
 
@@ -38,7 +36,7 @@ class PostTable extends Table {
 }
 
 @DataClassName('CommentRow')
-class CommentTable extends Table {
+class CommentTable() extends Table {
   @override
   String get tableName => 'comment';
 
@@ -56,7 +54,7 @@ class CommentTable extends Table {
 }
 
 @DataClassName('UserRow')
-class UserTable extends Table {
+class UserTable() extends Table {
   @override
   String get tableName => 'user';
 

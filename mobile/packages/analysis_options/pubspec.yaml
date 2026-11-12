@@ -3,7 +3,7 @@ description: Shared analyzer and DCM options for the mobile app and packages.
 publish_to: none
 
 environment:
-  sdk: ^3.10.0
+  sdk: ^3.13.0
 resolution: workspace
 
 dependencies:

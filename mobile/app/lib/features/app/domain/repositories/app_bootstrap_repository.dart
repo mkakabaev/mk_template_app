@@ -1,4 +1,4 @@
-abstract interface class AppBootstrapRepository {
+abstract interface class AppBootstrapRepository() {
   /// Begins auth establish. Idempotent; call once from process entry.
   void start();
 

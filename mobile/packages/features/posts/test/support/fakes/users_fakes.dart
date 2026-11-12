@@ -1,30 +1,18 @@
 import 'package:core/core.dart';
 import 'package:users/users.dart';
 
-class FakeGetMyUserUseCase implements GetMyUserUseCase {
-  final User? user;
-
-  FakeGetMyUserUseCase(this.user);
-
+class FakeGetMyUserUseCase(final User? user) implements GetMyUserUseCase {
   @override
   User? call() => user;
 }
 
-class FakeObserveMyUserUseCase implements ObserveMyUserUseCase {
-  FakeObserveMyUserUseCase(this.user);
-
-  final ValueStream<ValueState<User>> user;
-
+class FakeObserveMyUserUseCase(final ValueStream<ValueState<User>> user) implements ObserveMyUserUseCase {
   @override
   ValueStream<ValueState<User>> call() => user;
 }
 
-class FakeReloadMyUserUseCase implements ReloadMyUserUseCase {
-  FakeReloadMyUserUseCase(this.result);
-
+class FakeReloadMyUserUseCase(var Future<ValueState<User>> result) implements ReloadMyUserUseCase {
   var calls = 0;
-  Future<ValueState<User>> result;
-
   @override
   Future<ValueState<User>> call() {
     calls += 1;
@@ -32,30 +20,18 @@ class FakeReloadMyUserUseCase implements ReloadMyUserUseCase {
   }
 }
 
-class FakeObserveUserUseCase implements ObserveUserUseCase {
-  FakeObserveUserUseCase(this.user);
-
-  final ValueStream<ValueState<User>> user;
-
+class FakeObserveUserUseCase(final ValueStream<ValueState<User>> user) implements ObserveUserUseCase {
   @override
   ValueStream<ValueState<User>> call(UserId userId) => user;
 }
 
-class FakeObserveUsersUseCase implements ObserveUsersUseCase {
-  FakeObserveUsersUseCase(this.users);
-
-  final ValueStream<ValueState<Users>> users;
-
+class FakeObserveUsersUseCase(final ValueStream<ValueState<Users>> users) implements ObserveUsersUseCase {
   @override
   ValueStream<ValueState<Users>> call() => users;
 }
 
-class FakeReloadUsersUseCase implements ReloadUsersUseCase {
-  FakeReloadUsersUseCase(this.result);
-
+class FakeReloadUsersUseCase(var Future<ValueState<Users>> result) implements ReloadUsersUseCase {
   var calls = 0;
-  Future<ValueState<Users>> result;
-
   @override
   Future<ValueState<Users>> call() {
     calls += 1;

@@ -4,17 +4,18 @@ import 'package:meta/meta.dart';
 
 import 'tags.dart';
 
-enum LogLevel { all, errors, nothing }
+enum LogLevel() {
+  all,
+  errors,
+  nothing,
+}
 
 /// A destination for messages produced by [Loggable].
-abstract interface class LogOutput {
+abstract interface class LogOutput() {
   void write(String message, {Object? error, StackTrace? stackTrace});
 }
 
-final class DeveloperLogOutput implements LogOutput {
-  const DeveloperLogOutput();
-
-  // [developer.log] level used for records that carry an [error]. Matches `Level.SEVERE`.
+final class const DeveloperLogOutput() implements LogOutput {
   static const int _logErrorLevel = 1000;
 
   @override
@@ -65,15 +66,13 @@ mixin Loggable {
   }
 }
 
-final class _RootLogger with Loggable {
+final class const _RootLogger() with Loggable {
   @override
   Tags get logTags => const Tags('App');
-
-  const _RootLogger();
 }
 
 /// Global logging entry points and destinations shared by every [Loggable].
-abstract final class AppLog {
+abstract final class AppLog() {
   static final _outputs = <LogOutput>[];
 
   static void addOutput(LogOutput output) => _outputs.add(output);

@@ -11,7 +11,7 @@ import 'routes/sign_in.dart';
 import 'routes/sign_up.dart';
 
 /// Custom URL scheme. Links look like `mk-app://posts/12/comments`.
-abstract final class AppDeepLink {
+abstract final class AppDeepLink() {
   static const scheme = 'mk-app';
 
   /// How long a held deep link remains valid while waiting for sign-in / UI ready.
@@ -115,7 +115,7 @@ class DeepLinks {
   /// When non-null, the next stream event equal to this URI is ignored (cold-start dedupe).
   Uri? _skipStreamIfEqual;
 
-  DeepLinks(this._observeAuthSession, this._signIn, this._signUp, this._source);
+  new(this._observeAuthSession, this._signIn, this._signUp, this._source);
 
   Set<String> get _publicPaths => {_signIn.path, _signUp.path};
 

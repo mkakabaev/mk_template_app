@@ -28,8 +28,7 @@ class RestApiClient extends ApiClient with Loggable {
   final ClientDeviceTag? _deviceTag;
   final _dio = Dio();
 
-  RestApiClient({required String endpoint, required super.session, ClientDeviceTag? deviceTag})
-    : _deviceTag = deviceTag {
+  new({required String endpoint, required super.session, this._deviceTag}) {
     _dio.options.baseUrl = endpoint;
     _dio.options.connectTimeout = defaultConnectTimeout;
     _dio.options.receiveTimeout = defaultReceiveTimeout;

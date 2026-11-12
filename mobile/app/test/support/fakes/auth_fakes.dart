@@ -8,17 +8,13 @@ import 'package:core/core.dart';
 
 import '../recording_navigation.dart';
 
-class FakeObserveAuthSessionUseCase implements ObserveAuthSessionUseCase {
-  FakeObserveAuthSessionUseCase(this.sessions);
-
-  final ValueStream<AuthSession> sessions;
-
+class FakeObserveAuthSessionUseCase(final ValueStream<AuthSession> sessions) implements ObserveAuthSessionUseCase {
   @override
   ValueStream<AuthSession> call() => sessions;
 }
 
 class FakeWaitForAppBootstrapUseCase implements WaitForAppBootstrapUseCase {
-  FakeWaitForAppBootstrapUseCase([Future<void>? established]) : _established = established ?? Future<void>.value();
+  new([Future<void>? established]) : _established = established ?? Future<void>.value();
 
   final Future<void> _established;
 
@@ -26,18 +22,12 @@ class FakeWaitForAppBootstrapUseCase implements WaitForAppBootstrapUseCase {
   Future<void> call() => _established;
 }
 
-class FakeGetCredentialsHintUseCase implements GetCredentialsHintUseCase {
-  FakeGetCredentialsHintUseCase(Result<CredentialsHint> result) : this.future(Future.value(result));
-
-  FakeGetCredentialsHintUseCase.future(this.result);
-
+class FakeGetCredentialsHintUseCase(var FutureResult<CredentialsHint> result) implements GetCredentialsHintUseCase {
   /// Does not complete. Use when the hint must not arrive during the test.
-  factory FakeGetCredentialsHintUseCase.pending([Completer<Result<CredentialsHint>>? pending]) =>
-      FakeGetCredentialsHintUseCase.future((pending ?? Completer<Result<CredentialsHint>>()).future);
+  factory pending([Completer<Result<CredentialsHint>>? pending]) =>
+      .new((pending ?? Completer<Result<CredentialsHint>>()).future);
 
   var calls = 0;
-  FutureResult<CredentialsHint> result;
-
   @override
   FutureResult<CredentialsHint> call() {
     calls += 1;
@@ -46,13 +36,13 @@ class FakeGetCredentialsHintUseCase implements GetCredentialsHintUseCase {
 }
 
 class FakeSignInUseCase implements SignInUseCase {
-  FakeSignInUseCase([Result<void>? result, BehaviorSubject<AuthSession>? sessions])
+  new([Result<void>? result, BehaviorSubject<AuthSession>? sessions])
     : this.future(Future.value(result ?? Result.value(null)), sessions: sessions);
 
-  FakeSignInUseCase.future(this.result, {this.sessions});
+  new future(this.result, {this.sessions});
 
   /// Does not complete unless [pending] is completed by the test.
-  factory FakeSignInUseCase.pending([Completer<Result<void>>? pending, BehaviorSubject<AuthSession>? sessions]) =>
+  factory pending([Completer<Result<void>>? pending, BehaviorSubject<AuthSession>? sessions]) =>
       FakeSignInUseCase.future((pending ?? Completer<Result<void>>()).future, sessions: sessions);
 
   /// When set, a successful sign-in adds [AuthSession.signedIn] (mirrors real auth).
@@ -77,9 +67,9 @@ class FakeSignInUseCase implements SignInUseCase {
 }
 
 class FakeSignUpUseCase implements SignUpUseCase {
-  FakeSignUpUseCase([Result<void>? result]) : this.future(Future.value(result ?? Result.value(null)));
+  new([Result<void>? result]) : this.future(Future.value(result ?? Result.value(null)));
 
-  FakeSignUpUseCase.future(this.result);
+  new future(this.result);
 
   final requests = <SignUpRequest>[];
   FutureResult<void> result;
@@ -91,7 +81,7 @@ class FakeSignUpUseCase implements SignUpUseCase {
   }
 }
 
-class FakeSignOutUseCase implements SignOutUseCase {
+class FakeSignOutUseCase() implements SignOutUseCase {
   var calls = 0;
 
   @override
@@ -101,6 +91,6 @@ class FakeSignOutUseCase implements SignOutUseCase {
   }
 }
 
-class RecordingSignUpRoute extends SignUpRoute with RecordingNavigation {}
+class RecordingSignUpRoute() extends SignUpRoute with RecordingNavigation;
 
-class RecordingSignInRoute extends SignInRoute with RecordingNavigation {}
+class RecordingSignInRoute() extends SignInRoute with RecordingNavigation;

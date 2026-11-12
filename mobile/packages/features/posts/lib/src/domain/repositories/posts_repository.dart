@@ -4,7 +4,7 @@ import 'package:users/users.dart';
 import '../entities/post_id.dart';
 import '../entities/posts.dart';
 
-abstract interface class PostsRepository {
+abstract interface class PostsRepository() {
   ValueStream<ValueState<Posts>> postsForUser(UserId userId);
   Future<ValueState<Posts>> reloadPostsForUser(UserId userId);
 

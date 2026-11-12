@@ -39,13 +39,7 @@ class GraphqlRealtimeClient extends RealtimeClient {
   @override
   Stream<LikeEventDto> get likeChanges => _events.stream;
 
-  GraphqlRealtimeClient({
-    required this.url,
-    required BackendSession session,
-    ClientDeviceTag? deviceTag,
-    Stream<void>? appResumed,
-  }) : _session = session,
-       _deviceTag = deviceTag {
+  new({required this.url, required this._session, this._deviceTag, Stream<void>? appResumed}) {
     if (appResumed != null) {
       _appResumedSub = appResumed.listen((_) {
         if (_token == null) {
@@ -88,7 +82,6 @@ class GraphqlRealtimeClient extends RealtimeClient {
   @override
   void unsubscribePostComments(String postId) => _remove((scope: .postComments, id: postId));
 
-  @override
   Future<void> dispose() async {
     _generation++;
     _token = null;

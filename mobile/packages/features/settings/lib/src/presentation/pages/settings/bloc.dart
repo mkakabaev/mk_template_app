@@ -12,7 +12,7 @@ class SettingsPageBloc extends PageBloc<AppSettings> {
   final SetThemeModeUseCase _setThemeMode;
   final SetDeviceTagUseCase _setDeviceTag;
 
-  factory SettingsPageBloc(
+  factory(
     PageHost pageHost, {
     required ObserveSettingsUseCase observeSettings,
     required SetThemeModeUseCase setThemeMode,
@@ -22,13 +22,7 @@ class SettingsPageBloc extends PageBloc<AppSettings> {
     return SettingsPageBloc._(settings.value, pageHost, settings, setThemeMode, setDeviceTag);
   }
 
-  SettingsPageBloc._(
-    super.initialState,
-    super.pageHost,
-    ValueStream<AppSettings> settings,
-    this._setThemeMode,
-    this._setDeviceTag,
-  ) {
+  new _(super.initialState, super.pageHost, ValueStream<AppSettings> settings, this._setThemeMode, this._setDeviceTag) {
     disposeBag.subscriptions << settings.listen(emit);
   }
 

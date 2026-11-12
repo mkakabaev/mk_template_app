@@ -1502,32 +1502,30 @@ abstract class _$LocalStoreDatabase extends GeneratedDatabase {
   ];
 }
 
-typedef $$PostTableTableCreateCompanionBuilder =
-    PostTableCompanion Function({
-      required String id,
-      required String userId,
-      required String title,
-      required String body,
-      required List<String> tags,
-      required int commentsCount,
-      Value<int> likesCount,
-      Value<bool> likedByMe,
-      Value<DateTime?> updatedAt,
-      Value<int> rowid,
-    });
-typedef $$PostTableTableUpdateCompanionBuilder =
-    PostTableCompanion Function({
-      Value<String> id,
-      Value<String> userId,
-      Value<String> title,
-      Value<String> body,
-      Value<List<String>> tags,
-      Value<int> commentsCount,
-      Value<int> likesCount,
-      Value<bool> likedByMe,
-      Value<DateTime?> updatedAt,
-      Value<int> rowid,
-    });
+typedef $$PostTableTableCreateCompanionBuilder = PostTableCompanion Function({
+  required String id,
+  required String userId,
+  required String title,
+  required String body,
+  required List<String> tags,
+  required int commentsCount,
+  Value<int> likesCount,
+  Value<bool> likedByMe,
+  Value<DateTime?> updatedAt,
+  Value<int> rowid,
+});
+typedef $$PostTableTableUpdateCompanionBuilder = PostTableCompanion Function({
+  Value<String> id,
+  Value<String> userId,
+  Value<String> title,
+  Value<String> body,
+  Value<List<String>> tags,
+  Value<int> commentsCount,
+  Value<int> likesCount,
+  Value<bool> likedByMe,
+  Value<DateTime?> updatedAt,
+  Value<int> rowid,
+});
 
 class $$PostTableTableFilterComposer
     extends Composer<_$LocalStoreDatabase, $PostTableTable> {
@@ -2063,26 +2061,24 @@ typedef $$CommentTableTableProcessedTableManager =
       CommentRow,
       PrefetchHooks Function()
     >;
-typedef $$UserTableTableCreateCompanionBuilder =
-    UserTableCompanion Function({
-      required String id,
-      required String username,
-      required String firstName,
-      required String lastName,
-      Value<String?> imageUrl,
-      Value<DateTime?> updatedAt,
-      Value<int> rowid,
-    });
-typedef $$UserTableTableUpdateCompanionBuilder =
-    UserTableCompanion Function({
-      Value<String> id,
-      Value<String> username,
-      Value<String> firstName,
-      Value<String> lastName,
-      Value<String?> imageUrl,
-      Value<DateTime?> updatedAt,
-      Value<int> rowid,
-    });
+typedef $$UserTableTableCreateCompanionBuilder = UserTableCompanion Function({
+  required String id,
+  required String username,
+  required String firstName,
+  required String lastName,
+  Value<String?> imageUrl,
+  Value<DateTime?> updatedAt,
+  Value<int> rowid,
+});
+typedef $$UserTableTableUpdateCompanionBuilder = UserTableCompanion Function({
+  Value<String> id,
+  Value<String> username,
+  Value<String> firstName,
+  Value<String> lastName,
+  Value<String?> imageUrl,
+  Value<DateTime?> updatedAt,
+  Value<int> rowid,
+});
 
 class $$UserTableTableFilterComposer
     extends Composer<_$LocalStoreDatabase, $UserTableTable> {

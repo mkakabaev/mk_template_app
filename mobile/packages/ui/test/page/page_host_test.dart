@@ -54,14 +54,12 @@ Widget _localizedApp(Widget home) {
   );
 }
 
-class _HideOnInitPage extends StatefulWidget {
-  const _HideOnInitPage();
-
+class const _HideOnInitPage() extends StatefulWidget {
   @override
   State<_HideOnInitPage> createState() => _HideOnInitPageState();
 }
 
-class _HideOnInitPageState extends State<_HideOnInitPage> {
+class _HideOnInitPageState() extends State<_HideOnInitPage> {
   @override
   void initState() {
     super.initState();
@@ -72,14 +70,12 @@ class _HideOnInitPageState extends State<_HideOnInitPage> {
   Widget build(BuildContext context) => const Scaffold(body: SizedBox.shrink());
 }
 
-class _ShowOnInitPage extends StatefulWidget {
-  const _ShowOnInitPage();
-
+class const _ShowOnInitPage() extends StatefulWidget {
   @override
   State<_ShowOnInitPage> createState() => _ShowOnInitPageState();
 }
 
-class _ShowOnInitPageState extends State<_ShowOnInitPage> {
+class _ShowOnInitPageState() extends State<_ShowOnInitPage> {
   @override
   void initState() {
     super.initState();
@@ -90,14 +86,12 @@ class _ShowOnInitPageState extends State<_ShowOnInitPage> {
   Widget build(BuildContext context) => const Scaffold(body: SizedBox.shrink());
 }
 
-class _ShowOfflineOnInitPage extends StatefulWidget {
-  const _ShowOfflineOnInitPage();
-
+class const _ShowOfflineOnInitPage() extends StatefulWidget {
   @override
   State<_ShowOfflineOnInitPage> createState() => _ShowOfflineOnInitPageState();
 }
 
-class _ShowOfflineOnInitPageState extends State<_ShowOfflineOnInitPage> {
+class _ShowOfflineOnInitPageState() extends State<_ShowOfflineOnInitPage> {
   @override
   void initState() {
     super.initState();
@@ -108,9 +102,7 @@ class _ShowOfflineOnInitPageState extends State<_ShowOfflineOnInitPage> {
   Widget build(BuildContext context) => const Scaffold(body: SizedBox.shrink());
 }
 
-class _HideOnTapPage extends StatelessWidget {
-  const _HideOnTapPage();
-
+class const _HideOnTapPage() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final host = DefaultPageHost(context);

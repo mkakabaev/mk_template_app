@@ -6,5 +6,5 @@ import '../route.dart';
 
 @lazySingleton
 class SignUpRoute extends AppRoute with ParameterlessRoute implements OpenSignUp {
-  SignUpRoute() : super(name: 'SignUpRoute', path: '/sign-up', builder: (_, _) => const SignUpPage());
+  new() : super(name: 'SignUpRoute', path: '/sign-up', builder: (_, _) => const SignUpPage());
 }

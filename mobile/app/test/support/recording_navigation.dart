@@ -57,7 +57,7 @@ class RecordedNavigation {
   final bool? fullscreenDialog;
   final Object? data;
 
-  const RecordedNavigation({
+  new({
     this.pathParameters = const <String, String>{},
     this.queryParameters = const <String, String>{},
     this.transition,

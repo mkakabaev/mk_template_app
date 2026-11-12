@@ -4,7 +4,7 @@ import 'package:injectable/injectable.dart';
 import 'package:backend_client/backend_client.dart';
 
 @module
-abstract class BackendClientModule {
+abstract class BackendClientModule() {
   @lazySingleton
   BackendSession backendSession() => BackendSession();
 

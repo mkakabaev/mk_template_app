@@ -19,7 +19,7 @@ extension AppEnumByName<T extends Enum> on Iterable<T> {
 class AppStopwatch with Loggable {
   final _sw = Stopwatch()..start();
 
-  AppStopwatch({required Tags parentTags}) : logTags = parentTags + '⏱️';
+  new({required Tags parentTags}) : logTags = parentTags + '⏱️';
 
   @override
   final Tags logTags;

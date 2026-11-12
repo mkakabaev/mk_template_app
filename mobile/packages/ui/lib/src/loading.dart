@@ -2,11 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'progress_indicator.dart';
 
-class LoadingPlate extends StatelessWidget {
-  final bool adjustForAppBar;
-
-  const LoadingPlate({super.key, this.adjustForAppBar = true});
-
+class const LoadingPlate({super.key, final bool adjustForAppBar = true}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
