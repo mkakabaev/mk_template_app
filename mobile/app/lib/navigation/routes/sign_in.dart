@@ -6,7 +6,7 @@ import '../route.dart';
 
 @lazySingleton
 class SignInRoute extends AppRoute with ParameterlessRoute implements OpenSignIn {
-  SignInRoute()
+  new()
     : super(
         name: 'SignInRoute',
         path: '/sign-in',

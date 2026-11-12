@@ -37,7 +37,7 @@ final class SignInFormState extends Equatable {
 
   InputValidation get passwordValidation => const ValidatePasswordUseCase()(password, forSignUp: false);
 
-  const SignInFormState({required this.username, required this.password, required this.isSubmitting});
+  const new({required this.username, required this.password, required this.isSubmitting});
 
   SignInFormState copyWith({String? username, String? password, bool? isSubmitting}) {
     return SignInFormState(

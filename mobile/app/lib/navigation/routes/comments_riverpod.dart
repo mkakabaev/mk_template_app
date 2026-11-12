@@ -9,7 +9,7 @@ import '../route.dart';
 /// [SwitchToCommentsRiverpod] (BLoC comments). Intentional — see navigation docs.
 @lazySingleton
 class CommentsRiverpodRoute extends AppRoute implements SwitchToCommentsRiverpod, OpenPostCommentsRiverpod {
-  CommentsRiverpodRoute()
+  new()
     : super(
         name: 'PostCommentsRiverpodRoute',
         path: ':$_postIdKey/comments',

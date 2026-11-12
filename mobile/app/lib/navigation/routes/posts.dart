@@ -7,6 +7,6 @@ import 'post_comments.dart';
 
 @lazySingleton
 class PostsRoute extends AppRoute with ParameterlessRoute {
-  PostsRoute(PostCommentsRoute commentsRoute)
+  new(PostCommentsRoute commentsRoute)
     : super(name: 'PostsRoute', path: '/posts', builder: (_, _) => const PostsPage(), routes: [commentsRoute]);
 }

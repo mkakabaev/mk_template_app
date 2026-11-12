@@ -8,13 +8,13 @@ import '../../../../di/di.dart';
 import 'bloc.dart';
 
 class SignUpPage extends StatefulWidget {
-  const SignUpPage({super.key});
+  const new({super.key});
 
   @override
   State createState() => _SignUpPageState();
 }
 
-class _SignUpPageState extends PageState<SignUpPage, SignUpPageBloc, SignUpPageBlocState> {
+class _SignUpPageState() extends PageState<SignUpPage, SignUpPageBloc, SignUpPageBlocState> {
   late final TextEditingController _usernameController;
   late final TextEditingController _passwordController;
 

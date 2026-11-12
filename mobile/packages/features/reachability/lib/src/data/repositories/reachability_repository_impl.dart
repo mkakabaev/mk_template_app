@@ -18,7 +18,7 @@ class ReachabilityRepositoryImpl implements ReachabilityRepository {
   @override
   Future<void> get ready => _ready.future;
 
-  ReachabilityRepositoryImpl(ReachabilityDataSource service) : _status = BehaviorSubject.seeded(_initial(service)) {
+  new(ReachabilityDataSource service) : _status = BehaviorSubject.seeded(_initial(service)) {
     if (service.status.hasValue) {
       _completeReady();
     }

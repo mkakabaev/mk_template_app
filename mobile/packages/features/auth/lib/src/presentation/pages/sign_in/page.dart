@@ -10,13 +10,13 @@ import '../../shared/credentials_hint_view.dart';
 import 'bloc.dart';
 
 class SignInPage extends StatefulWidget {
-  const SignInPage({super.key});
+  const new({super.key});
 
   @override
   State createState() => _SignInPageState();
 }
 
-class _SignInPageState extends PageState<SignInPage, SignInBloc, SignInBlocState> {
+class _SignInPageState() extends PageState<SignInPage, SignInBloc, SignInBlocState> {
   late final TextEditingController _usernameController;
   late final TextEditingController _passwordController;
 

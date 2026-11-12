@@ -7,7 +7,7 @@ final class SecureStorage extends KeyValueStorage with Loggable {
   Tags get logTags => const Tags('SecureStorage');
 
   /// [provider] defaults to the platform store. Tests pass a memory provider.
-  SecureStorage({KeyValueStorageProvider? provider}) : super(provider: provider ?? SecureStorageProvider()) {
+  new({KeyValueStorageProvider? provider}) : super(provider: provider ?? SecureStorageProvider()) {
     onError = (error, stacktrace) {
       log('SecureStorage error', error: error, stackTrace: stacktrace);
     };

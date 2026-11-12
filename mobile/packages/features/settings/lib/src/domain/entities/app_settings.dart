@@ -6,7 +6,7 @@ class AppSettings extends Equatable {
   final AppThemeMode themeMode;
   final String deviceTag;
 
-  const AppSettings({this.themeMode = .system, this.deviceTag = ''});
+  const new({this.themeMode = .system, this.deviceTag = ''});
 
   AppSettings copyWith({AppThemeMode? themeMode, String? deviceTag}) {
     return AppSettings(themeMode: themeMode ?? this.themeMode, deviceTag: deviceTag ?? this.deviceTag);

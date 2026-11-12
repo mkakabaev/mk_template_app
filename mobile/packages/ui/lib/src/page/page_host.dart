@@ -16,7 +16,7 @@ abstract interface class PageHost {
 class DefaultPageHost implements PageHost {
   final BuildContext _context;
 
-  const DefaultPageHost(this._context);
+  const new(this._context);
 
   @override
   void showError(AppError error, {bool isOffline = false}) {
@@ -91,7 +91,7 @@ class PageHostScope extends InheritedWidget {
 
   final PageHost host;
 
-  const PageHostScope({super.key, required this.host, required super.child});
+  const new({super.key, required this.host, required super.child});
 
   @override
   bool updateShouldNotify(PageHostScope oldWidget) => host != oldWidget.host;

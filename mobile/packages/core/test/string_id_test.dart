@@ -3,7 +3,7 @@ import 'package:test/test.dart';
 import 'package:core/core.dart';
 
 extension type const _SampleId._(String _value) implements StringIdentifier {
-  _SampleId(this._value) {
+  new(this._value) {
     validate('sample id');
   }
 }

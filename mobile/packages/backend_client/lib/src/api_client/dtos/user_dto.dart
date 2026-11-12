@@ -8,13 +8,7 @@ part 'user_dto.g.dart';
 
 @JsonSerializable(createToJson: false)
 class UserDto {
-  const UserDto({
-    required this.username,
-    required this.firstName,
-    required this.lastName,
-    required this.id,
-    this.imageUrl,
-  });
+  const new({required this.username, required this.firstName, required this.lastName, required this.id, this.imageUrl});
 
   @JsonKey(required: true)
   final String username;
@@ -31,7 +25,7 @@ class UserDto {
   @JsonKey(required: true, name: "id")
   final UserIdDto id;
 
-  factory UserDto.fromJson(Map<String, dynamic> json) => _$UserDtoFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$UserDtoFromJson(json);
 }
 
 FutureOr<UserDto> deserializeUserDto(Map<String, dynamic> json) => .fromJson(json);

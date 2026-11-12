@@ -3,7 +3,7 @@ import 'package:core/core.dart';
 import 'package:local_store/local_store.dart';
 import 'package:ui/ui.dart';
 
-enum Flavor {
+enum Flavor() {
   dev,
   stage,
   prod;
@@ -24,7 +24,7 @@ class AppConfig implements RiverpodPagesGate {
   @override
   final bool shouldShowRiverpodPages;
 
-  const AppConfig({
+  const new({
     required this.flavor,
     required this.title,
     required this.localStoreEngine,
@@ -32,7 +32,7 @@ class AppConfig implements RiverpodPagesGate {
     required this.backendClient,
   });
 
-  factory AppConfig.fromFlavor(Flavor flavor) {
+  factory fromFlavor(Flavor flavor) {
     const localStoreRaw = String.fromEnvironment('LOCAL_STORE', defaultValue: 'drift');
     const shouldShowRiverpodPages = bool.fromEnvironment('RIVERPOD_PAGES');
 

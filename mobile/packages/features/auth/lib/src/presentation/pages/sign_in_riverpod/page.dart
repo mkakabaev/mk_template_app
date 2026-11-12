@@ -11,13 +11,13 @@ import '../../shared/credentials_hint_view.dart';
 import 'notifier.dart';
 
 class SignInPageRiverpod extends RiverpodPage {
-  const SignInPageRiverpod({super.key, super.host});
+  const new({super.key, super.host});
 
   @override
   RiverpodPageState<SignInPageRiverpod> createState() => _SignInPageRiverpodState();
 }
 
-class _SignInPageRiverpodState extends RiverpodPageState<SignInPageRiverpod> {
+class _SignInPageRiverpodState() extends RiverpodPageState<SignInPageRiverpod> {
   late final TextEditingController _usernameController;
   late final TextEditingController _passwordController;
 
@@ -144,9 +144,7 @@ class _SignInPageRiverpodState extends RiverpodPageState<SignInPageRiverpod> {
   }
 }
 
-class _CredentialsHint extends ConsumerWidget {
-  const _CredentialsHint();
-
+class const _CredentialsHint() extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final hint = ref.watch(credentialsHintProvider);

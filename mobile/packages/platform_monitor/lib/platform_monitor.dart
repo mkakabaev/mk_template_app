@@ -8,10 +8,10 @@ import 'src/platform_monitor_bridge.dart';
 export 'src/platform_monitor_api.g.dart' show BatteryState, NativeMessage, NativePlatform, PlatformSnapshot;
 
 class PlatformMonitor {
-  PlatformMonitor() : this.withBridge(PigeonPlatformMonitorBridge());
+  new() : this.withBridge(PigeonPlatformMonitorBridge());
 
   @visibleForTesting
-  PlatformMonitor.withBridge(PlatformMonitorBridge bridge) : _bridge = bridge, snapshots = bridge.watchSnapshots() {
+  new withBridge(PlatformMonitorBridge bridge) : _bridge = bridge, snapshots = bridge.watchSnapshots() {
     _bridge.setNativeMessageHandler(_onNativeMessage);
   }
 

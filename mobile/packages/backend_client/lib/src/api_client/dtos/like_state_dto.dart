@@ -6,7 +6,7 @@ part 'like_state_dto.g.dart';
 
 @JsonSerializable(createToJson: false)
 class LikeStateDto {
-  const LikeStateDto({required this.likesCount, required this.likedByMe});
+  const new({required this.likesCount, required this.likedByMe});
 
   @JsonKey(name: 'likesCount')
   final int likesCount;

@@ -4,7 +4,7 @@ class UserAvatar extends StatelessWidget {
   final String? imageUrl;
   final double radius;
 
-  const UserAvatar({super.key, required this.imageUrl, this.radius = 20});
+  const new({super.key, required this.imageUrl, this.radius = 20});
 
   @override
   Widget build(BuildContext context) {

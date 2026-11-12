@@ -5,10 +5,7 @@ import 'package:core/core.dart';
 import 'route.dart';
 
 /// Reports GoRouter navigation as [Analytics.screen] events.
-final class AnalyticsNavigationTracker {
-  AnalyticsNavigationTracker(this._router);
-
-  final GoRouter _router;
+final class AnalyticsNavigationTracker(final GoRouter _router) {
   String? _lastScreenKey;
 
   void start() {

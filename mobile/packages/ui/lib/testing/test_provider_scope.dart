@@ -10,7 +10,7 @@ import '../src/riverpod_utils.dart';
 class TestProviderScope extends StatelessWidget {
   final Widget child;
 
-  const TestProviderScope({super.key, required this.child});
+  const new({super.key, required this.child});
 
   @override
   Widget build(BuildContext context) {

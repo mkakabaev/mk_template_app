@@ -6,13 +6,7 @@ class DeviceTagField extends StatefulWidget {
   final String helper;
   final ValueChanged<String> onSubmitted;
 
-  const DeviceTagField({
-    super.key,
-    required this.value,
-    required this.label,
-    required this.helper,
-    required this.onSubmitted,
-  });
+  const new({super.key, required this.value, required this.label, required this.helper, required this.onSubmitted});
 
   @override
   State<DeviceTagField> createState() => _DeviceTagFieldState();

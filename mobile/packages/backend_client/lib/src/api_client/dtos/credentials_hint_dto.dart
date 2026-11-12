@@ -6,7 +6,7 @@ part 'credentials_hint_dto.g.dart';
 
 @JsonSerializable(createToJson: false)
 class CredentialsHintDto {
-  const CredentialsHintDto({required this.username, required this.password});
+  const new({required this.username, required this.password});
 
   @JsonKey(required: true)
   final String username;

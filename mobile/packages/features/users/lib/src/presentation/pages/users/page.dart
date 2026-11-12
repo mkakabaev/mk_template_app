@@ -11,13 +11,13 @@ import '../../../domain/entities/users.dart';
 import 'bloc.dart';
 
 class UsersPage extends StatefulWidget {
-  const UsersPage({super.key});
+  const new({super.key});
 
   @override
   State createState() => _UsersPageState();
 }
 
-class _UsersPageState extends PageState<UsersPage, UsersPageBloc, UsersPageBlocState> {
+class _UsersPageState() extends PageState<UsersPage, UsersPageBloc, UsersPageBlocState> {
   @override
   UsersPageBloc createBloc() => .new(host, observeUsers: getIt(), reloadUsers: getIt(), openUserPosts: getIt());
 

@@ -15,7 +15,8 @@ import '../../../navigation_ports.dart';
 @immutable
 final class UsersPageBlocState extends Equatable {
   final ValueState<Users> users;
-  const UsersPageBlocState({required this.users});
+
+  const new({required this.users});
 
   UsersPageBlocState copyWith({ValueState<Users>? users}) {
     return UsersPageBlocState(users: users ?? this.users);
@@ -30,7 +31,7 @@ class UsersPageBloc extends PageBloc<UsersPageBlocState> {
   final ReloadUsersUseCase _reloadUsers;
   final OpenUserPosts _openUserPosts;
 
-  factory UsersPageBloc(
+  factory(
     PageHost pageHost, {
     required ObserveUsersUseCase observeUsers,
     required ReloadUsersUseCase reloadUsers,
@@ -45,7 +46,7 @@ class UsersPageBloc extends PageBloc<UsersPageBlocState> {
     );
   }
 
-  UsersPageBloc._(super.initialState, super.pageHost, this._observeUsers, this._reloadUsers, this._openUserPosts) {
+  new _(super.initialState, super.pageHost, this._observeUsers, this._reloadUsers, this._openUserPosts) {
     final usersStream = _observeUsers();
 
     final users = usersStream.value;

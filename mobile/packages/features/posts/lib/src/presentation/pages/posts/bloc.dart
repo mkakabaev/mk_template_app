@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
-import 'package:mk_kit/mk_kit.dart';
 
 import 'package:core/core.dart';
+import 'package:equatable/equatable.dart';
+import 'package:mk_kit/mk_kit.dart';
 import 'package:ui/ui.dart';
 import 'package:users/users.dart';
 
@@ -22,12 +22,7 @@ final class PostsPageBlocState extends Equatable {
   final UserId? userId;
   final bool areMyPosts;
 
-  const PostsPageBlocState({
-    required this.posts,
-    required this.avatarUrl,
-    required this.userId,
-    required this.areMyPosts,
-  });
+  const new({required this.posts, required this.avatarUrl, required this.userId, required this.areMyPosts});
 
   PostsPageBlocState copyWith({ValueState<Posts>? posts, CWValue<String>? avatarUrl}) {
     return PostsPageBlocState(
@@ -51,7 +46,7 @@ class PostsPageBloc extends PageBloc<PostsPageBlocState> {
   final TogglePostLikeUseCase _togglePostLike;
   final OpenPostComments _openPostComments;
 
-  factory PostsPageBloc(
+  factory(
     PageHost pageHost, {
     required UserId? userId,
     required GetMyUserUseCase getMyUser,
@@ -63,7 +58,7 @@ class PostsPageBloc extends PageBloc<PostsPageBlocState> {
   }) {
     final myUserId = getMyUser()?.id;
     final resolvedUserId = userId ?? myUserId;
-    return PostsPageBloc._(
+    return ._(
       PostsPageBlocState(
         posts: const ValueState.empty(),
         avatarUrl: null,
@@ -79,7 +74,7 @@ class PostsPageBloc extends PageBloc<PostsPageBlocState> {
     );
   }
 
-  PostsPageBloc._(
+  new _(
     super.initialState,
     super.pageHost,
     this._observePostsForUser,

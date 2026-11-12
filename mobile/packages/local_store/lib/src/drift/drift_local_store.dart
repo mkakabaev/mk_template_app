@@ -14,9 +14,7 @@ class DriftLocalStore with Loggable implements LocalStore {
   @override
   Tags get logTags => const Tags('DriftLocalStore');
 
-  DriftLocalStore({String? documentsDirectoryPath, LocalStoreDatabase? database})
-    : _documentsDirectoryPath = documentsDirectoryPath,
-      _db = database ?? LocalStoreDatabase() {
+  new({this._documentsDirectoryPath, LocalStoreDatabase? database}) : _db = database ?? LocalStoreDatabase() {
     if (_documentsDirectoryPath != null) {
       _logDatabasePathOnStart();
     }

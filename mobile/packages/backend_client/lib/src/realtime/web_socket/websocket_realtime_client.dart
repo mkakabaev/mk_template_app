@@ -34,13 +34,7 @@ class WebSocketRealtimeClient extends RealtimeClient {
   @override
   Stream<LikeEventDto> get likeChanges => _likeChanges.stream;
 
-  WebSocketRealtimeClient({
-    required this.url,
-    required BackendSession session,
-    ClientDeviceTag? deviceTag,
-    Stream<void>? appResumed,
-  }) : _session = session,
-       _deviceTag = deviceTag {
+  new({required this.url, required this._session, this._deviceTag, Stream<void>? appResumed}) {
     _lifecycle = WebSocketConnectionLifecycle(hasSession: () => _token != null, onOpen: _open);
     _appResumedSub = appResumed?.listen((_) => _lifecycle.onAppResumed());
     _credentialsSub = _session.credentials.listen(_onCredentials);
@@ -58,7 +52,6 @@ class WebSocketRealtimeClient extends RealtimeClient {
   @override
   void unsubscribePostComments(String postId) => _remove((scope: .postComments, id: postId));
 
-  @override
   Future<void> dispose() async {
     _lifecycle.dispose();
     _token = null;

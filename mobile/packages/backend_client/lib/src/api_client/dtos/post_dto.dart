@@ -6,7 +6,7 @@ part 'post_dto.g.dart';
 
 @JsonSerializable(createToJson: false)
 class PostDto {
-  const PostDto({
+  const new({
     required this.id,
     required this.title,
     required this.body,
@@ -40,5 +40,5 @@ class PostDto {
 
   final DateTime? createdAt;
 
-  factory PostDto.fromJson(Map<String, dynamic> json) => _$PostDtoFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$PostDtoFromJson(json);
 }

@@ -11,14 +11,12 @@ void main() {
   runApp(const ExampleApp());
 }
 
-class ExampleApp extends StatefulWidget {
-  const ExampleApp({super.key});
-
+class const ExampleApp({super.key}) extends StatefulWidget {
   @override
   State<ExampleApp> createState() => _ExampleAppState();
 }
 
-class _ExampleAppState extends State<ExampleApp> {
+class _ExampleAppState() extends State<ExampleApp> {
   final ImageProcessor _processor = IsolateImageProcessor();
 
   String? _inputPath;

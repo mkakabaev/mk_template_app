@@ -14,11 +14,7 @@ enum AuthMode { none, bearer }
 ///
 /// Endpoints without `@Auth()` stay public — no header is attached.
 ///
-class Auth extends TypedExtras {
-  const Auth({this.mode = AuthMode.bearer});
-
-  final AuthMode mode;
-}
+class const Auth({final AuthMode mode = AuthMode.bearer}) extends TypedExtras;
 
 ///
 /// Reads back what [Auth] wrote. The keys are [Auth]'s field names and the enum arrives as the

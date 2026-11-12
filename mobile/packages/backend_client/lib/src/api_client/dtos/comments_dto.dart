@@ -8,7 +8,7 @@ part 'comments_dto.g.dart';
 
 @JsonSerializable(createToJson: false)
 class CommentsDto {
-  const CommentsDto({this.comments = const []});
+  const new({this.comments = const []});
 
   final List<CommentDto> comments;
 }

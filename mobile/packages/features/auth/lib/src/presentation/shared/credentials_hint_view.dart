@@ -13,7 +13,7 @@ class CredentialsHintView extends StatelessWidget {
   final VoidCallback onInsert;
   final VoidCallback? onReload;
 
-  const CredentialsHintView({
+  const new({
     super.key,
     required this.hint,
     required this.visible,

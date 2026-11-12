@@ -3,10 +3,7 @@ import 'package:posts/di/di.dart';
 import 'package:posts/posts.dart';
 import 'package:users/users.dart';
 
-class FakeObservePostsForUserUseCase implements ObservePostsForUserUseCase {
-  FakeObservePostsForUserUseCase(this.posts);
-
-  final ValueStream<ValueState<Posts>> posts;
+class FakeObservePostsForUserUseCase(final ValueStream<ValueState<Posts>> posts) implements ObservePostsForUserUseCase {
   final userIds = <UserId>[];
 
   @override
@@ -16,13 +13,9 @@ class FakeObservePostsForUserUseCase implements ObservePostsForUserUseCase {
   }
 }
 
-class FakeReloadPostsForUserUseCase implements ReloadPostsForUserUseCase {
-  FakeReloadPostsForUserUseCase(this.result);
-
+class FakeReloadPostsForUserUseCase(var Future<ValueState<Posts>> result) implements ReloadPostsForUserUseCase {
   var calls = 0;
   UserId? lastUserId;
-  Future<ValueState<Posts>> result;
-
   @override
   Future<ValueState<Posts>> call(UserId userId) {
     calls += 1;
@@ -31,7 +24,7 @@ class FakeReloadPostsForUserUseCase implements ReloadPostsForUserUseCase {
   }
 }
 
-class FakeSubscribeToUserPostLikesUseCase implements SubscribeToUserPostLikesUseCase {
+class FakeSubscribeToUserPostLikesUseCase() implements SubscribeToUserPostLikesUseCase {
   var calls = <UserId>[];
 
   @override
@@ -40,7 +33,7 @@ class FakeSubscribeToUserPostLikesUseCase implements SubscribeToUserPostLikesUse
   }
 }
 
-class FakeUnsubscribeFromUserPostLikesUseCase implements UnsubscribeFromUserPostLikesUseCase {
+class FakeUnsubscribeFromUserPostLikesUseCase() implements UnsubscribeFromUserPostLikesUseCase {
   var calls = <UserId>[];
 
   @override
@@ -49,7 +42,7 @@ class FakeUnsubscribeFromUserPostLikesUseCase implements UnsubscribeFromUserPost
   }
 }
 
-class FakeTogglePostLikeUseCase implements TogglePostLikeUseCase {
+class FakeTogglePostLikeUseCase() implements TogglePostLikeUseCase {
   @override
   FutureResult<void> call(PostId postId) async => Result.value(null);
 }
@@ -61,7 +54,7 @@ void registerIdlePostLikeUseCases() {
     ..registerSingleton<TogglePostLikeUseCase>(FakeTogglePostLikeUseCase());
 }
 
-class RecordingOpenPostComments implements OpenPostComments {
+class RecordingOpenPostComments() implements OpenPostComments {
   final postIds = <PostId>[];
 
   @override
@@ -70,7 +63,7 @@ class RecordingOpenPostComments implements OpenPostComments {
   }
 }
 
-class RecordingOpenPostCommentsRiverpod implements OpenPostCommentsRiverpod {
+class RecordingOpenPostCommentsRiverpod() implements OpenPostCommentsRiverpod {
   final postIds = <PostId>[];
 
   @override

@@ -14,7 +14,7 @@ class Comment extends Equatable {
   final int likesCount;
   final bool likedByMe;
 
-  const Comment({
+  const new({
     required this.id,
     required this.body,
     required this.postId,

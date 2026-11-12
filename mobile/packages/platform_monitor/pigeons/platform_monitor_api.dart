@@ -14,7 +14,7 @@ enum NativePlatform { android, ios }
 enum BatteryState { unknown, unplugged, charging, full }
 
 class PlatformSnapshot {
-  PlatformSnapshot({
+  new({
     required this.platform,
     required this.osVersion,
     required this.deviceModel,
@@ -34,7 +34,7 @@ class PlatformSnapshot {
 }
 
 class NativeMessage {
-  NativeMessage({required this.originalMessage, required this.nativeReply, required this.timestampMillis});
+  new({required this.originalMessage, required this.nativeReply, required this.timestampMillis});
 
   String originalMessage;
   String nativeReply;

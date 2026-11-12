@@ -6,7 +6,7 @@ part 'refresh_token_request_dto.g.dart';
 
 @JsonSerializable(createFactory: false)
 class RefreshTokenRequestDto {
-  const RefreshTokenRequestDto({required this.refreshToken});
+  const new({required this.refreshToken});
 
   @JsonKey(name: 'refreshToken')
   final String refreshToken;

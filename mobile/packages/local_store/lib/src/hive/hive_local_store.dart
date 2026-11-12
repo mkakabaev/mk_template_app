@@ -3,11 +3,11 @@ import 'dart:isolate';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
-import 'package:hive_ce/hive_ce.dart';
-import 'package:path/path.dart' as p;
 
 import 'package:core/core.dart';
+import 'package:hive_ce/hive_ce.dart';
 import 'package:local_store/src/local_store.dart';
+import 'package:path/path.dart' as p;
 
 import 'hive_adapters.dart';
 import 'hive_registrar.g.dart';
@@ -24,9 +24,8 @@ class HiveLocalStore with Loggable implements LocalStore {
   @override
   final Tags logTags;
 
-  HiveLocalStore._({required this.logTags, required String? documentsDirectoryPath, bool openOnConstruct = true})
-    : _documentsDirectoryPath = documentsDirectoryPath,
-      _usersBox = .new(logTags, 'users'),
+  new _({required this.logTags, required this._documentsDirectoryPath, bool openOnConstruct = true})
+    : _usersBox = .new(logTags, 'users'),
       _postsBox = .new(logTags, 'posts_by_user'),
       _commentsBox = .new(logTags, 'comments_by_post') {
     if (openOnConstruct) {
@@ -34,13 +33,13 @@ class HiveLocalStore with Loggable implements LocalStore {
     }
   }
 
-  factory HiveLocalStore({required String documentsDirectoryPath}) {
+  factory({required String documentsDirectoryPath}) {
     return ._(logTags: const Tags('HiveLocalStore'), documentsDirectoryPath: documentsDirectoryPath);
   }
 
   /// Pre-opened boxes for unit tests (skips [IsolatedHive.init] / path logging).
   @visibleForTesting
-  factory HiveLocalStore.forTesting({
+  factory forTesting({
     required IsolatedBox<LocalUserDto> usersBox,
     required IsolatedBox<LocalPostsByUser> postsBox,
     required IsolatedBox<LocalCommentsByPost> commentsBox,
@@ -235,11 +234,9 @@ void registerHiveLocalStoreAdapters() {
 }
 
 @visibleForTesting
-const IsolateNameServer hiveIsolateNameServer = _FlutterIsolateNameServer();
+const hiveIsolateNameServer = _FlutterIsolateNameServer();
 
-final class _FlutterIsolateNameServer implements IsolateNameServer {
-  const _FlutterIsolateNameServer();
-
+final class const _FlutterIsolateNameServer() implements IsolateNameServer {
   @override
   // ignore: avoid-dynamic
   dynamic lookupPortByName(String name) => ui.IsolateNameServer.lookupPortByName(name);
@@ -260,7 +257,7 @@ class _Box<T> with Loggable {
   @override
   final Tags logTags;
 
-  _Box(Tags parentTags, this.name) : logTags = parentTags + 'Box($name)';
+  new(Tags parentTags, this.name) : logTags = parentTags + 'Box($name)';
 
   bool get isInitialized => _value != null;
 

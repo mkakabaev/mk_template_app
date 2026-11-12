@@ -1,7 +1,7 @@
-import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:core/core.dart';
+import 'package:equatable/equatable.dart';
 import 'package:posts/posts.dart';
 import 'package:ui/ui.dart';
 import 'package:users/users.dart';
@@ -13,13 +13,11 @@ import '../../../domain/use_cases/reload_comments_for_post.dart';
 import '../../../domain/use_cases/toggle_comment_like.dart';
 
 @immutable
-final class PostCommentsPageBlocState extends Equatable {
-  final ValueState<Comments> comments;
-  final PostId postId;
-  final UserId? myUserId;
-
-  const PostCommentsPageBlocState({required this.comments, required this.postId, required this.myUserId});
-
+final class const PostCommentsPageBlocState({
+  required final ValueState<Comments> comments,
+  required final PostId postId,
+  required final UserId? myUserId,
+}) extends Equatable {
   PostCommentsPageBlocState copyWith({ValueState<Comments>? comments}) {
     return PostCommentsPageBlocState(comments: comments ?? this.comments, postId: postId, myUserId: myUserId);
   }
@@ -35,7 +33,7 @@ class PostCommentsPageBloc extends PageBloc<PostCommentsPageBlocState> {
   final ReloadCommentsForPostUseCase _reloadCommentsForPost;
   final ToggleCommentLikeUseCase _toggleCommentLike;
 
-  factory PostCommentsPageBloc(
+  factory(
     PageHost pageHost, {
     required PostId postId,
     required GetMyUserUseCase getMyUser,
@@ -43,7 +41,7 @@ class PostCommentsPageBloc extends PageBloc<PostCommentsPageBlocState> {
     required ReloadCommentsForPostUseCase reloadCommentsForPost,
     required ToggleCommentLikeUseCase toggleCommentLike,
   }) {
-    return PostCommentsPageBloc._(
+    return ._(
       PostCommentsPageBlocState(comments: const ValueState.empty(), postId: postId, myUserId: getMyUser()?.id),
       pageHost,
       observeCommentsForPost,
@@ -52,7 +50,7 @@ class PostCommentsPageBloc extends PageBloc<PostCommentsPageBlocState> {
     );
   }
 
-  PostCommentsPageBloc._(
+  new _(
     super.initialState,
     super.pageHost,
     this._observeCommentsForPost,

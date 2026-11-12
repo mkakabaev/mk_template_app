@@ -41,7 +41,7 @@ class FakeApiClient extends ApiClient {
   final refreshTokens = <String>[];
   Result<SignInResponseDto> refreshResult = Result.error(AppError('refresh not stubbed'));
 
-  FakeApiClient({BackendSession? session}) : super(session: session ?? FakeBackendSession());
+  new({BackendSession? session}) : super(session: session ?? FakeBackendSession());
 
   @override
   FutureResult<SignInResponseDto> signIn(SignInRequestDto request) {

@@ -6,6 +6,6 @@ import '../route.dart';
 
 @lazySingleton
 class SettingsRiverpodRoute extends AppRoute with ParameterlessRoute implements SwitchToSettingsRiverpod {
-  SettingsRiverpodRoute()
+  new()
     : super(name: 'SettingsRiverpodRoute', path: '/settings-riverpod', builder: (_, _) => const SettingsPageRiverpod());
 }

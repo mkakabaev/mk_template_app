@@ -36,7 +36,7 @@ class AuthRepositoryImpl with Loggable, DescriptionProvider implements AuthRepos
   @override
   ValueStream<AuthSession> get authSession => _sessionSubject;
 
-  AuthRepositoryImpl(this._apiClient, this._backendSession, this._secureStorage) {
+  new(this._apiClient, this._backendSession, this._secureStorage) {
     // Auto sign-out on session-ending.
     _disposeBag.subscriptions <<
         _backendSession.errors.listen((error) {
@@ -225,7 +225,7 @@ final class _SessionEstablisher {
   final List<AuthSessionGate> gates;
   var _cancelled = false;
 
-  _SessionEstablisher({required this.gates});
+  new({required this.gates});
 
   void cancel() {
     _cancelled = true;

@@ -6,10 +6,6 @@ import '../entities/post_id.dart';
 import '../repositories/posts_repository.dart';
 
 @injectable
-class TogglePostLikeUseCase {
-  final PostsRepository _repository;
-
-  const TogglePostLikeUseCase(this._repository);
-
+class const TogglePostLikeUseCase(final PostsRepository _repository) {
   FutureResult<void> call(PostId postId) => _repository.toggleLike(postId);
 }

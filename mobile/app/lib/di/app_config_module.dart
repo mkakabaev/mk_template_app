@@ -7,7 +7,7 @@ import 'package:injectable/injectable.dart';
 import 'package:ui/ui.dart';
 
 @module
-abstract class AppConfigModule {
+abstract class AppConfigModule() {
   AppConfig appConfig() {
     final flavor = Flavor.fromName(appFlavor);
     if (flavor.name != appFlavor) {

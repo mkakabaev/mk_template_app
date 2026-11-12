@@ -10,7 +10,7 @@ import '../../shared/device_tag_field.dart';
 import 'provider.dart';
 
 class SettingsPageRiverpod extends ConsumerWidget {
-  const SettingsPageRiverpod({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

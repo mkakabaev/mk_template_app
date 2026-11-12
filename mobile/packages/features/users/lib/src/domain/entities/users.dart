@@ -4,7 +4,8 @@ import 'user.dart';
 
 class Users extends Equatable {
   final List<User> items;
-  const Users({required this.items});
+
+  const new({required this.items});
 
   @override
   List<Object?> get props => [items];

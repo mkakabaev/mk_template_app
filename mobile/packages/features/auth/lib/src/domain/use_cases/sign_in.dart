@@ -6,10 +6,6 @@ import '../entities/sign_in_request.dart';
 import '../repositories/auth_repository.dart';
 
 @injectable
-class SignInUseCase {
-  final AuthRepository _repository;
-
-  const SignInUseCase(this._repository);
-
+class const SignInUseCase(final AuthRepository _repository) {
   FutureResult<void> call(SignInRequest request) => _repository.signIn(request);
 }

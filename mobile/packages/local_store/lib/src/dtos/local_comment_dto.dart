@@ -10,7 +10,7 @@ class LocalCommentDto extends Equatable {
   final bool likedByMe;
   final DateTime? updatedAt;
 
-  const LocalCommentDto({
+  const new({
     required this.id,
     required this.postId,
     required this.userId,
@@ -21,7 +21,7 @@ class LocalCommentDto extends Equatable {
     this.updatedAt,
   });
 
-  LocalCommentDto copyWith({int? likesCount, bool? likedByMe}) => LocalCommentDto(
+  LocalCommentDto copyWith({int? likesCount, bool? likedByMe}) => .new(
     id: id,
     postId: postId,
     userId: userId,

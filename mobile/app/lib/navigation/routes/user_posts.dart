@@ -6,7 +6,7 @@ import '../route.dart';
 
 @lazySingleton
 class UserPostsRoute extends AppRoute implements OpenUserPosts {
-  UserPostsRoute()
+  new()
     : super(
         name: 'UserPostsRoute',
         path: ':$_userIdKey/posts',

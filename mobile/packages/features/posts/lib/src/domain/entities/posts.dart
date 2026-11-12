@@ -2,10 +2,7 @@ import 'package:equatable/equatable.dart';
 
 import 'post.dart';
 
-class Posts extends Equatable {
-  final List<Post> items;
-  const Posts({required this.items});
-
+class const Posts({required final List<Post> items}) extends Equatable {
   @override
   List<Object?> get props => [items];
 }

@@ -10,12 +10,12 @@ import 'package:path/path.dart' as p;
 import 'bindings/image_processor_bindings_generated.dart' as bindings;
 import 'image_processor.dart';
 
+// cSpell: ignore malloc
+
 /// Runs all native image operations on one long-lived worker isolate.
 ///
 /// Scale and rotation jobs share one queue and are processed serially.
-class IsolateImageProcessor implements ImageProcessor {
-  IsolateImageProcessor();
-
+class IsolateImageProcessor() implements ImageProcessor {
   static final shared = IsolateImageProcessor();
 
   /// Called on the spawning isolate for Dart failures and worker death.
@@ -291,83 +291,48 @@ class IsolateImageProcessor implements ImageProcessor {
   }
 }
 
-class _ProcessingPaths {
-  const _ProcessingPaths({required this.inputPath, required this.outputPath});
+class const _ProcessingPaths({required final String inputPath, required final String outputPath});
 
-  final String inputPath;
-  final String outputPath;
-}
+class _WorkerHandle({
+  required final Isolate isolate,
+  required final SendPort sendPort,
+  required final ReceivePort receivePort,
+  required final ReceivePort errorPort,
+  required final ReceivePort exitPort,
+});
 
-class _WorkerHandle {
-  _WorkerHandle({
-    required this.isolate,
-    required this.sendPort,
-    required this.receivePort,
-    required this.errorPort,
-    required this.exitPort,
-  });
+abstract class const _ProcessingRequest({
+  required final int id,
+  required final String inputPath,
+  required final String outputPath,
+});
 
-  final Isolate isolate;
-  final SendPort sendPort;
-  final ReceivePort receivePort;
-  final ReceivePort errorPort;
-  final ReceivePort exitPort;
-}
+class const _ScaleRequest({
+  required super.id,
+  required super.inputPath,
+  required super.outputPath,
+  required final int maxWidth,
+  required final int maxHeight,
+}) extends _ProcessingRequest;
 
-abstract class _ProcessingRequest {
-  const _ProcessingRequest({required this.id, required this.inputPath, required this.outputPath});
+class const _RotateRequest({
+  required super.id,
+  required super.inputPath,
+  required super.outputPath,
+  required final int degrees,
+}) extends _ProcessingRequest;
 
-  final int id;
-  final String inputPath;
-  final String outputPath;
-}
+class const _ProcessingResponse({
+  required final int id,
+  required final String inputPath,
+  required final String outputPath,
+  required final int errorCode,
+  required final String errorMessage,
+});
 
-class _ScaleRequest extends _ProcessingRequest {
-  const _ScaleRequest({
-    required super.id,
-    required super.inputPath,
-    required super.outputPath,
-    required this.maxWidth,
-    required this.maxHeight,
-  });
+class const _ShutdownRequest();
 
-  final int maxWidth;
-  final int maxHeight;
-}
-
-class _RotateRequest extends _ProcessingRequest {
-  const _RotateRequest({required super.id, required super.inputPath, required super.outputPath, required this.degrees});
-
-  final int degrees;
-}
-
-class _ProcessingResponse {
-  const _ProcessingResponse({
-    required this.id,
-    required this.inputPath,
-    required this.outputPath,
-    required this.errorCode,
-    required this.errorMessage,
-  });
-
-  final int id;
-  final String inputPath;
-  final String outputPath;
-  final int errorCode;
-  final String errorMessage;
-}
-
-class _ShutdownRequest {
-  const _ShutdownRequest();
-}
-
-class _JobFailure {
-  const _JobFailure({required this.id, required this.error, required this.stackTrace});
-
-  final int id;
-  final Object error;
-  final StackTrace stackTrace;
-}
+class const _JobFailure({required final int id, required final Object error, required final StackTrace stackTrace});
 
 void _workerMain(SendPort mainSendPort) {
   final workerReceivePort = ReceivePort()

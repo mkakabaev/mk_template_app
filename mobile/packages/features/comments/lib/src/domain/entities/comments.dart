@@ -4,7 +4,7 @@ import 'comment.dart';
 
 class Comments extends Equatable {
   final List<Comment> items;
-  const Comments({required this.items});
+  const new({required this.items});
 
   @override
   List<Object?> get props => [items];

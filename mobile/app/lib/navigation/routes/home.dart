@@ -9,7 +9,7 @@ class HomeRoute extends AppRoute {
   // Redirect to the first tab
   final PostsRoute _postsRoute;
 
-  HomeRoute(this._postsRoute)
+  new(this._postsRoute)
     : super(
         name: 'HomeRoute',
         path: '/',

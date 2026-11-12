@@ -1,20 +1,18 @@
-import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 
+import 'package:equatable/equatable.dart';
 import 'package:ui/ui.dart';
 
 @immutable
-final class HomePageBlocState extends Equatable {
-  const HomePageBlocState();
-
+final class const HomePageBlocState() extends Equatable {
   @override
   List<Object> get props => [];
 }
 
 class HomePageBloc extends PageBloc<HomePageBlocState> {
-  factory HomePageBloc(PageHost pageHost) {
-    return HomePageBloc._(const HomePageBlocState(), pageHost);
+  factory(PageHost pageHost) {
+    return ._(const HomePageBlocState(), pageHost);
   }
 
-  HomePageBloc._(super.initialState, super.pageHost);
+  new _(super.initialState, super.pageHost);
 }

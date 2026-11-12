@@ -78,14 +78,14 @@ Future<void> _until(bool Function() done) async {
 }
 
 class _SubscribeMessage {
-  _SubscribeMessage({required this.id, required this.variables});
+  new({required this.id, required this.variables});
 
   final String id;
   final Map<String, dynamic> variables;
 }
 
 class _GraphqlSocketServer {
-  _GraphqlSocketServer(this._server);
+  new(this._server);
 
   final HttpServer _server;
   final _peers = <_GraphqlPeer>[];
@@ -140,7 +140,7 @@ class _GraphqlPeer {
   final _messages = <String>[];
   final _waiters = <Completer<void>>[];
 
-  _GraphqlPeer._(this._socket) {
+  new _(this._socket) {
     _socket.listen((data) {
       final text = data is String ? data : utf8.decode(data as List<int>);
       _messages.add(text);

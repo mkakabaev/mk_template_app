@@ -37,13 +37,13 @@ class WebSocketLiveSocket {
 
   bool get isReady => _ready;
 
-  WebSocketLiveSocket({
+  new({
     required this.generation,
-    required WebSocketChannel channel,
+    required this._channel,
     required void Function(Map<String, dynamic> map) onData,
     required this.onErrorOrDone,
     required this.deviceTag,
-  }) : _channel = channel {
+  }) {
     _authWait = Completer<bool>();
     _messages = _channel.stream.listen(
       (data) {

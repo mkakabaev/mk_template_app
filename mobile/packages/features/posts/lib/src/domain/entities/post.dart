@@ -15,7 +15,7 @@ class Post extends Equatable {
   final bool likedByMe;
   final DateTime? createdAt;
 
-  const Post({
+  const new({
     required this.id,
     required this.userId,
     required this.title,

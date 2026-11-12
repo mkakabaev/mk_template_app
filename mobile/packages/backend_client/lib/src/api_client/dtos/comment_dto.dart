@@ -6,7 +6,7 @@ part 'comment_dto.g.dart';
 
 @JsonSerializable(createToJson: false)
 class CommentDto {
-  const CommentDto({
+  const new({
     required this.id,
     required this.body,
     required this.postId,
@@ -35,5 +35,5 @@ class CommentDto {
   @JsonKey(name: "likedByMe", defaultValue: false)
   final bool likedByMe;
 
-  factory CommentDto.fromJson(Map<String, dynamic> json) => _$CommentDtoFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$CommentDtoFromJson(json);
 }

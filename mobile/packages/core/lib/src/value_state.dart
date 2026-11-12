@@ -7,13 +7,11 @@ import 'package:rxdart/rxdart.dart';
 import 'error.dart';
 import 'result.dart';
 
-sealed class ValueState<T extends Object> extends Equatable {
-  const ValueState();
-
-  const factory ValueState.empty() = ValueStateEmpty;
-  const factory ValueState.loading(T? value) = ValueStateLoading;
-  const factory ValueState.loaded(T value) = ValueStateLoaded;
-  const factory ValueState.loadFailed(AppError error, T? value) = ValueStateLoadFailed;
+sealed class const ValueState<T extends Object>() extends Equatable {
+  const factory empty() = ValueStateEmpty;
+  const factory loading(T? value) = ValueStateLoading;
+  const factory loaded(T value) = ValueStateLoaded;
+  const factory loadFailed(AppError error, T? value) = ValueStateLoadFailed;
 
   AppError? get error => null;
   T? get value => null;
@@ -63,29 +61,17 @@ sealed class ValueState<T extends Object> extends Equatable {
   }
 }
 
-class ValueStateEmpty<T extends Object> extends ValueState<T> {
-  const ValueStateEmpty();
-
+class const ValueStateEmpty<T extends Object>() extends ValueState<T> {
   @override
   bool get isEmpty => true;
 }
 
-class ValueStateLoading<T extends Object> extends ValueState<T> {
-  @override
-  final T? value;
-
-  const ValueStateLoading(this.value);
-
+class const ValueStateLoading<T extends Object>(@override final T? value) extends ValueState<T> {
   @override
   bool get isLoading => true;
 }
 
-class ValueStateLoaded<T extends Object> extends ValueState<T> {
-  @override
-  final T value;
-
-  const ValueStateLoaded(this.value);
-}
+class const ValueStateLoaded<T extends Object>(@override final T value) extends ValueState<T>;
 
 class ValueStateLoadFailed<T extends Object> extends ValueState<T> {
   @override
@@ -97,7 +83,7 @@ class ValueStateLoadFailed<T extends Object> extends ValueState<T> {
   @override
   bool get isLoadFailed => true;
 
-  const ValueStateLoadFailed(this.error, this.value);
+  const new(this.error, this.value);
 }
 
 /// Holds a [ValueState] stream with coalesced [reload], optional one-shot [readCache],
@@ -141,7 +127,7 @@ class ValueStateHost<T extends Object> {
 
   bool get isDisposed => _isDisposed;
 
-  ValueStateHost({required this.fetch, this.readCache, this.writeCache, this.observeLocal, this.acceptLocal}) {
+  new({required this.fetch, this.readCache, this.writeCache, this.observeLocal, this.acceptLocal}) {
     _subject = BehaviorSubject<ValueState<T>>.seeded(
       ValueState<T>.empty(),
       onListen: () {

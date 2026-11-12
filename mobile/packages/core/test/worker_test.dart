@@ -268,7 +268,7 @@ final class _RecordingOutput implements LogOutput {
 }
 
 final class _ValueRequest extends WorkerRequest<int, int> {
-  _ValueRequest(int value) : super(data: value);
+  new(int value) : super(data: value);
 
   @override
   Future<int> handler() async {
@@ -277,7 +277,7 @@ final class _ValueRequest extends WorkerRequest<int, int> {
 }
 
 final class _ThrowRequest extends WorkerRequest<int, int> {
-  _ThrowRequest() : super(data: 0);
+  new() : super(data: 0);
 
   @override
   Future<int> handler() async {
@@ -286,7 +286,7 @@ final class _ThrowRequest extends WorkerRequest<int, int> {
 }
 
 final class _HangAndBoom extends WorkerRequest<int, int> {
-  _HangAndBoom() : super(data: 0);
+  new() : super(data: 0);
 
   @override
   Future<int> handler() {
@@ -296,35 +296,35 @@ final class _HangAndBoom extends WorkerRequest<int, int> {
 }
 
 final class _HangRequest extends WorkerRequest<int, int> {
-  _HangRequest() : super(data: 0);
+  new() : super(data: 0);
 
   @override
   Future<int> handler() => Completer<int>().future;
 }
 
 final class _UnsendableRequest extends WorkerRequest<ReceivePort, int> {
-  _UnsendableRequest(ReceivePort port) : super(data: port);
+  new(ReceivePort port) : super(data: port);
 
   @override
   Future<int> handler() async => 0;
 }
 
 final class _EchoRequest extends WorkerRequest<String?, String?> {
-  _EchoRequest(String? value) : super(data: value);
+  new(String? value) : super(data: value);
 
   @override
   Future<String?> handler() async => data;
 }
 
 final class _DebugNameRequest extends WorkerRequest<int, String> {
-  _DebugNameRequest() : super(data: 0);
+  new() : super(data: 0);
 
   @override
   Future<String> handler() async => Isolate.current.debugName ?? '';
 }
 
 final class _SyncThrowRequest extends WorkerRequest<int, int> {
-  _SyncThrowRequest() : super(data: 0);
+  new() : super(data: 0);
 
   @override
   Future<int> handler() {
@@ -333,7 +333,7 @@ final class _SyncThrowRequest extends WorkerRequest<int, int> {
 }
 
 final class _DelayRequest extends WorkerRequest<int, int> {
-  _DelayRequest(int milliseconds) : super(data: milliseconds);
+  new(int milliseconds) : super(data: milliseconds);
 
   @override
   Future<int> handler() async {
@@ -343,21 +343,21 @@ final class _DelayRequest extends WorkerRequest<int, int> {
 }
 
 final class _RecordRequest extends WorkerRequest<int, (int, StackTrace)> {
-  _RecordRequest() : super(data: 4);
+  new() : super(data: 4);
 
   @override
   Future<(int, StackTrace)> handler() async => (data, StackTrace.current);
 }
 
 final class _UnsendableResultRequest extends WorkerRequest<int, Object> {
-  _UnsendableResultRequest() : super(data: 0);
+  new() : super(data: 0);
 
   @override
   Future<Object> handler() async => ReceivePort();
 }
 
 final class _ThrowUnsendableRequest extends WorkerRequest<int, int> {
-  _ThrowUnsendableRequest() : super(data: 0);
+  new() : super(data: 0);
 
   @override
   Future<int> handler() async {
@@ -366,7 +366,7 @@ final class _ThrowUnsendableRequest extends WorkerRequest<int, int> {
 }
 
 final class _KillRequest extends WorkerRequest<int, int> {
-  _KillRequest() : super(data: 0);
+  new() : super(data: 0);
 
   @override
   Future<int> handler() async {
@@ -376,7 +376,7 @@ final class _KillRequest extends WorkerRequest<int, int> {
 }
 
 final class _SpinRequest extends WorkerRequest<SendPort, int> {
-  _SpinRequest(SendPort ping) : super(data: ping);
+  new(SendPort ping) : super(data: ping);
 
   @override
   Future<int> handler() async {

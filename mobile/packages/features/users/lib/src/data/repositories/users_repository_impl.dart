@@ -30,7 +30,7 @@ class UsersRepositoryImpl implements UsersRepository {
   @override
   ValueStream<ValueState<Users>> get users => _usersHost.valueStream;
 
-  UsersRepositoryImpl(this._apiClient, this._localStore, ObserveAuthSessionUseCase observeAuthSessionUseCase)
+  new(this._apiClient, this._localStore, ObserveAuthSessionUseCase observeAuthSessionUseCase)
     : _sessions = observeAuthSessionUseCase() {
     _myUserHost = ValueStateHost(
       fetch: _loadMyUserFromNetwork,

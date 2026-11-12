@@ -214,7 +214,7 @@ Future<void> _until(bool Function() done) async {
 }
 
 class _SocketServer {
-  _SocketServer(this._server, Set<String> rejectTokens, Set<String> authTimeoutTokens)
+  new(this._server, Set<String> rejectTokens, Set<String> authTimeoutTokens)
     : _rejectTokens = rejectTokens,
       _authTimeoutTokens = {...authTimeoutTokens};
 
@@ -290,7 +290,7 @@ class _Peer {
   String? token;
   var _closed = false;
 
-  _Peer._(this._socket, this._rejectTokens, this._authTimeoutTokens) {
+  new _(this._socket, this._rejectTokens, this._authTimeoutTokens) {
     _socket.listen(
       (data) {
         final text = data is String ? data : utf8.decode(data as List<int>);

@@ -6,5 +6,5 @@ import '../route.dart';
 
 @lazySingleton
 class SettingsRoute extends AppRoute with ParameterlessRoute implements OpenSettings {
-  SettingsRoute() : super(name: 'SettingsRoute', path: '/settings', builder: (_, _) => const SettingsPage());
+  new() : super(name: 'SettingsRoute', path: '/settings', builder: (_, _) => const SettingsPage());
 }

@@ -8,7 +8,7 @@ part 'posts_dto.g.dart';
 
 @JsonSerializable(createToJson: false)
 class PostsDto {
-  const PostsDto({this.posts = const []});
+  const new({this.posts = const []});
 
   @JsonKey(name: "posts", required: true)
   final List<PostDto> posts;

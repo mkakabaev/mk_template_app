@@ -5,7 +5,7 @@ class AppProgressIndicator extends StatelessWidget {
   final double? strokeWidth;
   final Color? valueColor;
 
-  const AppProgressIndicator({super.key, this.size, this.valueColor, this.strokeWidth});
+  const new({super.key, this.size, this.valueColor, this.strokeWidth});
 
   @override
   Widget build(BuildContext context) {

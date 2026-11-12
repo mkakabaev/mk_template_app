@@ -16,7 +16,7 @@ class AppBootstrapRepositoryImpl implements AppBootstrapRepository {
   final _established = Completer<void>();
   var _started = false;
 
-  AppBootstrapRepositoryImpl(this._initializeAuthSession, this._reloadMyUser, this._waitForReachability);
+  new(this._initializeAuthSession, this._reloadMyUser, this._waitForReachability);
 
   @override
   Future<void> get established => _established.future;

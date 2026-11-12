@@ -1,19 +1,12 @@
 import 'package:core/core.dart';
 import 'package:settings/settings.dart';
 
-class FakeObserveSettingsUseCase implements ObserveSettingsUseCase {
-  FakeObserveSettingsUseCase(this.settings);
-
-  final ValueStream<AppSettings> settings;
-
+class FakeObserveSettingsUseCase(final ValueStream<AppSettings> settings) implements ObserveSettingsUseCase {
   @override
   ValueStream<AppSettings> call() => settings;
 }
 
-class FakeSetDeviceTagUseCase implements SetDeviceTagUseCase {
-  FakeSetDeviceTagUseCase(this.onSet);
-
-  final void Function(String tag) onSet;
+class FakeSetDeviceTagUseCase(final void Function(String tag) onSet) implements SetDeviceTagUseCase {
   final calls = <String>[];
 
   @override
@@ -23,10 +16,7 @@ class FakeSetDeviceTagUseCase implements SetDeviceTagUseCase {
   }
 }
 
-class FakeSetThemeModeUseCase implements SetThemeModeUseCase {
-  FakeSetThemeModeUseCase(this.onSet);
-
-  final void Function(AppThemeMode mode) onSet;
+class FakeSetThemeModeUseCase(final void Function(AppThemeMode mode) onSet) implements SetThemeModeUseCase {
   final calls = <AppThemeMode>[];
 
   @override

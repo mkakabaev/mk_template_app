@@ -14,7 +14,7 @@ class ComparisonAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 
-  const ComparisonAppBar.bloc({
+  const new bloc({
     super.key,
     required this.title,
     required VoidCallback onSwitchToRiverpod,
@@ -22,7 +22,7 @@ class ComparisonAppBar extends StatelessWidget implements PreferredSizeWidget {
   }) : _onOpenRiverpod = onSwitchToRiverpod,
        _isRiverpod = false;
 
-  const ComparisonAppBar.riverpod({super.key, required this.title})
+  const new riverpod({super.key, required this.title})
     : _onOpenRiverpod = null,
       _isRiverpod = true,
       riverpodPagesEnabled = false;

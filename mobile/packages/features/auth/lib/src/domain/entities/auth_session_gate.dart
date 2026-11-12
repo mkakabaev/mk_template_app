@@ -13,5 +13,5 @@ final class AuthSessionGate {
   // Throw or return an error to signal failure.
   final Future<void> Function() work;
 
-  const AuthSessionGate({required this.key, required this.label, required this.work});
+  const new({required this.key, required this.label, required this.work});
 }

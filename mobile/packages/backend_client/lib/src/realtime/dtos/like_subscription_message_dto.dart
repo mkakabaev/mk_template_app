@@ -3,29 +3,21 @@ import 'package:json_annotation/json_annotation.dart';
 part 'like_subscription_message_dto.g.dart';
 
 @JsonEnum(valueField: 'wire')
-enum LikeSocketMessageType {
+enum LikeSocketMessageType(final String wire) {
   subscribe('likes.subscribe'),
   unsubscribe('likes.unsubscribe'),
-  updated('likes.updated');
-
-  const LikeSocketMessageType(this.wire);
-
-  final String wire;
+  updated('likes.updated'),
 }
 
 @JsonEnum(valueField: 'wire')
-enum LikeSocketScope {
+enum LikeSocketScope(final String wire) {
   userPosts('userPosts'),
-  postComments('postComments');
-
-  const LikeSocketScope(this.wire);
-
-  final String wire;
+  postComments('postComments'),
 }
 
 @JsonSerializable(createFactory: false, includeIfNull: false)
 class LikeSubscriptionMessageDto {
-  const LikeSubscriptionMessageDto({required this.type, required this.scope, this.userIds, this.postIds});
+  const new({required this.type, required this.scope, this.userIds, this.postIds});
 
   final LikeSocketMessageType type;
   final LikeSocketScope scope;

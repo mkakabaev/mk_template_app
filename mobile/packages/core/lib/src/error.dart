@@ -22,13 +22,28 @@ class AppError with Equatable implements Exception {
   final AppErrorType type;
   final StackTrace? stackTrace; // excluded from equality checks
 
-  AppError(this.message, {this.type = .other, this.stackTrace});
+  new(this.message, {this.type = .other, this.stackTrace});
 
-  AppError.unauthenticated([String message = 'Unauthenticated']) : this(message, type: .unauthenticated);
+  new unauthenticated([String message = 'Unauthenticated']) : this(message, type: .unauthenticated);
 
-  AppError.internalAppError(String message) : this(message, type: .internalApp);
+  new internalAppError(String message) : this(message, type: .internalApp);
 
-  AppError.network(String message) : this(message, type: .network);
+  new network(String message) : this(message, type: .network);
+
+  factory from(
+    Object e, {
+    StackTrace? stackTrace,
+    AppErrorStackTraceMergeStrategy stackMergeStrategy = .betterOriginal,
+  }) {
+    switch (e) {
+      case AppError():
+        return e.withStackTrace(stackTrace, strategy: stackMergeStrategy);
+      case Error(:final stackTrace):
+        return AppError(Error.safeToString(e), stackTrace: stackTrace);
+      default:
+        return AppError(Error.safeToString(e), stackTrace: stackTrace);
+    }
+  }
 
   AppError withStackTrace(StackTrace? stackTrace, {AppErrorStackTraceMergeStrategy strategy = .betterOriginal}) {
     switch (strategy) {
@@ -42,21 +57,6 @@ class AppError with Equatable implements Exception {
           return this;
         }
         return AppError(message, type: type, stackTrace: stackTrace);
-    }
-  }
-
-  factory AppError.from(
-    Object e, {
-    StackTrace? stackTrace,
-    AppErrorStackTraceMergeStrategy stackMergeStrategy = .betterOriginal,
-  }) {
-    switch (e) {
-      case AppError():
-        return e.withStackTrace(stackTrace, strategy: stackMergeStrategy);
-      case Error(:final stackTrace):
-        return AppError(Error.safeToString(e), stackTrace: stackTrace);
-      default:
-        return AppError(Error.safeToString(e), stackTrace: stackTrace);
     }
   }
 

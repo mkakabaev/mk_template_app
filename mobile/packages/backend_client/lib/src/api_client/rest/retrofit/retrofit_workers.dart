@@ -23,7 +23,7 @@ import '../../dtos/error_dto.dart';
 /// [Map<String, dynamic>] objects, so we will create a fake JSON object and pass as is
 ///
 class RetrofitWorkerBridgeTransformer extends SyncTransformer {
-  RetrofitWorkerBridgeTransformer() : super(jsonDecodeCallback: _string2Map, jsonEncodeCallback: _map2String);
+  new() : super(jsonDecodeCallback: _string2Map, jsonEncodeCallback: _map2String);
 }
 
 Map<String, dynamic> _string2Map(String jsonText) => <String, dynamic>{'j': jsonText};
@@ -68,7 +68,7 @@ class _WorkerHolder with Loggable {
   @override
   final Tags logTags;
 
-  _WorkerHolder(String name) : futureWorker = Worker.spawn(name: name), logTags = Tags(name);
+  new(String name) : futureWorker = Worker.spawn(name: name), logTags = Tags(name);
 }
 
 final _decoderWorker = _WorkerHolder('API.Decoder');
@@ -110,7 +110,7 @@ Future<R> compute<M, R>(foundation.ComputeCallback<M, R> callback, M message) as
 class _SerializeDtoRequest<R, M> extends WorkerRequest<M, R> {
   final foundation.ComputeCallback<M, R> dtoToWrapFactory;
 
-  _SerializeDtoRequest({required super.data, required this.dtoToWrapFactory});
+  new({required super.data, required this.dtoToWrapFactory});
 
   @override
   Future<R> handler() async {
@@ -124,7 +124,7 @@ class _SerializeDtoRequest<R, M> extends WorkerRequest<M, R> {
 class _DeserializationRequest<R, M> extends WorkerRequest<M, R> {
   final foundation.ComputeCallback<M, R> wrapToDtoFactory;
 
-  _DeserializationRequest({required super.data, required this.wrapToDtoFactory});
+  new({required super.data, required this.wrapToDtoFactory});
 
   @override
   Future<R> handler() async {

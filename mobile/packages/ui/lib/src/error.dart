@@ -14,7 +14,7 @@ class ErrorPlate extends StatelessWidget {
   final bool isOffline;
   final bool adjustForAppBar;
 
-  const ErrorPlate({
+  const new({
     super.key,
     required this.onRetry,
     required this.error,

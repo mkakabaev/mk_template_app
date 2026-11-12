@@ -1,8 +1,6 @@
 import 'package:core/core.dart';
 
-class ValidatePasswordUseCase {
-  const ValidatePasswordUseCase();
-
+class const ValidatePasswordUseCase() {
   InputValidation call(String password, {required bool forSignUp}) {
     if (password.isEmpty) {
       return const InputValidation.empty();

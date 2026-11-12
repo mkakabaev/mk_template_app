@@ -6,12 +6,7 @@ part 'sign_in_response_dto.g.dart';
 
 @JsonSerializable(createToJson: false)
 class SignInResponseDto {
-  const SignInResponseDto({
-    required this.username,
-    required this.token,
-    required this.refreshToken,
-    required this.userId,
-  });
+  const new({required this.username, required this.token, required this.refreshToken, required this.userId});
 
   @JsonKey(required: true)
   final String username;

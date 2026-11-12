@@ -8,7 +8,7 @@ class LocalUserDto extends Equatable {
   final String? imageUrl;
   final DateTime? updatedAt;
 
-  const LocalUserDto({
+  const new({
     required this.id,
     required this.username,
     required this.firstName,

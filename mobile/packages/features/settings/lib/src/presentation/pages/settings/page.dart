@@ -12,13 +12,13 @@ import '../../shared/device_tag_field.dart';
 import 'bloc.dart';
 
 class SettingsPage extends StatefulWidget {
-  const SettingsPage({super.key});
+  const new({super.key});
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
 }
 
-class _SettingsPageState extends PageState<SettingsPage, SettingsPageBloc, AppSettings> {
+class _SettingsPageState() extends PageState<SettingsPage, SettingsPageBloc, AppSettings> {
   @override
   SettingsPageBloc createBloc() => .new(host, observeSettings: getIt(), setThemeMode: getIt(), setDeviceTag: getIt());
 

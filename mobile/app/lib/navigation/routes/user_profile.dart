@@ -5,6 +5,5 @@ import '../route.dart';
 
 @lazySingleton
 class UserProfileRoute extends AppRoute with ParameterlessRoute {
-  UserProfileRoute()
-    : super(name: 'UserProfileRoute', path: '/user-profile', builder: (_, _) => const UserProfilePage());
+  new() : super(name: 'UserProfileRoute', path: '/user-profile', builder: (_, _) => const UserProfilePage());
 }

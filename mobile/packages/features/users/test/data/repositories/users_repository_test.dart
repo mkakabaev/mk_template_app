@@ -266,7 +266,7 @@ void main() {
 }
 
 class _ScriptedObserveAuthSessionUseCase implements ObserveAuthSessionUseCase {
-  _ScriptedObserveAuthSessionUseCase(this.session);
+  new(this.session);
 
   final ValueStream<AuthSession> session;
 

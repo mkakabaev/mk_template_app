@@ -5,7 +5,7 @@ import 'package:app/app_config.dart';
 import 'package:local_store/local_store.dart';
 
 @module
-abstract class LocalStoreModule {
+abstract class LocalStoreModule() {
   @lazySingleton
   LocalStore localStore(AppConfig config, AppRuntime runtime) => switch (config.localStoreEngine) {
     .drift => DriftLocalStore(documentsDirectoryPath: runtime.documentsDirectoryPath),

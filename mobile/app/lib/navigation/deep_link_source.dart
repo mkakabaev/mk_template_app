@@ -3,7 +3,7 @@ import 'package:app_links/app_links.dart';
 import 'package:app/di/di.dart';
 
 /// Platform (or test) source of incoming `mk-app://` URIs.
-abstract class DeepLinkSource {
+abstract interface class DeepLinkSource() {
   /// Cold-start URI that launched the app, if any.
   Future<Uri?> getInitialLink();
 
@@ -12,7 +12,7 @@ abstract class DeepLinkSource {
 }
 
 @LazySingleton(as: DeepLinkSource)
-class AppLinksDeepLinkSource implements DeepLinkSource {
+class AppLinksDeepLinkSource() implements DeepLinkSource {
   final _appLinks = AppLinks();
 
   @override

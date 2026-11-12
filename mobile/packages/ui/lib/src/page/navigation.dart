@@ -15,7 +15,7 @@ class NavPresentation {
   final NavTransition transition;
   final bool fullscreenDialog;
 
-  const NavPresentation({this.transition = .defaultTransition, this.fullscreenDialog = false});
+  const new({this.transition = .defaultTransition, this.fullscreenDialog = false});
 
   NavPresentation copyWith({NavTransition? transition, bool? fullscreenDialog}) => NavPresentation(
     transition: transition ?? this.transition,

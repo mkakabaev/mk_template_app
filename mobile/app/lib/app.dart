@@ -15,7 +15,7 @@ class App extends StatelessWidget {
   final AppConfig _config = getIt();
   final ImageService _imageService = getIt();
 
-  App({super.key});
+  new({super.key});
 
   @override
   Widget build(BuildContext context) {

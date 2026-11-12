@@ -3,14 +3,14 @@ import 'package:settings/settings.dart';
 import 'package:ui/ui.dart';
 
 class FakeRiverpodPagesGate implements RiverpodPagesGate {
-  FakeRiverpodPagesGate({this.shouldShowRiverpodPages = true});
+  new({this.shouldShowRiverpodPages = true});
 
   @override
   final bool shouldShowRiverpodPages;
 }
 
 class FakeObserveSettingsUseCase implements ObserveSettingsUseCase {
-  FakeObserveSettingsUseCase(this.settings);
+  new(this.settings);
 
   final ValueStream<AppSettings> settings;
 
@@ -19,7 +19,7 @@ class FakeObserveSettingsUseCase implements ObserveSettingsUseCase {
 }
 
 class FakeSetDeviceTagUseCase implements SetDeviceTagUseCase {
-  FakeSetDeviceTagUseCase(this.onSet);
+  new(this.onSet);
 
   final void Function(String tag) onSet;
   final calls = <String>[];
@@ -32,7 +32,7 @@ class FakeSetDeviceTagUseCase implements SetDeviceTagUseCase {
 }
 
 class FakeSetThemeModeUseCase implements SetThemeModeUseCase {
-  FakeSetThemeModeUseCase(this.onSet);
+  new(this.onSet);
 
   final void Function(AppThemeMode mode) onSet;
   final calls = <AppThemeMode>[];

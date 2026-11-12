@@ -8,7 +8,7 @@ void main() {
 }
 
 class PlatformMonitorExample extends StatefulWidget {
-  const PlatformMonitorExample({super.key});
+  const new({super.key});
 
   @override
   State<PlatformMonitorExample> createState() => _PlatformMonitorExampleState();
@@ -172,7 +172,7 @@ class _PlatformMonitorExampleState extends State<PlatformMonitorExample> {
 }
 
 class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.child});
+  const new({required this.title, required this.child});
 
   final String title;
   final Widget child;
@@ -197,7 +197,7 @@ class _Section extends StatelessWidget {
 }
 
 class _SnapshotView extends StatelessWidget {
-  const _SnapshotView({required this.snapshot});
+  const new({required this.snapshot});
 
   final PlatformSnapshot? snapshot;
 

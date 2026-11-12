@@ -44,19 +44,18 @@ import 'test_app_config.dart';
 import 'test_get_it.dart';
 
 /// Sample data so Posts / User Profile (indexed stack) never sit on a spinner.
-Posts samplePosts() =>
-    Posts(
-      items: [
-        Post(
-          id: PostId.fromWire('1'),
-          userId: UserId.fromWire('1'),
-          title: 'Sample post',
-          body: 'Body',
-          tags: const [],
-          commentsCount: 0,
-        ),
-      ],
-    );
+Posts samplePosts() => Posts(
+  items: [
+    Post(
+      id: PostId.fromWire('1'),
+      userId: UserId.fromWire('1'),
+      title: 'Sample post',
+      body: 'Body',
+      tags: const [],
+      commentsCount: 0,
+    ),
+  ],
+);
 
 User sampleUser() => User(id: UserId.fromWire('1'), username: 'ada', firstName: 'Ada', lastName: 'Lovelace');
 
@@ -71,12 +70,7 @@ class AppTestHarness {
   FakeDeepLinkSource? get fakeDeepLinkSource =>
       deepLinkSource is FakeDeepLinkSource ? deepLinkSource as FakeDeepLinkSource : null;
 
-  const AppTestHarness({
-    required this.deepLinks,
-    required this.deepLinkSource,
-    required this.authSession,
-    required this.settings,
-  });
+  new({required this.deepLinks, required this.deepLinkSource, required this.authSession, required this.settings});
 }
 
 /// Registers the real router graph + page use-case fakes, then finishes launch

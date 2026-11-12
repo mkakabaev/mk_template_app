@@ -12,7 +12,7 @@ class LocalPostDto extends Equatable {
   final bool likedByMe;
   final DateTime? updatedAt;
 
-  const LocalPostDto({
+  const new({
     required this.id,
     required this.userId,
     required this.title,

@@ -22,12 +22,7 @@ class CommentsRepositoryImpl implements CommentsRepository {
   final _commentsByPost = <PostId, _CommentsForPost>{};
   UserId? _activeUserId;
 
-  CommentsRepositoryImpl(
-    this._apiClient,
-    this._localStore,
-    this._realtimeClient,
-    ObserveMyUserUseCase observeMyUserUseCase,
-  ) {
+  new(this._apiClient, this._localStore, this._realtimeClient, ObserveMyUserUseCase observeMyUserUseCase) {
     _disposeBag.subscriptions <<
         observeMyUserUseCase().map((s) => s.value?.id).listen((userId) {
           if (_activeUserId == userId) {
@@ -103,7 +98,7 @@ class _CommentsForPost {
 
   ValueStream<ValueState<Comments>> get valueStream => _host.valueStream;
 
-  _CommentsForPost(this.postId, this._apiClient, this._localStore) {
+  new(this.postId, this._apiClient, this._localStore) {
     _host = ValueStateHost(
       fetch: _fetch,
       writeCache: _writeCache,
@@ -120,9 +115,8 @@ class _CommentsForPost {
   Future<ValueState<Comments>> reload() => _host.reload();
 
   FutureResult<Comments> _fetch() async {
-    return (await _apiClient.getPostComments(
-      postId: PostIdDto(postId.toWire),
-    )).map((dto) => Comments(items: dto.comments.map((e) => e.toComment()).sortedById()));
+    return (await _apiClient.getPostComments(postId: PostIdDto(postId.toWire)))
+        .map((dto) => Comments(items: dto.comments.map((e) => e.toComment()).sortedById()));
   }
 
   Future<void> _writeCache(Comments comments) {

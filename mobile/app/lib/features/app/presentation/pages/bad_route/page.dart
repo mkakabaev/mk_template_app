@@ -6,16 +6,12 @@ import 'package:ui/ui.dart';
 
 import 'bloc.dart';
 
-class BadRoutePage extends StatefulWidget {
-  final Uri uri;
-
-  const BadRoutePage({required this.uri, super.key});
-
+class const BadRoutePage({required final Uri uri, super.key}) extends StatefulWidget {
   @override
   State createState() => _BadRoutePageState();
 }
 
-class _BadRoutePageState extends PageState<BadRoutePage, BadRoutePageBloc, BadRoutePageBlocState> {
+class _BadRoutePageState() extends PageState<BadRoutePage, BadRoutePageBloc, BadRoutePageBlocState> {
   @override
   BadRoutePageBloc createBloc() => .new(host, homeRoute: getIt());
 
