@@ -1,7 +1,7 @@
+import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:app/navigation/routes/home.dart';
-import 'package:equatable/equatable.dart';
 import 'package:ui/ui.dart';
 
 @immutable

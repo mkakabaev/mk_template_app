@@ -1,5 +1,6 @@
-import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
+
+import 'package:core/core.dart';
 
 import '../entities/credentials_hint.dart';
 import '../repositories/auth_repository.dart';

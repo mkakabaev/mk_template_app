@@ -1,10 +1,10 @@
 import 'dart:io' show SocketException;
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:core/core.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:l10n/l10n.dart';
 import 'package:ui/ui.dart';
 

@@ -1,7 +1,7 @@
+import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:core/core.dart';
-import 'package:equatable/equatable.dart';
 import 'package:posts/posts.dart';
 import 'package:ui/ui.dart';
 import 'package:users/users.dart';

@@ -1,5 +1,6 @@
-import 'package:app/app_config.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'package:app/app_config.dart';
 
 void main() {
   test('resolves a known flavor name', () {

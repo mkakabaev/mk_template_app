@@ -9,6 +9,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: any
   collection: ^1.19.1
   rxdart: ^0.28.0
   injectable: ^3.0.0

@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
-
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:core/core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
+
+import 'package:core/core.dart';
 
 import 'reachability_data_source.dart';
 
