@@ -9,7 +9,7 @@ export 'l10n/generated/app_localizations.dart';
 /// Prefer this over [AppLocalizations.localizationsDelegates]: gen-l10n still
 /// wires the deprecated `flutter_localizations` Material/Cupertino delegates,
 /// which do not satisfy `package:material_ui` widgets on Flutter 3.50+.
-const List<LocalizationsDelegate<dynamic>> appLocalizationsDelegates = [
+const appLocalizationsDelegates = <LocalizationsDelegate<dynamic>>[
   AppLocalizations.delegate,
   ...GlobalMaterialLocalizations.delegates,
 ];
