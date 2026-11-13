@@ -1,10 +1,10 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:json_annotation/json_annotation.dart';
 
 import 'package:core/core.dart';
-import 'package:dio/dio.dart';
-import 'package:json_annotation/json_annotation.dart';
 
 import '../../client_device_tag.dart';
 import '../../networking/error_mappers.dart';

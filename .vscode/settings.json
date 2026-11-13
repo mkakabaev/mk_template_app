@@ -7,7 +7,6 @@
     ],
     "python.analysis.autoSearchPaths": true,
     "python.analysis.diagnosticMode": "workspace",
-    "search.followSymlinks": false,
     "search.exclude": {
         "**/.venv": true,
         "**/backend/.venv": true,
@@ -37,11 +36,13 @@
         ".github/**/*.yml",
         "**/*.g.dart"
     ],
+    "dart.flutterSdkPath": "mobile/.fvm/flutter_sdk",
     "dart.flutterTestAdditionalArgs": [
         "--dart-define=RIVERPOD_PAGES=true"
     ],
-    "dartimportsorter.sortOnSave": false,
-    "dartimportsorter.leaveEmptyLinesBetweenGroups": true,
+    // The import sorter reads this file only when the repo is opened as a folder.
+    // Opening "MK Template App.code-workspace" uses the copy in that file instead.
+    // Keep both copies identical. Any change here must be duplicated there.
     "dartimportsorter.matchingRules": [
         {
             "label": "Dart",
@@ -84,6 +85,9 @@
             ]
         }
     ],
+    // Command on All Files reads this file only when the repo is opened as a folder.
+    // Opening "MK Template App.code-workspace" uses the copy in that file instead.
+    // Keep both copies identical. Any change here must be duplicated there.
     "commandOnAllFiles.commands": {
         "Dart: Sort Imports": {
             "command": "dartimportsorter.sortImports",

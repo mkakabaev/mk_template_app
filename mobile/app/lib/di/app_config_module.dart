@@ -1,9 +1,9 @@
 import 'package:flutter/services.dart';
+import 'package:injectable/injectable.dart';
 
 import 'package:app/app_config.dart';
 import 'package:backend_client/backend_client.dart';
 import 'package:core/core.dart';
-import 'package:injectable/injectable.dart';
 import 'package:ui/ui.dart';
 
 @module

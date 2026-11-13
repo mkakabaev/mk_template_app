@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:injectable/injectable.dart';
 
 import 'package:core/core.dart';
-import 'package:injectable/injectable.dart';
 
 import '../../domain/entities/reachability.dart';
 import '../../domain/repositories/reachability_repository.dart';

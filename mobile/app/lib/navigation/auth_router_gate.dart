@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:app/di/di.dart';
 import 'package:app/features/app/app.dart';
 import 'package:auth/auth.dart';
-import 'package:go_router/go_router.dart';
 
 import 'deep_links.dart';
 import 'routes/bad_route_page.dart';

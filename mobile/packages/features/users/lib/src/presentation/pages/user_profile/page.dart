@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:image_processor/image_processor.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:core/core.dart';
 import 'package:l10n/l10n.dart';

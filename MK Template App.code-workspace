@@ -14,5 +14,78 @@
             "titleBar.border": "#6c75a200",
             "titleBar.inactiveBackground": "#6c75a2"
         },
+        // The import sorter reads this file only when this workspace file is opened.
+        // Opening the repo as a folder uses the copy in .vscode/settings.json instead.
+        // Keep both copies identical. Any change here must be duplicated there.
+        "dartimportsorter.matchingRules": [
+            {
+                "label": "Dart",
+                "regex": "^dart:.*$",
+                "order": 1,
+                "regexFlags": [
+                    "m"
+                ]
+            },
+            // {
+            //     "label": "Flutter",
+            //     "regex": "^package:(?:flutter|flutter_test|integration_test)/.*$",
+            //     "order": 10,
+            //     "regexFlags": [
+            //         "m"
+            //     ]
+            // },
+            {
+                "label": "Package imports that are NOT app/core",
+                "regex": "^package:(?!(?:app|l10n|ui|core|local_store|auth|backend_client|app_storage|posts|users|comments|reachability|settings)/).*$",
+                "order": 100,
+                "regexFlags": [
+                    "m"
+                ]
+            },
+            {
+                "label": "Package imports that ARE app/core",
+                "regex": "^package:(?:app|l10n|ui|core|local_store|auth|backend_client|app_storage|posts|users|comments|reachability|settings)/.*$",
+                "order": 101,
+                "regexFlags": [
+                    "m"
+                ]
+            },
+            {
+                "label": "Relative",
+                "regex": "^\\..*$",
+                "order": 1000,
+                "regexFlags": [
+                    "m"
+                ]
+            }
+        ],
+        // Command on All Files reads this file only when this workspace file is opened.
+        // Opening the repo as a folder uses the copy in .vscode/settings.json instead.
+        // Keep both copies identical. Any change here must be duplicated there.
+        "commandOnAllFiles.commands": {
+            "Dart: Sort Imports": {
+                "command": "dartimportsorter.sortImports",
+                "includeFileExtensions": [
+                    ".dart"
+                ],
+                "excludeFiles": [
+                    {
+                        "regex": "/\\.fvm/"
+                    },
+                    {
+                        "regex": "/l10n/generated/"
+                    },
+                    {
+                        "regex": "injectable\\.(config|module)\\.dart$"
+                    },
+                    {
+                        "regex": "\\.graphql\\.dart$"
+                    },
+                    {
+                        "regex": "\\.g\\.dart$"
+                    }
+                ]
+            }
+        }
     }
 }

@@ -1,7 +1,8 @@
 import 'dart:async';
 
-import 'package:core/core.dart';
 import 'package:graphql/client.dart';
+
+import 'package:core/core.dart';
 
 import '../../api_client/graphql/graphql_dtos/post_comment_likes.graphql.dart';
 import '../../api_client/graphql/graphql_dtos/user_post_likes.graphql.dart';

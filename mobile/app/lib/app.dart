@@ -1,5 +1,5 @@
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:app/app_config.dart';
 import 'package:app/di/di.dart';
@@ -26,7 +26,7 @@ class App extends StatelessWidget {
         initialData: _settings.value.themeMode,
         builder: (context, snapshot) => MaterialApp.router(
           title: _config.title,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: _router,
           darkTheme: AppTheme.dark,

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:l10n/l10n.dart';
 import 'package:ui/ui.dart';
@@ -12,7 +12,7 @@ Future<void> pumpPage(WidgetTester tester, Widget page, {Locale? locale}) {
     MaterialApp(
       locale: locale,
       theme: AppTheme.light,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: page,
     ),

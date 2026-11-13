@@ -9,6 +9,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: any
   injectable: ^3.0.0
   get_it: ^9.2.1
   equatable: ^2.0.7
@@ -33,4 +34,3 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-

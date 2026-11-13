@@ -1,13 +1,14 @@
 import 'dart:async';
 
-import 'package:auth/auth.dart';
-import 'package:backend_client/backend_client.dart';
 import 'package:collection/collection.dart';
-import 'package:core/core.dart';
 import 'package:injectable/injectable.dart';
-import 'package:local_store/local_store.dart';
 import 'package:mk_kit/mk_kit.dart';
 import 'package:rxdart/rxdart.dart' show ConnectableStreamExtensions;
+
+import 'package:auth/auth.dart';
+import 'package:backend_client/backend_client.dart';
+import 'package:core/core.dart';
+import 'package:local_store/local_store.dart';
 
 import '../../domain/entities/user.dart';
 import '../../domain/entities/user_id.dart';

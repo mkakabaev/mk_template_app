@@ -12,6 +12,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl: any
+  material_ui: any
 
 dev_dependencies:
   analysis_options: any

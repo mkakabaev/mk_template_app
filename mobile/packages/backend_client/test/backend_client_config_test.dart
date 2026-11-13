@@ -1,5 +1,6 @@
-import 'package:backend_client/backend_client.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'package:backend_client/backend_client.dart';
 
 void main() {
   group('RestAndWinSocketClientConfig', () {

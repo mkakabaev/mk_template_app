@@ -1,5 +1,6 @@
-import 'package:core/core.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'package:core/core.dart';
 
 /// Like [ProviderContainer.defaultRetry], but also skips domain [AppError]s.
 ///
