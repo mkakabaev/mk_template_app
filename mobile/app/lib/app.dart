@@ -26,7 +26,7 @@ class App extends StatelessWidget {
         initialData: _settings.value.themeMode,
         builder: (context, snapshot) => MaterialApp.router(
           title: _config.title,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: _router,
           darkTheme: AppTheme.dark,

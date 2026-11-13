@@ -12,7 +12,7 @@ Future<void> pumpPage(WidgetTester tester, Widget page, {Locale? locale}) {
     MaterialApp(
       locale: locale,
       theme: AppTheme.light,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: page,
     ),

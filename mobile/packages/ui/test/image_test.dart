@@ -99,13 +99,14 @@ void main() {
     await tester.pump();
 
     expect(find.byIcon(Icons.broken_image_outlined), findsOneWidget);
-    expect(find.byTooltip("Couldn't load image"), findsOneWidget);
+    // flutter_test's find.byTooltip only matches package:flutter/material Tooltip.
+    expect(_findMaterialUiTooltip("Couldn't load image"), findsOneWidget);
 
     await tester.pumpWidget(_app(_image('https://img.test/dropped.png', isOffline: true), size: 40));
     await tester.pump();
     await tester.pump();
 
-    expect(find.byTooltip("Couldn't load image"), findsNothing);
+    expect(_findMaterialUiTooltip("Couldn't load image"), findsNothing);
     expect(tester.getSemantics(find.byIcon(Icons.broken_image_outlined)).label, 'No internet connection');
 
     images.script.add(_pngBytes());
@@ -203,7 +204,7 @@ Widget _image(
 
 Widget _app(Widget child, {required double size}) {
   return MaterialApp(
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: appLocalizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     theme: ThemeData(),
     home: Scaffold(
@@ -211,6 +212,13 @@ Widget _app(Widget child, {required double size}) {
         child: SizedBox(width: size, height: size, child: child),
       ),
     ),
+  );
+}
+
+Finder _findMaterialUiTooltip(String message) {
+  return find.byWidgetPredicate(
+    (widget) => widget is Tooltip && widget.message == message,
+    description: 'material_ui Tooltip("$message")',
   );
 }
 
