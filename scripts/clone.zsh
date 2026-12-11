@@ -10,7 +10,7 @@ typeset -r old_project_name="mk_template_app"
 typeset -r old_bundle_id="com.kakabaev.mk_template_app"
 typeset -r old_ios_team="SCLWX5B849"
 typeset -r old_deep_link_scheme="mk-app"
-typeset -r old_backend_host="mk-template-app-backend"
+typeset -r old_backend_host="mk-template-app-backend.lan"
 typeset -r arrow=">>"
 
 _make_output_path() {

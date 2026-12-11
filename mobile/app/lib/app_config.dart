@@ -39,7 +39,7 @@ class AppConfig implements RiverpodPagesGate {
     final BackendClientConfig backendConfig;
     {
       final baseUrl = switch (flavor) {
-        .dev || .stage || .prod => 'http://mk-template-app-backend:8000',
+        .dev || .stage || .prod => 'http://mk-template-app-backend.lan:8000',
       };
 
       const backendClientKey = 'BACKEND_CLIENT';
